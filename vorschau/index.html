@@ -617,7 +617,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="4d32db31944e";</script>
+<script>window.JD_BUILD="d0b323fb5809";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -1223,7 +1223,7 @@ const terminiert=o=>o.terminStatus==="fest" || !!o.einsatz || (o.zeiten||[]).len
 const abhBereit=o=>o.prodStatus==="abholbereit" && !o.nichtVerplant;
 function phase(o){
   if(o.storniert) return "storniert";
-  if(gem(o) && can.sub()) return o.subAnteil?.[myId()]?.abgegebenAm?(abgerechnet(o)?"erledigt":"fertig"):terminiert(o)?"arbeit":abhBereit(o)?"abholbereit":"offen"; // gemeinsamer Auftrag: Sub ist fertig, wenn sein Anteil abgegeben ist
+  if(gem(o) && can.sub()) return o.subAnteil?.[myId()]?.abgegebenAm?(abgerechnet(o)?"erledigt":"fertig"):terminiert(o)||istFertig(o)||o.berichtFehlt?.[myId()]||o.nachgetragen?.[myId()]?"arbeit":abhBereit(o)?"abholbereit":"offen"; // gemeinsamer Auftrag: Sub ist fertig, wenn sein Anteil abgegeben ist
   if(abgerechnet(o) && !(o.berichtNachtragen && !istFertig(o))) return rechnungOffen(o)?"rechnung":"erledigt"; // Vergütung da (Ausnahme: Bericht wird nachgetragen → erst unter Terminiert) (Montageabrechnung von meta) → komplett erledigt
   if(istFertig(o) || berichtVerschickt(o) || berichtAbgegeben(o)) return "fertig"; // Montagebericht geschrieben → Baustelle fertiggestellt, Vergütung steht noch aus
   if(terminiert(o)) return "arbeit";
@@ -1887,12 +1887,14 @@ function abrechnungTabelle(l,P){
 // Chef öffnet den Montagebericht selbst (auch wenn ein Monteur/Sub ihn schreiben soll).
 // Wurde der Einsatz nicht erfasst, springt er direkt zum Bericht; vorhandene Angaben bleiben.
 async function berichtSelbstOeffnen(id){
-  const o=S.orders[id]; if(!o||!can.planen()) return; const now=Date.now(), e=o.einsatz||{}, patch={berichtAuchChef:true};
+  const o=S.orders[id]; if(!o) return; const chef=can.planen(); if(!chef && !(can.sub()&&subBerichtFehlt(o,myId()))) return;
+  const now=Date.now(), e=o.einsatz||{}, patch=chef?{berichtAuchChef:true}:{};
   if(!running(o) && ["fahrzeug","ankunft","start","vorher","nmb","montage"].includes(schrittBasis(o)))
     patch.einsatz={fahrzeug:e.fahrzeug||"sonst",fahrzeugText:e.fahrzeug?(e.fahrzeugText||null):"nachgetragen",abfahrtAm:e.abfahrtAm||now,ankunftAm:e.ankunftAm||now,startAm:e.startAm||now,
       bereit:e.bereit==="nein"&&!e.nmb?.weiter?"ja":(e.bereit||"ja"),vorherSkip:true,fertigAm:e.fertigAm||now,nachgetragenVon:myId()};
-  await upd(orderPath(id),patch); S.orders[id]={...S.orders[id],berichtAuchChef:true,...(patch.einsatz?{einsatz:{...e,...patch.einsatz}}:{})};
-  S.bearbeiten[id]=true; render(); toast("📝 Bericht geöffnet – du kannst ihn jetzt selbst schreiben",3000);
+  if(!Object.keys(patch).length) return void setTimeout(()=>$("#einsatzCard")?.scrollIntoView({behavior:"smooth",block:"start"}),50);
+  await upd(orderPath(id),patch); S.orders[id]={...S.orders[id],...(chef?{berichtAuchChef:true}:{}),...(patch.einsatz?{einsatz:{...e,...patch.einsatz}}:{})};
+  S.bearbeiten[id]=true; render(); toast(chef?"📝 Bericht geöffnet – du kannst ihn jetzt selbst schreiben":"📝 Jetzt deinen Montagebericht ausfüllen",3000);
   setTimeout(()=>$("#einsatzCard")?.scrollIntoView({behavior:"smooth",block:"start"}),200);
 }
 function subBerichtKarte(o){
@@ -1960,7 +1962,10 @@ function bindAnteil(id){
     const wo=subNurAnteil(neu,u)||patch.nachgetragen?"unter „🤝 Mein Anteil“":"im Auftrag unter Einsatz → Montagebericht";
     await nachrichtSenden(id,`📝 ${nameOf(u)}: Du bist bei diesem Auftrag als Monteur eingeteilt – dein Montagebericht fehlt noch. Bitte schreib ihn ${wo} und gib ihn ab.`);
     toast(`📣 ${nameOf(u)} hat die Nachricht bekommen`,3000); render(); });
-  $("#zumBericht") && ($("#zumBericht").onclick=()=>{ const z=$("#berichtCard")||$("#preisliste")||$("#anteilAb")||document.querySelector(".einsatz,.card.einsatz"); z?.scrollIntoView({behavior:"smooth",block:"start"}); });
+  $("#zumBericht") && ($("#zumBericht").onclick=async()=>{ const hin=()=>{ const z=$("#berichtCard")||$("#preisliste")||$("#anteilAb")||$("#einsatzCard"); if(z){ z.scrollIntoView({behavior:"smooth",block:"start"}); return true; } return false; };
+    const c=S.orders[id]||o;
+    if(!gem(c) && !running(c) && ["fahrzeug","ankunft","start","vorher","nmb","montage"].includes(schrittBasis(c))){ await berichtSelbstOeffnen(id); return; }
+    if(!hin()){ S.bearbeiten[id]=true; render(); setTimeout(()=>{ if(!hin()) toast("Bericht konnte nicht geöffnet werden – bitte JD Brüder Bescheid geben",4000); },250); } });
   $("#rkAz") && ($("#rkAz").onchange=()=>{ const m=parseMin($("#rkAz").value); if($("#rkAz").value.trim() && m==null) return toast("Bitte z. B. 3:30 oder 3,5 eintragen"); upd(P,{bericht:{arbeitszeitMin:m}}); });
   $("#terminAnfrage") && ($("#terminAnfrage").onclick=()=>terminAnfrageDialog(id));
   $("#taNeu") && ($("#taNeu").onclick=()=>terminAnfrageDialog(id));
@@ -2116,7 +2121,7 @@ function viewDetail(id){
   // Einsatz-Ablauf: Abfahrt → Ankunft → Vorher-Fotos → Montagebereit → Montagestart → Bericht → Sichtabnahme → Versand
   if(kompakt){ if(!can.planen() && o.nachgetragen?.[myId()]) h+=anteilKarte(o); }
   else if(gem(o) && can.sub()){
-    if(!frueh) h+=anteilKarte(o);
+    if(!frueh || subBerichtFehlt(o,myId())) h+=anteilKarte(o);
   } else if((erl || berichtGesperrt(o) || berichtAbgegeben(o)) && !(S.bearbeiten[id]&&aenderungFrei(o))){
     const stand=o.bestaetigtAm?`bestätigt am ${fmtDT(o.bestaetigtAm)} – nicht mehr änderbar`:o.berichtStatus==="gesendet"?"an meta gesendet – nicht mehr änderbar":o.berichtStatus==="pruefung"?"abgegeben – wartet auf Bestätigung durch JD Brüder":"fertig – nicht mehr änderbar";
     if(o.abschluss||o.bericht) h+=`<button class="card fold foldbtn" id="berichtAnsehen" style="width:100%;text-align:left;border:0;cursor:pointer"><b>📄 Montagebericht</b><span class="small mute">ansehen · ${stand}</span></button>`;
