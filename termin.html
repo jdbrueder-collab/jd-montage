@@ -22,6 +22,7 @@ dl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;margin:10px 0 0;fon
 .wahl{display:grid;gap:8px}
 .opt{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--card);color:var(--ink);font:inherit;text-align:left;width:100%}
 .opt.on{border-color:var(--brand);background:var(--infobg);box-shadow:inset 0 0 0 1px var(--brand)}
+.tage{display:flex;flex-wrap:wrap;gap:6px}.tg{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.tg.on{border-color:var(--brand);background:var(--infobg);font-weight:650}
 .opt .k{width:20px;height:20px;border-radius:50%;border:2px solid var(--mute);flex:none}.opt.on .k{border:6px solid var(--brand)}
 .opt b{display:block}.opt span{font-size:13px;color:var(--mute)}
 label.f{display:block;font-size:13px;font-weight:650;color:var(--mute);margin:12px 0 4px}
@@ -60,7 +61,7 @@ button.los:disabled{opacity:.6}
       const info = { nr: "17999/1", bauvorhaben: "Grundschule am Musterweg", adresse: "Musterweg 12, 56305 Puderbach", kabinen: "6", vorschlaege: [morgen.getTime(), morgen.getTime() + 86400000], status: "offen", telefon: "02684 9572269", firma: "JD Brüder GbR",
         art: t === "demokw" ? "kw" : "termin", kws: t === "demokw" ? [kl[1], kl[2]] : [], kwListe: t === "demokw" ? kl : [] };
       if (body.terminAntwort) { const r = body.terminAntwort;
-        if (info.art === "kw" && r.bereit) { const k = kl.find(x => x.key === r.kw); return { ...info, ok: true, status: info.kws.some(x => x.key === r.kw) ? "kw_zugesagt" : "kw_wunsch", antwort: { name: r.name, kwText: k?.text } }; }
+        if (info.art === "kw" && r.bereit) { const k = kl.find(x => x.key === r.kw); return { ...info, ok: true, status: info.kws.some(x => x.key === r.kw) ? "kw_zugesagt" : "kw_wunsch", antwort: { name: r.name, kwText: k?.text, tagText: r.tag ? new Date(r.tag).toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }) : "" } }; }
         const st = !r.bereit ? "nicht_bereit" : r.termin ? "zugesagt" : "gegenvorschlag"; return { ...info, ok: true, status: st, termin: r.termin || r.wunsch || null, antwort: { name: r.name } }; }
       return info;
     }
@@ -70,7 +71,7 @@ button.los:disabled{opacity:.6}
   }
   function danke(d) {
     const st = d.status, tt = d.termin;
-    const txt = /^kw_/.test(st) ? `<div class="banner ok"><b>✓ Vielen Dank – ${esc(d.antwort?.kwText || "die Kalenderwoche")} ist bei uns vorgemerkt.</b></div><p>Wir melden uns mit dem genauen Montagetag bei Ihnen.</p>`
+    const txt = /^kw_/.test(st) ? `<div class="banner ok"><b>✓ Vielen Dank – ${esc(d.antwort?.kwText || "die Kalenderwoche")}${d.antwort?.tagText ? `, am liebsten ${esc(d.antwort.tagText)},` : ""} ist bei uns vorgemerkt.</b></div><p>Wir melden uns mit dem genauen Montagetag bei Ihnen.</p>`
       : st === "zugesagt" ? `<div class="banner ok"><b>✓ Vielen Dank – der Termin ist bestätigt.</b><br>${esc(wann(tt))}</div><p>Wir kommen wie vereinbart. Sie bekommen keine weitere Bestätigung – der Termin steht.</p>`
       : st === "gegenvorschlag" ? `<div class="banner warn"><b>Vielen Dank – Ihr Wunschtermin ist bei uns angekommen.</b><br>${esc(wann(tt))}</div><p>Wir prüfen den Termin und melden uns kurzfristig bei Ihnen.</p>`
       : `<div class="banner warn"><b>Vielen Dank für Ihre Rückmeldung.</b></div><p>Die Räume sind noch nicht montagebereit. Bitte geben Sie uns Bescheid, sobald es soweit ist – gern auch telefonisch.</p>`;
@@ -95,7 +96,8 @@ button.los:disabled{opacity:.6}
         <div class="small mute" style="margin-bottom:10px">${d.kws && d.kws.length ? "In diesen Wochen können wir montieren:" : "Bitte wählen Sie die Woche, die für Sie am besten passt:"}</div>
         <div class="wahl">${kwAng.map(k => `<button class="opt" data-t="${esc(k.key)}"><span class="k"></span><div><b>${esc(k.text)}</b></div></button>`).join("")}
         ${kwRest.length ? `<button class="opt" data-t="anders"><span class="k"></span><div><b>Andere Kalenderwoche</b><span>Spätere Woche auswählen</span></div></button>` : ""}</div>
-        <div id="wunsch" class="hide"><select id="wkw" style="width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-top:10px">${kwRest.map(k => `<option value="${esc(k.key)}">${esc(k.text)}</option>`).join("")}</select></div></div>`
+        <div id="wunsch" class="hide"><select id="wkw" style="width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-top:10px">${kwRest.map(k => `<option value="${esc(k.key)}">${esc(k.text)}</option>`).join("")}</select></div>
+        <div id="tagW" class="hide" style="margin-top:14px"><div class="small mute" style="margin-bottom:6px">Bestimmter Tag in dieser Woche? (optional)</div><div class="tage" id="tage"></div></div></div>`
       : `<div class="card hide" id="termine"><h2>2. Welcher Termin passt?</h2>
         <div class="wahl">${vs.map(v => `<button class="opt" data-t="${v}"><span class="k"></span><div><b>${esc(wann(v))}</b></div></button>`).join("")}
         <button class="opt" data-t="anders"><span class="k"></span><div><b>Anderer Termin</b><span>Ihren Wunschtermin eintragen</span></div></button></div>
@@ -104,13 +106,21 @@ button.los:disabled{opacity:.6}
         <label class="f" for="nt">Nachricht (optional)</label><textarea id="nt" placeholder="z. B. Zugang über den Hintereingang, Ansprechpartner vor Ort …"></textarea>
         <button class="los" id="los" disabled>Antwort senden</button><div id="fe"></div></div>
       <div class="card small"><b>Fragen?</b> Rufen Sie uns gern an.<br>${telLink(d.telefon)}</div>`;
-    const pruef = () => { $("#los").disabled = !(bereit === false || (bereit === true && wahl)); };
+    let tag = null;
+    const kwMo = key => { const [j, k] = String(key || "").split("-").map(Number); if (!j || !k) return null; const s4 = new Date(j, 0, 4, 12); const dw = s4.getDay() || 7; s4.setDate(s4.getDate() - dw + 1 + (k - 1) * 7); return s4; };
+    const tageZeigen = () => { if (!kwArt || !$("#tagW")) return; const key = wahl === "anders" ? $("#wkw").value : wahl; const mo = bereit && wahl ? kwMo(key) : null; tag = null;
+      $("#tagW").classList.toggle("hide", !mo); if (!mo) return;
+      const tg = [null, ...[0, 1, 2, 3, 4].map(i => { const x = new Date(mo); x.setDate(mo.getDate() + i); return x; })];
+      $("#tage").innerHTML = tg.map((x, i) => `<button class="tg ${i ? "" : "on"}" data-tg="${x ? x.getTime() : ""}">${x ? x.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }) : "egal"}</button>`).join("");
+      document.querySelectorAll("[data-tg]").forEach(b => b.onclick = () => { tag = b.dataset.tg ? Number(b.dataset.tg) : null; document.querySelectorAll("[data-tg]").forEach(x => x.classList.toggle("on", x === b)); }); };
+    $("#wkw") && ($("#wkw").onchange = tageZeigen);
+    const pruef = () => { tageZeigen(); $("#los").disabled = !(bereit === false || (bereit === true && wahl)); };
     document.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { bereit = b.dataset.b === "ja"; document.querySelectorAll("[data-b]").forEach(x => x.classList.toggle("on", x === b)); $("#termine").classList.toggle("hide", !bereit); pruef(); });
     document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { wahl = b.dataset.t; document.querySelectorAll("[data-t]").forEach(x => x.classList.toggle("on", x === b)); $("#wunsch").classList.toggle("hide", wahl !== "anders"); pruef(); });
     $("#los").onclick = async () => {
       const name = $("#nm").value.trim(); if (!name) { $("#fe").innerHTML = `<div class="fehler">Bitte Ihren Namen eintragen.</div>`; $("#nm").focus(); return; }
       const a = { t, bereit, name, nachricht: $("#nt").value.trim() };
-      if (bereit && kwArt) a.kw = wahl === "anders" ? $("#wkw").value : wahl;
+      if (bereit && kwArt) { a.kw = wahl === "anders" ? $("#wkw").value : wahl; if (tag) a.tag = tag; }
       else if (bereit && wahl === "anders") { const dd = $("#wd").value; if (!dd) { $("#fe").innerHTML = `<div class="fehler">Bitte Ihren Wunschtermin eintragen.</div>`; return; } a.wunsch = new Date(`${dd}T${$("#wz").value || "07:30"}:00`).getTime(); }
       else if (bereit) a.termin = Number(wahl);
       $("#los").disabled = true; $("#los").textContent = "Wird gesendet …";

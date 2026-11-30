@@ -99,6 +99,8 @@ Deno.serve(async (req) => {
       if (body?.erinnerung) return json(await metaErinnerung(db, true, body.an ? String(body.an) : ""));
     }
     const ergebnis: any = await abruf(db, quelle);
+    // Neue Aufträge: Bauleiter automatisch fragen, ob montagefertig und wann (wenn in den Einstellungen eingeschaltet)
+    if (!ergebnis.uebersprungen && 125_000 - (Date.now() - startZeit) > 20_000) { try { ergebnis.autoTermin = await autoTerminAnfragen(db); (ergebnis.autoTermin.log || []).forEach((l: string) => ergebnis.log?.push(l)); } catch (e: any) { ergebnis.autoTerminFehler = e.message || String(e); } }
     const rest = 125_000 - (Date.now() - startZeit); // Edge-Funktion darf nicht zu lange laufen
     // Entwürfe in Lexware: sobald dort fertig geschrieben, Rechnungsnummer holen → Auftrag rutscht nach „Erledigt“
     if (quelle === "zeitplan" && rest > 25_000) { try { ergebnis.lexEntwuerfe = await lexEntwuerfePruefen(db); } catch (e: any) { ergebnis.lexEntwuerfeFehler = e.message || String(e); } }
@@ -303,12 +305,15 @@ async function terminOeffentlich(db: any, b: any) {
     const erlaubt = new Set([...(a.kws || []), ...info.kwListe.map((x: any) => x.key)]);
     if (!ki || !erlaubt.has(ki.key)) return { ...info, fehler: "Bitte wählen Sie eine Kalenderwoche." };
     status = (a.kws || []).includes(ki.key) ? "kw_zugesagt" : "kw_wunsch";
-    const antwortKw = { am: Date.now(), bereit, status, termin: null, kwKey: ki.key, kwText: ki.text, name, nachricht };
+    const mo = kwMontag(ki.jahr, ki.kw).getTime(), tg = Number(r.tag);
+    const tag = tg && tg >= mo - 86400000 && tg < mo + 7 * 86400000 ? tg : null;
+    const tagText = tag ? new Date(tag).toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" }) : "";
+    const antwortKw = { am: Date.now(), bereit, status, termin: null, kwKey: ki.key, kwText: ki.text, tag, tagText, name, nachricht };
     await updDoc(db, "terminanfragen", t, { status, antwort: antwortKw });
-    const pk: any = { terminAnfrage: { ...(o.terminAnfrage || {}), token: t, status, antwort: antwortKw }, wunschKw: { kw: ki.kw, jahr: ki.jahr, von: "bauleiter", am: Date.now() } };
+    const pk: any = { terminAnfrage: { ...(o.terminAnfrage || {}), token: t, status, antwort: antwortKw }, wunschKw: { kw: ki.kw, jahr: ki.jahr, tag, von: "bauleiter", am: Date.now() } };
     if (o.terminStatus !== "fest") { pk.kw = ki.kw; pk.jahr = ki.jahr; }
     await updDoc(db, "auftraege", a.auftragId, pk);
-    await pushSenden(db, await chefIds(db), { titel: `🗓 ${status === "kw_zugesagt" ? "KW bestätigt" : "KW-Wunsch"}: ${o.nr}`, text: `${name}: ${ki.text}${nachricht ? " – " + nachricht : ""}`, url: APP_URL + "#a-" + a.auftragId }).catch((e) => console.error(e));
+    await pushSenden(db, await chefIds(db), { titel: `🗓 ${status === "kw_zugesagt" ? "KW bestätigt" : "KW-Wunsch"}: ${o.nr}`, text: `${name}: ${ki.text}${tagText ? ", am liebsten " + tagText : ""}${nachricht ? " – " + nachricht : ""}`, url: APP_URL + "#a-" + a.auftragId }).catch((e) => console.error(e));
     return { ...info, status, antwort: antwortKw, ok: true };
   }
   if (bereit) {
@@ -444,6 +449,61 @@ ${firma}`;
   await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ to: an, subject: betreff, body: text }) }) });
   if (!testAn) await updDoc(db, "einstellungen", "allgemein", { metaErinnerung: { ...e, zuletzt: jetzt.datum, zuletztAm: Date.now(), zuletztAn: an.length, zuletztOffen: offen.length } });
   return { gesendet: true, an, offen: offen.length };
+}
+
+// ---------- Neue Aufträge: automatisch beim Bauleiter nachfragen (montagefertig? welche KW, gern auch welcher Tag?) ----------
+// Nur Aufträge, die nach dem Einschalten neu reingekommen sind; geht erst raus, wenn eine Bauleiter-Mail aus den Unterlagen bekannt ist.
+const AUTO_MAX = 5, AUTO_TAGE = 21;
+function bauleiterAdresse(o: any) {
+  const ok = (m: any) => { const x = String(m || "").trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x) && !/@meta\.(de|lu|com)$|jd[.\-]?brueder/.test(x) ? x : ""; };
+  if (ok(o.bauleiterMail)) return { an: ok(o.bauleiterMail), name: String(o.bauleiterName || "") };
+  const k = (o.dokInfo?.kontakte || []).find((k: any) => ok(k.mail) && /bauleit|ansprech|projektleit|objektleit|polier/i.test(k.rolle || ""));
+  return k ? { an: ok(k.mail), name: String(k.name || "") } : null;
+}
+function autoTerminText(o: any, name: string, link: string, s: any) {
+  const tel = s.firmenTelefon || "02684 9572269", firma = s.monteurName || "JD Brüder GbR";
+  const adr = o.adresse || [o.bauvorhaben, o.plzOrt].filter(Boolean).join(", ");
+  return [name ? `Guten Tag ${name},` : "Sehr geehrte Damen und Herren,", "",
+    "wir sind von meta Trennwandanlagen mit der Montage der WC-Trennwände für Ihr Bauvorhaben beauftragt.", "",
+    `Bezug: meta-Auftrag ${o.nr}${o.vorgang ? ` (Vorgang ${o.vorgang})` : ""}`,
+    o.bauvorhaben ? `Bauvorhaben: ${o.bauvorhaben}` : null, adr ? `Baustelle: ${adr}` : null, o.kabinen && o.kabinen !== "0" ? `Umfang: ${o.kabinen} Kabinen` : null, "",
+    "Damit wir die Montage einplanen können, bitten wir Sie um eine kurze Rückmeldung:",
+    "1. Ist die Baustelle montagefertig? (Fliesen verlegt, Wände und Böden fertig, Räume frei zugänglich)",
+    "2. In welcher Kalenderwoche – gern auch an welchem Tag – können wir montieren?", "",
+    "Antworten Sie bequem mit einem Klick:", link, "",
+    `Sie können auch einfach auf diese Mail antworten oder uns anrufen: ${tel}`, "",
+    "Mit freundlichen Grüßen", firma, `Tel. ${tel}`].filter((x) => x !== null).join("\n");
+}
+async function autoTerminAnfragen(db: any) {
+  const s = (await getDoc(db, "einstellungen", "allgemein")) || {};
+  const e = s.autoTermin || {};
+  if (!e.aktiv || !e.ab) return { gesendet: 0, grund: "ausgeschaltet" };
+  const orders = await getCol(db, "auftraege");
+  const frist = Date.now() - AUTO_TAGE * 86400000;
+  const offen = Object.entries(orders).filter(([, o]: any) => o && !o.storniert && !o.abschluss && !o.terminAnfrage && !o.autoTermin && o.terminStatus !== "fest" && !o.termin
+    && (o.erstelltAm || 0) >= Math.max(+e.ab, frist) && !o.test && !/^TEST/i.test(String(o.nr || "")));
+  const log: string[] = []; let gesendet = 0, ohneMail = 0;
+  for (const [id, o] of offen as [string, any][]) {
+    if (gesendet >= AUTO_MAX) break;
+    const adr = bauleiterAdresse(o); if (!adr) { ohneMail++; continue; }
+    const token = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => (b % 36).toString(36)).join("").slice(0, 32);
+    const link = APP_URL + "termin.html?t=" + token, am = Date.now();
+    const ta = { token, an: adr.an, am, vorschlaege: [], art: "kw", kws: [], status: "offen", antwort: null, auto: true };
+    // erst im Auftrag vermerken (verhindert doppelte Mails), dann senden
+    await updDoc(db, "auftraege", id, { autoTermin: { am, an: adr.an, status: "senden" }, terminAnfrage: ta });
+    try {
+      await setDoc(db, "terminanfragen", token, { auftragId: id, an: adr.an, am, von: "auto", vonMail: s.kalenderEmail || "", vorschlaege: [], art: "kw", kws: [], status: "offen", auto: true });
+      const betreff = `Montage WC-Trennwände – ${o.bauvorhaben || o.plzOrt || ""} (meta-Auftrag ${o.nr}): Baustelle montagefertig? Termin?`;
+      await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ to: [adr.an], subject: betreff, body: autoTerminText(o, adr.name, link, s) }) }) });
+      await updDoc(db, "auftraege", id, { autoTermin: { am, an: adr.an, status: "gesendet" } });
+      gesendet++; log.push(`📧 ${o.nr}: Terminanfrage an ${adr.an}`);
+    } catch (err: any) {
+      await updDoc(db, "auftraege", id, { autoTermin: { am, an: adr.an, status: "fehler", fehler: String(err?.message || err).slice(0, 200) }, terminAnfrage: null }).catch(() => {});
+      log.push(`⚠ ${o.nr}: Terminanfrage nicht gesendet – ${err?.message || err}`);
+    }
+  }
+  if (gesendet) await updDoc(db, "einstellungen", "allgemein", { autoTermin: { ...e, zuletztAm: Date.now(), zuletztAnzahl: gesendet } });
+  return { gesendet, ohneMail, log };
 }
 
 async function suche(q: string, anzahl: number) {
