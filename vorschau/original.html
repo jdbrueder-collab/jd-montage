@@ -631,6 +631,8 @@ details.kontr>summary::-webkit-details-marker{display:none}
 /* ===================================================================
    Neues Design (Nov. 2026): ein Stil für alles – leicht, ruhig, klar
    =================================================================== */
+.vor-abn{margin-top:14px;padding:12px;border-radius:var(--r2,12px);background:var(--greybg);border:1px dashed var(--line)}
+.vor-abn .btn{background:#fff}
 :root{
   --bg:#f5f6f8;--card:#fff;--ink:#101828;--mute:#667085;--line:#e6e9ef;
   --brand:#1d3a5f;--brand2:#2e5b8f;--accent:#d9912b;
@@ -2950,6 +2952,12 @@ function arbeitszeitMin(o){ const b=o.bericht||{}; if(b.arbeitszeitMin!=null&&b.
 function zeitenListe(o){
   return (o.zeiten||[]).length?`<div class="small mute" style="margin-top:6px">${o.zeiten.map((z,i)=>`${fmtDT(z.s)} – ${z.e?new Date(z.e).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):"läuft"} (${fmtHM((z.e||Date.now())-z.s)})${can.planen()?` <a href="#" data-delz="${i}">löschen</a>`:""}`).join("<br>")}</div>`:"";
 }
+// Sichtabnahme vorziehen: während der Bericht noch offen ist unterschreiben lassen (oder Foto) – danach einfach weiterschreiben
+function vorAbnahmeTeil(o){
+  if(abnahmeOk(o)) return `<div class="banner ok small" style="margin:12px 0 0">✓ Sichtabnahme liegt schon vor${o.unterschrift?` – unterschrieben von <b>${esc(o.unterschrift.name||"")}</b>, ${fmtDT(o.unterschrift.am)}`:o.abnahmeDatei?` – ${abnFotoText(o)}`:o.abnahmePapier?" – auf Papier":""}. Den Bericht jetzt in Ruhe fertig schreiben.</div>`;
+  return `<div class="vor-abn"><div><b>Kunde gerade da?</b><div class="small mute">Sichtabnahme schon jetzt machen – den Bericht schreibt ihr danach einfach weiter.</div></div>
+   <div class="grid2" style="margin-top:8px"><button class="btn" id="abfSign">✍️ Unterschreiben</button>${abnFotoKnopf("","📷 Foto")}</div></div>`;
+}
 function stepBackPatch(o){
   const st=schritt(o), e=o.einsatz||{};
   if(st==="rekla") return {bericht:{fertigAm:null}};
@@ -3073,7 +3081,8 @@ function einsatzCard(o,fk){
     h+=`${istFertig(o)?`<div class="banner ${o.abschluss.typ==="ok"?"ok":"warn"}">Abgeschlossen am ${fmtDT(o.abschluss.am)} von ${esc(nameOf(o.abschluss.by))}${o.abschluss.typ==="rekla"?" – mit Reklamation":""}. ${can.planen()&&!berichtGesperrt(o)?`<button class="btn sm ghost" id="reopen" style="margin-left:6px">Wieder öffnen</button>`:""}</div>`:`<div class="banner ok">✓ Montage beendet${e.fertigAm?" am "+fmtDT(e.fertigAm):""}. Jetzt den Montagebericht ausfüllen.</div>`}
      <div class="row between"><div><div class="small mute">Arbeitszeit <span class="small">(nur intern, nicht im Bericht)</span></div><div class="timer" style="font-size:26px">${fmtDur(totalMs(o))}</div></div>${istFertig(o)?"":`<button class="btn pri" id="toBericht">📝 Montagebericht</button>`}</div>
      ${tageListe(o)}
-     ${hotelFahrten(o).length?`<div class="small mute" style="margin-top:6px">🏨 Hotelfahrten: ${esc(hotelText(o))}</div>`:""}`;
+     ${hotelFahrten(o).length?`<div class="small mute" style="margin-top:6px">🏨 Hotelfahrten: ${esc(hotelText(o))}</div>`:""}
+     ${istFertig(o)||can.sub()?"":vorAbnahmeTeil(o)}`;
   }
   return h+`</div>`;
 }
