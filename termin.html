@@ -22,7 +22,9 @@ dl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;margin:10px 0 0;fon
 .wahl{display:grid;gap:8px}
 .opt{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--card);color:var(--ink);font:inherit;text-align:left;width:100%}
 .opt.on{border-color:var(--brand);background:var(--infobg);box-shadow:inset 0 0 0 1px var(--brand)}
-.tage{display:flex;flex-wrap:wrap;gap:6px}.tg{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.tg.on{border-color:var(--brand);background:var(--infobg);font-weight:650}
+.tage{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tg{border:1.5px solid var(--line);border-radius:10px;padding:11px 6px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.tg b{font-weight:600;font-size:14px}.tg span{font-size:13px;color:var(--mute)}.tg.on{border-color:var(--brand);background:var(--infobg);box-shadow:inset 0 0 0 1px var(--brand)}.tg.on b{font-weight:800}.tg.on b::before{content:"✓ "}
+.tg.alle{width:100%;margin-top:6px;font-size:14px;color:var(--brand);border-style:dashed}
+.opt .kk{width:22px;height:22px;border-radius:6px;border:2px solid var(--mute);flex:none;display:grid;place-items:center;font-size:14px;color:#fff}.opt.on .kk{background:var(--brand);border-color:var(--brand)}.opt.on .kk::after{content:"✓"}
 .opt .k{width:20px;height:20px;border-radius:50%;border:2px solid var(--mute);flex:none}.opt.on .k{border:6px solid var(--brand)}
 .opt b{display:block}.opt span{font-size:13px;color:var(--mute)}
 label.f{display:block;font-size:13px;font-weight:650;color:var(--mute);margin:12px 0 4px}
@@ -60,8 +62,9 @@ button.los:disabled{opacity:.6}
       const kl = kwDemo();
       const info = { nr: "17999/1", bauvorhaben: "Grundschule am Musterweg", adresse: "Musterweg 12, 56305 Puderbach", kabinen: "6", vorschlaege: [morgen.getTime(), morgen.getTime() + 86400000], status: "offen", telefon: "02684 9572269", firma: "JD Brüder GbR",
         art: t === "demokw" ? "kw" : "termin", kws: t === "demokw" ? [kl[1], kl[2]] : [], kwListe: t === "demokw" ? kl : [] };
+      const tt = l => (l || []).map(x => new Date(x).toLocaleDateString("de-DE", { weekday: "short" }).replace(".", "") + " " + new Date(x).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })).join(" · ");
       if (body.terminAntwort) { const r = body.terminAntwort;
-        if (info.art === "kw" && r.bereit) { const k = kl.find(x => x.key === r.kw); return { ...info, ok: true, status: info.kws.some(x => x.key === r.kw) ? "kw_zugesagt" : "kw_wunsch", antwort: { name: r.name, kwText: k?.text, tagText: r.tag ? new Date(r.tag).toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }) : "" } }; }
+        if (info.art === "kw" && r.bereit) { const k = kl.find(x => x.key === r.kw); return { ...info, ok: true, status: info.kws.some(x => x.key === r.kw) ? "kw_zugesagt" : "kw_wunsch", antwort: { name: r.name, kwText: k?.text, tageText: tt(r.tage), ausweich: r.ausweich ? { kwText: kl.find(x => x.key === r.ausweich.kw)?.text || "Woche danach", tageText: tt(r.ausweich.tage) } : null } }; }
         const st = !r.bereit ? "nicht_bereit" : r.termin ? "zugesagt" : "gegenvorschlag"; return { ...info, ok: true, status: st, termin: r.termin || r.wunsch || null, antwort: { name: r.name } }; }
       return info;
     }
@@ -71,7 +74,8 @@ button.los:disabled{opacity:.6}
   }
   function danke(d) {
     const st = d.status, tt = d.termin;
-    const txt = /^kw_/.test(st) ? `<div class="banner ok"><b>✓ Vielen Dank – ${esc(d.antwort?.kwText || "die Kalenderwoche")}${d.antwort?.tagText ? `, am liebsten ${esc(d.antwort.tagText)},` : ""} ist bei uns vorgemerkt.</b></div><p>Wir melden uns mit dem genauen Montagetag bei Ihnen.</p>`
+    const an = d.antwort || {};
+    const txt = /^kw_/.test(st) ? `<div class="banner ok"><b>✓ Vielen Dank – ${esc(an.kwText || "die Kalenderwoche")} ist bei uns vorgemerkt.</b>${an.tageText ? `<br>Mögliche Tage: ${esc(an.tageText)}` : an.tagText ? `<br>Wunschtag: ${esc(an.tagText)}` : ""}${an.ausweich?.kwText ? `<br>Ausweich: ${esc(an.ausweich.kwText)}${an.ausweich.tageText ? ` – ${esc(an.ausweich.tageText)}` : ""}` : ""}</div><p>Wir planen die Montage und melden uns mit dem genauen Montagetag bei Ihnen.</p>`
       : st === "zugesagt" ? `<div class="banner ok"><b>✓ Vielen Dank – der Termin ist bestätigt.</b><br>${esc(wann(tt))}</div><p>Wir kommen wie vereinbart. Sie bekommen keine weitere Bestätigung – der Termin steht.</p>`
       : st === "gegenvorschlag" ? `<div class="banner warn"><b>Vielen Dank – Ihr Wunschtermin ist bei uns angekommen.</b><br>${esc(wann(tt))}</div><p>Wir prüfen den Termin und melden uns kurzfristig bei Ihnen.</p>`
       : `<div class="banner warn"><b>Vielen Dank für Ihre Rückmeldung.</b></div><p>Die Räume sind noch nicht montagebereit. Bitte geben Sie uns Bescheid, sobald es soweit ist – gern auch telefonisch.</p>`;
@@ -97,7 +101,15 @@ button.los:disabled{opacity:.6}
         <div class="wahl">${kwAng.map(k => `<button class="opt" data-t="${esc(k.key)}"><span class="k"></span><div><b>${esc(k.text)}</b></div></button>`).join("")}
         ${kwRest.length ? `<button class="opt" data-t="anders"><span class="k"></span><div><b>Andere Kalenderwoche</b><span>Spätere Woche auswählen</span></div></button>` : ""}</div>
         <div id="wunsch" class="hide"><select id="wkw" style="width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin-top:10px">${kwRest.map(k => `<option value="${esc(k.key)}">${esc(k.text)}</option>`).join("")}</select></div>
-        <div id="tagW" class="hide" style="margin-top:14px"><div class="small mute" style="margin-bottom:6px">Bestimmter Tag in dieser Woche? (optional)</div><div class="tage" id="tage"></div></div></div>`
+        </div>
+      <div class="card hide" id="tagW"><h2>3. An welchen Tagen können wir kommen?</h2>
+        <div class="small mute" style="margin-bottom:10px">Bitte alle Tage antippen, an denen wir montieren können – gern auch samstags. So können wir am besten planen.</div>
+        <div class="small" style="font-weight:650;margin-bottom:6px" id="tageTitel"></div>
+        <div class="tage" id="tage"></div>
+        <button class="tg alle" data-alle="tage">Ganze Woche (Mo–Fr)</button>
+        <div style="margin-top:16px"><button class="opt" id="ausw"><span class="kk"></span><div><b>Die Woche danach wäre auch möglich</b><span>Als Ausweichtermin, falls es eng wird</span></div></button></div>
+        <div id="ausW" class="hide"><div class="small" style="font-weight:650;margin:12px 0 6px" id="ausTitel"></div><div class="tage" id="ausTage"></div>
+          <button class="tg alle" data-alle="ausTage">Ganze Woche (Mo–Fr)</button></div></div>`
       : `<div class="card hide" id="termine"><h2>2. Welcher Termin passt?</h2>
         <div class="wahl">${vs.map(v => `<button class="opt" data-t="${v}"><span class="k"></span><div><b>${esc(wann(v))}</b></div></button>`).join("")}
         <button class="opt" data-t="anders"><span class="k"></span><div><b>Anderer Termin</b><span>Ihren Wunschtermin eintragen</span></div></button></div>
@@ -106,21 +118,31 @@ button.los:disabled{opacity:.6}
         <label class="f" for="nt">Nachricht (optional)</label><textarea id="nt" placeholder="z. B. Zugang über den Hintereingang, Ansprechpartner vor Ort …"></textarea>
         <button class="los" id="los" disabled>Antwort senden</button><div id="fe"></div></div>
       <div class="card small"><b>Fragen?</b> Rufen Sie uns gern an.<br>${telLink(d.telefon)}</div>`;
-    let tag = null;
+    // Wochentage (Mo–Sa) der gewählten Woche und optional der Woche danach als Ausweich – mehrere antippbar
     const kwMo = key => { const [j, k] = String(key || "").split("-").map(Number); if (!j || !k) return null; const s4 = new Date(j, 0, 4, 12); const dw = s4.getDay() || 7; s4.setDate(s4.getDate() - dw + 1 + (k - 1) * 7); return s4; };
-    const tageZeigen = () => { if (!kwArt || !$("#tagW")) return; const key = wahl === "anders" ? $("#wkw").value : wahl; const mo = bereit && wahl ? kwMo(key) : null; tag = null;
+    const kwVon = d => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dy = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - dy); const y = x.getUTCFullYear(); return { kw: Math.ceil(((x - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7), jahr: y }; };
+    const sel = { tage: new Set(), ausTage: new Set() }; let ausAn = false, ausKey = "";
+    const kwKey = () => wahl === "anders" ? $("#wkw").value : wahl;
+    const tagKnoepfe = (box, mo) => { sel[box].clear();
+      $("#" + box).innerHTML = [0, 1, 2, 3, 4, 5].map(i => { const x = new Date(mo); x.setDate(mo.getDate() + i); return `<button class="tg" data-tg="${x.getTime()}" data-box="${box}"><b>${["Mo", "Di", "Mi", "Do", "Fr", "Sa"][i]}</b><br><span>${x.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}</span></button>`; }).join("");
+      document.querySelectorAll(`[data-box="${box}"]`).forEach(b => b.onclick = () => { const v = Number(b.dataset.tg); sel[box].has(v) ? sel[box].delete(v) : sel[box].add(v); b.classList.toggle("on", sel[box].has(v)); pruef(); }); };
+    const wocheGewaehlt = () => { if (!kwArt) return; const mo = bereit && wahl ? kwMo(kwKey()) : null;
       $("#tagW").classList.toggle("hide", !mo); if (!mo) return;
-      const tg = [null, ...[0, 1, 2, 3, 4].map(i => { const x = new Date(mo); x.setDate(mo.getDate() + i); return x; })];
-      $("#tage").innerHTML = tg.map((x, i) => `<button class="tg ${i ? "" : "on"}" data-tg="${x ? x.getTime() : ""}">${x ? x.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }) : "egal"}</button>`).join("");
-      document.querySelectorAll("[data-tg]").forEach(b => b.onclick = () => { tag = b.dataset.tg ? Number(b.dataset.tg) : null; document.querySelectorAll("[data-tg]").forEach(x => x.classList.toggle("on", x === b)); }); };
-    $("#wkw") && ($("#wkw").onchange = tageZeigen);
-    const pruef = () => { tageZeigen(); $("#los").disabled = !(bereit === false || (bereit === true && wahl)); };
-    document.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { bereit = b.dataset.b === "ja"; document.querySelectorAll("[data-b]").forEach(x => x.classList.toggle("on", x === b)); $("#termine").classList.toggle("hide", !bereit); pruef(); });
-    document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { wahl = b.dataset.t; document.querySelectorAll("[data-t]").forEach(x => x.classList.toggle("on", x === b)); $("#wunsch").classList.toggle("hide", wahl !== "anders"); pruef(); });
+      const kwNr = kwVon(mo).kw, mo2 = new Date(mo); mo2.setDate(mo.getDate() + 7); const w2 = kwVon(mo2); ausKey = `${w2.jahr}-${w2.kw}`;
+      const bis = d => { const x = new Date(d); x.setDate(d.getDate() + 5); return x.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }); };
+      $("#tageTitel").textContent = `KW ${kwNr} (${mo.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}–${bis(mo)})`;
+      $("#ausTitel").textContent = `Ausweich: KW ${w2.kw} (${mo2.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}–${bis(mo2)})`;
+      tagKnoepfe("tage", mo); tagKnoepfe("ausTage", mo2); };
+    document.querySelectorAll("[data-alle]").forEach(b => b.onclick = () => { const box = b.dataset.alle; document.querySelectorAll(`[data-box="${box}"]`).forEach((x, i) => { const v = Number(x.dataset.tg), an = i < 5; an ? sel[box].add(v) : sel[box].delete(v); x.classList.toggle("on", an); }); pruef(); });
+    $("#ausw") && ($("#ausw").onclick = () => { ausAn = !ausAn; $("#ausw").classList.toggle("on", ausAn); $("#ausW").classList.toggle("hide", !ausAn); pruef(); });
+    $("#wkw") && ($("#wkw").onchange = () => { wocheGewaehlt(); pruef(); });
+    const pruef = () => { $("#los").disabled = !(bereit === false || (bereit === true && wahl && (!kwArt || (sel.tage.size && (!ausAn || sel.ausTage.size))))); };
+    document.querySelectorAll("[data-b]").forEach(b => b.onclick = () => { bereit = b.dataset.b === "ja"; document.querySelectorAll("[data-b]").forEach(x => x.classList.toggle("on", x === b)); $("#termine").classList.toggle("hide", !bereit); wocheGewaehlt(); pruef(); });
+    document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { wahl = b.dataset.t; document.querySelectorAll("[data-t]").forEach(x => x.classList.toggle("on", x === b)); $("#wunsch").classList.toggle("hide", wahl !== "anders"); wocheGewaehlt(); pruef(); });
     $("#los").onclick = async () => {
       const name = $("#nm").value.trim(); if (!name) { $("#fe").innerHTML = `<div class="fehler">Bitte Ihren Namen eintragen.</div>`; $("#nm").focus(); return; }
       const a = { t, bereit, name, nachricht: $("#nt").value.trim() };
-      if (bereit && kwArt) { a.kw = wahl === "anders" ? $("#wkw").value : wahl; if (tag) a.tag = tag; }
+      if (bereit && kwArt) { a.kw = kwKey(); a.tage = [...sel.tage].sort((x, y) => x - y); if (ausAn) a.ausweich = { kw: ausKey, tage: [...sel.ausTage].sort((x, y) => x - y) }; }
       else if (bereit && wahl === "anders") { const dd = $("#wd").value; if (!dd) { $("#fe").innerHTML = `<div class="fehler">Bitte Ihren Wunschtermin eintragen.</div>`; return; } a.wunsch = new Date(`${dd}T${$("#wz").value || "07:30"}:00`).getTime(); }
       else if (bereit) a.termin = Number(wahl);
       $("#los").disabled = true; $("#los").textContent = "Wird gesendet …";

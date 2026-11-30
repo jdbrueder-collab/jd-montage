@@ -305,15 +305,28 @@ async function terminOeffentlich(db: any, b: any) {
     const erlaubt = new Set([...(a.kws || []), ...info.kwListe.map((x: any) => x.key)]);
     if (!ki || !erlaubt.has(ki.key)) return { ...info, fehler: "Bitte wählen Sie eine Kalenderwoche." };
     status = (a.kws || []).includes(ki.key) ? "kw_zugesagt" : "kw_wunsch";
+    // Mögliche Wochentage (Mo–Sa) der gewählten Woche, dazu optional die Woche danach als Ausweich
+    const TAG = 86400000;
+    const tageIn = (l: any, mo0: number) => [...new Set((Array.isArray(l) ? l : []).map(Number).filter((x) => x && x >= mo0 - TAG && x < mo0 + 7 * TAG))].sort((x, y) => x - y).slice(0, 7) as number[];
+    const tageTxt = (l: number[]) => l.map((x) => new Date(x).toLocaleDateString("de-DE", { weekday: "short", timeZone: "Europe/Berlin" }).replace(".", "") + " " + new Date(x).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" })).join(" · ");
     const mo = kwMontag(ki.jahr, ki.kw).getTime(), tg = Number(r.tag);
-    const tag = tg && tg >= mo - 86400000 && tg < mo + 7 * 86400000 ? tg : null;
+    const tage = tageIn(r.tage, mo);
+    if (!tage.length && tg && tg >= mo - TAG && tg < mo + 7 * TAG) tage.push(tg);
+    const tag = tage[0] || null;
     const tagText = tag ? new Date(tag).toLocaleDateString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" }) : "";
-    const antwortKw = { am: Date.now(), bereit, status, termin: null, kwKey: ki.key, kwText: ki.text, tag, tagText, name, nachricht };
+    const tageText = tageTxt(tage);
+    let ausweich: any = null;
+    if (r.ausweich) {
+      const w2 = isoKw(new Date(mo + 7 * TAG)), ai = kwInfo(`${w2.jahr}-${w2.kw}`);
+      const at = ai ? tageIn(r.ausweich.tage, kwMontag(ai.jahr, ai.kw).getTime()) : [];
+      if (ai && at.length) ausweich = { kwKey: ai.key, kwText: ai.text, tage: at, tageText: tageTxt(at) };
+    }
+    const antwortKw = { am: Date.now(), bereit, status, termin: null, kwKey: ki.key, kwText: ki.text, tag, tagText, tage, tageText, ausweich, name, nachricht };
     await updDoc(db, "terminanfragen", t, { status, antwort: antwortKw });
-    const pk: any = { terminAnfrage: { ...(o.terminAnfrage || {}), token: t, status, antwort: antwortKw }, wunschKw: { kw: ki.kw, jahr: ki.jahr, tag, von: "bauleiter", am: Date.now() } };
+    const pk: any = { terminAnfrage: { ...(o.terminAnfrage || {}), token: t, status, antwort: antwortKw }, wunschKw: { kw: ki.kw, jahr: ki.jahr, tag, tage, ausweich, von: "bauleiter", am: Date.now() } };
     if (o.terminStatus !== "fest") { pk.kw = ki.kw; pk.jahr = ki.jahr; }
     await updDoc(db, "auftraege", a.auftragId, pk);
-    await pushSenden(db, await chefIds(db), { titel: `🗓 ${status === "kw_zugesagt" ? "KW bestätigt" : "KW-Wunsch"}: ${o.nr}`, text: `${name}: ${ki.text}${tagText ? ", am liebsten " + tagText : ""}${nachricht ? " – " + nachricht : ""}`, url: APP_URL + "#a-" + a.auftragId }).catch((e) => console.error(e));
+    await pushSenden(db, await chefIds(db), { titel: `🗓 ${status === "kw_zugesagt" ? "KW bestätigt" : "KW-Wunsch"}: ${o.nr}`, text: `${name}: ${ki.text}${tageText ? " – " + tageText : ""}${ausweich ? ` · Ausweich KW ${ausweich.kwKey.split("-")[1]}: ${ausweich.tageText}` : ""}${nachricht ? " – " + nachricht : ""}`, url: APP_URL + "#a-" + a.auftragId }).catch((e) => console.error(e));
     return { ...info, status, antwort: antwortKw, ok: true };
   }
   if (bereit) {
@@ -470,7 +483,7 @@ function autoTerminText(o: any, name: string, link: string, s: any, kw: any = nu
     "Damit auf der Baustelle alles reibungslos klappt, möchten wir den Termin gern kurz mit Ihnen abgleichen:", "",
     kw ? `• Laut Auftragsbestätigung ist die Montage für ${kw.text} vorgesehen. Passt Ihnen das – oder sollen wir lieber in einer anderen Woche kommen?`
        : "• In welcher Kalenderwoche dürfen wir zu Ihnen kommen?",
-    "• Gibt es einen Tag, der Ihnen besonders gut passt?",
+    "• An welchen Wochentagen können wir kommen – gern auch samstags? Und wäre zur Not auch die Woche danach möglich?",
     "• Ist die Baustelle bis dahin montagebereit (Fliesen verlegt, Wände und Böden fertig, Räume frei zugänglich)?", "",
     "Am einfachsten bestätigen Sie mit einem Klick hier:", link, "",
     `Natürlich können Sie auch einfach auf diese Mail antworten oder uns anrufen unter ${tel} – wir sind gern für Sie da.`, "",

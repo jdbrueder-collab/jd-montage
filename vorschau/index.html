@@ -621,7 +621,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="2d61203fdde0";</script>
+<script>window.JD_BUILD="417c1c9cab80";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -1821,7 +1821,7 @@ function autoTerminText(o,name,link,kw=autoTerminKw(o)){
     "Damit auf der Baustelle alles reibungslos klappt, möchten wir den Termin gern kurz mit Ihnen abgleichen:","",
     kw?`• Laut Auftragsbestätigung ist die Montage für ${kw.text} vorgesehen. Passt Ihnen das – oder sollen wir lieber in einer anderen Woche kommen?`
       :"• In welcher Kalenderwoche dürfen wir zu Ihnen kommen?",
-    "• Gibt es einen Tag, der Ihnen besonders gut passt?",
+    "• An welchen Wochentagen können wir kommen – gern auch samstags? Und wäre zur Not auch die Woche danach möglich?",
     "• Ist die Baustelle bis dahin montagebereit (Fliesen verlegt, Wände und Böden fertig, Räume frei zugänglich)?","",
     "Am einfachsten bestätigen Sie mit einem Klick hier:",link,"",
     `Natürlich können Sie auch einfach auf diese Mail antworten oder uns anrufen unter ${tel} – wir sind gern für Sie da.`,"",
@@ -1839,7 +1839,7 @@ function terminAnfrageKarte(o){
   return `<div class="card"><div class="row between" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0">📧 Terminabstimmung</h3><span class="chip ${st[0]}">${st[1]}</span></div>
    <div class="small mute" style="margin-top:4px">${a.auto?"Automatisch gesendet":"Gesendet"} ${fmtDT(a.am)} an ${esc(a.an||"")}</div>
    <div class="small" style="margin-top:6px">${a.art==="kw"?((a.kws||[]).length?`KW-Vorschläge: ${(a.kws||[]).map(k=>"KW "+esc(k.split("-")[1])).join(" · ")}`:"Kunde sucht sich die KW aus"):`${(a.vorschlaege||[]).length>1?"Vorschläge":"Vorschlag"}: ${(a.vorschlaege||[]).map(v=>esc(terminText(v))).join(" · ")}`}</div>
-   ${an?`<div class="banner ${st[0]} small" style="margin:8px 0 0"><b>${esc(an.name||"")}</b> · ${fmtDT(an.am)}<br>${an.status==="nicht_bereit"?"Räume noch nicht fertig":an.kwKey?esc(kwAusSchl(an.kwKey)?.text||an.kwKey)+(an.tagText?`<br>Wunschtag: <b>${esc(an.tagText)}</b>`:""):esc(terminText(an.termin))}${an.nachricht?`<br>„${esc(an.nachricht)}“`:""}</div>`:""}
+   ${an?`<div class="banner ${st[0]} small" style="margin:8px 0 0"><b>${esc(an.name||"")}</b> · ${fmtDT(an.am)}<br>${an.status==="nicht_bereit"?"Räume noch nicht fertig":an.kwKey?esc(kwAusSchl(an.kwKey)?.text||an.kwKey)+(an.tageText?`<br>Mögliche Tage: <b>${esc(an.tageText)}</b>`:an.tagText?`<br>Wunschtag: <b>${esc(an.tagText)}</b>`:"")+(an.ausweich?.kwText?`<br>Ausweich: ${esc(an.ausweich.kwText)}${an.ausweich.tageText?` – <b>${esc(an.ausweich.tageText)}</b>`:""}`:""):esc(terminText(an.termin))}${an.nachricht?`<br>„${esc(an.nachricht)}“`:""}</div>`:""}
    ${can.planen()&&/^kw_/.test(a.status||"")&&o.terminStatus!=="fest"&&an?.kwKey?`<button class="btn ok block" id="taKwTag" style="margin-top:8px">📅 Montagetag in KW ${esc(an.kwKey.split("-")[1])} festlegen</button>`:""}
    ${can.planen()&&a.status==="gegenvorschlag"?`<button class="btn ok block" id="taUebernehmen" style="margin-top:8px">✓ Wunschtermin übernehmen</button>`:""}
    ${can.planen()&&a.status!=="zugesagt"&&a.status!=="uebernommen"?`<button class="btn ghost block sm" id="taNeu" style="margin-top:6px">Neue Anfrage senden</button>`:""}</div>`;
