@@ -627,6 +627,110 @@ details.kontr>summary::-webkit-details-marker{display:none}
 .pl-fenster[data-zeige=oft] .pl-z[data-oft="0"],.pl-fenster[data-zeige=voll] .pl-z:not(.voll){display:none}
 .pl-leer{display:none;padding:14px 4px}
 .pl-mehr{text-align:center;margin:4px 0 2px}.pl-mehr:empty{display:none}
+
+/* ===================================================================
+   Neues Design (Nov. 2026): ein Stil für alles – leicht, ruhig, klar
+   =================================================================== */
+:root{
+  --bg:#f5f6f8;--card:#fff;--ink:#101828;--mute:#667085;--line:#e6e9ef;
+  --brand:#1d3a5f;--brand2:#2e5b8f;--accent:#d9912b;
+  --r:16px;--r2:12px;
+  --sh:0 1px 2px rgba(16,24,40,.04),0 2px 10px rgba(16,24,40,.05);
+  --sh2:0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.06);
+  --pill:#eef0f4;
+}
+html,body{background:var(--bg)}
+h2{letter-spacing:-.015em}
+/* Kopf: eine Zeile, Seite gleich darunter */
+header.top{padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;gap:8px;min-height:56px}
+header.top .logo{display:flex;align-items:baseline;gap:7px;font-size:17px}
+header.top .logo small{display:inline;font-size:11px}
+.kopf-btn{width:40px;height:40px;border-radius:12px;background:var(--pill)}
+/* „Zu tun“: Knopf oben im Kopf neben „Aktualisieren“ (nicht mehr am Rand über dem Inhalt) */
+.tun-dock{top:calc(env(safe-area-inset-top) + 8px)!important;right:64px;width:40px;height:40px;border:0!important;border-radius:12px;background:var(--pill);box-shadow:none;z-index:25;flex-direction:row;transform:none!important}
+.tun-dock .ic{width:20px;height:20px}
+.tun-dock .badge{position:absolute;top:-5px;right:-5px;box-shadow:0 0 0 2px #fff}
+.tun-dock.aktiv{background:var(--ink);color:#fff}
+.tun-panel{top:calc(env(safe-area-inset-top) + 58px);right:10px;transform:none;max-height:calc(100vh - 140px);border-radius:18px;box-shadow:var(--sh2);border:0}
+main{padding-top:14px}
+/* Karten */
+.card{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.card h3{font-size:15px;font-weight:700}
+/* Knöpfe */
+.btn{border-radius:var(--r2);font-weight:600;min-height:44px;transition:transform .08s,filter .15s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card);border:1px solid var(--line)}
+.btn.sm{min-height:34px;border-radius:10px}
+/* Umschalter (Eingang/Planung, Segmente) */
+.seiten,.seg{background:var(--pill);border-radius:13px;padding:3px;gap:3px}
+.seiten button,.seg button{border-radius:10px}
+.seiten button{padding:9px 6px;font-size:14.5px}
+.seiten button.on,.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.seg.phasen .n{background:var(--card)}
+.seg.phasen button.on .n{background:var(--brand);color:#fff}
+/* Filter-Pillen: überall gleich */
+.fp,.ampel-f button,.seg.laender button,.pl-tabs button,.msg-schnell .fp{border:1px solid var(--line);background:var(--card);color:var(--grey);border-radius:999px;min-height:34px;padding:5px 12px;font-size:13px;font-weight:600;box-shadow:none}
+.fp.on,.ampel-f button.on,.seg.laender button.on,.pl-tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:none}
+.ampel-f button.on .n,.fp.on .n{color:#fff;opacity:.75}
+.ampel-f{margin:10px -16px 6px;padding:0 16px 2px}
+/* Suche */
+.toolbar{margin-bottom:10px}
+.toolbar input{box-shadow:none;border:1px solid var(--line)}
+.toolbar .btn{min-height:46px;background:var(--card);border:1px solid var(--line)}
+/* Auftragskarten: eine Form für Eingang, Planung und Kalender */
+.eg,.kal-o{background:var(--card);border:0;border-radius:14px;box-shadow:var(--sh)}
+.eg{margin-top:8px;gap:12px}
+.eg-bar{width:6px;margin:8px 0 8px 8px;border-radius:6px}
+.eg-m{padding:11px 0}
+.eg-r{padding:11px 14px 11px 0}
+.kal-o{border-left:0;padding:11px 12px 11px 16px;margin-top:8px;position:relative;font-size:13.5px}
+.kal-o::before{content:"";position:absolute;left:6px;top:9px;bottom:9px;width:4px;border-radius:4px;background:var(--brand2)}
+.kal-o.fertig::before,.kal-o.abh::before{background:var(--ok)}.kal-o.laeuft::before{background:var(--accent)}.kal-o.ueber::before,.kal-o.storno::before{background:var(--bad)}.kal-o.offen::before{background:#98a2b3}
+.kal-o.laeuft{background:#fffaf0}.kal-o.ueber{background:#fff7f6}
+.kal-o:active,.eg:active{transform:scale(.99)}
+.kal-o:hover{filter:none}
+.li-nr{font-size:15px}
+.kal-bv{font-weight:600;font-size:14px}
+/* Gruppen (Wochen, Stufen, Tage): Überschrift statt Kasten im Kasten */
+.li-gr,.kal-tag{background:none;border:0!important;box-shadow:none;padding:0;margin:0 0 14px}
+.li-gr .kal-kopf,.kal-tag .kal-kopf{font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--mute);padding:4px 4px 0;margin:0}
+.li-gr .kal-kopf .mute{text-transform:none;letter-spacing:0}
+.li-gr.heute .kal-kopf,.kal-tag.heute .kal-kopf{color:var(--brand2)}
+.li-gr.stufe .kal-kopf{font-size:12.5px;text-transform:none;letter-spacing:0;color:var(--ink)}
+.li-gr.stufe.warn{border:0!important}.li-gr.stufe.warn .kal-kopf span:first-child{color:var(--warn)}
+.kal-tag.frei{padding:0;margin-bottom:6px}
+.kal-tag.frei .kal-leer{font-size:12px}
+@media(min-width:720px){.kal-tag{min-height:0}}
+.kal-woche{gap:2px}
+.li-akt{margin:4px 2px 0 auto}
+/* Detail: Bereiche als Kacheln */
+.det-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.det-grid>.ber-k{padding:10px 8px;height:auto}
+.det-grid.n1{grid-template-columns:1fr}.det-grid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.det-grid.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.det-grid.n5{grid-template-columns:repeat(6,minmax(0,1fr))}.det-grid.n5>*{grid-column:span 2}.det-grid.n5>*:nth-child(n+4){grid-column:span 3}
+@media(max-width:560px){.det-grid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:720px){.det-grid.n5{grid-template-columns:repeat(5,minmax(0,1fr))}.det-grid.n5>*,.det-grid.n5>*:nth-child(n+4){grid-column:auto}}
+.det-grid>details.sk[open]{grid-column:1/-1!important}
+.det-grid>details.sk,.det-grid>.ber-k{min-height:74px;justify-content:center}
+.det-grid>details.sk:not([open])>summary{min-height:52px;justify-content:center}
+.det-grid .ic{width:20px;height:20px}
+.det-grid>details.sk:not([open])>summary b,.ber-k b{display:flex;flex-direction:column;align-items:center;gap:4px}
+.det-grid>details.sk:not([open])>summary b .ic,.ber-k b .ic{color:var(--brand2)}
+/* lange Titel auf Kacheln umbrechen statt herausragen */
+details.sk>summary b{white-space:normal}
+/* Hinweise */
+.banner{border-radius:14px}
+/* Fenster */
+.modal{border-radius:22px 22px 0 0;box-shadow:var(--sh2)}
+@media(min-width:600px){.modal{border-radius:22px}}
+.modalbg{background:rgba(16,24,40,.42);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+/* Chips im Kopf eines Auftrags */
+.chip{border-radius:999px}
+/* Seitentitel: überall gleich groß */
+#app h2[style*="font-size:20px"]{font-size:23px!important;font-weight:800;letter-spacing:-.02em}
+/* Leere Ansicht */
+.empty{padding:36px 16px;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -675,16 +779,66 @@ const ICONS={
   spark:'<path d="M12 3l1.9 5.8L20 10.7l-6.1 1.9L12 18.5l-1.9-5.9L4 10.7l6.1-1.9z"/>',
   euro:'<path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/>',
   refresh:'<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
-  back:'<path d="m15 18-6-6 6-6"/>'
+  back:'<path d="m15 18-6-6 6-6"/>',
+  handshake:'<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+  bed:'<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+  megaphone:'<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  scissors:'<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
+  factory:'<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>',
+  bau:'<rect x="2" y="6" width="20" height="8" rx="1"/><path d="M17 14v7"/><path d="M7 14v7"/><path d="M17 3v3"/><path d="M7 3v3"/><path d="M10 14 2.3 6.3"/><path d="m14 6 7.7 7.7"/><path d="m8 6 8 8"/>',
+  mappin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/>',
+  wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  message:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  unlock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/>',
+  folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  flask:'<path d="M10 2v7.31"/><path d="M14 9.3V1.99"/><path d="M8.5 2h7"/><path d="M14 9.3a6.5 6.5 0 1 1-4 0"/><path d="M5.52 16h12.96"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  trenddown:'<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
+  smartphone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  hand:'<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+  package:'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  door:'<path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14"/><path d="M2 20h20"/><path d="M14 12v.01"/>',
+  hammer:'<path d="m15 12-8.5 8.5a2.12 2.12 0 1 1-3-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16.01 4.6a5.56 5.56 0 0 0-3.94-1.64H9l.92.82A6.18 6.18 0 0 1 12 8.4v1.56l2 2h2.47l2.26 1.91"/>',
+  star:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+  briefcase:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  map:'<path d="M14.1 6 9.9 4 3 7v13l6.9-3 4.2 2 6.9-3V3z"/><path d="M9.9 4v13"/><path d="M14.1 6v13"/>',
+  thermo:'<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
+  grad:'<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  arrowr:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  film:'<rect x="2" y="2" width="20" height="20" rx="2"/><path d="M7 2v20"/><path d="M17 2v20"/><path d="M2 12h20"/><path d="M2 7h5"/><path d="M2 17h5"/><path d="M17 17h5"/><path d="M17 7h5"/>',
+  plug:'<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  bot:'<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 16h.01"/><path d="M16 16h.01"/>',
+  laptop:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  play:'<path d="M7 4v16l13-8z" fill="currentColor"/>',
+  circle:'<circle cx="12" cy="12" r="9"/>',
+  armchair:'<path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3"/><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M5 18v2"/><path d="M19 18v2"/>'
 };
 const ic=(n,cls="")=>`<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||""}</svg>`;
 // Emojis in der Oberfläche durch Symbole ersetzen (nicht in Eingabefeldern/Mailtexten)
-const EMOJI_IC=[["🇩🇪",'<span class="cc">DE</span>'],["🇱🇺",'<span class="cc">LU</span>'],["✉︎","mail"],["✉️","mail"],["✉","mail"],["⚠️","alert"],["⚠","alert"],["🎤","mic"],["🚗","car"],["🚐","truck"],["⏰","bell"],["📞","phone"],["❌","xcircle"],["👷","user"],["⏱","clock"],["📄","file"],["✍️","pen"],["✍","pen"],["👁","eye"],["📋","list"],["📥","inbox"],["🔎","search"],["📷","camera"],["➕","plus"],["📎","clip"],["🗓️","calendar"],["🗓","calendar"],["⚙️","settings"],["⚙","settings"],["⏳","clock"],["📨","mail"],["⛔","ban"],["🧭","nav"],["⏸","pause"],["📝","file"],["✏️","pen"],["✏","pen"],["✨","spark"],["👍","check"],["💶","euro"],["🟢",'<i class="dotc ok"></i>'],["🟡",'<i class="dotc warn"></i>'],["🔴",'<i class="dotc bad"></i>'],["⚪",'<i class="dotc"></i>']];
+const EMOJI_IC=[["🇩🇪",'<span class="cc">DE</span>'],["🇱🇺",'<span class="cc">LU</span>'],["✉︎","mail"],["✉️","mail"],["✉","mail"],["⚠️","alert"],["⚠","alert"],["🎤","mic"],["🚗","car"],["🚐","truck"],["⏰","bell"],["📞","phone"],["❌","xcircle"],["👷","user"],["⏱","clock"],["📄","file"],["✍️","pen"],["✍","pen"],["👁","eye"],["📋","list"],["📥","inbox"],["🔎","search"],["📷","camera"],["➕","plus"],["📎","clip"],["🗓️","calendar"],["🗓","calendar"],["⚙️","settings"],["⚙","settings"],["⏳","clock"],["📨","mail"],["⛔","ban"],["🧭","nav"],["⏸","pause"],["📝","file"],["✏️","pen"],["✏","pen"],["✨","spark"],["👍","check"],["💶","euro"],["🟢",'<i class="dotc ok"></i>'],["🟡",'<i class="dotc warn"></i>'],["🔴",'<i class="dotc bad"></i>'],["⚪",'<i class="dotc"></i>'],["🤝","handshake"],["🏨","bed"],["🛏️","bed"],["🛏","bed"],["📧","mail"],["📅","calendar"],["📣","megaphone"],["📲","smartphone"],["📱","smartphone"],["🔗","link"],["✂️","scissors"],["✂","scissors"],["🏠","home"],["🏗️","bau"],["🏗","bau"],["🏢","building"],["🏭","factory"],["📍","mappin"],["🏁","flag"],["🧾","receipt"],["🛠️","wrench"],["🛠","wrench"],["🔧","wrench"],["🔩","wrench"],["💬","message"],["🔒","lock"],["🔓","unlock"],["🔑","key"],["📂","folder"],["📁","folder"],["⬇️","download"],["⬇","download"],["📤","upload"],["🧪","flask"],["📊","chart"],["📉","trenddown"],["🏖️","sun"],["🏖","sun"],["✋","hand"],["🌙","moon"],["📐","ruler"],["📏","ruler"],["🖼️","image"],["🖼","image"],["📦","package"],["🚚","truck"],["👥","users"],["🚪","door"],["🔨","hammer"],["📸","camera"],["⭐","star"],["💼","briefcase"],["🗺️","map"],["🗺","map"],["🤒","thermo"],["🎓","grad"],["👉","arrowr"],["🎬","film"],["🔌","plug"],["🗑️","trash"],["🗑","trash"],["🤖","bot"],["💻","laptop"],["🔍","search"],["🔄","refresh"],["🔔","bell"],["🎉","spark"],["▶️","play"],["▶","play"],["⭕","circle"],["🪑","armchair"],["📑","file"]];
+// Ein Durchgang statt einer Schleife je Emoji (schneller bei großen Seiten)
+const EMOJI_HTML=Object.fromEntries(EMOJI_IC.map(([e,r])=>[e,r.startsWith("<")?r:ic(r)]));
+const EMOJI_RE=new RegExp([...EMOJI_IC.map(x=>x[0])].sort((a,b)=>b.length-a.length).map(e=>e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"gu");
 function iconize(html){
   return String(html).split(/(<textarea[\s\S]*?<\/textarea>|<option[\s\S]*?<\/option>|<[^>]*>)/).map((part,i)=>{
     if(i%2) return part; // Tags, Textfelder und Auswahllisten unverändert lassen
-    let p=part; for(const [e,r] of EMOJI_IC){ if(p.includes(e)) p=p.split(e).join(r.startsWith("<")?r:ic(r)); }
-    return p.replace(/️/g,"");
+    return part.replace(EMOJI_RE,e=>EMOJI_HTML[e]).replace(/[\uFE0E\uFE0F]/g,"");
   }).join("");
 }
 
@@ -2172,7 +2326,10 @@ function viewDetail(id){
   if(!erl && !imEinsatz && terminOffenFuerMich(o) && !(can.einsatz() && !frueh && o.termin && terminTag(o)<=tagHeute())) h+=`<div class="card tbest"><div style="font-weight:750;font-size:16px">📅 ${esc(langDatum(o.termin))} – passt der Termin?</div>
      <div class="small mute" style="margin-top:2px">JD Brüder sieht deine Antwort sofort.</div>
      <div class="grid2" style="margin-top:10px"><button class="btn ok" id="tOk">👍 Passt</button><button class="btn" id="tNein">✋ Passt nicht</button></div></div>`;
-  if(!nurAnsehen && ((!kompakt&&!imEinsatz)||ungelesen(o.id)) && !(can.planen() && !(o.monteure||[]).length && !nachrichtenVon(o.id).length)) h+=nachrichtenKarte(o);
+  // Nachrichten: offen als Karte; noch leer/zugeklappt nur als Kachel neben Planung/Baustelle/Unterlagen
+  const msgZeigen=!nurAnsehen && ((!kompakt&&!imEinsatz)||ungelesen(o.id)) && !(can.planen() && !(o.monteure||[]).length && !nachrichtenVon(o.id).length);
+  const msgZu=msgZeigen && !(S.msgOffen?.[o.id] ?? (nachrichtenVon(o.id).length>0));
+  if(msgZeigen && !msgZu) h+=nachrichtenKarte(o);
 
   // Planung: Datum eintragen (= terminiert), Auftrag zuteilen, ggf. stornieren
   const knoepfe=[]; // kleine Knöpfe nebeneinander, gehen beim Antippen auf
@@ -2227,8 +2384,9 @@ function viewDetail(id){
    ${can.mails()&&o.zusageMail?.att?.length?`<button class="btn sm ghost" id="mailUnterlagen">✉︎ Unterlagen aus Mail holen</button>`:""}
    </div>`;
   knoepfe.push(sk("unter","📂","Unterlagen",`${fk("unterlagen").length} Datei${fk("unterlagen").length===1?"":"en"}`,unterInhalt,'id="unterlagenCard"'));
-  h+=`<div class="det-grid" style="grid-template-columns:repeat(${knoepfe.length},minmax(0,1fr))">${knoepfe.join("")}</div>`;
-  if(S.isOwner && S.sync) h+=`<button class="card fold foldbtn mail-k-btn" id="mailsAnsehen"><b>📧 Mails</b><span class="small mute">${o.mailAnzahl?`${o.mailAnzahl} Mail${o.mailAnzahl===1?"":"s"}${o.mailLetzte?" · zuletzt "+mailZeit(o.mailLetzte):""}`:"noch keine"}</span></button>`;
+  if(msgZu) knoepfe.push(`<button class="card fold sk ber-k" id="msgAuf"><b>💬 Nachricht</b><span class="small mute">schreiben</span></button>`);
+  if(S.isOwner && S.sync) knoepfe.push(`<button class="card fold sk ber-k" id="mailsAnsehen"><b>📧 Mails</b><span class="small mute">${o.mailAnzahl?`${o.mailAnzahl}${o.mailLetzte?" · "+new Date(o.mailLetzte).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):""}`:"noch keine"}</span></button>`);
+  h+=`<div class="det-grid n${knoepfe.length}">${knoepfe.join("")}</div>`;
 
   // Sub: Bericht fehlt (angefordert oder Montagetag vorbei)
   if(can.sub() && (o.monteure||[]).includes(myId()) && subBerichtFehlt(o,myId())){ const ang=o.berichtFehlt?.[myId()];
@@ -4879,7 +5037,7 @@ function azStempelKarte(){
 function viewZeit(){
   const chef=can.planen(), leute=azLeute(); if(!S.azUid||!leute.includes(S.azUid)) S.azUid=myId();
   const uid=S.azUid, heute=tagKey(new Date()), monat=S.azMonat||heute.slice(0,7), mo=azMonat(uid,monat), md=S.az[azMid(uid,monat)];
-  let h=`<h2 style="margin:0 0 10px;font-size:20px">⏱ Zeiterfassung</h2>`;
+  let h=`<h2 style="margin:0 0 10px;font-size:20px">Zeiterfassung</h2>`;
   if(chef && leute.length>1){
     h+=`<div class="card"><h3>Heute im Team</h3>${leute.map(u=>{ const r=azRechnen(azTag(u,heute)), a=AZ_ABW[azTag(u,heute)?.abw];
       return `<button class="az-team ${u===uid?"on":""}" data-azwer="${esc(u)}"><span class="av">${esc(initials(u))}</span><b style="flex:1;text-align:left">${esc(nameOf(u))}</b><span class="small ${r.laeuft?"":"mute"}">${a?a[0]+" "+a[1]:r.laeuft?`● seit ${fmtUhr(r.bl.find(b=>!b.bis)?.von)}`:r.bl.length?`${fmtMin(r.netto)} Std.`:"–"}</span></button>`; }).join("")}</div>`;
