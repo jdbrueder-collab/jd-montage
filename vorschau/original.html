@@ -4451,7 +4451,7 @@ const navUrl=adr=>`https://www.google.com/maps/dir/?api=1&destination=${encodeUR
 function navOeffnen(adr){
   const u=navUrl(adr); let w=null;
   try{ w=window.open(u,"_blank"); if(w) w.opener=null; }catch(e){}
-  if(!w) modal(`<h2>🚗 Gute Fahrt</h2><div class="mute">Die Fahrt läuft. Jetzt die Navigation starten:</div><a class="btn ok block" href="${esc(u)}" target="_blank" rel="noopener" style="margin-top:14px;min-height:56px;font-size:16px" data-close>🧭 Google Maps öffnen</a><button class="btn ghost block" data-close style="margin-top:8px">Später</button>`);
+  if(!w) modal(`<h2>🚗 Gute Fahrt</h2><div class="mute">${offeneFahrt()?"Die Fahrt läuft. ":""}Jetzt die Navigation starten:</div><a class="btn ok block" href="${esc(u)}" target="_blank" rel="noopener" style="margin-top:14px;min-height:56px;font-size:16px" data-close>🧭 Google Maps öffnen</a><button class="btn ghost block" data-close style="margin-top:8px">Später</button>`);
   else toast("Gute Fahrt 🚗 – wenn du zurück in die App kommst, fragt sie nach der Ankunft",4000);
 }
 // „Zur Baustelle“: mit dem Auto (Fahrtenbuch) oder nur Navigation
