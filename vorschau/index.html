@@ -646,7 +646,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="746fcb439a1c";</script>
+<script>window.JD_BUILD="4c2eb9bd0020";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -1179,6 +1179,7 @@ function anrufWahl(id){
   modal(`<h2>📞 Wen anrufen?</h2>${l.map(k=>`<a class="anruf-k" href="tel:${esc(k.n)}"><span class="anruf-n"><b>${esc(k.name)}</b>${k.info?`<span class="small mute">${esc(k.info)}</span>`:""}</span><span class="anruf-t">📞 ${esc(k.t)}</span></a>`).join("")}<button class="btn ghost block" data-close style="margin-top:10px">Abbrechen</button>`,
     (m,close)=>m.querySelectorAll(".anruf-k").forEach(a=>a.addEventListener("click",()=>setTimeout(close,300))));
 }
+document.addEventListener("click",e=>{ const b=e.target.closest?.("[data-submodus]"); if(!b||!can.planen()) return; const id=route().id; const o=S.orders[id]; if(!o||subModusVon(o)===b.dataset.submodus) return; subModusSetzen(id,b.dataset.submodus); });
 document.addEventListener("click",e=>{ const b=e.target.closest?.("[data-anruf]"); if(!b) return; e.preventDefault(); anrufWahl(b.dataset.anruf); });
 // Sehr wichtige Punkte für die Monteure – immer sichtbar, rot unterstrichen
 const WICHTIG_RX=/zugang|anfahrt|zufahrt|avis|anmeld|vorher anruf|schlüssel|versiegel|bauseits|achtung|wichtig|unbedingt|nur nach|nicht fertig|ohne fliesen|noch keine fliesen|sperr|parken|kran|gerüst|asbest|lärm|ruhezeit|arbeitszeit/i;
@@ -2183,6 +2184,7 @@ function viewDetail(id){
   if(nurAnsehen && can.planen() && !o.storniert) h+=`<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>Noch nicht abholbereit</b><div class="small mute">Weißt du schon, dass es fertig produziert ist? Dann direkt weiter zu „Abholbereit“ und terminieren.</div></div><button class="btn pri" data-fertigprod="${esc(id)}">🏭 Fertig produziert – kann terminiert werden</button></div>`;
   if(kompakt) h+=abschlussStand(o,f,reklas);
   if(!kompakt&&(!nurAnsehen||can.planen())&&!imEinsatz) h+=terminAnfrageKarte(o);
+  if(!kompakt) h+=subModusKarte(o);
   if(can.planen()&&!kompakt&&!imEinsatz&&!o.storniert&&!istFertig(o)&&hatTermin(o)&&!bauherrOk(o)) h+=`<div class="banner warn small" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="flex:1;min-width:180px"><span class="dot y"></span> Termin noch nicht vom Bauleiter bestätigt.</span><button class="btn sm ok" id="bauherrOk">✓ Bauleiter hat bestätigt</button></div>`;
   else if(can.planen()&&o.bauherrOk&&!istFertig(o)&&!o.storniert) h+=`<div class="small mute" style="margin:0 2px 10px"><span class="dot g"></span> Termin vom Bauleiter bestätigt (vermerkt ${fmtDT(o.bauherrOk.am)}) · <a href="#" id="bauherrZurueck">zurücknehmen</a></div>`;
   // Eingeteilte: Termin bestätigen
@@ -2354,6 +2356,7 @@ async function terminDialog(id){
       await upd(orderPath(id),{termin:new Date(d+"T08:00:00").getTime(),terminStatus:"fest",monteure:mon,...(ts?{serie:ts.value}:{})});
       S.sync?.run({termin:id}).catch(()=>{}); // Eingeteilte bekommen eine Nachricht
       close(); toast(`Terminiert für ${new Date(d).toLocaleDateString("de-DE")} ✓`);
+      const neu=mon.filter(u=>!(o.monteure||[]).includes(u)); if(neu.some(u=>S.roles[u]==="sub")) setTimeout(()=>subModusFragen(id,neu),300);
     };
     m.querySelector("#st") && (m.querySelector("#st").onclick=()=>{ close(); setTimeout(()=>stornoDialog(id),50); });
   });
@@ -3031,6 +3034,35 @@ function berichtSchreiberHtml(o){
     <div class="small mute" style="margin-top:4px">Subunternehmer schreiben ihren Montagebericht immer selbst. Wart ihr zusammen dort? Dann unten „Zusammen mit dem Subunternehmer“ ankreuzen – du schreibst den Bericht an meta, er seinen Anteil.</div>`; }
   const leute=[...new Set([...(o.monteure||[])])];
   return `<div class="ziel-w">${[["","👥 jeder"],...leute.map(u=>[u,(u===myId()?"Ich":nameOf(u))])].map(([u,l])=>`<button class="fp ${(o.berichtSchreiber||"")===u?"on":""}" data-bs="${esc(u)}">${u?"📝 ":""}${esc(l)}</button>`).join("")}</div>`;
+}
+/* ---------- Ablauf für Subunternehmer: ganzer Einsatz oder nur Bericht ----------
+   voll = normaler Auftrag: Losfahren → Ankunft → Fotos → kompletter Montagebericht → abgeben
+   kurz = nur Bericht ausfüllen: mit JD Brüder im Team „🤝 Mein Anteil“, allein der einfache Montagebericht (nur Positionen) */
+const subModusVon=o=>o?.subModus||(gem(o)||o?.berichtEinfach?"kurz":"voll");
+function subModusPatch(o,modus,subs){
+  subs=subs&&subs.length?subs:subsVon(o); const team=(o.monteure||[]).some(u=>S.roles[u]!=="sub"&&S.roles[u]!=="hersteller");
+  const ng={...(o.nachgetragen||{})}; subs.forEach(u=>{ if(ng[u]) ng[u]=null; });
+  if(modus==="voll") return {subModus:"voll",gemeinsam:false,berichtEinfach:false,berichtSchreiber:subs[0]||o.berichtSchreiber||null,nachgetragen:ng};
+  return team?{subModus:"kurz",gemeinsam:true,berichtEinfach:false}:{subModus:"kurz",gemeinsam:false,berichtEinfach:true,berichtSchreiber:subs[0]||null};
+}
+async function subModusSetzen(id,modus,subs){
+  const o=S.orders[id]; if(!o) return; const p=subModusPatch(o,modus,subs);
+  await upd(orderPath(id),p); S.orders[id]={...S.orders[id],...p}; render();
+  toast(modus==="voll"?"Umgestellt: ganzer Einsatz ✓":"Umgestellt: nur Bericht ausfüllen ✓",3000);
+}
+// Fragt beim Zuteilen eines Subunternehmers, wie er den Auftrag bearbeiten soll
+async function subModusFragen(id,neu){
+  const subs=(neu||[]).filter(u=>S.roles[u]==="sub"); if(!subs.length) return;
+  const w=await waehleBox(`Wie soll ${subs.map(nameOf).join(", ")} den Auftrag bearbeiten?`,"Das kannst du im Auftrag jederzeit umstellen.",
+    [["voll","🚐 Normaler Auftrag – ganzer Einsatz (Losfahren, Ankunft, Fotos, kompletter Bericht)"],["kurz","📝 Nur Bericht ausfüllen – kurze Variante (nur Positionen)"]]);
+  if(w) await subModusSetzen(id,w,subs);
+}
+function subModusKarte(o){
+  if(!can.planen()||!subsVon(o).length||istFertig(o)||o.storniert) return "";
+  const m=subModusVon(o);
+  return `<div class="card" style="padding:12px 14px"><div class="small" style="font-weight:650;margin-bottom:8px">👷 ${esc(subsVon(o).map(nameOf).join(", "))} – Ablauf</div>
+   <div class="seg" style="display:grid;grid-template-columns:1fr 1fr"><button data-submodus="voll" class="${m==="voll"?"on":""}">🚐 Ganzer Einsatz</button><button data-submodus="kurz" class="${m==="kurz"?"on":""}">📝 Nur Bericht</button></div>
+   <div class="small mute" style="margin-top:6px">${m==="voll"?"Losfahren, Ankunft, Vorher-Fotos, Montage, kompletter Montagebericht – wie ein normaler Einsatz.":(o.monteure||[]).some(u=>S.roles[u]!=="sub"&&S.roles[u]!=="hersteller")?"Trägt unter „🤝 Mein Anteil“ nur seine Positionen ein. Den Bericht an meta schreibt ihr.":"Füllt nur den einfachen Montagebericht aus (Positionen, km, Geschosse, Fotos) – ohne Einsatz-Ablauf."}</div></div>`;
 }
 // Nachweise während der Montage: Position + Anzahl + Foto (Menge geht direkt in den Montagebericht)
 const NACHWEISE=[["passschnitt","✂️ Passschnitt"],["aussparung","⭕ Aussparung"],["bohrung_fsz","🔩 Feinsteinzeug bohren"],["ausklinkung_fliese","📐 Ausklinkung Fliese"]];
@@ -5830,6 +5862,7 @@ async function subImEinsatzDialog(id){
       await upd(orderPath(id),patch); S.orders[id]={...S.orders[id],...patch}; close(); render();
       nachrichtSenden(id,`👷 ${sel.map(nameOf).join(", ")}: Du bist bei dieser Montage mit dabei. Bitte trag unter „🤝 Mein Anteil“ ein, was du selbst montiert hast, und gib es ab.`);
       toast(`${sel.map(nameOf).join(", ")} ist dabei ✓ – Nachricht ist raus`,3500);
+      setTimeout(()=>subModusFragen(id,sel),400);
     };
   });
 }
@@ -5839,7 +5872,8 @@ async function pickPerson(id){
   await loadProfiles(cands);
   modal(`<h2>Monteure einteilen</h2>${cands.length?cands.map(c=>`<label class="person" style="cursor:pointer"><input type="checkbox" value="${esc(c)}" ${(o.monteure||[]).includes(c)?"checked":""} style="width:20px;height:20px"><span class="av">${esc(initials(c))}</span><b>${esc(nameOf(c))}</b></label>`).join(""):`<div class="mute">Noch keine Leute angelegt – unter Einstellungen → Team hinzufügen.</div>`}
   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Übernehmen</button></div>`,(m,close)=>{
-    m.querySelector("#ok").onclick=async()=>{ const sel=[...m.querySelectorAll("input:checked")].map(i=>i.value); await upd(orderPath(id),{monteure:sel}); if(o.termin&&o.terminStatus==="fest") S.sync?.run({termin:id}).catch(()=>{}); close(); };
+    m.querySelector("#ok").onclick=async()=>{ const sel=[...m.querySelectorAll("input:checked")].map(i=>i.value); await upd(orderPath(id),{monteure:sel}); if(o.termin&&o.terminStatus==="fest") S.sync?.run({termin:id}).catch(()=>{}); close();
+      const neu=sel.filter(u=>!(o.monteure||[]).includes(u)); if(neu.some(u=>S.roles[u]==="sub")){ S.orders[id]={...S.orders[id],monteure:sel}; setTimeout(()=>subModusFragen(id,neu),300); } };
   });
 }
 async function abschluss(id,typ){
