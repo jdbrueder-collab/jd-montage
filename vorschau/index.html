@@ -752,7 +752,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="907555226eea";</script>
+<script>window.JD_BUILD="69c2af638576";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -6212,8 +6212,24 @@ async function shrink(file,max=1280,q=.6){
     return out&&out.size<file.size?out:file;
   }catch(e){ return file; }
 }
-// Für die Mail: schon kleine Fotos nicht noch einmal verschlechtern
-const mailBild=async raw=>raw.size>180000?await shrink(raw):raw;
+// Für die Mail: so klein wie möglich, aber gut erkennbar (ca. 1000 px, meist 60–120 KB); schon kleine Fotos bleiben, wie sie sind
+const mailBild=async raw=>{
+  if(raw.size<=70000) return raw;
+  let b=await shrink(raw,1024,.5);
+  if(b.size>130000) b=await shrink(raw,900,.42);
+  return b;
+};
+// Anhänge auf mehrere Mails verteilen (je Mail höchstens ~850 KB Base64): die erste Mail bekommt die festen Anhänge
+function mailPakete(fest,fotos,max=850000){
+  const pk=[{atts:[...fest],size:fest.reduce((a,x)=>a+x.content.length,0)}]; let skipped=0;
+  for(const f of fotos){
+    if(f.content.length>max){ skipped++; continue; }
+    let p=pk[pk.length-1]; // Reihenfolge der Fotos bleibt erhalten
+    if(p.size+f.content.length>max){ p={atts:[],size:0}; pk.push(p); }
+    p.atts.push(f); p.size+=f.content.length;
+  }
+  return {pk:pk.filter((x,i)=>i===0||x.atts.length),skipped};
+}
 // Fotos aufs Handy: Android speichert automatisch (Ordner „Download“, Name „JD-Brueder-Montage_…“), iPhone über „📲 Fotos aufs Handy“
 const fotosHandyAn=()=>{ try{ const v=localStorage.getItem("jdFotosHandy"); return v?v==="an":meinGeraet()==="android"; }catch(e){ return false; } };
 const fotoName=(id,kat,i)=>`JD-Brueder-Montage_${String(S.orders[id]?.nr||id).replace(/[^\w-]+/g,"-")}_${String(kat||"foto").replace(/[^\w-]+/g,"-")}_${(d=>{ const z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; })(new Date())}${i?"_"+i:""}.jpg`;
@@ -6480,21 +6496,33 @@ async function berichtDialog(id,geprueft){
         catch(e){ btn.disabled=false; st.textContent="PDF konnte nicht erstellt werden: "+(e.message||e); return; }
       }
       if(!o.unterschrift && o.abnahmeDatei && !/^image/.test(o.abnahmeDatei.typ||"")){ try{ const raw=await (await fetch("../_blob/"+o.abnahmeDatei.assetId)).blob(); const b64=await blobToB64(raw); size+=b64.length; atts.push({content:b64,filename:`Sichtabnahme_unterschrieben_${idOf(o.nr)}.pdf`,mimeType:raw.type||"application/pdf"}); }catch(e){} }
-      const sel=[...m.querySelectorAll("[data-ci]:checked")].map(x=>cands[+x.dataset.ci]);
-      for(const c of sel){
+      const sel=[...m.querySelectorAll("[data-ci]:checked")].map(x=>cands[+x.dataset.ci]), fotos=[];
+      for(const [i,c] of sel.entries()){
         try{
+          st.innerHTML=`<span class="spin"></span> Fotos werden verkleinert … ${i+1}/${sel.length}`;
           const raw=await (await fetch("../_blob/"+c.assetId)).blob();
           const b=c.png?raw:await mailBild(raw);
-          const b64=await blobToB64(b);
-          if(size+b64.length>850000){ skipped++; continue; }
-          size+=b64.length; atts.push({content:b64,filename:`${idOf(o.nr)}_${c.label}_${atts.length+1}.${c.png?"png":"jpg"}`,mimeType:c.png?"image/png":"image/jpeg"});
+          fotos.push({content:await blobToB64(b),filename:`${idOf(o.nr)}_${c.label}_${fotos.length+1}.${c.png?"png":"jpg"}`,mimeType:c.png?"image/png":"image/jpeg"});
         }catch(e){ skipped++; }
       }
-      st.innerHTML=`<span class="spin"></span> wird gesendet …`;
+      // Zu viele Fotos für eine Mail → Rest als Antwort auf die erste Mail hinterher
+      const {pk,skipped:zuGross}=mailPakete(atts,fotos); skipped+=zuGross;
+      const sj=m.querySelector("#sj").value.trim(), n=pk.length;
+      const body=m.querySelector("#bd").value+(n>1?`\n\nWeitere Fotos folgen als Antwort auf diese Mail (insgesamt ${n} Mails).`:"");
+      st.innerHTML=`<span class="spin"></span> wird gesendet …${n>1?` (Mail 1 von ${n})`:""}`;
       try{
-        const r=await S.mcp.callTool(GM,"send_message",{to:[toV],subject:m.querySelector("#sj").value.trim(),body:m.querySelector("#bd").value,attachments:atts});
+        const r=await S.mcp.callTool(GM,"send_message",{to:[toV],subject:sj,body,attachments:pk[0].atts});
         await upd(orderPath(id),{berichtStatus:"gesendet",berichtGesendetAm:Date.now(),berichtAn:toV,berichtMailId:r.payload?.id||""});
-        close(); toast("Bericht gesendet ✓"+(skipped?` (${skipped} Foto(s) zu groß, nicht angehängt)`:""),4000);
+        let fehlt=0;
+        for(let i=1;i<n;i++){
+          st.innerHTML=`<span class="spin"></span> weitere Fotos werden gesendet … (Mail ${i+1} von ${n})`;
+          const nach={to:[toV],subject:/^re:/i.test(sj)?sj:"Re: "+sj,body:`Weitere Fotos zum Montagebericht ${o.nr} (Teil ${i+1} von ${n}).`,attachments:pk[i].atts,...(r.payload?.threadId?{replyThreadId:r.payload.threadId}:{})};
+          try{ await S.mcp.callTool(GM,"send_message",r.payload?.id?{...nach,replyToMessageId:r.payload.id}:nach); }
+          catch(e){ // ohne Nachrichten-Bezug nochmal (nur im selben Verlauf), sonst melden
+            if(e.code==="server_unavailable"||e.code==="upstream_error"){ fehlt+=pk[i].atts.length; continue; }
+            try{ await S.mcp.callTool(GM,"send_message",nach); }catch(e2){ fehlt+=pk[i].atts.length; } }
+        }
+        close(); toast(`Bericht gesendet ✓${n>1?` – in ${n} Mails`:""}`+(fehlt?` · ${fehlt} Foto(s) evtl. nicht nachgeschickt – bitte im Gmail-Postausgang prüfen`:"")+(skipped?` (${skipped} Foto(s) nicht angehängt)`:""),fehlt?7000:4000);
       }catch(e){
         btn.disabled=false;
         st.textContent = e.code==="approval_required" ? "Du darfst noch keine Mails über die App senden – der Bericht bleibt für den Chef zum Versand bereit." : (e.code==="server_unavailable"||e.code==="upstream_error") ? "Unklar, ob die Mail raus ist – bitte im Gmail-Postausgang nachsehen, bevor du nochmal sendest." : "Nicht gesendet: "+mcpMsg(e);
