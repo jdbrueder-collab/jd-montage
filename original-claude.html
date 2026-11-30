@@ -1788,14 +1788,39 @@ function terminAnfrageText(o,vs,link,kws=null){
     "Mit freundlichen Grüßen", firma, `Tel. ${tel}`];
   return L.filter(x=>x!==null).join("\n");
 }
+// Text der automatischen Anfrage – derselbe Text steht in supabase/functions/sync (autoTerminText)
+const autoTerminBetreff=o=>`Montage Ihrer WC-Trennwände – ${o.bauvorhaben||o.plzOrt||""} (meta-Auftrag ${o.nr}): kurze Terminabstimmung`;
+// Woche aus der Auftragsbestätigung als Vorschlag, wenn sie noch nicht vorbei ist
+function autoTerminKw(o){ const w=isoWeek(new Date()); return o.kw&&o.jahr&&(+o.jahr*100+ +o.kw)>(w.jahr*100+w.kw)?kwAusSchl(kwSchl(+o.jahr,+o.kw)):null; }
+function autoTerminText(o,name,link,kw=autoTerminKw(o)){
+  const st=S.settings||{}, tel=st.firmenTelefon||"02684 9572269", firma=st.monteurName||"JD Brüder GbR";
+  const adr=o.adresse||[o.bauvorhaben,o.plzOrt].filter(Boolean).join(", ");
+  return [name?`Guten Tag ${name},`:"Guten Tag,","",
+    "wir freuen uns sehr: Die Firma meta Trennwandanlagen hat uns die Auftragsbestätigung für die Montage der WC-Trennwände in Ihrem Bauvorhaben geschickt. Vielen Dank schon jetzt für die Zusammenarbeit!","",
+    o.bauvorhaben?`Bauvorhaben: ${o.bauvorhaben}`:null, adr?`Baustelle: ${adr}`:null, o.kabinen&&o.kabinen!=="0"?`Umfang: ${o.kabinen} Kabinen`:null,
+    `meta-Auftrag: ${o.nr}${o.vorgang?` (Vorgang ${o.vorgang})`:""}`,"",
+    "Damit auf der Baustelle alles reibungslos klappt, möchten wir den Termin gern kurz mit Ihnen abgleichen:","",
+    kw?`• Laut Auftragsbestätigung ist die Montage für ${kw.text} vorgesehen. Passt Ihnen das – oder sollen wir lieber in einer anderen Woche kommen?`
+      :"• In welcher Kalenderwoche dürfen wir zu Ihnen kommen?",
+    "• An welchen Wochentagen können wir kommen – gern auch samstags? Und wäre zur Not auch die Woche danach möglich?",
+    "• Ist die Baustelle bis dahin montagebereit (Fliesen verlegt, Wände und Böden fertig, Räume frei zugänglich)?","",
+    "Am einfachsten bestätigen Sie mit einem Klick hier:",link,"",
+    `Natürlich können Sie auch einfach auf diese Mail antworten oder uns anrufen unter ${tel} – wir sind gern für Sie da.`,"",
+    "Wir freuen uns auf Ihre kurze Rückmeldung und auf eine gute Zusammenarbeit!","",
+    "Herzliche Grüße",`Ihr Team von ${firma}`,`Tel. ${tel}`].filter(x=>x!==null).join(String.fromCharCode(10));
+}
 function terminAnfrageKarte(o){
-  const a=o.terminAnfrage; if(!a||!a.am) return "";
-  const st={offen:["info","⏳ Antwort ausstehend"],zugesagt:["ok","✅ Termin bestätigt"],gegenvorschlag:["warn","📅 Anderer Terminwunsch"],nicht_bereit:["bad","⛔ Noch nicht montagebereit"],uebernommen:["ok","✅ Wunschtermin übernommen"],kw_zugesagt:["ok","🗓 KW bestätigt"],kw_wunsch:["warn","🗓 Andere KW gewünscht"]}[a.status]||["info",a.status||""];
+  const a=o.terminAnfrage, at=o.autoTermin, ein=S.settings.autoTermin||{};
+  if(can.planen() && at?.status==="fehler" && !a?.am) return `<div class="banner warn small">⚠️ Automatische Terminanfrage an ${esc(at.an||"den Bauleiter")} ging nicht raus${at.fehler?` (${esc(at.fehler)})`:""}. Bitte oben „📧 Termin anfragen“ nutzen.</div>`;
+  if(can.planen() && !a?.am && !at && ein.aktiv && ein.ab && (o.erstelltAm||0)>=ein.ab && !o.storniert && !istFertig(o) && o.terminStatus!=="fest" && !istTest(o))
+    return `<div class="banner info small">📧 Automatische Terminanfrage: geht raus, sobald die E-Mail des Bauleiters aus den Unterlagen bekannt ist${o.bauleiterMail?" (beim nächsten Abruf, spätestens in 15 Minuten)":""}.</div>`;
+  if(!a||!a.am) return "";
+  const st={offen:["info","⏳ Antwort ausstehend"],zugesagt:["ok","✅ Termin bestätigt"],gegenvorschlag:["warn","📅 Anderer Terminwunsch"],nicht_bereit:["bad","⛔ Noch nicht montagebereit"],uebernommen:["ok","✅ Wunschtermin übernommen"],kw_zugesagt:["ok","🗓 KW bestätigt"],kw_wunsch:["warn",(a.kws||[]).length?"🗓 Andere KW gewünscht":"🗓 Wunsch-KW genannt"]}[a.status]||["info",a.status||""];
   const an=a.antwort;
   return `<div class="card"><div class="row between" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0">📧 Terminabstimmung</h3><span class="chip ${st[0]}">${st[1]}</span></div>
-   <div class="small mute" style="margin-top:4px">Gesendet ${fmtDT(a.am)} an ${esc(a.an||"")}</div>
+   <div class="small mute" style="margin-top:4px">${a.auto?"Automatisch gesendet":"Gesendet"} ${fmtDT(a.am)} an ${esc(a.an||"")}</div>
    <div class="small" style="margin-top:6px">${a.art==="kw"?((a.kws||[]).length?`KW-Vorschläge: ${(a.kws||[]).map(k=>"KW "+esc(k.split("-")[1])).join(" · ")}`:"Kunde sucht sich die KW aus"):`${(a.vorschlaege||[]).length>1?"Vorschläge":"Vorschlag"}: ${(a.vorschlaege||[]).map(v=>esc(terminText(v))).join(" · ")}`}</div>
-   ${an?`<div class="banner ${st[0]} small" style="margin:8px 0 0"><b>${esc(an.name||"")}</b> · ${fmtDT(an.am)}<br>${an.status==="nicht_bereit"?"Räume noch nicht fertig":an.kwKey?esc(kwAusSchl(an.kwKey)?.text||an.kwKey):esc(terminText(an.termin))}${an.nachricht?`<br>„${esc(an.nachricht)}“`:""}</div>`:""}
+   ${an?`<div class="banner ${st[0]} small" style="margin:8px 0 0"><b>${esc(an.name||"")}</b> · ${fmtDT(an.am)}<br>${an.status==="nicht_bereit"?"Räume noch nicht fertig":an.kwKey?esc(kwAusSchl(an.kwKey)?.text||an.kwKey)+(an.tageText?`<br>Mögliche Tage: <b>${esc(an.tageText)}</b>`:an.tagText?`<br>Wunschtag: <b>${esc(an.tagText)}</b>`:"")+(an.ausweich?.kwText?`<br>Ausweich: ${esc(an.ausweich.kwText)}${an.ausweich.tageText?` – <b>${esc(an.ausweich.tageText)}</b>`:""}`:""):esc(terminText(an.termin))}${an.nachricht?`<br>„${esc(an.nachricht)}“`:""}</div>`:""}
    ${can.planen()&&/^kw_/.test(a.status||"")&&o.terminStatus!=="fest"&&an?.kwKey?`<button class="btn ok block" id="taKwTag" style="margin-top:8px">📅 Montagetag in KW ${esc(an.kwKey.split("-")[1])} festlegen</button>`:""}
    ${can.planen()&&a.status==="gegenvorschlag"?`<button class="btn ok block" id="taUebernehmen" style="margin-top:8px">✓ Wunschtermin übernehmen</button>`:""}
    ${can.planen()&&a.status!=="zugesagt"&&a.status!=="uebernommen"?`<button class="btn ghost block sm" id="taNeu" style="margin-top:6px">Neue Anfrage senden</button>`:""}</div>`;
@@ -2054,7 +2079,7 @@ function viewDetail(id){
 
   if(nurAnsehen && can.planen() && !o.storniert) h+=`<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>Noch nicht abholbereit</b><div class="small mute">Weißt du schon, dass es fertig produziert ist? Dann direkt weiter zu „Abholbereit“ und terminieren.</div></div><button class="btn pri" data-fertigprod="${esc(id)}">🏭 Fertig produziert – kann terminiert werden</button></div>`;
   if(kompakt) h+=abschlussStand(o,f,reklas);
-  if(!kompakt&&!nurAnsehen&&!imEinsatz) h+=terminAnfrageKarte(o);
+  if(!kompakt&&(!nurAnsehen||can.planen())&&!imEinsatz) h+=terminAnfrageKarte(o);
   // Eingeteilte: Termin bestätigen
   if(!erl && !imEinsatz && terminOffenFuerMich(o) && !(can.einsatz() && !frueh && o.termin && terminTag(o)<=tagHeute())) h+=`<div class="card tbest"><div style="font-weight:750;font-size:16px">📅 ${esc(langDatum(o.termin))} – passt der Termin?</div>
      <div class="small mute" style="margin-top:2px">JD Brüder sieht deine Antwort sofort.</div>
@@ -2210,7 +2235,7 @@ async function terminDialog(id){
   const cands=[...new Set([S.settings.ownerId, ...Object.keys(S.roles).filter(k=>S.roles[k]!=="hersteller")].filter(Boolean))];
   await loadProfiles(cands);
   modal(`<h2>Auftrag ${esc(o.nr)} terminieren</h2>
-   <label class="f">Datum der Montage *</label><input type="date" class="i" id="td" value="${o.termin?new Date(o.termin).toISOString().slice(0,10):""}">
+   <label class="f">Datum der Montage *</label><input type="date" class="i" id="td" value="${o.termin?new Date(o.termin).toISOString().slice(0,10):o.terminAnfrage?.antwort?.tag?new Date(o.terminAnfrage.antwort.tag-new Date(o.terminAnfrage.antwort.tag).getTimezoneOffset()*60000).toISOString().slice(0,10):""}">
    ${SERIEN().length&&!istReklaAuftrag(o)?`<label class="f">Serie (Anlagentyp) *</label><select class="i" id="tser"><option value="">– bitte wählen –</option>${SERIEN().map(x=>`<option value="${esc(x.id)}" ${serieId(o)===x.id?"selected":""}>${esc(x.name)}${x.typen?` (${esc(x.typen)})`:""}</option>`).join("")}</select>
    ${!o.serie&&serieErkannt(o)?`<div class="small mute" style="margin-top:4px">✨ Aus den Unterlagen erkannt – bitte prüfen.</div>`:""}`:""}
    <label class="f">Auftrag zuteilen</label>
@@ -5192,6 +5217,11 @@ function viewSetup(){
     ${e.zuletztAm?`<div class="small mute" style="margin-top:6px">Zuletzt gesendet: ${fmtDT(e.zuletztAm)} an ${e.zuletztAn||0} Empfänger · ${e.zuletztOffen??"?"} offene Aufträge</div>`:""}
     <div class="grid2" style="margin-top:10px"><button class="btn" id="meVorschau">👁 Vorschau</button><button class="btn" id="meTest">✉︎ Test an mich</button></div>
   </div>`; })():""}
+  ${S.isOwner?(()=>{ const e=s.autoTermin||{}; return `<div class="card"><h3>Automatische Terminanfrage an den Bauleiter</h3>
+    <div class="small mute" style="margin-bottom:6px">Sobald ein neuer Auftrag reinkommt und die E-Mail des Bauleiters aus den Unterlagen gelesen ist, bekommt er automatisch eine Mail: Ist die Baustelle montagefertig, und in welcher Kalenderwoche (gern auch an welchem Tag) können wir montieren? Er antwortet mit einem Klick, du bekommst eine Benachrichtigung. Gesendet über ${esc(s.autoAbruf?.postfach||"das JD-Brüder-Gmail")}. Gilt nur für Aufträge, die nach dem Einschalten reinkommen.</div>
+    <label class="row" style="gap:10px;flex-wrap:nowrap;cursor:pointer;padding:6px 0"><input type="checkbox" id="atAktiv" ${e.aktiv?"checked":""} style="width:22px;height:22px"><b>Automatisch anfragen</b></label>
+    ${e.aktiv&&e.ab?`<div class="small mute">Eingeschaltet seit ${fmtDT(e.ab)}${e.zuletztAm?` · zuletzt gesendet ${fmtDT(e.zuletztAm)}`:""}</div>`:""}
+    <button class="btn block" id="atVorschau" style="margin-top:10px">👁 So sieht die Mail aus</button></div>`; })():""}
   ${S.isOwner?zugangCard():""}
   ${S.isOwner&&Object.keys(S.anfragen).length?`<div class="card" style="border-left:5px solid var(--accent)"><h3>Neue Anmeldungen – Freigabe nötig ${badge(Object.keys(S.anfragen).length)}</h3>
     ${Object.values(S.anfragen).map(a=>`<div class="person"><span class="av">${esc((a.firma||a.name||"?").slice(0,1).toUpperCase())}</span><div style="flex:1;min-width:150px"><b>${esc(a.firma||a.name||nameOf(a.id))}</b><div class="small mute">${esc(a.name||"")}${a.tel?" · "+esc(a.tel):""} · möchte als ${esc(ROLLEN[a.wunsch]||a.wunsch)} · ${fmtDT(a.am)}</div></div>
@@ -5598,6 +5628,13 @@ function bindSetup(){
   document.querySelectorAll("[data-ano]").forEach(b=>b.onclick=async()=>{ if(!await confirmBox("Anmeldung ablehnen?","Die Person bekommt keinen Zugriff. Entferne sie danach auch aus der Freigabe in claude.ai.","Ablehnen","bad")) return; try{ await S.db.doc("anfragen/"+b.dataset.ano).delete(); }catch(e){} });
   if(S.isOwner) bindSetupLohn();
   document.querySelectorAll("[data-fs]").forEach(i=>i.onchange=()=>{ savePreise({[i.dataset.fs]:nn(i.value)}); toast("Gespeichert"); });
+  // Automatische Terminanfrage an den Bauleiter
+  $("#atAktiv") && ($("#atAktiv").onchange=async()=>{ const an=$("#atAktiv").checked, e=S.settings.autoTermin||{};
+    if(an && !await confirmBox("Automatisch anfragen?","Ab jetzt bekommt bei <b>jedem neuen Auftrag</b> der Bauleiter automatisch eine Mail (montagefertig? welche KW / welcher Tag?). Aufträge, die schon da sind, bekommen keine Mail.","Einschalten","ok")){ $("#atAktiv").checked=false; return; }
+    await setDoc("einstellungen/allgemein",{...S.settings,autoTermin:{...e,aktiv:an,...(an?{ab:Date.now()}:{})}}); toast(an?"Automatische Terminanfrage eingeschaltet ✓":"Automatische Terminanfrage ausgeschaltet"); });
+  $("#atVorschau") && ($("#atVorschau").onclick=()=>{ const o=Object.values(S.orders).filter(x=>!x.storniert&&!istFertig(x)).sort((a,b)=>(b.erstelltAm||0)-(a.erstelltAm||0))[0]||{nr:"12345-1",bauvorhaben:"Beispiel-Bauvorhaben",plzOrt:"12345 Musterstadt",kabinen:"6"};
+    const link=terminLinkBasis()+"termin.html?t=demokw";
+    modal(`<h2>So sieht die Mail aus</h2><div class="small mute">Beispiel mit Auftrag ${esc(o.nr)} · An: ${esc(o.bauleiterMail||"E-Mail des Bauleiters")}</div><div class="small" style="margin-top:6px"><b>Betreff:</b> ${esc(autoTerminBetreff(o))}</div><div class="letter" style="margin-top:8px">${esc(autoTerminText(o,o.bauleiterName||"",link))}</div><div class="small mute" style="margin-top:8px"><a href="${esc(link)}" target="_blank" rel="noopener">Antwortseite für den Bauleiter ansehen ↗</a></div><button class="btn block" data-close style="margin-top:12px">Schließen</button>`); });
   // Morgendliche Erinnerung an meta
   const meSave=patch=>setDoc("einstellungen/allgemein",{...S.settings,metaErinnerung:{...(S.settings.metaErinnerung||{}),...patch}});
   $("#meAktiv") && ($("#meAktiv").onchange=async()=>{ const an=($("#meAn").value||"").trim(); if($("#meAktiv").checked && !an){ $("#meAktiv").checked=false; return toast("Bitte zuerst Empfänger eintragen"); } await meSave({aktiv:$("#meAktiv").checked,an}); toast($("#meAktiv").checked?"Erinnerung eingeschaltet ✓":"Erinnerung ausgeschaltet"); });
