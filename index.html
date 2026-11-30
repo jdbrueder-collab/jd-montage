@@ -316,6 +316,10 @@ details.bau-mehr[open]>summary{margin-bottom:8px}
 .dok-i h4{margin:10px 0 6px;font-size:12.5px;color:var(--mute);font-weight:650;text-transform:uppercase;letter-spacing:.03em}
 .dok-k{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .dok-k:last-child{border-bottom:0}
+.anruf-k{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin-top:8px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}
+.anruf-k:active{background:var(--line)}
+.anruf-n{display:flex;flex-direction:column;gap:2px}
+.anruf-t{font-size:17px;font-weight:650;color:var(--ok,#1a7f37)}
 .dok-k .r{font-size:12px;color:var(--mute);min-width:100%}
 .dok-a{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13.5px;padding:7px 9px;background:var(--greybg);border-radius:9px;margin-bottom:6px}
 .dok-a b{grid-column:1/-1;font-size:14px}
@@ -615,7 +619,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="d56c7417ba17";</script>
+<script>window.JD_BUILD="c70924929a4f";</script>
 </head>
 <body>
 <header class="top">
@@ -1114,6 +1118,21 @@ function adresseKontakte(o){
      :`<div class="dok-k"><span class="r">Ansprechpartner</span>${o.deckblattGelesenAm?DOK_HINWEIS:`<span class="mute">noch keiner bekannt</span>`}</div>`}
   </div>`;
 }
+// „Anrufen“: erst alle Namen mit ihren Nummern zeigen, dann wählt man, wen man anruft
+function anrufListe(o){
+  const l=[], schon=new Set();
+  const dazu=(name,info,t)=>{ const tt=String(t||"").trim(), n=tt.replace(/[^\d+]/g,""); if(n.length<4||schon.has(n)) return; schon.add(n); l.push({name,info,t:tt,n}); };
+  kontakteVon(o).forEach(k=>dazu(k.name||k.firma||k.rolle||"Kontakt",[k.rolle||"Kontakt",k.name?k.firma:""].filter(Boolean).join(" · "),k.tel));
+  [...new Set(o.monteure||[])].filter(u=>u!==myId()).forEach(u=>{ const i=S.rolesInfo?.[u]||{}, p=S.profiles?.[u]||{};
+    dazu(i.name||p.name||nameOf(u),[S.roles?.[u]==="sub"?"Subunternehmer":"Kollege",i.firma&&i.name?i.firma:""].filter(Boolean).join(" · "),i.tel||p.tel); });
+  return l;
+}
+function anrufWahl(id){
+  const o=S.orders[id]; const l=o?anrufListe(o):[]; if(!l.length){ toast("Keine Telefonnummer im Auftrag"); return; }
+  modal(`<h2>📞 Wen anrufen?</h2>${l.map(k=>`<a class="anruf-k" href="tel:${esc(k.n)}"><span class="anruf-n"><b>${esc(k.name)}</b>${k.info?`<span class="small mute">${esc(k.info)}</span>`:""}</span><span class="anruf-t">📞 ${esc(k.t)}</span></a>`).join("")}<button class="btn ghost block" data-close style="margin-top:10px">Abbrechen</button>`,
+    (m,close)=>m.querySelectorAll(".anruf-k").forEach(a=>a.addEventListener("click",()=>setTimeout(close,300))));
+}
+document.addEventListener("click",e=>{ const b=e.target.closest?.("[data-anruf]"); if(!b) return; e.preventDefault(); anrufWahl(b.dataset.anruf); });
 // Sehr wichtige Punkte für die Monteure – immer sichtbar, rot unterstrichen
 const WICHTIG_RX=/zugang|anfahrt|zufahrt|avis|anmeld|vorher anruf|schlüssel|versiegel|bauseits|achtung|wichtig|unbedingt|nur nach|nicht fertig|ohne fliesen|noch keine fliesen|sperr|parken|kran|gerüst|asbest|lärm|ruhezeit|arbeitszeit/i;
 function achtungListe(o){
@@ -2033,7 +2052,7 @@ function viewDetail(id){
 
   // Kopf
   if(imEinsatz) h+=`<div class="card ek"><div class="ek-t"><b>${esc(o.nr)}</b>${o.bauvorhaben?` <span>${esc(o.bauvorhaben)}</span>`:""}</div>
-     <div class="kopf-akt">${addr?`<a class="btn" href="${esc(navUrl(addr))}" target="_blank" rel="noopener">🧭 Navi</a>`:""}${o.bauleiterTel?`<a class="btn" href="tel:${esc(o.bauleiterTel.replace(/[^\d+]/g,""))}">📞 Anrufen</a>`:""}${!can.sub()?`<button class="btn" id="subDazu">👷 Subunternehmer hinzufügen</button>`:""}</div>
+     <div class="kopf-akt">${addr?`<a class="btn" href="${esc(navUrl(addr))}" target="_blank" rel="noopener">🧭 Navi</a>`:""}${anrufListe(o).length?`<button class="btn" data-anruf="${esc(id)}">📞 Anrufen</button>`:""}${!can.sub()?`<button class="btn" id="subDazu">👷 Subunternehmer hinzufügen</button>`:""}</div>
      ${can.planen()&&(o.monteure||[]).length?`<details class="mini-f" style="margin-top:6px"><summary>📝 Bericht schreibt: ${schreiberVon(o)?esc(schreiberVon(o)===myId()?"Ich":nameOf(schreiberVon(o))):"jeder"}</summary>${berichtSchreiberHtml(o)}</details>`
        :schreiberVon(o)?`<div class="small mute" style="margin-top:6px">📝 Bericht schreibt: <b>${esc(schreiberVon(o)===myId()?"du":nameOf(schreiberVon(o)))}</b></div>`:""}
      ${(o.monteure||[]).filter(u=>u!==myId()).length?`<div class="small mute" style="margin-top:6px">🤝 Mit dabei: ${[...new Set((o.monteure||[]).filter(u=>u!==myId()).map(u=>{ const n=nameOf(u); return n==="Jemand"?"JD Brüder":n; }))].map(esc).join(", ")}</div>`:""}</div>`;
@@ -2043,7 +2062,7 @@ function viewDetail(id){
      ${kompakt||nurAnsehen?"":`<div class="kopf-akt">
      ${frueh&&can.planen()?`<button class="btn pri" id="terminieren">📅 Terminieren</button>`:""}
      ${addr?`<button class="btn ${frueh?"":"pri"}" data-zur-baustelle="${esc(id)}">🧭 Zur Baustelle</button>`:`<button class="btn" data-dok="1">📄 Adresse im Dokument</button>`}
-     ${o.bauleiterTel?`<a class="btn" href="tel:${esc(o.bauleiterTel.replace(/[^\d+]/g,""))}">📞 Anrufen</a>`:fk("unterlagen").length?`<button class="btn" data-dok="1">📄 Telefon im Dokument</button>`:""}
+     ${anrufListe(o).length?`<button class="btn" data-anruf="${esc(id)}">📞 Anrufen</button>`:fk("unterlagen").length?`<button class="btn" data-dok="1">📄 Telefon im Dokument</button>`:""}
      ${can.planen()&&!erl&&!o.storniert&&o.terminStatus!=="fest"?`<button class="btn" id="terminAnfrage">📧 Termin anfragen</button>`:""}
      ${frueh&&can.planen()&&phase(o)==="abholbereit"?`<button class="btn ghost" data-nv="${esc(id)}">↩ nach „Neu“</button>`:""}
      ${frueh&&can.planen()&&o.nichtVerplant&&o.prodStatus==="abholbereit"?`<button class="btn ghost" data-nv-zurueck="${esc(id)}">✓ Wieder abholbereit</button>`:""}
