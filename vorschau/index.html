@@ -621,7 +621,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="4558b142cd62";</script>
+<script>window.JD_BUILD="2d61203fdde0";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -1808,19 +1808,25 @@ function terminAnfrageText(o,vs,link,kws=null){
   return L.filter(x=>x!==null).join("\n");
 }
 // Text der automatischen Anfrage – derselbe Text steht in supabase/functions/sync (autoTerminText)
-function autoTerminText(o,name,link){
+const autoTerminBetreff=o=>`Montage Ihrer WC-Trennwände – ${o.bauvorhaben||o.plzOrt||""} (meta-Auftrag ${o.nr}): kurze Terminabstimmung`;
+// Woche aus der Auftragsbestätigung als Vorschlag, wenn sie noch nicht vorbei ist
+function autoTerminKw(o){ const w=isoWeek(new Date()); return o.kw&&o.jahr&&(+o.jahr*100+ +o.kw)>(w.jahr*100+w.kw)?kwAusSchl(kwSchl(+o.jahr,+o.kw)):null; }
+function autoTerminText(o,name,link,kw=autoTerminKw(o)){
   const st=S.settings||{}, tel=st.firmenTelefon||"02684 9572269", firma=st.monteurName||"JD Brüder GbR";
   const adr=o.adresse||[o.bauvorhaben,o.plzOrt].filter(Boolean).join(", ");
-  return [name?`Guten Tag ${name},`:"Sehr geehrte Damen und Herren,","",
-    "wir sind von meta Trennwandanlagen mit der Montage der WC-Trennwände für Ihr Bauvorhaben beauftragt.","",
-    `Bezug: meta-Auftrag ${o.nr}${o.vorgang?` (Vorgang ${o.vorgang})`:""}`,
-    o.bauvorhaben?`Bauvorhaben: ${o.bauvorhaben}`:null, adr?`Baustelle: ${adr}`:null, o.kabinen&&o.kabinen!=="0"?`Umfang: ${o.kabinen} Kabinen`:null,"",
-    "Damit wir die Montage einplanen können, bitten wir Sie um eine kurze Rückmeldung:",
-    "1. Ist die Baustelle montagefertig? (Fliesen verlegt, Wände und Böden fertig, Räume frei zugänglich)",
-    "2. In welcher Kalenderwoche – gern auch an welchem Tag – können wir montieren?","",
-    "Antworten Sie bequem mit einem Klick:",link,"",
-    `Sie können auch einfach auf diese Mail antworten oder uns anrufen: ${tel}`,"",
-    "Mit freundlichen Grüßen",firma,`Tel. ${tel}`].filter(x=>x!==null).join(String.fromCharCode(10));
+  return [name?`Guten Tag ${name},`:"Guten Tag,","",
+    "wir freuen uns sehr: Die Firma meta Trennwandanlagen hat uns die Auftragsbestätigung für die Montage der WC-Trennwände in Ihrem Bauvorhaben geschickt. Vielen Dank schon jetzt für die Zusammenarbeit!","",
+    o.bauvorhaben?`Bauvorhaben: ${o.bauvorhaben}`:null, adr?`Baustelle: ${adr}`:null, o.kabinen&&o.kabinen!=="0"?`Umfang: ${o.kabinen} Kabinen`:null,
+    `meta-Auftrag: ${o.nr}${o.vorgang?` (Vorgang ${o.vorgang})`:""}`,"",
+    "Damit auf der Baustelle alles reibungslos klappt, möchten wir den Termin gern kurz mit Ihnen abgleichen:","",
+    kw?`• Laut Auftragsbestätigung ist die Montage für ${kw.text} vorgesehen. Passt Ihnen das – oder sollen wir lieber in einer anderen Woche kommen?`
+      :"• In welcher Kalenderwoche dürfen wir zu Ihnen kommen?",
+    "• Gibt es einen Tag, der Ihnen besonders gut passt?",
+    "• Ist die Baustelle bis dahin montagebereit (Fliesen verlegt, Wände und Böden fertig, Räume frei zugänglich)?","",
+    "Am einfachsten bestätigen Sie mit einem Klick hier:",link,"",
+    `Natürlich können Sie auch einfach auf diese Mail antworten oder uns anrufen unter ${tel} – wir sind gern für Sie da.`,"",
+    "Wir freuen uns auf Ihre kurze Rückmeldung und auf eine gute Zusammenarbeit!","",
+    "Herzliche Grüße",`Ihr Team von ${firma}`,`Tel. ${tel}`].filter(x=>x!==null).join(String.fromCharCode(10));
 }
 function terminAnfrageKarte(o){
   const a=o.terminAnfrage, at=o.autoTermin, ein=S.settings.autoTermin||{};
@@ -5647,7 +5653,7 @@ function bindSetup(){
     await setDoc("einstellungen/allgemein",{...S.settings,autoTermin:{...e,aktiv:an,...(an?{ab:Date.now()}:{})}}); toast(an?"Automatische Terminanfrage eingeschaltet ✓":"Automatische Terminanfrage ausgeschaltet"); });
   $("#atVorschau") && ($("#atVorschau").onclick=()=>{ const o=Object.values(S.orders).filter(x=>!x.storniert&&!istFertig(x)).sort((a,b)=>(b.erstelltAm||0)-(a.erstelltAm||0))[0]||{nr:"12345-1",bauvorhaben:"Beispiel-Bauvorhaben",plzOrt:"12345 Musterstadt",kabinen:"6"};
     const link=terminLinkBasis()+"termin.html?t=demokw";
-    modal(`<h2>So sieht die Mail aus</h2><div class="small mute">Beispiel mit Auftrag ${esc(o.nr)} · An: ${esc(o.bauleiterMail||"E-Mail des Bauleiters")}</div><div class="small" style="margin-top:6px"><b>Betreff:</b> ${esc(`Montage WC-Trennwände – ${o.bauvorhaben||o.plzOrt||""} (meta-Auftrag ${o.nr}): Baustelle montagefertig? Termin?`)}</div><div class="letter" style="margin-top:8px">${esc(autoTerminText(o,o.bauleiterName||"",link))}</div><div class="small mute" style="margin-top:8px"><a href="${esc(link)}" target="_blank" rel="noopener">Antwortseite für den Bauleiter ansehen ↗</a></div><button class="btn block" data-close style="margin-top:12px">Schließen</button>`); });
+    modal(`<h2>So sieht die Mail aus</h2><div class="small mute">Beispiel mit Auftrag ${esc(o.nr)} · An: ${esc(o.bauleiterMail||"E-Mail des Bauleiters")}</div><div class="small" style="margin-top:6px"><b>Betreff:</b> ${esc(autoTerminBetreff(o))}</div><div class="letter" style="margin-top:8px">${esc(autoTerminText(o,o.bauleiterName||"",link))}</div><div class="small mute" style="margin-top:8px"><a href="${esc(link)}" target="_blank" rel="noopener">Antwortseite für den Bauleiter ansehen ↗</a></div><button class="btn block" data-close style="margin-top:12px">Schließen</button>`); });
   // Morgendliche Erinnerung an meta
   const meSave=patch=>setDoc("einstellungen/allgemein",{...S.settings,metaErinnerung:{...(S.settings.metaErinnerung||{}),...patch}});
   $("#meAktiv") && ($("#meAktiv").onchange=async()=>{ const an=($("#meAn").value||"").trim(); if($("#meAktiv").checked && !an){ $("#meAktiv").checked=false; return toast("Bitte zuerst Empfänger eintragen"); } await meSave({aktiv:$("#meAktiv").checked,an}); toast($("#meAktiv").checked?"Erinnerung eingeschaltet ✓":"Erinnerung ausgeschaltet"); });

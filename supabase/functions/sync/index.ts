@@ -460,19 +460,22 @@ function bauleiterAdresse(o: any) {
   const k = (o.dokInfo?.kontakte || []).find((k: any) => ok(k.mail) && /bauleit|ansprech|projektleit|objektleit|polier/i.test(k.rolle || ""));
   return k ? { an: ok(k.mail), name: String(k.name || "") } : null;
 }
-function autoTerminText(o: any, name: string, link: string, s: any) {
+function autoTerminText(o: any, name: string, link: string, s: any, kw: any = null) {
   const tel = s.firmenTelefon || "02684 9572269", firma = s.monteurName || "JD Brüder GbR";
   const adr = o.adresse || [o.bauvorhaben, o.plzOrt].filter(Boolean).join(", ");
-  return [name ? `Guten Tag ${name},` : "Sehr geehrte Damen und Herren,", "",
-    "wir sind von meta Trennwandanlagen mit der Montage der WC-Trennwände für Ihr Bauvorhaben beauftragt.", "",
-    `Bezug: meta-Auftrag ${o.nr}${o.vorgang ? ` (Vorgang ${o.vorgang})` : ""}`,
-    o.bauvorhaben ? `Bauvorhaben: ${o.bauvorhaben}` : null, adr ? `Baustelle: ${adr}` : null, o.kabinen && o.kabinen !== "0" ? `Umfang: ${o.kabinen} Kabinen` : null, "",
-    "Damit wir die Montage einplanen können, bitten wir Sie um eine kurze Rückmeldung:",
-    "1. Ist die Baustelle montagefertig? (Fliesen verlegt, Wände und Böden fertig, Räume frei zugänglich)",
-    "2. In welcher Kalenderwoche – gern auch an welchem Tag – können wir montieren?", "",
-    "Antworten Sie bequem mit einem Klick:", link, "",
-    `Sie können auch einfach auf diese Mail antworten oder uns anrufen: ${tel}`, "",
-    "Mit freundlichen Grüßen", firma, `Tel. ${tel}`].filter((x) => x !== null).join("\n");
+  return [name ? `Guten Tag ${name},` : "Guten Tag,", "",
+    "wir freuen uns sehr: Die Firma meta Trennwandanlagen hat uns die Auftragsbestätigung für die Montage der WC-Trennwände in Ihrem Bauvorhaben geschickt. Vielen Dank schon jetzt für die Zusammenarbeit!", "",
+    o.bauvorhaben ? `Bauvorhaben: ${o.bauvorhaben}` : null, adr ? `Baustelle: ${adr}` : null, o.kabinen && o.kabinen !== "0" ? `Umfang: ${o.kabinen} Kabinen` : null,
+    `meta-Auftrag: ${o.nr}${o.vorgang ? ` (Vorgang ${o.vorgang})` : ""}`, "",
+    "Damit auf der Baustelle alles reibungslos klappt, möchten wir den Termin gern kurz mit Ihnen abgleichen:", "",
+    kw ? `• Laut Auftragsbestätigung ist die Montage für ${kw.text} vorgesehen. Passt Ihnen das – oder sollen wir lieber in einer anderen Woche kommen?`
+       : "• In welcher Kalenderwoche dürfen wir zu Ihnen kommen?",
+    "• Gibt es einen Tag, der Ihnen besonders gut passt?",
+    "• Ist die Baustelle bis dahin montagebereit (Fliesen verlegt, Wände und Böden fertig, Räume frei zugänglich)?", "",
+    "Am einfachsten bestätigen Sie mit einem Klick hier:", link, "",
+    `Natürlich können Sie auch einfach auf diese Mail antworten oder uns anrufen unter ${tel} – wir sind gern für Sie da.`, "",
+    "Wir freuen uns auf Ihre kurze Rückmeldung und auf eine gute Zusammenarbeit!", "",
+    "Herzliche Grüße", `Ihr Team von ${firma}`, `Tel. ${tel}`].filter((x) => x !== null).join("\n");
 }
 async function autoTerminAnfragen(db: any) {
   const s = (await getDoc(db, "einstellungen", "allgemein")) || {};
@@ -488,13 +491,16 @@ async function autoTerminAnfragen(db: any) {
     const adr = bauleiterAdresse(o); if (!adr) { ohneMail++; continue; }
     const token = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => (b % 36).toString(36)).join("").slice(0, 32);
     const link = APP_URL + "termin.html?t=" + token, am = Date.now();
-    const ta = { token, an: adr.an, am, vorschlaege: [], art: "kw", kws: [], status: "offen", antwort: null, auto: true };
+    // Woche aus der Auftragsbestätigung (wenn noch nicht vorbei) als Vorschlag – der Bauleiter bestätigt oder nennt eine andere
+    const jetztKw = isoKw(new Date()), kwVorschlag = o.kw && o.jahr && (+o.jahr * 100 + +o.kw) > (jetztKw.jahr * 100 + jetztKw.kw) ? kwInfo(`${o.jahr}-${o.kw}`) : null;
+    const kws = kwVorschlag ? [kwVorschlag.key] : [];
+    const ta = { token, an: adr.an, am, vorschlaege: [], art: "kw", kws, status: "offen", antwort: null, auto: true };
     // erst im Auftrag vermerken (verhindert doppelte Mails), dann senden
     await updDoc(db, "auftraege", id, { autoTermin: { am, an: adr.an, status: "senden" }, terminAnfrage: ta });
     try {
-      await setDoc(db, "terminanfragen", token, { auftragId: id, an: adr.an, am, von: "auto", vonMail: s.kalenderEmail || "", vorschlaege: [], art: "kw", kws: [], status: "offen", auto: true });
-      const betreff = `Montage WC-Trennwände – ${o.bauvorhaben || o.plzOrt || ""} (meta-Auftrag ${o.nr}): Baustelle montagefertig? Termin?`;
-      await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ to: [adr.an], subject: betreff, body: autoTerminText(o, adr.name, link, s) }) }) });
+      await setDoc(db, "terminanfragen", token, { auftragId: id, an: adr.an, am, von: "auto", vonMail: s.kalenderEmail || "", vorschlaege: [], art: "kw", kws, status: "offen", auto: true });
+      const betreff = `Montage Ihrer WC-Trennwände – ${o.bauvorhaben || o.plzOrt || ""} (meta-Auftrag ${o.nr}): kurze Terminabstimmung`;
+      await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ to: [adr.an], subject: betreff, body: autoTerminText(o, adr.name, link, s, kwVorschlag) }) }) });
       await updDoc(db, "auftraege", id, { autoTermin: { am, an: adr.an, status: "gesendet" } });
       gesendet++; log.push(`📧 ${o.nr}: Terminanfrage an ${adr.an}`);
     } catch (err: any) {
