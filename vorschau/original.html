@@ -2475,7 +2475,7 @@ function abschlussStand(o,f,reklas){
   else if(o.berichtStatus==="pruefung") z+=zeile("warn",chef?`${titel} prüfen`:`${titel} wird von JD Brüder geprüft`,o.berichtVon?"von "+esc(nameOf(berichtVonWem(o))):"");
   else if(o.bestaetigtAm) z+=zeile(chef?"warn":"ok",chef?`${titel} bestätigt – noch an meta senden`:`${titel} bestätigt`,fmtDT(o.bestaetigtAm));
   else if(o.berichtStatus) z+=zeile("warn",chef?`${titel} noch an meta senden`:`${titel} fertig – wartet auf Versand`);
-  if(o.abschluss && o.berichtTyp!=="leerfahrt"){ const ab=abnahmeStatus(o);
+  if(o.abschluss && o.berichtTyp!=="leerfahrt" && !can.sub()){ const ab=abnahmeStatus(o); // Subunternehmer: um die Sichtabnahme kümmert sich JD Brüder
     z+=ab==="ok"?zeile("ok",o.abnahmeDatei?.art==="foto"&&!o.unterschrift?"Sichtabnahme erfolgt (Foto)":"Sichtabnahme unterschrieben",o.unterschrift?`${esc(o.unterschrift.name||"")} · ${fmtDT(o.unterschrift.am)}`:o.abnahmeDatei?`${o.abnahmeDatei.art==="foto"?"":abnFotoText(o)+" · "}${fmtDT(o.abnahmeDatei.am)}${o.abnahmeDatei.von?" · "+esc(nameOf(o.abnahmeDatei.von)):""}`:"auf Papier")
       :ab==="versendet"?zeile("warn","Sichtabnahme beim Kunden – wartet",`Frist bis ${new Date(o.abnahmeAnfrage.frist).toLocaleDateString("de-DE")}`)
       :ab==="verzicht"?zeile("ok","Sichtabnahme nicht angefordert"):`<div class="ab-z ${abnahmeFaellig(o)?"bad":"warn"}"><span class="ab-i">${abnahmeFaellig(o)?"!":"•"}</span><div style="flex:1;min-width:0"><b>Sichtabnahme fehlt</b></div><button type="button" class="btn sm ghost" data-zur-abnahme style="min-height:32px;padding:4px 10px">Nachreichen ›</button></div>`; }
@@ -2887,7 +2887,7 @@ function einsatzCard(o,fk){
      <div class="grid2"><button class="btn" id="rkNein" style="min-height:56px;font-size:16px">✕ Nein</button><button class="btn ${rf==="ja"?"warn":""}" id="rkJa" style="min-height:56px;font-size:16px">⚠ Ja</button></div>
      ${rf==="ja"?`<div style="margin-top:14px">${rl.length?rl.map(r=>`<div class="rk-z" style="display:flex;gap:8px;align-items:flex-start;background:var(--greybg);border-radius:10px;padding:10px 12px;margin-bottom:6px"><div style="flex:1;min-width:0"><b class="small">${esc(URSACHEN[r.ursache]||r.ursache||"")}</b><div class="small">${esc(r.text||"")}</div></div>${reklaDarfAendern(r)?`<button class="btn sm ghost" data-rk-edit="${esc(r.id)}">✏️</button>`:""}</div>`).join(""):`<div class="small mute" style="margin-bottom:8px">Noch keine Reklamation eingetragen.</div>`}
        <button class="btn block" id="rkPos" style="min-height:50px">＋ Reklamation-Position eintragen</button>
-       ${rl.length?`<button class="btn ok block" id="rkWeiter" style="margin-top:8px;min-height:56px;font-size:16px">Weiter → Sichtabnahme</button>`:""}</div>`:""}`;
+       ${rl.length?`<button class="btn ok block" id="rkWeiter" style="margin-top:8px;min-height:56px;font-size:16px">Weiter → ${can.sub()?"Bericht abgeben":"Sichtabnahme"}</button>`:""}</div>`:""}`;
   } else if(st==="abnahme" && can.sub()){
     // Subunternehmer: keine Sichtabnahme – darum kümmert sich JD Brüder
     h+=`<div class="q">Bericht fertig?</div>
@@ -3395,7 +3395,7 @@ function berichtFertigCard(o,fk){
   const f=fehlendeAngaben(o,fk).filter(x=>!/Sichtabnahme/.test(x.t));
   return `<div class="card"><h3>Bericht fertig?</h3>
    ${f.length?`<div class="small"><b>Noch offen</b> <span class="mute">– antippen, dann springst du hin:</span></div>${missList(f,true)}`:`<div class="banner ok small" style="margin:0">Alle Angaben vollständig ✓</div>`}
-   <button class="btn ok block" id="berFertig" style="margin-top:12px;min-height:56px;font-size:16px">✓ Bericht fertig – weiter${istReklaAuftrag(o)?" → Sichtabnahme":" → Reklamation"}</button></div>`;
+   <button class="btn ok block" id="berFertig" style="margin-top:12px;min-height:56px;font-size:16px">✓ Bericht fertig – weiter${istReklaAuftrag(o)?(can.sub()?" → Bericht abgeben":" → Sichtabnahme"):" → Reklamation"}</button></div>`;
 }
 const missList=(f,links=false)=>`<ul class="miss">${f.map(x=>links&&x.z?`<li class="${x.soft?"soft":""} zu" data-zu="${esc(x.z)}">• ${esc(x.t)} <span class="zu-pf">›</span></li>`:`<li class="${x.soft?"soft":""}">• ${esc(x.t)}</li>`).join("")}</ul>`;
 // Springt zu einer Stelle auf der Seite, klappt sie auf und hebt sie kurz hervor
@@ -4457,12 +4457,17 @@ function navOeffnen(adr){
 // „Zur Baustelle“: mit dem Auto (Fahrtenbuch) oder nur Navigation
 async function zurBaustelle(id){
   const o=S.orders[id]; if(!o) return; const adr=adresseOf(o);
-  const meine=offeneFahrt(), istEinsatz=!istFertig(o)&&schritt(o)==="fahrzeug"&&(o.monteure||[]).includes(myId());
-  if(meine || !meineFahrzeuge().length || istFertig(o)){ if(!meine&&istEinsatz){ S.fzWahl[id]={fahrzeug:"auto",fahrzeugText:null}; render(); setTimeout(()=>$("#einsatzCard")?.scrollIntoView({behavior:"smooth",block:"start"}),60); return; } return navOeffnen(adr); }
+  // Einsatz-Ablauf nur, wo es ihn gibt (Subunternehmer im gemeinsamen Auftrag haben keinen → direkt Navigation)
+  const meine=offeneFahrt(), istEinsatz=!istFertig(o)&&schritt(o)==="fahrzeug"&&(o.monteure||[]).includes(myId())&&can.einsatz()&&!(gem(o)&&can.sub());
+  const einsatzZeigen=()=>{ S.fzWahl[id]={fahrzeug:"auto",fahrzeugText:null}; render();
+    if(!$("#einsatzCard")){ delete S.fzWahl[id]; render(); return navOeffnen(adr); }
+    setTimeout(()=>$("#einsatzCard")?.scrollIntoView({behavior:"smooth",block:"start"}),60); };
+  if(!adr) return toast("Für diesen Auftrag ist noch keine Adresse eingetragen – bitte in den Unterlagen nachsehen");
+  if(meine || !meineFahrzeuge().length || istFertig(o)){ if(!meine&&istEinsatz) return einsatzZeigen(); return navOeffnen(adr); }
   const w=await waehleBox("Zur Baustelle",esc(adr),[["auto","🚗 Ich fahre mit dem Auto"],["navi","🧭 Nur Navigation"]]);
   if(w==="navi") return navOeffnen(adr);
   if(w!=="auto") return;
-  if(istEinsatz){ S.fzWahl[id]={fahrzeug:"auto",fahrzeugText:null}; render(); setTimeout(()=>$("#einsatzCard")?.scrollIntoView({behavior:"smooth",block:"start"}),60); return; }
+  if(istEinsatz) return einsatzZeigen();
   losfahrenDialog({auftragId:id,ziel:"baustelle"});
 }
 // Einsatz-Schritt: „Losfahren“ → Fahrt öffnen, dann Google Maps
@@ -4471,7 +4476,7 @@ async function einsatzLosfahren(o){
   const b=$("#losJetzt"); if(b) b.disabled=true;
   const ok=await ab({fahrzeug:w.fahrzeug,fahrzeugText:w.fahrzeugText||null}).catch(()=>false);
   if(b) b.disabled=false; if(!ok) return;
-  delete S.fzWahl[o.id];
+  delete S.fzWahl[o.id]; render(); // gleich den nächsten Schritt („Angekommen?“) zeigen
   if(adresseOf(o)) navOeffnen(adresseOf(o));
 }
 const geoAbst=(a,b)=>{ const R=6371000,r=x=>x*Math.PI/180, dl=r(b.lat-a.lat), dn=r(b.lon-a.lon); const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
@@ -4947,9 +4952,9 @@ function bindZeit(){
   $("#azBest") && ($("#azBest").onclick=async()=>{ if(!await confirmBox("Monat bestätigen?","Du bestätigst, dass deine Arbeitszeiten in diesem Monat richtig sind.","Bestätigen","ok")) return; const id=azMid(uid,monat); const x={...(S.az[id]||{})}; delete x.id; await setDoc("arbeitszeit/"+id,{...x,art:"monat",uid,monat,maAm:Date.now()}); toast("Bestätigt ✓"); });
   $("#azFrei") && ($("#azFrei").onclick=async()=>{ if(!await confirmBox("Monat freigeben?",`Danach kann ${esc(nameOf(uid))} diesen Monat nicht mehr ändern.`,"Freigeben","ok")) return; const id=azMid(uid,monat), x={...(S.az[id]||{})}; delete x.id; await setDoc("arbeitszeit/"+id,{...x,art:"monat",uid,monat,chefAm:Date.now(),chefVon:myId()}); toast("Freigegeben 🔒"); });
   $("#azEntsperr") && ($("#azEntsperr").onclick=async()=>{ const id=azMid(uid,monat), x={...(S.az[id]||{})}; delete x.id; await setDoc("arbeitszeit/"+id,{...x,chefAm:null}); toast("Entsperrt 🔓"); });
-  const laden=async(blob,name)=>{ const dl=await window.claude.use("downloads").catch(()=>null); if(dl) await dl.save({filename:name,data:blob}); else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); } };
+  const laden=(blob,name)=>dateiSpeichern(blob,name); // Handy: Teilen-Menü, PC: Download
   $("#azPdf") && ($("#azPdf").onclick=async()=>{ try{ const {blob,name}=await azPdf(uid,monat); await laden(blob,name); }catch(e){ if(e?.code!=="cancelled") toast("PDF fehlgeschlagen: "+(e.message||e)); } });
-  $("#azCsv") && ($("#azCsv").onclick=()=>laden(azCsv(uid,monat),`Arbeitszeit_${nameOf(uid).replace(/\W+/g,"_")}_${monat}.csv`).catch(()=>{}));
+  $("#azCsv") && ($("#azCsv").onclick=()=>laden(azCsv(uid,monat),`Arbeitszeit_${nameOf(uid).replace(/\W+/g,"_")}_${monat}.csv`).catch(e=>toast("CSV fehlgeschlagen: "+(e.message||e))));
   let wt=[...((S.settings.zeitSoll||{})[uid]?.tage||[1,2,3,4,5])];
   document.querySelectorAll("[data-azwt]").forEach(b=>b.onclick=()=>{ const n=+b.dataset.azwt; wt=wt.includes(n)?wt.filter(x=>x!==n):[...wt,n].sort(); b.classList.toggle("on"); });
   $("#azSollOk") && ($("#azSollOk").onclick=async()=>{ const ws=parseFloat(String($("#azWs").value).replace(",",".")); if(!(ws>=0)) return toast("Bitte Stunden pro Woche eintragen");
