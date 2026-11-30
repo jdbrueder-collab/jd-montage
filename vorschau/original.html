@@ -350,6 +350,8 @@ details.bau-mehr[open]>summary{margin-bottom:8px}
 .dok-h b{display:block;font-size:12.5px;color:var(--mute)}
 .dok-d{font-size:13px;padding:4px 0;color:var(--grey)}
 .dvlade{position:fixed;left:0;right:0;top:45%;text-align:center;color:#ddd}
+.dvpfeil{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:64px;border:0;border-radius:12px;background:rgba(17,20,24,.55);color:#fff;font-size:34px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dvpfeil.l{left:6px}.dvpfeil.r{right:6px}.dvpfeil:disabled{opacity:0;pointer-events:none}
 .dvhint{font-size:12px;text-align:center;opacity:.6;padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
 .lightbox img{max-width:96vw;max-height:92vh}
 canvas.sig{width:100%;height:200px;border:1px solid var(--line);border-radius:10px;background:#fff;touch-action:none}
@@ -787,6 +789,14 @@ function confirmBox(title, text, okLabel="Ja", cls="pri", noLabel="Abbrechen"){
   });
 }
 function lightbox(src){ dokViewer(src,"bild"); }
+// Antippen eines Bildes/PDFs öffnet alle Bilder und PDFs desselben Bereichs – dann nach links/rechts wischen
+function galerieAb(el){
+  const box=el.closest("details, .card, .modal, .thumbs")||el.parentElement;
+  const els=[...box.querySelectorAll("[data-zoom], a[data-pdf]")];
+  const L=els.map(e=>e.dataset.pdf?{src:e.dataset.pdf,art:"pdf",titel:e.title||"PDF",sauber:!!e.dataset.scan}:{src:e.dataset.zoom,art:e.dataset.scan?"scan":"bild",titel:e.dataset.scan?"Unterlage":"Foto"});
+  const i=Math.max(0,els.indexOf(el)), n=L[i]||{src:el.dataset.zoom||el.dataset.pdf,art:el.dataset.pdf?"pdf":"bild"};
+  dokViewer(n.src,n.art,n.titel||"",{sauber:n.sauber,liste:L.length>1?L:null,i});
+}
 /* ---------- Scans sauber machen: gleichmäßig weißes Papier, klare schwarze Schrift, Raster geglättet, gerade gerichtet ----------
    Läuft komplett auf dem Gerät. Farbige Markierungen (rot, blau) bleiben farbig. */
 function maxFilter(a,w,h,r){
@@ -860,11 +870,12 @@ function loadPdfJs(){ if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib
 function dokViewer(src, art="bild", titel="", opt={}){
   const d=document.createElement("div"); d.className="dv";
   const sauberMgl=false; // Unterlagen werden im Original gezeigt (so gewünscht), keine Aufbereitung
-  d.innerHTML=`<div class="dvbar"><button class="dvb" data-dv="zu" title="Schließen">✕</button><span class="dvt">${esc(titel||(art==="pdf"?"PDF":"Foto"))}</span>
+  const L=opt.liste||null, I=opt.i||0;
+  d.innerHTML=`<div class="dvbar"><button class="dvb" data-dv="zu" title="Schließen">✕</button><span class="dvt">${esc(titel||(art==="pdf"?"PDF":"Foto"))}${L?` · ${I+1} / ${L.length}`:""}</span>
     <button class="dvb" data-dv="minus" title="Kleiner">−</button><span class="dvp">100 %</span><button class="dvb" data-dv="plus" title="Größer">＋</button><button class="dvb" data-dv="fit" title="Einpassen">⤢</button><button class="dvb" data-dv="dreh" title="Drehen">⟳</button>${sauberMgl?`<button class="dvb dvs" data-dv="scan" title="Sauber (aufbereitet) / Original">✨</button>`:""}
     ${opt.datei?`<button class="dvb" data-dv="laden" title="Speichern / Teilen">⬇</button>`:art==="pdf"?`<a class="dvb" href="${esc(src)}" target="_blank" rel="noopener" title="Im Browser öffnen">↗</a>`:""}</div>
-    <div class="dvstage"><div class="dvinhalt"><div class="dvlade"><span class="spin"></span> wird geladen …</div></div></div>
-    <div class="dvhint">Mit zwei Fingern zoomen · doppelt tippen · ⟳ drehen${sauberMgl?" · ✨ aufbereitet / Original":""}</div>`;
+    <div class="dvstage"><div class="dvinhalt"><div class="dvlade"><span class="spin"></span> wird geladen …</div></div>${L?`<button class="dvpfeil l" data-dv="zurueck" title="Vorheriges" ${I>0?"":"disabled"}>‹</button><button class="dvpfeil r" data-dv="weiter" title="Nächstes" ${I<L.length-1?"":"disabled"}>›</button>`:""}</div>
+    <div class="dvhint">${L?"Nach links/rechts wischen für das nächste Bild · ":""}Mit zwei Fingern zoomen · doppelt tippen · ⟳ drehen${sauberMgl?" · ✨ aufbereitet / Original":""}</div>`;
   document.body.appendChild(d); document.body.style.overflow="hidden";
   const stage=d.querySelector(".dvstage"), inh=d.querySelector(".dvinhalt"), pct=d.querySelector(".dvp");
   let W=0,H=0,s=1,x=0,y=0,fit=1,einpassenGanz=true,OW=0,OH=0,dreh=0;
@@ -886,25 +897,36 @@ function dokViewer(src, art="bild", titel="", opt={}){
     W=r%180?OH:OW; H=r%180?OW:OH; inh.style.width=W+"px"; inh.style.height=H+"px"; einpassen(); };
   const bereit=(w,h,ganz)=>{ OW=w; OH=h; einpassenGanz=ganz; scanZeigen(); drehen(); };
   const zu=()=>{ d.remove(); document.body.style.overflow=""; window.removeEventListener("resize",groesse); document.removeEventListener("keydown",taste); };
-  const taste=e=>{ if(e.key==="Escape") zu(); if(e.key==="+"||e.key==="=") zoomUm(s*1.4,stage.clientWidth/2,stage.clientHeight/2); if(e.key==="-") zoomUm(s/1.4,stage.clientWidth/2,stage.clientHeight/2); };
+  // Galerie: zum vorherigen/nächsten Bild – der Betrachter wird mit dem neuen Bild neu geöffnet
+  const wechsel=dir=>{ if(!L) return false; const j=I+dir; if(j<0||j>=L.length) return false; const n=L[j]; zu(); dokViewer(n.src,n.art,n.titel,{...opt,sauber:n.sauber,liste:L,i:j}); return true; };
+  const taste=e=>{ if(e.key==="ArrowRight"&&wechsel(1)) return; if(e.key==="ArrowLeft"&&wechsel(-1)) return; if(e.key==="Escape") zu(); if(e.key==="+"||e.key==="=") zoomUm(s*1.4,stage.clientWidth/2,stage.clientHeight/2); if(e.key==="-") zoomUm(s/1.4,stage.clientWidth/2,stage.clientHeight/2); };
   document.addEventListener("keydown",taste); window.addEventListener("resize",groesse);
   d.querySelector("[data-dv=zu]").onclick=zu;
   d.querySelector("[data-dv=plus]").onclick=()=>zoomUm(s*1.5,stage.clientWidth/2,stage.clientHeight/2);
   d.querySelector("[data-dv=minus]").onclick=()=>zoomUm(s/1.5,stage.clientWidth/2,stage.clientHeight/2);
   d.querySelector("[data-dv=fit]").onclick=einpassen;
+  d.querySelector("[data-dv=weiter]") && (d.querySelector("[data-dv=weiter]").onclick=()=>wechsel(1));
+  d.querySelector("[data-dv=zurueck]") && (d.querySelector("[data-dv=zurueck]").onclick=()=>wechsel(-1));
   d.querySelector("[data-dv=dreh]").onclick=()=>{ if(!OW) return; dreh=(dreh+90)%360; drehen(); };
   d.querySelector("[data-dv=scan]") && (d.querySelector("[data-dv=scan]").onclick=()=>{ scanAn=!scanAn; try{ localStorage.setItem("jdSauber",scanAn?"1":"0"); }catch(e){} scanZeigen(); neuMalen(); });
   d.querySelector("[data-dv=laden]") && (d.querySelector("[data-dv=laden]").onclick=()=>dateiSpeichern(opt.datei.blob,opt.datei.name).catch(e=>toast("Speichern fehlgeschlagen: "+(e.message||e))));
   // Finger und Maus
-  const pts=new Map(); let start=null, tapZeit=0, tapX=0, tapY=0, bewegt=false;
+  const pts=new Map(); let start=null, tapZeit=0, tapX=0, tapY=0, bewegt=false, wisch=null;
+  const wischBar=()=>!!L && s<=fit*1.02;
   const pos=e=>{ const r=stage.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; };
-  stage.addEventListener("pointerdown",e=>{ try{ stage.setPointerCapture(e.pointerId); }catch(_){} pts.set(e.pointerId,pos(e)); bewegt=false;
+  stage.addEventListener("pointerdown",e=>{ if(e.target.closest(".dvpfeil")) return; try{ stage.setPointerCapture(e.pointerId); }catch(_){} pts.set(e.pointerId,pos(e)); bewegt=false;
+    wisch=pts.size===1?{...pos(e)}:null;
     const a=[...pts.values()]; start=a.length>=2?{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),s,x,y,mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2}:{px:a[0].x,py:a[0].y,x,y}; });
   stage.addEventListener("pointermove",e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,pos(e)); const a=[...pts.values()];
     if(a.length>=2 && start?.d){ const dd=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y), mx=(a[0].x+a[1].x)/2, my=(a[0].y+a[1].y)/2;
       const ns=Math.max(fit*.5,Math.min(fit*10,start.s*dd/start.d)), r=ns/start.s; s=ns; x=mx-(start.mx-start.x)*r; y=my-(start.my-start.y)*r; bewegt=true; begrenzen(); zeigen(); }
-    else if(a.length===1 && start && start.px!=null){ const dx=a[0].x-start.px, dy=a[0].y-start.py; if(Math.abs(dx)+Math.abs(dy)>4) bewegt=true; x=start.x+dx; y=start.y+dy; begrenzen(); zeigen(); } });
+    else if(a.length===1 && start && start.px!=null){ const dx=a[0].x-start.px, dy=a[0].y-start.py; if(Math.abs(dx)+Math.abs(dy)>4) bewegt=true; x=start.x+dx; y=start.y+dy; begrenzen();
+      if(wisch && wischBar() && Math.abs(dx)>Math.abs(dy)) x+=dx; zeigen(); } });
   const los=e=>{ if(!pts.has(e.pointerId)) return; const p=pts.get(e.pointerId); pts.delete(e.pointerId);
+    if(wisch && !pts.size && wischBar()){ const dx=p.x-wisch.x, dy=p.y-wisch.y; wisch=null;
+      if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.3 && wechsel(dx<0?1:-1)) return;
+      begrenzen(); zeigen(); }
+    if(pts.size) wisch=null;
     const a=[...pts.values()]; start=a.length===1?{px:a[0].x,py:a[0].y,x,y}:null;
     if(!a.length && !bewegt && e.type==="pointerup"){ const t=Date.now(); if(t-tapZeit<320 && Math.hypot(p.x-tapX,p.y-tapY)<30){ s>fit*1.3?einpassen():zoomUm(fit*2.5,p.x,p.y); tapZeit=0; } else { tapZeit=t; tapX=p.x; tapY=p.y; } } };
   stage.addEventListener("pointerup",los); stage.addEventListener("pointercancel",los);
@@ -951,7 +973,7 @@ function dokViewer(src, art="bild", titel="", opt={}){
   }
 }
 // PDFs (Unterlagen, Zeichnungen) im Betrachter statt in einem neuen Tab öffnen
-document.addEventListener("click",e=>{ const a=e.target.closest("a[data-pdf]"); if(!a || e.target.closest("button")) return; e.preventDefault(); dokViewer(a.dataset.pdf,"pdf",a.title,{sauber:!!a.dataset.scan}); });
+document.addEventListener("click",e=>{ const a=e.target.closest("a[data-pdf]"); if(!a || e.target.closest("button")) return; e.preventDefault(); galerieAb(a); });
 
 // Einheitliches Abzeichen (rote Zahl) – Leiste, „Zu tun“, Nachrichten, Setup
 const badge=n=>`<span class="badge">${n>99?"99+":n}</span>`;
@@ -5342,7 +5364,7 @@ function bind(r){
   if($("#lexQ")) bindLexSuche();
   app.querySelectorAll("[data-fotos-handy]").forEach(b=>b.onclick=()=>fotosAufsHandy(b.dataset.fotosHandy));
   app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>history.length>1?history.back():go(can.mitarbeiter()?"zeit":"auftraege"));
-  app.querySelectorAll("[data-zoom]").forEach(t=>t.onclick=e=>{ if(e.target.closest("[data-delfoto],[data-umfoto]")) return; t.dataset.scan?dokViewer(t.dataset.zoom,"scan","Unterlage"):lightbox(t.dataset.zoom); });
+  app.querySelectorAll("[data-zoom]").forEach(t=>t.onclick=e=>{ if(e.target.closest("[data-delfoto],[data-umfoto]")) return; galerieAb(t); });
   const q=$("#q"); if(q){ q.oninput=()=>{ S.q=q.value; clearTimeout(q._t); q._t=setTimeout(()=>{ const pos=q.selectionStart; render(); const n=$("#q"); if(n&&n!==q&&document.activeElement===document.body){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } },250); }; } // nur wenn das Feld ersetzt wurde – nie den Fokus zurückholen
   // Zusatztasten R, -, / und Löschen: schreiben ins Suchfeld, ohne dass die Zahlentastatur zugeht
   if(q) document.querySelectorAll("[data-qk]").forEach(b=>{ b.onpointerdown=e=>e.preventDefault(); b.onmousedown=e=>e.preventDefault();
