@@ -631,6 +631,20 @@ details.kontr>summary::-webkit-details-marker{display:none}
 /* ===================================================================
    Neues Design (Nov. 2026): ein Stil für alles – leicht, ruhig, klar
    =================================================================== */
+/* Chef-Übersicht: Ampel für Rechnung & Geldeingang, Bereiche unter „Alle“ */
+.kal-o.g-gelb.g-gelb::before{background:#f2c200}.kal-o.g-orange.g-orange::before{background:#f08c00}.kal-o.g-rot.g-rot::before{background:var(--bad)}.kal-o.g-gruen.g-gruen::before{background:var(--ok)}
+.kal-o.g-gelb,.kal-o.g-orange,.kal-o.g-rot{opacity:1}
+.kal-o.g-rot{background:#fff7f6}.kal-o.g-gelb{background:#fffdf2}.kal-o.g-orange{background:#fff8f0}
+.kal-st.gelb{background:#fff1b8;color:#7a5900}.kal-st.orange{background:#ffe2c2;color:#9a4700}.kal-st.rot{background:var(--badbg);color:var(--bad)}
+.li-gr.stufe.gelb .kal-kopf span:first-child{color:#8a6500}.li-gr.stufe.orange .kal-kopf span:first-child{color:#b35400}.li-gr.stufe.rot .kal-kopf span:first-child{color:var(--bad)}
+.geld-leg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.geld-leg>*{font:inherit;font-size:11.5px;padding:4px 8px;white-space:nowrap;border-radius:999px;border:0;background:var(--card);box-shadow:var(--sh);color:var(--ink)}
+.geld-leg b{margin-left:3px}.geld-leg .gl-gelb{background:#fff4c7}.geld-leg .gl-orange{background:#ffe7cc}.geld-leg .gl-rot{background:var(--badbg)}.geld-leg .gl-gruen{background:var(--okbg);cursor:pointer}
+.alle-b{margin-top:18px}
+.alle-kopf{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-weight:750;font-size:15px;color:var(--ink);background:none;border:0;border-bottom:2px solid var(--line);padding:6px 2px 7px;text-align:left;cursor:pointer}
+div.alle-kopf{cursor:default}.alle-kopf .alle-n{font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}
+.alle-rechnung .alle-kopf{border-bottom-color:#f2c200}.alle-abholbereit .alle-kopf{border-bottom-color:var(--ok)}.alle-arbeit .alle-kopf{border-bottom-color:var(--brand2)}
+.alle-b .li-gr.stufe{margin-top:8px}
 .vor-abn{margin-top:14px;padding:12px;border-radius:var(--r2,12px);background:var(--greybg);border:1px dashed var(--line)}
 .vor-abn .btn{background:#fff}
 :root{
@@ -1167,7 +1181,7 @@ function ansichtAnwenden(){
 }
 function ansichtWechseln(a){
   S.ansicht=a; try{ const u=new URL(location.href); if(a==="chef") u.searchParams.delete("ansicht"); else u.searchParams.set("ansicht",a); history.replaceState(null,"",u.pathname+u.search+u.hash); }catch(e){}
-  ansichtAnwenden(); S.filter=a==="chef"?"offen":"arbeit"; S.q="";
+  ansichtAnwenden(); S.filter=a==="chef"?"alle":"arbeit"; S.q="";
   if(location.hash!=="#auftraege") location.hash="auftraege"; else render(true);
   toast(a==="chef"?"Zurück in der Chef-Ansicht":`Ansicht: ${ANSICHTEN.find(x=>x[0]===a)[1]}${a==="sub"&&S.me?.name?" ("+S.me.name+")":""}`,2500);
 }
@@ -1240,7 +1254,7 @@ function offeneReklas(id){ return Object.values(S.reklas).filter(r=>r.auftragId=
 function istFertig(o){ return !!o.abschluss; }
 // Bereiche der Startansicht: nicht verplant → verplant & in Arbeit → erledigt; stornierte extra
 // Weg eines Auftrags: nicht verplant → abholbereit → terminiert → erledigt (Storniert steht abseits)
-const PHASEN=[["offen","Neu"],["abholbereit","Abholbereit"],["arbeit","Terminiert"],["fertig","Montiert"],["rechnung","Rechnung"],["erledigt","Erledigt"],["storniert","Storniert"]];
+const PHASEN=[["alle","Alle"],["offen","Neu"],["abholbereit","Montagebereit"],["arbeit","Terminiert"],["fertig","Montiert"],["rechnung","Rechnung"],["erledigt","Erledigt"],["storniert","Storniert"]];
 const HAUPT_PHASEN=PHASEN.filter(([k])=>k!=="storniert");
 // Land der Baustelle: von Hand festgelegt, sonst aus der Adresse erkannt (L-1234, 4-stellige PLZ, „Luxemburg“)
 const LAENDER={de:["🇩🇪","Deutschland"],lu:["🇱🇺","Luxemburg"]};
@@ -1256,6 +1270,10 @@ function landOf(o){
 const abgerechnet=o=>!!(o.abgerechnet || S.fin[o.id]);
 // Montageabrechnung von meta ist da, die Rechnung aber noch nicht geschrieben (sieht nur, wer die Finanzen sieht)
 const rechnungOffen=o=>can.finanzen() && !!S.fin[o.id] && ["offen","freigegeben"].includes(S.fin[o.id].rechnungStatus||"offen");
+// Rechnungsstand als Ampel: gelb = Rechnung schreiben, orange = geschrieben, noch nicht versendet, rot = versendet, noch kein Geldeingang, grün = bezahlt → Erledigt
+const GELD={gelb:["🟡","Rechnung schreiben"],orange:["🟠","Rechnung geschrieben – noch nicht versendet"],rot:["🔴","Versendet – noch kein Geldeingang"],gruen:["🟢","Bezahlt – erledigt"]};
+const geldStand=o=>{ const f=can.finanzen()?S.fin[o.id]:null; if(!f) return null; const st=f.rechnungStatus||"offen"; return st==="bezahlt"?"gruen":st==="versendet"?"rot":st==="erstellt"?"orange":"gelb"; };
+const geldOffen=o=>!!geldStand(o) && geldStand(o)!=="gruen";
 // Montagebericht ist verschickt (Leerfahrt-Berichte zählen nicht – da muss neu geplant werden)
 const berichtVerschickt=o=>!!o.abschluss && o.berichtStatus==="gesendet";
 // Vom Chef bestätigt oder schon an meta gesendet → für niemanden mehr änderbar
@@ -1426,14 +1444,15 @@ const abhBereit=o=>o.prodStatus==="abholbereit" && !o.nichtVerplant;
 function phase(o){
   if(o.storniert) return "storniert";
   if(gem(o) && can.sub()) return o.subAnteil?.[myId()]?.abgegebenAm?(abgerechnet(o)?"erledigt":"fertig"):terminiert(o)||istFertig(o)||o.berichtFehlt?.[myId()]||o.nachgetragen?.[myId()]?"arbeit":abhBereit(o)?"abholbereit":"offen"; // gemeinsamer Auftrag: Sub ist fertig, wenn sein Anteil abgegeben ist
-  if(abgerechnet(o) && !(o.berichtNachtragen && !istFertig(o))) return rechnungOffen(o)?"rechnung":"erledigt"; // Vergütung da (Ausnahme: Bericht wird nachgetragen → erst unter Terminiert) (Montageabrechnung von meta) → komplett erledigt
+  if(abgerechnet(o) && !(o.berichtNachtragen && !istFertig(o))) return geldOffen(o)?"rechnung":"erledigt"; // Vergütung da (Ausnahme: Bericht wird nachgetragen → erst unter Terminiert) (Montageabrechnung von meta) → komplett erledigt
   if(istFertig(o) || berichtVerschickt(o) || berichtAbgegeben(o)) return "fertig"; // Montagebericht geschrieben → Baustelle fertiggestellt, Vergütung steht noch aus
   if(terminiert(o) || einfachBericht(o)) return "arbeit";
   if(abhBereit(o)) return "abholbereit"; // Ware fertig – jetzt einplanen
   return "offen";
 }
 // Bereiche je Rolle: Subunternehmer nur Terminiert/Fertiggestellt/Erledigt, Mitarbeiter ohne „Nicht verplant“
-const meinePhasen=()=>can.sub()?HAUPT_PHASEN.filter(([k])=>k==="arbeit"||k==="fertig"||k==="erledigt"):(can.planen()?HAUPT_PHASEN:HAUPT_PHASEN.filter(([k])=>k!=="offen")).filter(([k])=>k!=="rechnung"||can.finanzen());
+// Chef: Alle · Montagebereit · Terminiert · Montiert · Rechnung · Erledigt („Neu“ steht unter „Alle“ und im Eingang)
+const meinePhasen=()=>can.sub()?HAUPT_PHASEN.filter(([k])=>k==="arbeit"||k==="fertig"||k==="erledigt"):(can.planen()?HAUPT_PHASEN.filter(([k])=>k!=="offen"):HAUPT_PHASEN.filter(([k])=>k!=="offen"&&k!=="alle")).filter(([k])=>k!=="rechnung"||can.finanzen());
 
 /* ---------- Nachrichten pro Auftrag (Chef ↔ Eingeteilte) ---------- */
 // „gelesen“ merkt sich das Gerät; Nachrichten von vor dem ersten Öffnen gelten als gelesen
@@ -1660,7 +1679,7 @@ function orderChips(o){
     if(t!=="ok") c.push(`<span class="chip warn">Montiert mit Reklamation</span>`);
     if(can.planen()){
       if(ph==="erledigt") c.push(`<span class="chip ok">✓ erledigt</span>`);
-      else if(ph==="rechnung") c.push(`<span class="chip warn">✏️ Rechnung schreiben</span>`);
+      else if(ph==="rechnung"){ const g=geldStand(o); c.push(`<span class="chip ${g==="rot"?"bad":"warn"}">${GELD[g][0]} ${GELD[g][1]}</span>`); }
       else if(o.berichtStatus==="pruefung") c.push(`<span class="chip warn">📥 Bericht prüfen</span>`);
       else if(!berichtVerschickt(o)&&!abgerechnet(o)) c.push(`<span class="chip warn">✉︎ Bericht senden</span>`);
       else if(wartetAufAbrechnung(o)) c.push(`<span class="chip">⏳ Bericht gesendet – wartet auf Abrechnung</span>`);
@@ -1719,11 +1738,12 @@ function statusPills(o, imKal){
     if(chef){
       // genau ein nächster Schritt je Karte
       if(ph==="rechnung"){ const f=S.fin[o.id], st=f.rechnungStatus||"offen";
-        p.push(f.beanstandet?["warn","⚠️ beanstandet"]:st==="offen"?["warn","✏️ prüfen & freigeben"]:["info","📄 in Lexware fertigstellen"]);
+        const g=geldStand(o);
+        p.push(f.beanstandet?["warn","⚠️ beanstandet"]:g==="gelb"?["gelb",st==="offen"?"🟡 Rechnung schreiben":"🟡 in Lexware fertigstellen"]:g==="orange"?["orange","🟠 noch nicht versendet"]:["rot","🔴 kein Geldeingang"]);
         p.push(["",fmtEUR(f.summe)]); }
       else if(o.berichtStatus==="pruefung") p.push(["warn","📥 prüfen"]);
       else if(!berichtVerschickt(o) && !abgerechnet(o)) p.push(["warn","✉︎ Bericht senden"]);
-      else if(abgerechnet(o)) p.push(["ok",can.finanzen()&&S.fin[o.id]?.rechnungsNr?"✓ "+S.fin[o.id].rechnungsNr:"✓ erledigt"]);
+      else if(abgerechnet(o)) p.push(["ok",geldStand(o)==="gruen"?"🟢 bezahlt"+(S.fin[o.id].rechnungsNr?" · "+S.fin[o.id].rechnungsNr:""):can.finanzen()&&S.fin[o.id]?.rechnungsNr?"✓ "+S.fin[o.id].rechnungsNr:"✓ erledigt"]);
       else p.push(["","⏳ wartet auf meta"]);
       if(ph!=="erledigt" && !can.sub() && abnahmeStatus(o)==="offen" && o.berichtTyp!=="leerfahrt") p.push([abnahmeFaellig(o)?"bad":"","Sichtabnahme fehlt"]);
     } else if(o.nachgetragen?.[myId()] && !o.subAnteil?.[myId()]?.abgegebenAm) p.push(["warn","🤝 Anteil eintragen"]);
@@ -1755,7 +1775,8 @@ function avatare(o){
 }
 function liKarte(o, imKal){
   const ph=phase(o), fertig=istFertig(o)||ph==="erledigt"||ph==="fertig"||ph==="rechnung";
-  const cls=o.storniert?"storno":fertig?"fertig":running(o)?"laeuft":ueberfaellig(o)?"ueber":ph==="abholbereit"?"abh":ph==="offen"?"offen":"";
+  const gs=(ph==="rechnung"||ph==="erledigt")&&can.planen()?geldStand(o):null;
+  const cls=(gs?"g-"+gs+" ":"")+(o.storniert?"storno":fertig?"fertig":running(o)?"laeuft":ueberfaellig(o)?"ueber":ph==="abholbereit"?"abh":ph==="offen"?"offen":"");
   const p=statusPills(o, imKal), av=avatare(o);
   return `<a class="kal-o ${imKal?"":"li"} ${cls}" href="#a-${esc(o.id)}">
     <div class="row between" style="flex-wrap:nowrap;gap:4px"><b class="li-nr">${esc(o.nr)}</b><span class="small">${landOf(o)==="lu"?"🇱🇺":""}${o.kabinen&&o.kabinen!=="0"?` <span class="mute">${esc(o.kabinen)} Kab.</span>`:""}</span></div>
@@ -1767,8 +1788,28 @@ function liKarte(o, imKal){
 // „Montiert“ und „Rechnung“: nach dem nächsten Schritt geordnet – oben, was zu tun ist
 const STUFEN={
   fertig:[["📥 Bericht prüfen","warn",o=>o.berichtStatus==="pruefung"||anteilOffen(o)],["✉︎ Bericht an meta senden","warn",o=>!berichtVerschickt(o)],["⏳ Warten auf Montageabrechnung von meta","",()=>true]],
-  rechnung:[["⚠️ Beanstandet – wartet auf Korrektur von meta","warn",o=>!!S.fin[o.id]?.beanstandet],["✏️ Abrechnung prüfen & Rechnung freigeben","warn",o=>(S.fin[o.id]?.rechnungStatus||"offen")==="offen"],["📄 Entwurf in Lexware fertigstellen","",()=>true]]
+  rechnung:[["⚠️ Beanstandet – wartet auf Korrektur von meta","warn",o=>!!S.fin[o.id]?.beanstandet],["🟡 Rechnung schreiben","gelb",o=>geldStand(o)==="gelb"],["🟠 Rechnung geschrieben – noch nicht versendet","orange",o=>geldStand(o)==="orange"],["🔴 Versendet – noch kein Geldeingang","rot",()=>true]]
 };
+// Ampel-Legende mit Anzahl (Reiter Rechnung und Alle)
+function geldLegende(list){
+  const n={gelb:0,orange:0,rot:0}; list.forEach(o=>{ const g=phase(o)==="rechnung"?geldStand(o):null; if(g&&n[g]!=null) n[g]++; });
+  const gr=Object.values(S.orders).filter(o=>sichtbar(o)&&geldStand(o)==="gruen").length;
+  if(S.filter==="alle" && !n.gelb && !n.orange && !n.rot) return "";
+  const kurz={gelb:"Rechnung schreiben",orange:"nicht versendet",rot:"kein Geldeingang"};
+  return `<div class="geld-leg">${["gelb","orange","rot"].map(k=>`<span class="gl-${k}" title="${esc(GELD[k][1])}">${GELD[k][0]} ${kurz[k]} <b>${n[k]}</b></span>`).join("")}<button type="button" class="gl-gruen" data-f="erledigt">${GELD.gruen[0]} bezahlt <b>${gr}</b> ›</button></div>`;
+}
+// Reiter „Alle“: jeder Bereich mit Überschrift (antippen → nur dieser Bereich), darin wie im Reiter selbst geordnet
+function alleBereiche(list){
+  const B=[["offen","🆕 Neu – Ware noch nicht fertig"],["abholbereit","📦 Montagebereit – Termin machen"],["arbeit","📅 Terminiert"],["fertig","🔧 Montiert – Berichte, warten auf Montageabrechnung"],["rechnung","💶 Rechnung & Geldeingang"]];
+  const kw=o=>{ const w=planWeek(o); return wkKey(w.jahr,w.kw)||999999; };
+  const out=B.map(([k,t])=>{ const g=list.filter(o=>phase(o)===k); if(!g.length) return "";
+    let inhalt;
+    if(STUFEN[k]) inhalt=stufenGruppen(g,STUFEN[k]);
+    else { g.sort((a,b)=>(k==="arbeit"?String(a.termin||"9").localeCompare(String(b.termin||"9")):kw(a)-kw(b))||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true}));
+      inhalt=`<div class="li-grid">${g.map(o=>`<div class="li-w">${liKarte(o)}</div>`).join("")}</div>`; }
+    return `<section class="alle-b alle-${k}">${k==="offen"?`<div class="alle-kopf"><span>${t}</span><span class="alle-n">${g.length}</span></div>`:`<button type="button" class="alle-kopf" data-f="${k}"><span>${t}</span><span class="alle-n">${g.length} ›</span></button>`}${inhalt}</section>`; }).join("");
+  return out||`<div class="empty">Alles erledigt 👍</div>`;
+}
 function stufenGruppen(list,stufen){
   const rest=[...list]; const nachDatum=(a,b)=>(b.abschluss?.am||0)-(a.abschluss?.am||0);
   return stufen.map(([titel,cls,f])=>{ const g=rest.filter(f); g.forEach(o=>rest.splice(rest.indexOf(o),1)); if(!g.length) return "";
@@ -1892,16 +1933,16 @@ function viewListe(){
   const q=S.q.trim().toLowerCase(), suche=!!q;
   if(q) list=list.filter(o=>passtSuche([o.nr,o.bauvorhaben,o.plzOrt,o.adresse,o.vorgang],q));
   if(S.nurMeine) list=list.filter(o=>(o.monteure||[]).includes(myId()));
-  const imBereich=o=>suche || (spez ? !o.storniert && spez.f(o) : phase(o)===S.filter);
+  const imBereich=o=>suche || (spez ? !o.storniert && spez.f(o) : S.filter==="alle" ? !["erledigt","storniert"].includes(phase(o)) && (can.planen()||phase(o)!=="offen") : phase(o)===S.filter);
   const land=S.land||"alle";
   const proLand={alle:0,de:0,lu:0}; list.filter(imBereich).forEach(o=>{ proLand.alle++; proLand[landOf(o)]++; });
   if(land!=="alle") list=list.filter(o=>landOf(o)===land);
-  const anzahl={}; list.forEach(o=>{ const p=phase(o); anzahl[p]=(anzahl[p]||0)+1; });
+  const anzahl={}; list.forEach(o=>{ const p=phase(o); anzahl[p]=(anzahl[p]||0)+1; if(p!=="erledigt"&&p!=="storniert") anzahl.alle=(anzahl.alle||0)+1; });
   list=list.filter(imBereich);
   const tun=zuTun();
   let h=`${seitenUmschalter()}${fahrtLeiste()}<div class="toolbar">${suchFeld("Suchen: Nummer, Bauvorhaben, Ort")}${can.planen()?`<button class="btn" id="newOrder" title="Auftrag von Hand anlegen" aria-label="Auftrag von Hand anlegen" style="min-width:48px;font-size:22px;padding:0 10px">＋</button>`:""}</div>${umsatzStreifen()}${S.isOwner&&S.mailInfo?.offen?`<button type="button" class="mail-offen" id="mailsOffen">📧 ${S.mailInfo.offen} Mail${S.mailInfo.offen===1?"":"s"} ohne Auftrag – zuordnen ›</button>`:""}
   ${tunDock(tun)}
-  <div class="seg phasen" id="flt">${meinePhasen().map(([k,l])=>`<button data-f="${k}" class="${S.filter===k?"on":""}">${l.replace("Abholbereit","Abhol­bereit").replace("Terminiert","Termi­niert").replace("Rechnung","Rech­nung")}<span class="n">${anzahl[k]||0}</span></button>`).join("")}</div>
+  <div class="seg phasen" id="flt">${meinePhasen().map(([k,l])=>`<button data-f="${k}" class="${S.filter===k?"on":""}">${l.replace("Montagebereit","Montage­bereit").replace("Terminiert","Termi­niert").replace("Rechnung","Rech­nung")}<span class="n">${anzahl[k]||0}</span></button>`).join("")}</div>
   <div class="fzeile">${["alle","de","lu"].map(k=>`<button class="fp ${land===k?"on":""}" data-land="${k}">${k==="alle"?"Alle":LAENDER[k][0]} <span class="n">${proLand[k]}</span></button>`).join("")}
     ${can.sub()?"":`<button class="fp ${S.nurMeine?"on":""}" id="nurMeine">👷 Meine</button>`}
     ${can.planen()||anzahl.storniert?`<button class="fp ${S.filter==="storniert"?"on":""}" data-f="storniert" style="margin-left:auto">Storniert <span class="n">${anzahl.storniert||0}</span></button>`:""}</div>`;
@@ -1909,8 +1950,10 @@ function viewListe(){
   if(suche) h+=`<div class="small mute" style="margin:10px 2px 0">Suche in allen Bereichen · ${list.length} Treffer</div>`;
   if(S.filter==="storniert" && !suche) h+=`<div class="small mute" style="margin:10px 2px 0">Aufträge, die meta wieder storniert hat.</div>`;
   if(S.filter==="fertig" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.planen()?"Montage fertig → Bericht an meta → auf die Montageabrechnung warten.":"Montage fertig – die Vergütung von meta steht noch aus."}</div>`;
-  if(S.filter==="rechnung" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">Montageabrechnung von meta ist da → prüfen, Rechnung schreiben. Danach ist der Auftrag erledigt.</div>`;
-  if(S.filter==="erledigt" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.finanzen()?"Rechnung geschrieben – nichts mehr zu tun.":"Komplett fertig – die Vergütung von meta ist da."}</div>`;
+  if(S.filter==="alle" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">Alles, was noch nicht erledigt ist – von neu bis zum Geldeingang. Tipp auf eine Überschrift, um nur diesen Bereich zu sehen.</div>`;
+  if(S.filter==="abholbereit" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">Ware ist fertig – jetzt einen Termin machen und das Team einteilen.</div>`;
+  if((S.filter==="rechnung"||S.filter==="alle") && !suche && !spez && can.finanzen()) h+=geldLegende(list);
+  if(S.filter==="erledigt" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.finanzen()?"🟢 Geld ist eingegangen – nichts mehr zu tun.":"Komplett fertig – die Vergütung von meta ist da."}</div>`;
   if(!Object.keys(S.orders).length){
     h+=`<div class="empty">Noch keine Aufträge.<br>${can.mails()?"Tippe oben auf „Mails abrufen“, um die Aufträge von meta zu holen.":"Sobald der Chef die Mails abruft, erscheinen sie hier."}</div>`;
     return h;
@@ -1920,6 +1963,7 @@ function viewListe(){
     if(tests.length) h+=`<section class="li-gr" style="margin-top:12px"><div class="kal-kopf"><span>🧪 Testaufträge</span><span>${tests.length}</span></div><div class="li-grid">${tests.map(o=>`<div class="li-w">${liKarte(o)}</div>`).join("")}</div></section>`;
     h+=kalender(list.filter(o=>!istTest(o))); return h; } // Terminiert: als Kalender
   if(!list.length) h+=`<div class="empty">${spez?"Alles erledigt 👍":"Keine Aufträge in dieser Ansicht."}</div>`;
+  if(S.filter==="alle" && !suche && !spez){ h+=`<div style="margin-top:6px">${alleBereiche(list)}</div>`; return h; }
   const stufen=!suche&&!spez&&can.planen()?STUFEN[S.filter]:null;
   h+=`<div style="margin-top:10px">${stufen?stufenGruppen(list,stufen):gruppen(list)}</div>`;
   return h;
@@ -5595,7 +5639,7 @@ function bind(r){
   $("#mailsOffen") && ($("#mailsOffen").onclick=mailsOffenDialog);
   $("#tunDock") && ($("#tunDock").onclick=()=>document.body.classList.toggle("tun-auf"));
   app.querySelectorAll("[data-tun-zu], .tun-panel [data-f]").forEach(x=>x.addEventListener("click",()=>document.body.classList.remove("tun-auf")));
-  app.querySelectorAll("#flt [data-f], .fzeile [data-f], .tun [data-f], .spez-kopf [data-f]").forEach(b=>b.onclick=()=>{
+  app.querySelectorAll("#flt [data-f], .fzeile [data-f], .tun [data-f], .spez-kopf [data-f], .alle-kopf[data-f], .geld-leg [data-f]").forEach(b=>b.onclick=()=>{
     const f=b.dataset.f, normal=HAUPT_PHASEN.some(([k])=>k===f);
     if(f==="zurueck" || (S.filter===f && !normal)) S.filter=S.letzterBereich||meinePhasen()[0][0];
     else { if(!SPEZIAL[S.filter] && S.filter!=="storniert") S.letzterBereich=S.filter; S.filter=f; if(normal) S.letzterBereich=f; }

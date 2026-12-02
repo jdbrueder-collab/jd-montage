@@ -1357,11 +1357,13 @@ async function lexSuche(db: any) {
     return { ok: true, belege: Object.values(belege), fehlen, stand: Date.now(), kunden: k.alle.map((c: any) => c.name) };
   } catch (e: any) { return { fehler: e.message || String(e), code: e.code || "" }; }
 }
-/** Zeitplan: freigegebene Rechnungen mit Lexware-Entwurf nachsehen (höchstens 6 je Lauf) */
+/** Zeitplan: Rechnungen mit Lexware-Beleg nachsehen – Entwurf fertig? Geld eingegangen? (höchstens 6 je Lauf) */
 async function lexEntwuerfePruefen(db: any) {
   if (!Deno.env.get("LEXWARE_API_KEY")) return 0;
   const fin = await getCol(db, "finanzen");
-  const offen = Object.entries(fin).filter(([, f]: any) => f?.lexId && f.rechnungStatus === "freigegeben").slice(0, 6);
+  // erst Entwürfe, dann geschriebene/versendete Rechnungen (Geldeingang → „bezahlt“) – die am längsten nicht geprüften zuerst
+  const offen = Object.entries(fin).filter(([, f]: any) => f?.lexId && ["freigegeben", "erstellt", "versendet"].includes(f.rechnungStatus))
+    .sort(([, a]: any, [, b]: any) => (a.rechnungStatus === "freigegeben" ? 0 : 1) - (b.rechnungStatus === "freigegeben" ? 0 : 1) || (a.lexBetrag?.am || 0) - (b.lexBetrag?.am || 0)).slice(0, 6);
   let fertig = 0;
   for (const [id] of offen) { const r: any = await lexAbgleich(db, id); if (r?.ok && r.status && r.status !== "draft") fertig++; }
   return fertig;
