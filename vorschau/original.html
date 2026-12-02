@@ -2165,7 +2165,7 @@ async function berichtSelbstOeffnen(id){
 function subBerichtKarte(o){
   const subs=subsVon(o).filter(u=>!subNurAnteil(o,u)); if(!subs.length) return ""; // Anteil-Subs: Karte „Anteile“
   const zeilen=subs.map(u=>{ const da=subBerichtDa(o,u), fehlt=subBerichtFehlt(o,u), ang=o.berichtFehlt?.[u], art=subNurAnteil(o,u)?"Anteil":"Montagebericht";
-    return `<div class="person" style="flex-wrap:wrap"><span class="av">${esc(initials(u))}</span><div style="flex:1;min-width:0"><b>${esc(nameOf(u))}</b><div class="small mute">${da?`✓ ${art} abgegeben`:ang?`📣 angefordert am ${fmtDT(ang.am)}`:`${art} noch nicht abgegeben`}</div></div>
+    return `<div class="person" style="flex-wrap:wrap"><span class="av">${esc(initials(u))}</span><div style="flex:1;min-width:0"><b>${esc(nameOf(u))}</b><div class="small mute">${da?`✓ ${art} abgegeben`:ang?`📣 angefordert am ${fmtDT(ang.am)}${einfachBericht(o)&&!subNurAnteil(o,u)?" · 📋 einfacher Bericht":""}`:`${art} noch nicht abgegeben`}</div></div>
       ${da?`<span class="chip ok">✓ da</span>`:`<div class="row" style="gap:6px"><button class="btn sm ${fehlt?"pri":"ghost"}" data-bfehlt="${esc(u)}">${ang?"📣 Nochmal erinnern":"📣 Bericht fehlt – anfordern"}</button>${!istFertig(o)?`<button class="btn sm ghost" data-bselbst="${esc(o.id)}">📝 Selbst öffnen</button>`:""}</div>`}</div>`; }).join("");
   return `<div class="card" ${subs.some(u=>subBerichtFehlt(o,u))?'style="border-left:5px solid var(--accent)"':""}><h3>📝 Berichte der Subunternehmer</h3>${zeilen}
    <div class="small mute" style="margin-top:6px">„Anfordern“ schickt eine Nachricht aufs Handy. Mit „Selbst öffnen“ kannst du den Bericht auch selbst schreiben.</div></div>`;
@@ -2219,9 +2219,17 @@ function bindKontrolle(root,id,nachher=render){
 function bindAnteil(id){
   const o=S.orders[id]; if(!o) return; const P=orderPath(id);
   requestAnimationFrame(()=>plFenster());
-  $("#app").querySelectorAll("[data-bfehlt]").forEach(b=>b.onclick=async()=>{ const u=b.dataset.bfehlt, c=S.orders[id]||o; b.disabled=true;
+  $("#app").querySelectorAll("[data-bfehlt]").forEach(b=>b.onclick=async()=>{ const u=b.dataset.bfehlt, c=S.orders[id]||o;
     const patch={berichtFehlt:{[u]:{am:Date.now(),von:myId()}}};
-    if(!istFertig(c) && !running(c) && !c.einsatz?.startAm) patch.berichtEinfach=true; // einfacher Bericht: nur Positionen, ohne Einsatz-Ablauf
+    // Beim ersten Anfordern fragen: einfacher Bericht (nur Positionen auflisten) oder kompletter Einsatzbericht
+    if(!istFertig(c) && !subNurAnteil(c,u) && !c.berichtFehlt?.[u]){
+      const w=await waehleBox(`Welchen Bericht soll ${nameOf(u)} schreiben?`,"Beim einfachen Bericht listet er nur auf, was montiert wurde – ohne Losfahren, Ankunft und die ganzen Einsatz-Schritte.",
+        [["einfach","📋 Einfacher Montagebericht – nur die Positionen auflisten"],["voll","🚐 Kompletter Einsatzbericht – alle Schritte"]]);
+      if(!w) return;
+      if(w==="einfach") Object.assign(patch,{berichtEinfach:true,berichtEinfachFest:true},istSubUid(u)?{subModus:"kurz",berichtSchreiber:u}:{});
+      else Object.assign(patch,{berichtEinfach:false,berichtEinfachFest:false},istSubUid(u)?{subModus:"voll",berichtSchreiber:u}:{});
+    } else if(!istFertig(c) && !running(c) && !c.einsatz?.startAm && c.berichtEinfachFest!==false) patch.berichtEinfach=true; // einfacher Bericht: nur Positionen, ohne Einsatz-Ablauf
+    b.disabled=true;
     // Bericht an meta ist schon geschrieben → der Sub trägt seinen Anteil nach
     if(istFertig(c) && !subNurAnteil(c,u) && c.abschluss?.by!==u){ patch.nachgetragen={[u]:{am:Date.now(),von:myId()}}; patch.gemeinsam=true; }
     await upd(P,patch); const neu=S.orders[id]||c;
@@ -3174,7 +3182,7 @@ const subBerichtDa=(o,u)=>subNurAnteil(o,u)?!!o.subAnteil?.[u]?.abgegebenAm:(o.b
 // Fällig: angefordert, oder Montagetag vorbei und Auftrag noch nicht fertig
 const subBerichtFehlt=(o,u)=>!o.storniert && !subBerichtDa(o,u) && !(istFertig(o) && !subNurAnteil(o,u)) && (!!o.berichtFehlt?.[u] || (!istFertig(o) && !abgerechnet(o) && !!o.termin && terminTag(o)<tagHeute()));
 // Einfacher Montagebericht: angefordert oder vom Chef geöffnet, Einsatz nicht erfasst → nur Positionen, km, Geschosse, Fotos – ohne Einsatz-Ablauf
-const einfachBericht=o=>!!o?.berichtEinfach && !istFertig(o) && !running(o) && !o.einsatz?.startAm;
+const einfachBericht=o=>!!o?.berichtEinfach && !istFertig(o) && (!!o.berichtEinfachFest || (!running(o) && !o.einsatz?.startAm));
 const darfBericht=o=>{ const w=schreiberVon(o); if(!w||w===myId()) return true; if(can.planen() && o.berichtAuchChef) return true; return can.planen() && !(S.roles[w]==="sub" && !gem(o)); };
 const offeneBerichte=()=>Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert&&!istFertig(o)&&(o.monteure||[]).includes(myId())&&darfBericht(o)&&(einfachBericht(o)||["bericht","rekla","abnahme"].includes(schritt(o))));
 // Chef legt fest, wer den Montagebericht schreibt
@@ -3193,7 +3201,7 @@ const subModusVon=o=>o?.subModus||(gem(o)||o?.berichtEinfach?"kurz":"voll");
 function subModusPatch(o,modus,subs){
   subs=subs&&subs.length?subs:subsVon(o); const team=(o.monteure||[]).some(u=>S.roles[u]!=="sub"&&S.roles[u]!=="hersteller");
   const ng={...(o.nachgetragen||{})}; subs.forEach(u=>{ if(ng[u]) ng[u]=null; });
-  if(modus==="voll") return {subModus:"voll",gemeinsam:false,berichtEinfach:false,berichtSchreiber:subs[0]||o.berichtSchreiber||null,nachgetragen:ng};
+  if(modus==="voll") return {subModus:"voll",gemeinsam:false,berichtEinfach:false,berichtEinfachFest:false,berichtSchreiber:subs[0]||o.berichtSchreiber||null,nachgetragen:ng};
   return team?{subModus:"kurz",gemeinsam:true,berichtEinfach:false}:{subModus:"kurz",gemeinsam:false,berichtEinfach:true,berichtSchreiber:subs[0]||null};
 }
 async function subModusSetzen(id,modus,subs){
@@ -3694,6 +3702,7 @@ function bindEinsatz(o){
   document.querySelectorAll("[data-abf]").forEach(bt=>bt.onclick=()=>upd(P,{bericht:{abnahmeFrage:bt.dataset.abf}}));
   $("#abfSign") && ($("#abfSign").onclick=async()=>{ if(o.bericht?.abnahmeFrage!=="ja") await upd(P,{bericht:{abnahmeFrage:"ja",abnahmeArt:"handy"}}); else if(o.bericht?.abnahmeArt!=="handy") upd(P,{bericht:{abnahmeArt:"handy"}}); signDialog(id); });
   $("#einfachAbgeben") && ($("#einfachAbgeben").onclick=async()=>{
+    { const c=S.orders[id]||o; if(running(c)){ const z=[...c.zeiten]; z[z.length-1]={...z[z.length-1],e:Date.now()}; await upd(P,{zeiten:z}); } }
     const typ=Object.values(S.reklas).some(r=>r.auftragId===id&&!r.leerfahrt)?"rekla":"ok";
     if(!await abschluss(id,typ)) return;
     upd(P,{bericht:{fertigAm:Date.now(),reklaFertig:Date.now()}}).catch(()=>{});
