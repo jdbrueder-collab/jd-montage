@@ -1003,7 +1003,7 @@ async function lexArtikelListe() {
   const alle: any[] = [];
   for (let seite = 0; seite < 8; seite++) {
     const r = await lex(`/articles?size=250&page=${seite}`);
-    for (const a of r.content || []) if (!a.archived) alle.push({ id: a.id, nr: String(a.articleNumber ?? "").trim(), name: a.title || "", typ: a.type || "", einheit: a.unitName || "" });
+    for (const a of r.content || []) if (!a.archived) alle.push({ id: a.id, nr: String(a.articleNumber ?? "").trim(), name: a.title || "", typ: a.type || "", einheit: a.unitName || "", besch: typeof a.description === "string" ? a.description : null });
     if (r.last !== false) break;
   }
   return alle;
@@ -1054,7 +1054,11 @@ async function lexRechnung(db: any, fid: string) {
     const art: any = artikelNachNr(await lexArtikelListe().catch(() => []), kunde) || (await lexArtikel(db).then((x) => x.artikel).catch(() => null)) || ausVorlage(vorlage);
     const artTyp = /product/i.test(art?.typ || "") ? "material" : "service";
     const text = rechnungsZeile(f, o);
-    const zeile = (mitArtikel: boolean) => [{ type: mitArtikel ? artTyp : "custom", ...(mitArtikel ? { id: art!.id } : {}), name: art?.name || "Bauleistung Meta", description: text.slice(0, 2000),
+    // Die Beschreibung des Artikels (Nr. 11 / 12) muss immer auf der Rechnung stehen – Auftrag und Ort kommen darunter
+    let artBesch = "";
+    if (art?.id && !art.ausRechnung) { artBesch = String(art.besch ?? "").trim(); if (!art.besch) { try { artBesch = String((await lex(`/articles/${art.id}`)).description || "").trim(); } catch (_) { /* ohne */ } } }
+    const beschreibung = (artBesch && !artBesch.includes(text) ? `${artBesch}\n\n${text}` : artBesch || text).slice(0, 2000);
+    const zeile = (mitArtikel: boolean) => [{ type: mitArtikel ? artTyp : "custom", ...(mitArtikel ? { id: art!.id } : {}), name: art?.name || "Bauleistung Meta", description: beschreibung,
       quantity: 1, unitName: art?.einheit || "pauschal", unitPrice: { currency: "EUR", netAmount: Math.round(Number(f.summe) * 100) / 100, taxRatePercentage: satz } }];
     let zeilen = zeile(!!art?.id);
     const tag = (t: number) => new Date(t).toISOString().replace("Z", "+00:00");
@@ -1076,7 +1080,7 @@ async function lexRechnung(db: any, fid: string) {
     await updDoc(db, "finanzen", fid, { lexId: r.id, lexAm: Date.now(), lexKunde: kontakt.name, kunde, rechnungStatus: f.rechnungStatus === "offen" ? "freigegeben" : f.rechnungStatus });
     // gleich danach Beträge prüfen (Netto, bei Luxemburg Brutto mit 17 %)
     const abgl: any = await lexAbgleich(db, fid).catch(() => null);
-    return { ok: true, id: r.id, link: LEX_LINK + r.id, kunde: kontakt.name, positionen: zeilen.length, text, lexBetrag: abgl?.lexBetrag || null };
+    return { ok: true, id: r.id, link: LEX_LINK + r.id, kunde: kontakt.name, positionen: zeilen.length, text: beschreibung, artikelBeschreibung: !!artBesch, lexBetrag: abgl?.lexBetrag || null };
   } catch (e: any) { return { fehler: e.message || String(e), code: e.code || "" }; }
 }
 /** Aufträge unter „Fertig“ (Bericht da, keine Abrechnung): gibt es in Lexware schon eine Rechnung an meta mit der Auftragsnummer?
