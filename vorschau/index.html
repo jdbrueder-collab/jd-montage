@@ -634,7 +634,9 @@ details.kontr>summary::-webkit-details-marker{display:none}
 /* Chef-Übersicht: Ampel für Rechnung & Geldeingang, Bereiche unter „Alle“ */
 .kal-o.g-gelb.g-gelb::before{background:#f2c200}.kal-o.g-orange.g-orange::before{background:#f08c00}.kal-o.g-rot.g-rot::before{background:var(--bad)}.kal-o.g-gruen.g-gruen::before{background:var(--ok)}
 .kal-o.g-gelb,.kal-o.g-orange,.kal-o.g-rot{opacity:1}
-.kal-o.fremd.fremd{opacity:.6}
+.kal-o.fremd.fremd{opacity:.42;filter:grayscale(1);cursor:default}.kal-o.fremd.fremd::before{background:#c3c8d0}
+.kal-o.meins.meins{opacity:1;background:#eef5ff;box-shadow:0 0 0 2px var(--brand2) inset}
+.li-du{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:700;color:var(--brand2);background:#fff;border-radius:6px;padding:1px 7px}
 .kal-o.g-rot{background:#fff7f6}.kal-o.g-gelb{background:#fffdf2}.kal-o.g-orange{background:#fff8f0}
 .kal-st.gelb{background:#fff1b8;color:#7a5900}.kal-st.orange{background:#ffe2c2;color:#9a4700}.kal-st.rot{background:var(--badbg);color:var(--bad)}
 .li-gr.stufe.gelb .kal-kopf span:first-child{color:#8a6500}.li-gr.stufe.orange .kal-kopf span:first-child{color:#b35400}.li-gr.stufe.rot .kal-kopf span:first-child{color:var(--bad)}
@@ -767,7 +769,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="fe4ef5f0a5e5";</script>
+<script>window.JD_BUILD="44c940dd9439";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -1800,13 +1802,15 @@ function avatare(o){
 function liKarte(o, imKal){
   const ph=phase(o), fertig=istFertig(o)||ph==="erledigt"||ph==="fertig"||ph==="rechnung";
   const gs=(ph==="rechnung"||ph==="erledigt")&&can.planen()?geldStand(o):null;
-  const cls=(gs?"g-"+gs+" ":"")+(freiFuerMich(o)?"":"fremd ")+(o.storniert?"storno":fertig?"fertig":running(o)?"laeuft":ueberfaellig(o)?"ueber":ph==="abholbereit"?"abh":ph==="offen"?"offen":"");
+  const fremd=!freiFuerMich(o), meins=!can.planen()&&!fremd;
+  const cls=(gs?"g-"+gs+" ":"")+(fremd?"fremd ":meins?"meins ":"")+(o.storniert?"storno":fertig?"fertig":running(o)?"laeuft":ueberfaellig(o)?"ueber":ph==="abholbereit"?"abh":ph==="offen"?"offen":"");
   const p=statusPills(o, imKal), av=avatare(o);
-  return `<a class="kal-o ${imKal?"":"li"} ${cls}" href="#a-${esc(o.id)}">
+  return `<${fremd?"div":"a"} class="kal-o ${imKal?"":"li"} ${cls}" ${fremd?`data-fremd="1" title="Nicht für dich freigegeben"`:`href="#a-${esc(o.id)}"`}>
     <div class="row between" style="flex-wrap:nowrap;gap:4px"><b class="li-nr">${esc(o.nr)}</b><span class="small">${landOf(o)==="lu"?"🇱🇺":""}${o.kabinen&&o.kabinen!=="0"?` <span class="mute">${esc(o.kabinen)} Kab.</span>`:""}</span></div>
     <div class="kal-bv">${esc(o.bauvorhaben||"Bauvorhaben unbekannt")}</div>
     ${o.plzOrt?`<div class="small mute kal-ort">${istReklaAuftrag(o)?"🛠 Reklamation · ":""}${esc(o.plzOrt)}${serieVon(o)?` · ${esc(serieVon(o).name)}`:""}</div>`:""}
-    ${p.length||av?`<div class="li-fuss">${av}${p.map(([c,t])=>c==="msg"?`<span class="msg-b" title="${t} neue Nachricht${t>1?"en":""}">💬${badge(t)}</span>`:`<span class="kal-st ${c}">${t}</span>`).join("")}</div>`:""}</a>`;
+    ${meins?`<div class="li-du">👷 Du bist eingeteilt</div>`:""}
+    ${p.length||av?`<div class="li-fuss">${av}${p.map(([c,t])=>c==="msg"?`<span class="msg-b" title="${t} neue Nachricht${t>1?"en":""}">💬${badge(t)}</span>`:`<span class="kal-st ${c}">${t}</span>`).join("")}</div>`:""}</${fremd?"div":"a"}>`;
 }
 // Liste in Wochen-Kästen (wie die Tage im Kalender)
 // „Montiert“ und „Rechnung“: nach dem nächsten Schritt geordnet – oben, was zu tun ist
@@ -1976,7 +1980,7 @@ function viewListe(){
   if(S.filter==="storniert" && !suche) h+=`<div class="small mute" style="margin:10px 2px 0">Aufträge, die meta wieder storniert hat.</div>`;
   if(S.filter==="fertig" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.planen()?"Montage fertig → Bericht an meta → auf die Montageabrechnung warten.":"Montage fertig – die Vergütung von meta steht noch aus."}</div>`;
   if(S.filter==="alle" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">Alles, was noch nicht erledigt ist – von neu bis ${can.finanzen()?"zum Geldeingang":"montiert"}. Tipp auf eine Überschrift, um nur diesen Bereich zu sehen.</div>`;
-  if(!can.planen() && !suche && !spez && S.filter!=="erledigt" && S.filter!=="storniert") h+=`<div class="small mute" style="margin:4px 2px 0">Blasse Karten: nicht für dich freigegeben – nur ansehen. Einsatz und Bericht gehen bei den Aufträgen, für die JD Brüder dich eingeteilt hat.</div>`;
+  if(!can.planen() && !suche && !spez && S.filter!=="erledigt" && S.filter!=="storniert") h+=`<div class="small mute" style="margin:4px 2px 0">Blau umrandet: deine Aufträge (du bist eingeteilt) – nur dort kannst du Einsatz, Bericht und Unterlagen öffnen. Graue Karten: nicht für dich freigegeben.</div>`;
   if(S.filter==="abholbereit" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.planen()?"Ware ist fertig – jetzt einen Termin machen und das Team einteilen.":"Ware ist fertig – JD Brüder macht den Termin und teilt das Team ein."}</div>`;
   if((S.filter==="rechnung"||S.filter==="alle") && !suche && !spez && can.finanzen()) h+=geldLegende(list);
   if(S.filter==="erledigt" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.finanzen()?"🟢 Geld ist eingegangen – nichts mehr zu tun.":"Komplett fertig – die Vergütung von meta ist da."}</div>`;
@@ -2353,7 +2357,8 @@ function bindAnteil(id){
 function viewDetail(id){
   const o=S.orders[id];
   if(!o||!inListe(o)) return `<button class="back" data-back>‹ Zurück</button><div class="empty">Auftrag nicht gefunden.</div>`;
-  const fremd=!freiFuerMich(o); // nicht eingeteilt: nur ansehen (Kopf, Planung, Baustelle, Unterlagen)
+  const fremd=!freiFuerMich(o); // nicht eingeteilt: nur Nummer und Bauvorhaben – keine Unterlagen, keine Baustelle, kein Bericht
+  if(fremd) return `<button class="back" data-back>‹ Zurück</button><div class="card"><div class="big">${esc(o.nr)}</div><div style="font-weight:650">${esc(o.bauvorhaben||"")}</div><div class="mute small">${esc(o.plzOrt||"")}</div></div><div class="banner info small">👀 Du bist für diesen Auftrag nicht eingeteilt. Unterlagen, Einsatz und Bericht gibt es erst, wenn JD Brüder dich einteilt.</div>`;
   if(S.fotoFor!==id) subscribeFotos(id);
   const f=S.fin[id];
   const fotos=Object.values(S.fotos).filter(fotoMeins).sort((a,b)=>(a.am||0)-(b.am||0));
@@ -2397,7 +2402,6 @@ function viewDetail(id){
      </div>`}
      ${!kompakt&&!nurAnsehen&&((addr&&unsicher(o,"adresse"))||(o.bauleiterTel&&unsicher(o,"bauleiterTel")))?`<div class="small" style="margin-top:8px;color:var(--warn)">⚠️ ${[addr&&unsicher(o,"adresse")?"Adresse":"",o.bauleiterTel&&unsicher(o,"bauleiterTel")?"Telefonnummer":""].filter(Boolean).join(" und ")} beim Auslesen unsicher – <a href="#" data-dok="1">bitte im Dokument prüfen</a>.</div>`:""}</div>`;
 
-  if(fremd && !o.storniert) h+=`<div class="banner info small">👀 <b>Nur ansehen</b> – du bist für diesen Auftrag nicht eingeteilt. Einsatz und Bericht gehen erst, wenn JD Brüder ihn für dich freigibt.</div>`;
   if(nurAnsehen && can.planen() && !o.storniert) h+=`<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>Noch nicht abholbereit</b><div class="small mute">Weißt du schon, dass es fertig produziert ist? Dann direkt weiter zu „Abholbereit“ und terminieren.</div></div><button class="btn pri" data-fertigprod="${esc(id)}">🏭 Fertig produziert – kann terminiert werden</button></div>`;
   if(kompakt) h+=abschlussStand(o,f,reklas);
   if(!kompakt&&(!nurAnsehen||can.planen())&&!imEinsatz) h+=terminAnfrageKarte(o);
@@ -2469,7 +2473,6 @@ function viewDetail(id){
   if(msgZu) knoepfe.push(`<button class="card fold sk ber-k" id="msgAuf"><b>💬 Nachricht</b><span class="small mute">schreiben</span></button>`);
   if(S.isOwner && S.sync) knoepfe.push(`<button class="card fold sk ber-k" id="mailsAnsehen"><b>📧 Mails</b><span class="small mute">${o.mailAnzahl?`${o.mailAnzahl}${o.mailLetzte?" · "+new Date(o.mailLetzte).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):""}`:"noch keine"}</span></button>`);
   h+=`<div class="det-grid n${knoepfe.length}">${knoepfe.join("")}</div>`;
-  if(fremd) return h; // nicht freigegeben: kein Einsatz, kein Bericht, keine Reklamation
 
   // Sub: Bericht fehlt (angefordert oder Montagetag vorbei)
   if(can.sub() && (o.monteure||[]).includes(myId()) && subBerichtFehlt(o,myId())){ const ang=o.berichtFehlt?.[myId()];
@@ -3694,19 +3697,39 @@ function hinSpringen(sel){
     if(Math.abs(y-yAlt)<6 && !unten) return; if(y>yAlt && y>120 && !unten) document.body.classList.add("fab-weg"); else document.body.classList.remove("fab-weg"); yAlt=y; },{passive:true}); }
 document.addEventListener("click",ev=>{
   const zu=ev.target.closest?.("[data-zu]"); if(zu && !zu.closest(".modal")){ ev.preventDefault(); hinSpringen(zu.dataset.zu); return; }
+  const fr=ev.target.closest?.("[data-fremd]"); if(fr){ toast("Nicht für dich freigegeben – Unterlagen und Bericht erst, wenn JD Brüder dich einteilt",3000); return; }
   const te=ev.target.closest?.("#teamEinteilen"); if(te){ const r=route(); if(r.v==="detail") pickPerson(r.id); }
 });
+// Chef fährt los: vorher fragen, wer eingeteilt ist – nur Eingeteilte können Einsatz und Bericht machen. Ergebnis: Liste oder null (abgebrochen)
+async function teamFragen(o){
+  const cands=[...new Set([myId(),S.settings.ownerId,...Object.keys(S.roles).filter(k=>S.roles[k]!=="hersteller"&&S.roles[k]!=="pending")].filter(Boolean))];
+  try{ await loadProfiles(cands); }catch(e){}
+  const vor=new Set([...(o.monteure||[]),myId()]);
+  return new Promise(res=>{ let fertig=false;
+    modal(`<h2>👷 Wer ist eingeteilt?</h2><div class="small mute">Auftrag ${esc(o.nr)}${o.bauvorhaben?" · "+esc(o.bauvorhaben):""}. Wer hier angehakt ist, ist für diesen Auftrag freigegeben – nur diese Leute können Einsatz und Bericht machen.</div>
+      <div style="margin-top:10px">${cands.map(c=>`<label class="person" style="cursor:pointer"><input type="checkbox" value="${esc(c)}" ${vor.has(c)?"checked":""} ${c===myId()?"disabled":""} style="width:20px;height:20px"><span class="av">${esc(initials(c))}</span><b>${esc(c===myId()?"Ich – fahre los":nameOf(c))}</b>${S.roles[c]==="sub"?`<span class="small mute" style="margin-left:6px">Subunternehmer</span>`:""}</label>`).join("")}</div>
+      <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="tfOk">✓ Losfahren</button></div>`,(m,close)=>{
+      m.querySelector("#tfOk").onclick=()=>{ fertig=true; const sel=[myId(),...[...m.querySelectorAll("input:checked:not([disabled])")].map(i=>i.value)]; close(); res([...new Set(sel)]); };
+    },()=>{ if(!fertig) res(null); });
+  });
+}
+// Neu Eingeteilte bekommen Bescheid (wie bei „Team einteilen“)
+function teamNeuMelden(o,sel){ const neu=(sel||[]).filter(u=>u!==myId()&&!(o.monteure||[]).includes(u)); if(!neu.length) return;
+  if(o.termin&&o.terminStatus==="fest") S.sync?.run({termin:o.id}).catch(()=>{});
+  if(neu.some(u=>S.roles[u]==="sub")) setTimeout(()=>subModusFragen(o.id,neu),400); }
 function bindEinsatz(o){
   const id=o.id, P=orderPath(id), e=o.einsatz||{};
   // Losfahren: mit Fahrtenbuch-Auto → Kilometerstand speichern und Fahrt öffnen
   const abfahrt=async(patch)=>{
     const fzW=$("#eFz")?.value, kmW=($("#eKm")?.value||"").trim(); let extra={};
-    if(fzW){ if(kmW===""||isNaN(nn(kmW))){ $("#eKm")?.focus(); return toast("Bitte den Kilometerstand eintragen"); }
+    if(fzW && (kmW===""||isNaN(nn(kmW)))){ $("#eKm")?.focus(); return toast("Bitte den Kilometerstand eintragen"); }
+    const team=can.planen()?await teamFragen(o):null; if(can.planen()&&!team) return false;
+    if(fzW){
       const fid=await fahrtStarten({fzId:fzW,startKm:kmW,auftragId:id,zweck:`Montage Auftrag ${o.nr}`,von:(fahrtenVon(fzW).filter(f=>!f.offen).slice(-1)[0]?.nach)||S.settings.firmenAdresse||"",nach:adresseOf(o),ziel:"baustelle"});
       if(!fid) return false; extra={fahrtId:fid,fahrtFz:fzW}; startGeoMerken(fid); }
-    const mon=(o.monteure||[]).includes(myId())?null:[...(o.monteure||[]),myId()];
+    const mon=team||((o.monteure||[]).includes(myId())?null:[...(o.monteure||[]),myId()]);
     const tOk=terminOffenFuerMich(o)?{terminOk:{[myId()]:terminKey(o)}}:{}; // wer losfährt, für den passt der Termin
-    await upd(P,{einsatz:{...patch,abfahrtAm:Date.now(),von:myId(),...extra},...(mon?{monteure:mon}:{}),...tOk}); if(fzW) toast("Gute Fahrt 🚗 – Kilometerstand gespeichert",3000);
+    await upd(P,{einsatz:{...patch,abfahrtAm:Date.now(),von:myId(),...extra},...(mon?{monteure:mon}:{}),...tOk}); if(team) teamNeuMelden(o,team); if(fzW) toast("Gute Fahrt 🚗 – Kilometerstand gespeichert",3000);
     return true;
   };
   document.querySelectorAll("#einsatzCard [data-fz]").forEach(b=>b.onclick=()=>{ S.fzWahl[id]={fahrzeug:b.dataset.fz,fahrzeugText:null}; render(); });
@@ -4699,11 +4722,13 @@ function losfahrenDialog(vor={}){
     m.querySelector("#ok").onclick=async()=>{
       const v=m.querySelector("#lkm").value.trim(); if(v===""||isNaN(nn(v))) return toast("Bitte den Kilometerstand eintragen");
       const au=ziel==="baustelle"?m.querySelector("#lau").value||null:null, o=S.orders[au];
+      const team=o && can.planen() && !istFertig(o) && schritt(o)==="fahrzeug" ? await teamFragen(o) : null;
+      if(o && can.planen() && !istFertig(o) && schritt(o)==="fahrzeug" && !team) return;
       m.querySelector("#ok").disabled=true;
       const id=await fahrtStarten({fzId,startKm:v,auftragId:au,zweck:o?`Montage Auftrag ${o.nr}`:(ZIELE.find(z=>z[0]===ziel)?.[1].replace(/^\S+\s/,"")||""),von:m.querySelector("#lvon").value.trim(),nach:zielText(ziel,o),art:ziel==="hotel"?"hotel":"dienst",ziel:ziel||null,
         vonZiel:vonZiel||undefined,vonAuftragId:vonZiel==="baustelle"?(m.querySelector("#lva").value||null):vonZiel?null:undefined});
       m.querySelector("#ok").disabled=false; if(!id) return;
-      if(o && schritt(o)==="fahrzeug" && (o.monteure||[]).includes(myId())) await upd(orderPath(o.id),{einsatz:{fahrzeug:"auto",fahrzeugText:null,abfahrtAm:Date.now(),von:myId(),fahrtId:id,fahrtFz:fzId}});
+      if(o && schritt(o)==="fahrzeug" && (team || (o.monteure||[]).includes(myId()))){ await upd(orderPath(o.id),{...(team?{monteure:team}:{}),einsatz:{fahrzeug:"auto",fahrzeugText:null,abfahrtAm:Date.now(),von:myId(),fahrtId:id,fahrtFz:fzId}}); if(team) teamNeuMelden(o,team); }
       close(); const ziAdr=ziel==="baustelle"&&o?adresseOf(o):["firma"].includes(ziel)?S.settings.firmenAdresse:"";
       await startGeoMerken(id);
       if(ziAdr && vor.navi!==false) navOeffnen(ziAdr); else toast("Gute Fahrt 🚗 – beim Ankommen „Angekommen“ tippen",3500); render();
