@@ -769,7 +769,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="8ccbe1a10444";</script>
+<script>window.JD_BUILD="6463258f1611";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -2646,7 +2646,7 @@ function pruefDialog(id,key){
        ${jd.map(l=>{ const keys=S.lohnPos.map(p=>p.k).filter(k=>k!==PAUSCHALE).filter(k=>nn(l.mengen?.[k])||(l.uid===myId()&&(S.eigenNeu?.[id]||[]).includes(k)));
          return `<div class="small" style="font-weight:700;margin:10px 0 2px">${esc(l.uid===myId()?"Ich":nameOf(l.uid))}</div>${keys.map(k=>`<div class="kt-z"><div class="kt-l"><b>${esc(lab(k))}</b><span class="small mute">${esc(ein(k))}</span></div><input class="i kt-q" inputmode="decimal" data-eq="${esc(l.uid)}|${esc(k)}" value="${esc(String(l.mengen?.[k]??"").replace(".",","))}" placeholder="0"></div>`).join("")||`<div class="small mute">nichts eingetragen</div>`}`; }).join("")}
        ${o.berichtStatus!=="gesendet"?`<select class="i" id="eigNeu" style="margin-top:10px"><option value="">＋ Position dazu …</option>${posListe(o).map(x=>`<option value="${esc(x.k)}">${esc(x.label)}</option>`).join("")}</select>
-       <button class="btn ghost block sm" id="eigBearb" style="margin-top:8px">✏️ Ganzen Bericht bearbeiten (Geschosse, km, Fotos …)</button>`:""}`;
+       ${can.planen()?`<button class="btn ghost block sm" id="eigBearb" style="margin-top:8px">✏️ Ganzen Bericht bearbeiten (Geschosse, km, Fotos …)</button>`:""}`:""}`;
       fuss=o.berichtStatus==="gesendet"?"":eigenerOk(o)&&o.eigenOk?`<div class="banner ok small" style="margin:0">✓ Als korrekt markiert</div>`:`<button class="btn ok block" id="pdOk" style="min-height:52px">✓ Bericht korrekt – kann übernommen werden</button>`;
     } else if(key==="gesamt"){
       const tot=summeMengen(o), lab=k=>(S.lohnPos.find(p=>p.k===k)||{}).label||k;
@@ -2662,7 +2662,10 @@ function pruefDialog(id,key){
       await nachrichtSenden(id,`📝 ${nameOf(u)}: Dein Montagebericht fehlt noch. Bitte trag ihn unter „🤝 Mein Anteil“ ein und gib ihn ab.`); toast(`📣 ${nameOf(u)} hat die Nachricht bekommen`,3000); render(); zeichne(m,close); });
     m.querySelectorAll("[data-eq]").forEach(i=>i.onchange=async()=>{ const [u,k]=i.dataset.eq.split("|"), v=String(i.value).trim().replace(",","."); await saveLohn(S.orders[id],u,{mengen:{[k]:v}}); toast("Gespeichert ✓",1800); render(); zeichne(m,close); });
     m.querySelector("#eigNeu") && (m.querySelector("#eigNeu").onchange=e=>{ const k=e.target.value; if(!k) return; S.eigenNeu=S.eigenNeu||{}; S.eigenNeu[id]=[...(S.eigenNeu[id]||[]),k]; zeichne(m,close); setTimeout(()=>m.querySelector(`[data-eq="${CSS.escape(myId()+"|"+k)}"]`)?.focus(),60); });
-    m.querySelector("#eigBearb") && (m.querySelector("#eigBearb").onclick=()=>{ close(); S.bearbeiten[id]=true; render(); scrollTo(0,0); });
+    m.querySelector("#eigBearb") && (m.querySelector("#eigBearb").onclick=async()=>{ if(!can.planen()) return; close(); const c=S.orders[id];
+      // Bestätigter Bericht: nur der Chef öffnet ihn direkt zum Ändern (wie „Nachträglich ändern“)
+      if(berichtGesperrt(c)) await upd(orderPath(id),{aenderung:{von:myId(),am:Date.now(),art:"bericht",grund:"vom Chef geöffnet",status:"frei",vorher:lohnStand(id)}});
+      S.bearbeiten[id]=true; render(); scrollTo(0,0); });
     m.querySelector("#pdPdf") && (m.querySelector("#pdPdf").onclick=async()=>{ try{ const cs=await renderVordruck(S.orders[id]); vorschauZeigen(cs.slice(0,1),`Montagebericht ${S.orders[id].nr}`); }catch(e){ toast("Vorschau nicht möglich"); } });
     m.querySelector("#pdOk") && (m.querySelector("#pdOk").onclick=async()=>{ const c=S.orders[id];
       // Bericht lag „zur Prüfung“ (vom Sub oder Mitarbeiter geschrieben): mit dem Übernehmen auch freigeben
