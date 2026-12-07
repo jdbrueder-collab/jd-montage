@@ -769,7 +769,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="c05bf6a55292";</script>
+<script>window.JD_BUILD="a541abaa40d0";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -2596,13 +2596,19 @@ function stornoDialog(id){
    Erst wenn alle „korrekt“ sind, erscheint „An meta übermitteln“. */
 const anteilLeute=o=>[...new Set([...(gem(o)?(o.monteure||[]).filter(m=>S.roles[m]==="sub"):[]),...Object.keys(o.nachgetragen||{}),...Object.keys(o.subAnteil||{})])].filter(u=>S.roles[u]==="sub"||o.subAnteil?.[u]||spaetDazu(o,u));
 const eigenerOk=o=>!anteilLeute(o).length||!!o.eigenOk?.am||!!o.bestaetigtAm;
-const bereitZumSenden=o=>!!o.berichtStatus&&o.berichtStatus!=="gesendet"&&o.berichtStatus!=="pruefung"&&anteilLeute(o).every(u=>o.subAnteil?.[u]?.bestaetigtAm||spaetDazu(o,u))&&eigenerOk(o);
+const ohneSubBericht=(o,u)=>!!o?.ohneBericht?.[u]; // Chef hat entschieden: ohne den Bericht dieses Subs an meta senden
+const bereitZumSenden=o=>!!o.berichtStatus&&o.berichtStatus!=="gesendet"&&o.berichtStatus!=="pruefung"&&anteilLeute(o).every(u=>o.subAnteil?.[u]?.bestaetigtAm||spaetDazu(o,u)||ohneSubBericht(o,u))&&eigenerOk(o);
+// Fehlende (nicht abgegebene) Sub-Berichte, die der Chef überspringen darf – nur wenn sonst alles fertig ist
+const ohneMoeglich=o=>{ if(!can.planen()||!o.berichtStatus||["gesendet","pruefung"].includes(o.berichtStatus)||!eigenerOk(o)) return [];
+  const l=anteilLeute(o), offen=l.filter(u=>!o.subAnteil?.[u]?.bestaetigtAm&&!spaetDazu(o,u)&&!ohneSubBericht(o,u));
+  return offen.length&&offen.every(u=>!o.subAnteil?.[u]?.abgegebenAm)?offen:[]; };
 function pruefZeilen(o){
   const leute=anteilLeute(o), gesendet=o.berichtStatus==="gesendet";
   const btn=(st,key,titel,info)=>`<button type="button" class="ab-z ab-btn ${st}" data-pruef="${esc(key)}"><span class="ab-i">${st==="ok"?"✓":st==="bad"?"!":"•"}</span><div style="flex:1;min-width:0;text-align:left"><b>${titel}</b>${info?`<div class="small mute">${info}</div>`:""}</div><span class="ab-pfeil">›</span></button>`;
   let z="";
   if(leute.length){
     leute.forEach(u=>{ const a=o.subAnteil?.[u]||{};
+      if(ohneSubBericht(o,u)&&!a.abgegebenAm&&!a.bestaetigtAm) return z+=btn("ok","sub:"+u,`Montagebericht ${esc(nameOf(u))}`,`wird ohne seinen Bericht gesendet · ${fmtDT(o.ohneBericht[u].am)}`);
       z+=btn(a.bestaetigtAm?"ok":a.abgegebenAm?"warn":"bad","sub:"+u,`Montagebericht ${a.bestaetigtAm?"":"prüfen – "}${esc(nameOf(u))}`,
         a.bestaetigtAm?`korrekt übernommen · ${fmtDT(a.bestaetigtAm)}`:a.abgegebenAm?`abgegeben ${fmtDT(a.abgegebenAm)} – bitte prüfen`:"noch nicht abgegeben"+(spaetDazu(o,u)?" · nur Abrechnung":"")); });
     const w=o.berichtVon||o.abschluss?.by;
@@ -2615,6 +2621,9 @@ function pruefZeilen(o){
     z+=btn("ok","einzel",`Montagebericht ${esc(nameOf(o.berichtVonSub))}`,`korrekt übernommen · ${fmtDT(o.bestaetigtAm||o.subGeprueftAm)}`);
     z+=eigeneZeilen(o,btn,gesendet);
   }
+  const ohne=ohneMoeglich(o);
+  if(ohne.length) z+=`<div class="banner warn small" style="margin-top:8px"><b>${ohne.length>1?"Berichte fehlen":"Bericht fehlt"}: ${ohne.map(u=>esc(nameOf(u))).join(", ")}</b><div style="margin:2px 0 8px">Stimmt der zusammengefügte Bericht trotzdem, kannst du ihn ohne ${ohne.length>1?"diese Berichte":"seinen Bericht"} an meta senden.</div>
+    ${ohne.map(u=>`<button class="btn block" data-ohne="${esc(u)}" style="margin-top:6px">➡️ Ohne Bericht von ${esc(nameOf(u))} senden</button>`).join("")}</div>`;
   if(bereitZumSenden(o)) z+=`<div class="ab-senden"><b>✓ ${leute.length?"Alle Berichte korrekt":"Bericht korrekt"}</b><div class="small">${leute.length?"Soll der zusammengefügte Bericht":"Soll der Bericht"} jetzt an meta übermittelt werden?</div>
     ${can.senden()?`<button class="btn ok block" id="uebermitteln" style="margin-top:8px;min-height:50px">📨 An meta übermitteln</button>`:`<div class="small mute" style="margin-top:6px">Gmail ist noch nicht eingerichtet.</div>`}</div>`;
   return z;
@@ -3270,7 +3279,7 @@ const subNurAnteil=(o,u)=>!!(gem(o)||o?.nachgetragen?.[u]);
 function schreiberVon(o){ const subs=subsVon(o); if(!gem(o) && subs.length && !subs.includes(o.berichtSchreiber)) return subs[0]; return o?.berichtSchreiber||null; }
 const subBerichtDa=(o,u)=>subNurAnteil(o,u)?!!o.subAnteil?.[u]?.abgegebenAm:(o.berichtVonSub===u||o.abschluss?.by===u);
 // Fällig: angefordert, oder Montagetag vorbei und Auftrag noch nicht fertig
-const subBerichtFehlt=(o,u)=>!o.storniert && !subBerichtDa(o,u) && !(istFertig(o) && !subNurAnteil(o,u)) && (!!o.berichtFehlt?.[u] || (!istFertig(o) && !abgerechnet(o) && !!o.termin && terminTag(o)<tagHeute()));
+const subBerichtFehlt=(o,u)=>!o.storniert && !o.ohneBericht?.[u] && !subBerichtDa(o,u) && !(istFertig(o) && !subNurAnteil(o,u)) && (!!o.berichtFehlt?.[u] || (!istFertig(o) && !abgerechnet(o) && !!o.termin && terminTag(o)<tagHeute()));
 // Einfacher Montagebericht: angefordert oder vom Chef geöffnet, Einsatz nicht erfasst → nur Positionen, km, Geschosse, Fotos – ohne Einsatz-Ablauf
 const einfachBericht=o=>!!o?.berichtEinfach && !istFertig(o) && (!!o.berichtEinfachFest || (!running(o) && !o.einsatz?.startAm));
 const darfBericht=o=>{ const w=schreiberVon(o); if(!w||w===myId()) return true; if(can.planen() && o.berichtAuchChef) return true; return can.planen() && !(S.roles[w]==="sub" && !gem(o)); };
@@ -5781,6 +5790,9 @@ function bindDetail(id){
   document.querySelectorAll("[data-zur-abnahme]").forEach(b=>b.onclick=()=>{ const fd=document.querySelector(`[data-fold="${id}:abn"]`); if(fd){ fd.open=true; S.fold[id+":abn"]=true; fd.scrollIntoView({behavior:"smooth",block:"start"}); return; } const k=document.querySelector("#abnahmeCard")||[...document.querySelectorAll("main .card h3")].find(h=>/Sichtabnahme/.test(h.textContent))?.closest(".card"); k?.scrollIntoView({behavior:"smooth",block:"start"}); });
   document.querySelectorAll("[data-pruef]").forEach(b=>b.onclick=()=>b.dataset.pruef==="einzel"?berichtAnsicht(id,{bestaetigen:true}):pruefDialog(id,b.dataset.pruef));
   $("#uebermitteln") && ($("#uebermitteln").onclick=()=>berichtDialog(id,true));
+  document.querySelectorAll("[data-ohne]").forEach(b=>b.onclick=async()=>{ const u=b.dataset.ohne;
+    if(!await confirmBox(`Ohne Bericht von ${esc(nameOf(u))} senden?`,`Sein Bericht fehlt noch. Der zusammengefügte Bericht geht dann <b>nur mit den vorhandenen Positionen</b> an meta. Prüf vorher, ob er stimmt.`,"Ja, ohne senden","warn")) return;
+    await upd(orderPath(id),{ohneBericht:{[u]:{am:Date.now(),von:myId()}}}); toast("✓ Freigegeben – jetzt „An meta übermitteln“ tippen",3000); render(); });
   $("#mitDazu") && ($("#mitDazu").onclick=()=>mitDazuDialog(id));
   $("#chefAendern") && ($("#chefAendern").onclick=()=>chefBerichtOeffnen(id));
   $("#subDazu") && ($("#subDazu").onclick=()=>subImEinsatzDialog(id));
