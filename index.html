@@ -767,7 +767,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="3da2d15551b4";</script>
+<script>window.JD_BUILD="2c570d9685c4";</script>
 </head>
 <body>
 <header class="top">
@@ -2246,7 +2246,7 @@ function subBerichtKarte(o){
 // Mehr/zusätzlich → nur im Bericht an meta (Sub sieht nichts). Weniger → Sub-Abrechnung wird angepasst, Sub bekommt Bescheid.
 function kontrolleTeil(o,u){
   const l=S.lohn[lohnDocId(o.id,u)]||{mengen:{}}, plus=kontrPlus(o,u), kz=l.kuerzung||{}, extra=S.kontrNeu?.[o.id+u]||[];
-  const keys=S.lohnPos.map(p=>p.k).filter(k=>nn(l.mengen?.[k])||plus[k]!=null||kz[k]||extra.includes(k));
+  const keys=S.lohnPos.map(p=>p.k).filter(k=>k!==PAUSCHALE).filter(k=>nn(l.mengen?.[k])||plus[k]!=null||kz[k]||extra.includes(k));
   const lab=k=>(S.lohnPos.find(p=>p.k===k)||{}).label||k, ein=k=>(S.lohnPos.find(p=>p.k===k)||{}).einheit||"";
   const rest=posListe(o).filter(p=>!keys.includes(p.k));
   const zeile=k=>{ const sub=kz[k]?nn(kz[k].alt):nn(l.mengen?.[k]), wert=plus[k]!=null?plus[k]:(l.mengen?.[k]??"");
@@ -2641,10 +2641,10 @@ function pruefDialog(id,key){
       const b=o.bericht||{}, lab=k=>(S.lohnPos.find(p=>p.k===k)||{}).label||k, ein=k=>(S.lohnPos.find(p=>p.k===k)||{}).einheit||"";
       h=`<h2>${(o.berichtVon||o.abschluss?.by)&&(o.berichtVon||o.abschluss?.by)!==myId()&&!istSubUid(o.berichtVon||o.abschluss?.by)&&!jd.some(l=>l.uid===myId()&&Object.values(l.mengen||{}).some(v=>nn(v)))?"Montagebericht JD Brüder":"Mein Montagebericht"}</h2>
        <div class="ber-fakten" style="margin-bottom:8px">${[b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(b.istKm)+" km":"",b.geschosse?"🏢 "+esc(b.geschosse):"",naechteText(b)&&naechteText(b)!=="keine"?"🛏 "+esc(naechteText(b)):""].filter(Boolean).map(x=>`<span>${x}</span>`).join("")}</div>
-       ${jd.map(l=>{ const keys=S.lohnPos.map(p=>p.k).filter(k=>nn(l.mengen?.[k])||(l.uid===myId()&&(S.eigenNeu?.[id]||[]).includes(k)));
+       ${jd.map(l=>{ const keys=S.lohnPos.map(p=>p.k).filter(k=>k!==PAUSCHALE).filter(k=>nn(l.mengen?.[k])||(l.uid===myId()&&(S.eigenNeu?.[id]||[]).includes(k)));
          return `<div class="small" style="font-weight:700;margin:10px 0 2px">${esc(l.uid===myId()?"Ich":nameOf(l.uid))}</div>${keys.map(k=>`<div class="kt-z"><div class="kt-l"><b>${esc(lab(k))}</b><span class="small mute">${esc(ein(k))}</span></div><input class="i kt-q" inputmode="decimal" data-eq="${esc(l.uid)}|${esc(k)}" value="${esc(String(l.mengen?.[k]??"").replace(".",","))}" placeholder="0"></div>`).join("")||`<div class="small mute">nichts eingetragen</div>`}`; }).join("")}
        ${o.berichtStatus!=="gesendet"?`<select class="i" id="eigNeu" style="margin-top:10px"><option value="">＋ Position dazu …</option>${posListe(o).map(x=>`<option value="${esc(x.k)}">${esc(x.label)}</option>`).join("")}</select>
-       <button class="btn ghost block sm" id="eigBearb" style="margin-top:8px">✏️ Ganzen Bericht bearbeiten (Geschosse, km, Fotos …)</button>`:""}`;
+       ${can.planen()?`<button class="btn ghost block sm" id="eigBearb" style="margin-top:8px">✏️ Ganzen Bericht bearbeiten (Geschosse, km, Fotos …)</button>`:""}`:""}`;
       fuss=o.berichtStatus==="gesendet"?"":eigenerOk(o)&&o.eigenOk?`<div class="banner ok small" style="margin:0">✓ Als korrekt markiert</div>`:`<button class="btn ok block" id="pdOk" style="min-height:52px">✓ Bericht korrekt – kann übernommen werden</button>`;
     } else if(key==="gesamt"){
       const tot=summeMengen(o), lab=k=>(S.lohnPos.find(p=>p.k===k)||{}).label||k;
@@ -2660,7 +2660,10 @@ function pruefDialog(id,key){
       await nachrichtSenden(id,`📝 ${nameOf(u)}: Dein Montagebericht fehlt noch. Bitte trag ihn unter „🤝 Mein Anteil“ ein und gib ihn ab.`); toast(`📣 ${nameOf(u)} hat die Nachricht bekommen`,3000); render(); zeichne(m,close); });
     m.querySelectorAll("[data-eq]").forEach(i=>i.onchange=async()=>{ const [u,k]=i.dataset.eq.split("|"), v=String(i.value).trim().replace(",","."); await saveLohn(S.orders[id],u,{mengen:{[k]:v}}); toast("Gespeichert ✓",1800); render(); zeichne(m,close); });
     m.querySelector("#eigNeu") && (m.querySelector("#eigNeu").onchange=e=>{ const k=e.target.value; if(!k) return; S.eigenNeu=S.eigenNeu||{}; S.eigenNeu[id]=[...(S.eigenNeu[id]||[]),k]; zeichne(m,close); setTimeout(()=>m.querySelector(`[data-eq="${CSS.escape(myId()+"|"+k)}"]`)?.focus(),60); });
-    m.querySelector("#eigBearb") && (m.querySelector("#eigBearb").onclick=()=>{ close(); S.bearbeiten[id]=true; render(); scrollTo(0,0); });
+    m.querySelector("#eigBearb") && (m.querySelector("#eigBearb").onclick=async()=>{ if(!can.planen()) return; close(); const c=S.orders[id];
+      // Bestätigter Bericht: nur der Chef öffnet ihn direkt zum Ändern (wie „Nachträglich ändern“)
+      if(berichtGesperrt(c)) await upd(orderPath(id),{aenderung:{von:myId(),am:Date.now(),art:"bericht",grund:"vom Chef geöffnet",status:"frei",vorher:lohnStand(id)}});
+      S.bearbeiten[id]=true; render(); scrollTo(0,0); });
     m.querySelector("#pdPdf") && (m.querySelector("#pdPdf").onclick=async()=>{ try{ const cs=await renderVordruck(S.orders[id]); vorschauZeigen(cs.slice(0,1),`Montagebericht ${S.orders[id].nr}`); }catch(e){ toast("Vorschau nicht möglich"); } });
     m.querySelector("#pdOk") && (m.querySelector("#pdOk").onclick=async()=>{ const c=S.orders[id];
       // Bericht lag „zur Prüfung“ (vom Sub oder Mitarbeiter geschrieben): mit dem Übernehmen auch freigeben
@@ -4003,7 +4006,7 @@ const nn = v => { const x=parseFloat(String(v??"").replace(",",".")); return isN
 const r2 = x => Math.round(x*100)/100;
 function lohnDocId(oid,uid){ return oid+"__"+uid; }
 // Subunternehmer mit eigener Preisliste sehen nur deren Positionen; Chef und Mitarbeiter sehen alle
-const posFuer=(P)=>!can.planen() && can.sub() && P && Object.keys(P.preise||{}).length ? S.lohnPos.filter(x=>nn(P.preise[x.k])>0) : S.lohnPos;
+const posFuer=(P)=>ohnePauschale(!can.planen() && can.sub() && P && Object.keys(P.preise||{}).length ? S.lohnPos.filter(x=>nn(P.preise[x.k])>0) : S.lohnPos);
 // Serien (Anlagentypen) mit eigener Preisliste: einstellungen/allgemein.serien = [{id,name,typen,pos:[…]}]; Preise: „std“ = lohn/preise, sonst lohn/preise.listen[id]
 const SERIEN=()=>Array.isArray(S.settings?.serien)&&S.settings.serien.length?S.settings.serien:[];
 // Serie aus den Unterlagen erkennen (Modell der Anlagen: „30 RW Standard“ → Serie 30, „13 RP“ → Serie 13, „30 KG-LF“ → KIGA, „40 FB“ → Design 40)
@@ -4035,12 +4038,15 @@ function subEinst(P=S.preise){ const alt=P?.listen?.sub&&!P.listen.sub.serie?P.l
 function subListe(P,L){ const e=subEinst(P), f=1-e.abschlag/100;
   return {name:L?.name||"",preise:Object.fromEntries(Object.entries(L?.preise||{}).map(([k,v])=>[k,r2(nn(v)*f)])),stockSatz:e.stockSatz,kmSelbst:e.kmSelbst,kmMit:e.kmMit}; }
 // Positionen, die im Auftrag stehen: die der gewählten Serie (alle, solange keine gewählt ist)
-const posListe=o=>{ const x=serieVon(o); return x?.pos?.length?S.lohnPos.filter(p=>x.pos.includes(p.k)):S.lohnPos.filter(p=>!SERIEN().length||SERIEN().some(z=>(z.pos||[]).includes(p.k))); };
+// Auftragspauschale trägt niemand ein – sie steht automatisch genau einmal im Montagebericht (für JD Brüder)
+const PAUSCHALE="auftragspauschale", ohnePauschale=l=>l.filter(p=>p.k!==PAUSCHALE);
+const posListe=o=>{ const x=serieVon(o); return ohnePauschale(x?.pos?.length?S.lohnPos.filter(p=>x.pos.includes(p.k)):S.lohnPos.filter(p=>!SERIEN().length||SERIEN().some(z=>(z.pos||[]).includes(p.k)))); };
 function calcLohn(d,P){
   if(!P||!d) return null;
   if(P===S.preise) P=preisFuer(d.uid,P,serieId(S.orders[d.auftragId]));
   const lines=[]; const pr=P.preise||{};
-  S.lohnPos.forEach(p=>{ const q=nn(d.mengen?.[p.k]); if(q) lines.push({label:p.label,menge:q,ep:nn(pr[p.k]),gp:r2(q*nn(pr[p.k]))}); });
+  const ohneP=istSubUid(d.uid)||S.roles?.[d.uid]==="monteur"; // Auftragspauschale nur beim Chef
+  S.lohnPos.forEach(p=>{ if(p.k===PAUSCHALE&&ohneP) return; const q=nn(d.mengen?.[p.k]); if(q) lines.push({label:p.label,menge:q,ep:nn(pr[p.k]),gp:r2(q*nn(pr[p.k]))}); });
   const pers=nn(d.personen)||1;
   const et=r2(nn(P.stockSatz)*nn(d.stockwerke)*nn(d.etagenAnzahl)/pers);
   if(et) lines.push({label:`Etagengeld (${nn(d.stockwerke)} Stock × ${nn(d.etagenAnzahl)} ÷ ${pers} Pers.)`,menge:"",ep:"",gp:et});
@@ -4051,12 +4057,15 @@ function calcLohn(d,P){
 // Preisliste lernt mit: oft genutzte Positionen (in anderen Aufträgen) stehen oben – stabil, solange man in diesem Auftrag tippt
 function nachNutzung(list,o){
   const n=posNutzung(o?.id), idx=new Map(S.lohnPos.map((p,i)=>[p.k,i]));
-  return [...list].sort((a,b)=>(n[b.k]||0)-(n[a.k]||0)||(b.haeufig?1:0)-(a.haeufig?1:0)||(idx.get(a.k)??999)-(idx.get(b.k)??999));
+  const l=[...list].sort((a,b)=>(n[b.k]||0)-(n[a.k]||0)||(b.haeufig?1:0)-(a.haeufig?1:0)||(idx.get(a.k)??999)-(idx.get(b.k)??999));
+  // Schattenfuge steht immer oben mit dabei (gleich nach Vorderfront und Trennwand)
+  const i=l.findIndex(p=>p.k==="schattenfuge"); if(i>2){ const [x]=l.splice(i,1); l.splice(2,0,x); }
+  return l;
 }
 // Zeilen mit Überschrift „Oft verwendet“ / „Weitere Positionen“
 // Positionen als Fenster mit Reitern: immer ca. 4 Positionen sichtbar, der Rest per Wischen
 function posBloecke(list,o,zeileFn){
-  const n=posNutzung(o?.id), sortiert=nachNutzung(list,o), oft=new Set(sortiert.filter(p=>(n[p.k]||0)>=2).map(p=>p.k));
+  const n=posNutzung(o?.id), sortiert=nachNutzung(list,o), oft=new Set(sortiert.filter(p=>(n[p.k]||0)>=2||p.k==="schattenfuge").map(p=>p.k));
   const mitOft=oft.size>0 && oft.size<sortiert.length, start=S.plTab==="voll"||S.plTab==="alle"||(S.plTab==="oft"&&mitOft)?S.plTab:mitOft?"oft":"alle"; // gewählter Reiter bleibt beim Speichern
   const zeilen=sortiert.map(p=>zeileFn(p).replace('<div class="pl-z','<div data-oft="'+(oft.has(p.k)?1:0)+'" class="pl-z')).join("");
   const tab=(k,t)=>`<button type="button" class="${k===start?"on":""}" data-plt="${k}">${t}</button>`;
@@ -4147,7 +4156,7 @@ async function saveLohn(o,uid,patch){
 // Position auswählen: suchen → antippen → Menge eintragen
 function posWahlDialog(o,save){
   const nutz=posNutzung(o.id);
-  const liste=[...S.lohnPos].sort((a,b)=>(nutz[b.k]||0)-(nutz[a.k]||0)||(b.haeufig?1:0)-(a.haeufig?1:0)||String(a.label).localeCompare(String(b.label),"de"));
+  const liste=ohnePauschale(S.lohnPos).sort((a,b)=>(nutz[b.k]||0)-(nutz[a.k]||0)||(b.haeufig?1:0)-(a.haeufig?1:0)||String(a.label).localeCompare(String(b.label),"de"));
   modal(`<h2>Position auswählen</h2>
    <input class="i" id="pq" placeholder="🔎 Suchen, z. B. Aussparung">
    <div id="pl" style="max-height:52vh;overflow:auto;margin-top:8px">${liste.map(p=>`<button class="btn block" data-pk="${esc(p.k)}" style="justify-content:space-between;text-align:left;margin-bottom:6px;min-height:46px"><span>${esc(p.label)}</span><span class="small mute">${esc(p.einheit||"")}</span></button>`).join("")}</div>
@@ -4416,6 +4425,8 @@ const lohnFuerBericht=o=>Object.values(S.lohn).filter(l=>l.auftragId===o.id && !
 function summeMengen(o,uid){
   const tot={};
   (uid?Object.values(S.lohn).filter(l=>l.auftragId===o.id&&l.uid===uid):lohnFuerBericht(o)).forEach(l=>Object.entries(l.mengen||{}).forEach(([k,v])=>{ const q=nn(v); if(q) tot[k]=(tot[k]||0)+q; }));
+  delete tot[PAUSCHALE];
+  if(!uid && Object.keys(tot).some(k=>k!=="stunden") && !istReklaAuftrag(o) && o.berichtTyp!=="leerfahrt" && S.lohnPos.some(p=>p.k===PAUSCHALE)) tot[PAUSCHALE]=1; // jeder Montagebericht: einmal Auftragspauschale
   return tot;
 }
 // Chef: alle Positionen aller Monteure auf einer Liste – je Person und zusammen
@@ -4424,7 +4435,7 @@ function gesamtKarte(o){
   const korr=(l,k)=>!!kontrPlus(o,l.uid)[k]||!!S.lohn[l.id]?.kuerzung?.[k];
   if(ls.length<2) return "";
   const leute=ls.map(l=>l.uid), tot=summeMengen(o);
-  const keys=S.lohnPos.map(p=>p.k).filter(k=>ls.some(l=>nn(l.mengen?.[k])));
+  const keys=S.lohnPos.map(p=>p.k).filter(k=>k===PAUSCHALE?!!tot[k]:ls.some(l=>nn(l.mengen?.[k])));
   const kurz=u=>esc((u===myId()?"Ich":nameOf(u)).split(" ")[0]);
   return `<div class="card"><h3>📋 Alle Positionen zusammen</h3>
    <div class="small mute" style="margin-bottom:8px">Was jeder selbst eingetragen hat – die Summe geht in den Montagebericht an meta.${leute.some(u=>spaetDazu(o,u))?" Nachträglich Dazugenommene (kursiv) zählen nur für ihre eigene Abrechnung.":""}</div>
