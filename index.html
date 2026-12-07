@@ -767,7 +767,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="454cab062c91";</script>
+<script>window.JD_BUILD="13843995eea0";</script>
 </head>
 <body>
 <header class="top">
@@ -3619,6 +3619,8 @@ function berichtCard(o,fk){
    <div class="card" id="bz-basis"><h3>Kilometer &amp; Geschosse</h3>
      <div><label class="f" style="margin-top:0">Gefahrene km <span class="mute" style="font-weight:500">(hin + zurück)</span></label><input class="i" data-b="istKm" inputmode="decimal" value="${esc(b.istKm??"")}"></div>
      <div class="small mute" style="margin:4px 0 6px">Kommt aus dem Einsatz – nur ändern, wenn etwas nicht stimmt.</div>
+     <label class="f">Gefahren mit</label><div class="seg" id="bzFz">${Object.entries(FAHRZEUGE).map(([k,l])=>`<button data-bfz="${k}" class="${o.einsatz?.fahrzeug===k?"on":""}">🚐 ${esc(l)}</button>`).join("")}</div>
+     ${o.einsatz?.fahrzeug&&!FAHRZEUGE[o.einsatz.fahrzeug]?`<div class="small mute" style="margin-top:4px">Bisher: ${esc(fahrzeugText(o.einsatz))}</div>`:""}
      ${geschTeil(o)}</div>
    <div class="card" id="bz-fotos"><h3>Fotos</h3>
      <label class="f" style="margin-top:0">Nach der Montage</label>${kameraKnopf("nachher",nN?"Weiteres Foto nach der Montage":"Foto nach der Montage machen",!nN)}${thumbs(fk("nachher"),"nachher",true)}
@@ -3744,6 +3746,8 @@ function bindEinsatz(o){
     await upd(P,{einsatz:{...patch,abfahrtAm:Date.now(),von:myId(),...extra},...(mon?{monteure:mon}:{}),...tOk}); if(team) teamNeuMelden(o,team); if(fzW) toast("Gute Fahrt 🚗 – Kilometerstand gespeichert",3000);
     return true;
   };
+  // Bericht bearbeiten: Fahrzeug nachträglich ändern (ohne den Einsatz-Ablauf anzufassen)
+  document.querySelectorAll("#bzFz [data-bfz]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.bfz; if(S.orders[id]?.einsatz?.fahrzeug===k) return; await upd(P,{einsatz:{fahrzeug:k,fahrzeugText:null}}); toast(`🚐 ${FAHRZEUGE[k]} gespeichert ✓`,1800); render(); });
   document.querySelectorAll("#einsatzCard [data-fz]").forEach(b=>b.onclick=()=>{ S.fzWahl[id]={fahrzeug:b.dataset.fz,fahrzeugText:null}; render(); });
   $("#fzTextOk") && ($("#fzTextOk").onclick=()=>{ const t=($("#fzText").value||"").trim(); if(!t) return toast("Bitte eintragen, womit gefahren wird"); S.fzWahl[id]={fahrzeug:"sonst",fahrzeugText:t}; render(); });
   $("#eFz") && S.fzWahl[id] && ($("#eFz").onchange=()=>{ S.fzWahl[id].fzId=$("#eFz").value; if($("#eFz").value) $("#eKm").value=kmStand($("#eFz").value); });
