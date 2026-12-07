@@ -767,7 +767,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="2c570d9685c4";</script>
+<script>window.JD_BUILD="454cab062c91";</script>
 </head>
 <body>
 <header class="top">
@@ -4485,10 +4485,9 @@ function vdDefaults(o){
   d.uebern=naechteAnzahl(b)?String(naechteAnzahl(b)):"";
   d.leistung="wc"; d.leistungSonst="";
   d.fertigAm=o.abschluss?new Date(o.abschluss.am).toLocaleDateString("de-DE"):tageText(o).split("–").pop();
-  const offen=Object.values(S.reklas).filter(r=>r.auftragId===o.id && !r.leerfahrt);
-  d.maengel=offen.map(r=>r.text).join("; "); d.maengelJa=d.maengel?"ja":"nein";
-  d.firma=(o.zahlungspflichtiger||"").split(",")[0];
-  d.abnahmeName=o.unterschrift?.name||o.bauleiterName||"";
+  // Ab „Mängel“ füllt der aus, der die Sichtabnahme macht (Kunde/Bauleiter) – nichts vorausfüllen
+  d.maengel=""; d.maengelJa=""; d.firma="";
+  d.abnahmeName=o.unterschrift?.name||"";
   d.monteurAbn=`${S.settings.monteurName||"JD Brüder GbR"} ${S.settings.monteurNr||"286"}`;
   return d;
 }
@@ -4515,9 +4514,9 @@ function vordruckCard(o){
    <label class="f">Bauleistung</label><select class="i" data-vd="leistung" ${ed?"":"disabled"}><option value="wc" ${v.leistung==="wc"?"selected":""}>WC-Trennwände</option><option value="schraenke" ${v.leistung==="schraenke"?"selected":""}>Schränke</option><option value="sonst" ${v.leistung==="sonst"?"selected":""}>Sonstiges</option></select>
    ${v.leistung==="sonst"?inp("leistungSonst","Was?"):""}
    <label class="f">Leistung fertiggestellt am</label>${inp("fertigAm")}
-   <label class="f">Mängel festgestellt?</label><select class="i" data-vd="maengelJa" ${ed?"":"disabled"}><option value="nein" ${v.maengelJa!=="ja"?"selected":""}>Nein, keine Mängel</option><option value="ja" ${v.maengelJa==="ja"?"selected":""}>Ja</option></select>
+   <label class="f">Mängel festgestellt?</label><select class="i" data-vd="maengelJa" ${ed?"":"disabled"}><option value="" ${!["ja","nein"].includes(v.maengelJa)?"selected":""}>– kreuzt der Abnehmende an –</option><option value="nein" ${v.maengelJa==="nein"?"selected":""}>Nein, keine Mängel</option><option value="ja" ${v.maengelJa==="ja"?"selected":""}>Ja</option></select>
    ${v.maengelJa==="ja"?`<label class="f">Welche Mängel?</label>${ta("maengel","Mängel beschreiben …")}`:""}
-   <div class="grid2"><div><label class="f">Sichtabnahme durch (Firma)</label>${inp("firma")}</div><div><label class="f">Name in Druckbuchstaben</label>${inp("abnahmeName")}</div></div>
+   <div class="grid2"><div><label class="f">Sichtabnahme durch (Firma)</label>${inp("firma","leer = füllt der Abnehmende aus")}</div><div><label class="f">Name in Druckbuchstaben</label>${inp("abnahmeName","leer = füllt der Abnehmende aus")}</div></div>
    <div class="small ${o.unterschrift?"":"mute"}" style="margin-top:8px">${o.unterschrift?"✓ Unterschrift vorhanden – wird eingesetzt":o.abnahmeDatei?(o.abnahmeDatei.art==="foto"?"✓ Sichtabnahme per Foto – das Foto kommt mit in den Bericht":"✓ Unterschriebene Sichtabnahme vom Bauleiter liegt vor"):"Unterschrift fehlt noch – am Handy unterschreiben lassen oder unten bei „Bericht an meta“ per Mail anfordern."}</div>
    ${o.vordruck?`<button class="btn sm ghost" id="vdReset" style="margin-top:8px">Auf automatische Werte zurücksetzen</button>`:""}`);
 }
@@ -4573,7 +4572,7 @@ async function renderVordruck(o){
   X(b,k2,...({wc:[137,604],schraenke:[570,604],sonst:[870,604]}[v.leistung]||[137,604]));
   if(v.leistung==="sonst") T(b,k2,v.leistungSonst,915,606,22,380);
   T(b,k2,v.fertigAm,400,766,23,380);
-  if(v.maengelJa==="ja"&&(v.maengel||"").trim()){ X(b,k2,137,937); lines(b,k2,v.maengel,124,[1003,1070,1136],1170,22); } else X(b,k2,137,870);
+  if(v.maengelJa==="ja"){ X(b,k2,137,937); lines(b,k2,v.maengel,124,[1003,1070,1136],1170,22); } else if(v.maengelJa==="nein") X(b,k2,137,870);
   T(b,k2,v.firma,124,1348,24,1170);
   T(b,k2,(v.abnahmeName||"").toUpperCase(),875,1520,23,420,true);
   if(o.unterschrift){ try{ const sg=await loadImg("_blob/"+o.unterschrift.assetId); const bw=700*k2,bh=120*k2; const sc=Math.min(bw/sg.width,bh/sg.height); b.drawImage(sg,135*k2,1526*k2-sg.height*sc,sg.width*sc,sg.height*sc); }catch(e){} }
@@ -6255,15 +6254,15 @@ async function signDialog(id){
   modal(`<h2>Sichtabnahme am Handy</h2>
    <label class="f">1. Was wird abgenommen?</label><div class="seg" id="lst">${Object.entries(LEISTUNG).map(([k,l])=>`<button data-l="${k}" class="${v0.leistung===k?"on":""}">${l}</button>`).join("")}</div>
    <input class="i" id="lso" placeholder="Was genau?" value="${esc(v0.leistungSonst||"")}" style="margin-top:6px;${v0.leistung==="sonst"?"":"display:none"}">
-   <label class="f">2. Mängel</label><div class="seg" id="mgl"><button data-m="nein" class="${v0.maengelJa!=="ja"?"on":""}">Keine Mängel</button><button data-m="ja" class="${v0.maengelJa==="ja"?"on":""}">Mängel</button></div>
+   <label class="f">2. Mängel</label><div class="seg" id="mgl"><button data-m="nein" class="${v0.maengelJa==="nein"?"on":""}">Keine Mängel</button><button data-m="ja" class="${v0.maengelJa==="ja"?"on":""}">Mängel</button></div>
    <textarea class="i" id="mtx" placeholder="Welche Mängel? *" style="margin-top:6px;${v0.maengelJa==="ja"?"":"display:none"}">${esc(v0.maengel||"")}</textarea>
-   <label class="f">3. Name der unterschreibenden Person (Druckbuchstaben)</label><input class="i" id="sn" value="${esc(o.unterschrift?.name||o.bauleiterName||"")}">
+   <label class="f">3. Name der unterschreibenden Person (Druckbuchstaben)</label><input class="i" id="sn" value="${esc(o.unterschrift?.name||"")}">
    <label class="f">Unterschrift</label><canvas class="sig" id="cv"></canvas>
    <div class="row between" style="margin-top:4px"><span class="small mute" id="sh">Mit dem Finger unterschreiben</span><button class="btn sm ghost" id="clr">↺ Löschen</button></div>
    <label class="f">4. Fotos (bei Bedarf)</label><div class="thumbs" id="af"></div>
    <label class="btn sm ghost" style="margin-top:6px">＋ Fotos hinzufügen<input type="file" accept="image/*" multiple hidden id="afi"></label>
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,(m,close)=>{
-    let L=v0.leistung, MJ=v0.maengelJa==="ja"?"ja":"nein"; const fotos=[];
+    let L=v0.leistung, MJ=["ja","nein"].includes(v0.maengelJa)?v0.maengelJa:""; const fotos=[];
     m.querySelectorAll("#lst [data-l]").forEach(b=>b.onclick=()=>{ L=b.dataset.l; m.querySelectorAll("#lst button").forEach(x=>x.classList.toggle("on",x===b)); m.querySelector("#lso").style.display=L==="sonst"?"":"none"; });
     m.querySelectorAll("#mgl [data-m]").forEach(b=>b.onclick=()=>{ MJ=b.dataset.m; m.querySelectorAll("#mgl button").forEach(x=>x.classList.toggle("on",x===b)); m.querySelector("#mtx").style.display=MJ==="ja"?"":"none"; });
     // Unterschriftsfeld: wird beim Öffnen und nach „Löschen“ komplett neu eingerichtet,
@@ -6289,6 +6288,7 @@ async function signDialog(id){
     };
     m.querySelector("#ok").onclick=async()=>{
       if(L==="sonst" && !m.querySelector("#lso").value.trim()) return toast("Bitte eintragen, was abgenommen wird");
+      if(!MJ) return toast("Bitte ankreuzen: Mängel oder keine Mängel");
       if(MJ==="ja" && !m.querySelector("#mtx").value.trim()) return toast("Bitte die Mängel beschreiben");
       const nm=m.querySelector("#sn").value.trim(); if(!nm) return toast("Bitte den Namen der unterschreibenden Person eintragen");
       if(!any) return toast("Bitte unterschreiben");
