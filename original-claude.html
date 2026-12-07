@@ -4428,7 +4428,7 @@ function vdDefaults(o){
   d.positionen=S.lohnPos.filter(p=>p.k!=="stunden"&&tot[p.k]).map(p=>({m:fmtZahl(tot[p.k]),l:p.label,e:p.einheit||""}));
   Object.keys(tot).filter(k=>k!=="stunden"&&!S.lohnPos.some(p=>p.k===k)).forEach(k=>d.positionen.push({m:fmtZahl(tot[k]),l:lbl(k),e:""}));
   if(b.taetigkeit) bem.push(b.taetigkeit);
-  sonder.forEach(s=>bem.push(`${istReklaAuftrag(o)?"Zusatzarbeit":"Sonderarbeit"}: ${sonderZeile(s)}`));
+  // Sonderarbeiten stehen nicht unter Bemerkungen – sie kommen in den Stunden-Bereich, was dort keinen Platz hat zur Montage-Abrechnung
   // Personen vor Ort stehen nicht im Montagebericht – nur beim Mehraufwand (Personen × Stunden)
   if(b.bemerkung) bem.push(b.bemerkung);
   vorleistungZeilen(o).forEach(z=>bem.push(z));
@@ -4444,12 +4444,15 @@ function vdDefaults(o){
   if(mitAnhaenger(o.einsatz)) ab.push("Bitte beachten: Anhängerfahrt");
   const g=leer(b.geschosse)?"":b.geschosse; if(g) ab.push(`Geschosse: ${g}`);
   if((b.naechte||[]).length && uebernachtet(b)==="ja") ab.push(`Übernachtung: ${b.naechte.map(x=>`${x.datum?new Date(x.datum+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):"?"} ${x.personen||"?"} Pers.`).join(", ")}`);
-  d.abrechnung=ab.join(", ");
   // Stunden-Bereich: Sonderleistungen mit Personen und Dauer
   // Reklamation: erste Zeile = Arbeitszeit (Personen × Stunden), danach die Zusatzarbeiten
   const rkZeit=istReklaAuftrag(o)&&arbeitszeitMin(o)>0;
   if(rkZeit){ d.s1n=String(b.personen||o.einsatz?.personenVorOrt||1); d.s1h=fmtStd(arbeitszeitMin(o)); d.s1f="Reklamation – Arbeitszeit vor Ort"; }
-  sonder.slice(0,rkZeit?3:4).forEach((s,i)=>{ const z=i+(rkZeit?2:1); d[`s${z}n`]=String(s.personen||1); d[`s${z}h`]=fmtStd(s.min); d[`s${z}f`]=s.arbeit; });
+  const platz=rkZeit?3:4;
+  sonder.slice(0,platz).forEach((s,i)=>{ const z=i+(rkZeit?2:1); d[`s${z}n`]=String(s.personen||1); d[`s${z}h`]=fmtStd(s.min); d[`s${z}f`]=s.arbeit; });
+  // passt nicht mehr in die Stunden-Zeilen → unten bei der Montage-Abrechnung
+  const rest=sonder.slice(platz); if(rest.length) ab.push(`${istReklaAuftrag(o)?"Zusatzarbeiten":"Sonderarbeiten"}: ${rest.map(sonderZeile).join("; ")}`);
+  d.abrechnung=ab.join(", ");
   if(!sonder.length && !rkZeit && tot.stunden){ d.s1n=b.personen||"1"; d.s1h=fmtZahl(tot.stunden); d.s1f="Zusatzarbeiten"; }
   d.uebern=naechteAnzahl(b)?String(naechteAnzahl(b)):"";
   d.leistung="wc"; d.leistungSonst="";
@@ -4468,7 +4471,7 @@ function vordruckCard(o){
   const ta=(k,ph)=>`<textarea class="i" data-vd="${k}" placeholder="${esc(ph)}" ${ed?"":"disabled"}>${esc(v[k]??"")}</textarea>`;
   return klapp(o.id,"vordruck","📄 Montagebericht-PDF (meta-Vordruck)","antippen zum Ansehen",`
    <div class="grid2" style="margin-bottom:12px"><button class="btn pri" id="vdPrev">👁 Fertigen Bericht ansehen</button><button class="btn" id="vdPdf">⬇︎ PDF</button></div>
-   <div class="small mute" style="margin-bottom:6px">Wird automatisch aus dem Auftrag und dem Montagebericht ausgefüllt: oben die Kopfdaten, unter Bemerkungen Positionen, Tätigkeiten, Sonderleistungen und weitere Bemerkungen, ganz unten nur km und Geschosse. Du kannst alles überschreiben. Preise stehen hier nie drin.</div>
+   <div class="small mute" style="margin-bottom:6px">Wird automatisch aus dem Auftrag und dem Montagebericht ausgefüllt: oben die Kopfdaten, unter Bemerkungen Positionen, Tätigkeiten und weitere Bemerkungen, Sonderarbeiten bei den Stunden (was dort nicht mehr passt, ganz unten bei der Montage-Abrechnung), ganz unten km und Geschosse. Du kannst alles überschreiben. Preise stehen hier nie drin.</div>
    <div class="grid2"><div><label class="f">Datum</label>${inp("datum")}</div><div><label class="f">Montage ok</label><select class="i" data-vd="ok" ${ed?"":"disabled"}><option value="ja" ${v.ok==="ja"?"selected":""}>ja</option><option value="nein" ${v.ok==="nein"?"selected":""}>nein</option></select></div></div>
    <label class="f">Art</label><div class="seg" id="vdArt">${Object.entries(ARTEN).map(([k,l])=>`<button data-art="${k}" class="${v.art===k?"on":""}" ${ed?"":"disabled"}>${l}</button>`).join("")}</div>
    <label class="f">Monteur / Monteursnummer / Anteil %</label>
