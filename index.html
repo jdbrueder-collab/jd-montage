@@ -767,7 +767,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="37e062b0188e";</script>
+<script>window.JD_BUILD="61137e64e54e";</script>
 </head>
 <body>
 <header class="top">
@@ -2608,13 +2608,21 @@ function pruefZeilen(o){
     z+=btn(gesendet?"ok":"info","gesamt","🔗 Montagebericht zusammengefügt",gesendet?"so an meta gesendet":"alle Positionen für meta");
   } else if(o.berichtStatus==="pruefung"){
     z+=btn("warn","einzel",`Montagebericht prüfen – ${esc(nameOf(berichtVonWem(o)))}`,"antippen, ansehen, korrekt übernehmen");
+    z+=eigeneZeilen(o,btn,gesendet);
   } else if(o.berichtVonSub && (o.bestaetigtAm||o.subGeprueftAm)){
     z+=btn("ok","einzel",`Montagebericht ${esc(nameOf(o.berichtVonSub))}`,`korrekt übernommen · ${fmtDT(o.bestaetigtAm||o.subGeprueftAm)}`);
+    z+=eigeneZeilen(o,btn,gesendet);
   }
   if(bereitZumSenden(o)) z+=`<div class="ab-senden"><b>✓ ${leute.length?"Alle Berichte korrekt":"Bericht korrekt"}</b><div class="small">${leute.length?"Soll der zusammengefügte Bericht":"Soll der Bericht"} jetzt an meta übermittelt werden?</div>
     ${can.senden()?`<button class="btn ok block" id="uebermitteln" style="margin-top:8px;min-height:50px">📨 An meta übermitteln</button>`:`<div class="small mute" style="margin-top:6px">Gmail ist noch nicht eingerichtet.</div>`}</div>`;
   return z;
 }
+// Eigene Positionen (JD Brüder, keine Subs), wenn der Sub den Bericht geschrieben hat – ansehen und ändern wie beim gemeinsamen Auftrag
+const eigeneListen=o=>Object.values(S.lohn).filter(l=>l.auftragId===o.id&&!istSubUid(l.uid)&&!o.subAnteil?.[l.uid]&&!spaetDazu(o,l.uid)&&Object.values(l.mengen||{}).some(v=>nn(v)));
+function eigeneZeilen(o,btn,gesendet){ const l=eigeneListen(o); if(!l.length) return "";
+  const n=l.reduce((a,x)=>a+Object.values(x.mengen||{}).filter(v=>nn(v)).length,0);
+  return btn("ok","eigen",l.some(x=>x.uid===myId())?"Mein Montagebericht":"Montagebericht JD Brüder",`${n} Position${n===1?"":"en"} · ${l.map(x=>esc(x.uid===myId()?"Ich":nameOf(x.uid))).join(", ")} · ansehen und ändern`)
+    +btn(gesendet?"ok":"info","gesamt","🔗 Montagebericht zusammengefügt",gesendet?"so an meta gesendet":"alle Positionen für meta"); }
 function pruefDialog(id,key){
   const zeichne=(m,close)=>{ const o=S.orders[id]; if(!o) return close();
     let h="", fuss="";
@@ -2631,7 +2639,7 @@ function pruefDialog(id,key){
       const jd=Object.values(S.lohn).filter(l=>l.auftragId===id&&!istSubUid(l.uid)&&!o.subAnteil?.[l.uid]&&!spaetDazu(o,l.uid));
       if(!jd.some(l=>l.uid===myId())) jd.push({uid:myId(),mengen:{}});
       const b=o.bericht||{}, lab=k=>(S.lohnPos.find(p=>p.k===k)||{}).label||k, ein=k=>(S.lohnPos.find(p=>p.k===k)||{}).einheit||"";
-      h=`<h2>${(o.berichtVon||o.abschluss?.by)&&(o.berichtVon||o.abschluss?.by)!==myId()?"Montagebericht JD Brüder":"Mein Montagebericht"}</h2>
+      h=`<h2>${(o.berichtVon||o.abschluss?.by)&&(o.berichtVon||o.abschluss?.by)!==myId()&&!istSubUid(o.berichtVon||o.abschluss?.by)&&!jd.some(l=>l.uid===myId()&&Object.values(l.mengen||{}).some(v=>nn(v)))?"Montagebericht JD Brüder":"Mein Montagebericht"}</h2>
        <div class="ber-fakten" style="margin-bottom:8px">${[b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(b.istKm)+" km":"",b.geschosse?"🏢 "+esc(b.geschosse):"",naechteText(b)&&naechteText(b)!=="keine"?"🛏 "+esc(naechteText(b)):""].filter(Boolean).map(x=>`<span>${x}</span>`).join("")}</div>
        ${jd.map(l=>{ const keys=S.lohnPos.map(p=>p.k).filter(k=>nn(l.mengen?.[k])||(l.uid===myId()&&(S.eigenNeu?.[id]||[]).includes(k)));
          return `<div class="small" style="font-weight:700;margin:10px 0 2px">${esc(l.uid===myId()?"Ich":nameOf(l.uid))}</div>${keys.map(k=>`<div class="kt-z"><div class="kt-l"><b>${esc(lab(k))}</b><span class="small mute">${esc(ein(k))}</span></div><input class="i kt-q" inputmode="decimal" data-eq="${esc(l.uid)}|${esc(k)}" value="${esc(String(l.mengen?.[k]??"").replace(".",","))}" placeholder="0"></div>`).join("")||`<div class="small mute">nichts eingetragen</div>`}`; }).join("")}
@@ -2779,7 +2787,10 @@ function berichtAnsicht(id,opt={}){
      return fa.length?`<div class="ber-fakten">${fa.map(x=>`<span>${x}</span>`).join("")}</div>`:""; })()}
    <dl class="kv">
     ${z("Tätigkeit",esc(b.taetigkeit||"").replace(/\n/g,"<br>"))}
-    ${z("Positionen",pos.join(", "))}
+    ${(()=>{ const ls=can.planen()?Object.values(S.lohn).filter(l=>l.auftragId===id&&Object.entries(l.mengen||{}).some(([k,v])=>k!=="stunden"&&nn(v))):[];
+      if(ls.length<2) return z("Positionen",pos.join(", "));
+      const t=m=>Object.entries(m||{}).filter(([k,v])=>k!=="stunden"&&nn(v)).map(([k,v])=>`${String(v).replace(".",",")}× ${esc((S.lohnPos.find(p=>p.k===k)||{}).label||k)}`).join(", ");
+      return z("Positionen",ls.map(l=>`<b>${esc(l.uid===myId()?"Ich":nameOf(l.uid))}:</b> ${t(l.mengen)}`).join("<br>")+`<br><b>Zusammen:</b> ${pos.join(", ")}`); })()}
     ${z("Mehraufwand",sonderFertig(b).map(x=>esc(sonderZeile(x))).join("<br>"))}
     ${z("Vorleistung",vorleistungZeilen(o).map(esc).join("<br>"))}
     ${z("Reklamationen",rk.map(r=>`${r.offen?"● ":"✓ "}${esc(URSACHEN[r.ursache]||r.ursache||"")}: ${esc(r.text||"")}${r.verursacher?` <i class="mute">(Verursacher: ${esc(verursacherText(r))})</i>`:""}`).join("<br>"))}
@@ -4158,7 +4169,7 @@ function posWahlDialog(o,save){
   });
 }
 function bindLohn(o){
-  document.querySelectorAll("#lohnWho [data-lw]").forEach(b=>b.onclick=()=>{ S.lohnFor[o.id]=b.dataset.lw; render(); });
+  document.querySelectorAll("#lohnWho [data-lw]").forEach(b=>b.onclick=()=>{ S.lohnFor[o.id]=b.dataset.lw; S.plTab=Object.values(S.lohn[lohnDocId(o.id,b.dataset.lw)]?.mengen||{}).some(v=>nn(v))?"voll":null; S.plScroll=0; render(); });
   const det=$("#lohnDet"); if(det) det.ontoggle=()=>{ S.lohnOpen[o.id]=det.open; };
   S.lohnNeu=S.lohnNeu||{};
   const pq=$("#posQ"); if(pq) pq.oninput=()=>{ const q=pq.value.trim().toLowerCase(); document.querySelectorAll("#posListe [data-lq]").forEach(i=>{ const row=i.closest(".row"); row.style.display=!q||row.textContent.toLowerCase().includes(q)?"":"none"; }); };
