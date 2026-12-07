@@ -2577,8 +2577,25 @@ function stornoDialog(id){
    Erst wenn alle „korrekt“ sind, erscheint „An meta übermitteln“. */
 const anteilLeute=o=>[...new Set([...(gem(o)?(o.monteure||[]).filter(m=>S.roles[m]==="sub"):[]),...Object.keys(o.nachgetragen||{}),...Object.keys(o.subAnteil||{})])].filter(u=>S.roles[u]==="sub"||o.subAnteil?.[u]||spaetDazu(o,u));
 const eigenerOk=o=>!anteilLeute(o).length||!!o.eigenOk?.am||!!o.bestaetigtAm;
+// Vorderfronten = Kabinen? Weniger Vorderfronten im Bericht als Kabinen im Auftrag → fragen: fertig oder Teilmontage
+const umfangCheck=o=>{ if(!o||istReklaAuftrag(o)||o.berichtTyp==="leerfahrt") return null; const kab=nn(o.kabinen), vf=nn(summeMengen(o).vorderfront);
+  return kab>0&&vf>0&&vf<kab?{vf,kab}:null; };
+const umfangOffen=o=>!!umfangCheck(o)&&!o.montageUmfang;
+function umfangFragen(id){ const o=S.orders[id], c=umfangCheck(o)||{vf:"?",kab:nn(o?.kabinen)||"?"}, rk=Object.values(S.reklas).filter(r=>r.auftragId===id&&!r.leerfahrt).length;
+  return new Promise(res=>{ modal(`<h2>Auftrag fertig oder Teilmontage?</h2>
+    <div class="mute">Im Bericht stehen <b>${c.vf} Vorderfronten</b>, der Auftrag hat aber <b>${c.kab} Kabinen</b>. Sind alle Kabinen montiert?</div>
+    <label class="row" style="gap:8px;margin-top:12px;align-items:flex-start"><input type="checkbox" id="umOk" ${rk?"":"checked"} style="margin-top:3px"><span>Montage in Ordnung – keine Defekte, keine Reklamation${rk?`<div class="small mute">Achtung: Es sind ${rk} Reklamation(en) eingetragen.</div>`:""}</span></label>
+    <div style="display:grid;gap:8px;margin-top:14px">
+     <button class="btn pri block" data-um="teil" style="min-height:52px">🧩 Teilmontage – ${c.vf} von ${c.kab} Kabinen, Rest kommt später</button>
+     <button class="btn block" data-um="fertig">✓ Fertig – alle ${c.kab} Kabinen montiert</button>
+     <button class="btn ghost block" data-um="">Zurück – Bericht korrigieren</button></div>`,(m,close)=>{
+    m.querySelectorAll("[data-um]").forEach(b=>b.onclick=async()=>{ const art=b.dataset.um; close(); if(!art) return res(null);
+      const u={art,montiert:c.vf,gesamt:c.kab,ok:art==="fertig"?null:m.querySelector("#umOk").checked,am:Date.now(),von:myId()};
+      await upd(orderPath(id),{montageUmfang:u}); S.orders[id]={...S.orders[id],montageUmfang:u};
+      toast(art==="teil"?`🧩 Teilmontage: ${c.vf} von ${c.kab} Kabinen`:"✓ Als fertig markiert",2600); res(art); });
+  }); }); }
 const ohneSubBericht=(o,u)=>!!o?.ohneBericht?.[u]; // Chef hat entschieden: ohne den Bericht dieses Subs an meta senden
-const bereitZumSenden=o=>!!o.berichtStatus&&o.berichtStatus!=="gesendet"&&o.berichtStatus!=="pruefung"&&anteilLeute(o).every(u=>o.subAnteil?.[u]?.bestaetigtAm||spaetDazu(o,u)||ohneSubBericht(o,u))&&eigenerOk(o);
+const bereitZumSenden=o=>!!o.berichtStatus&&o.berichtStatus!=="gesendet"&&o.berichtStatus!=="pruefung"&&anteilLeute(o).every(u=>o.subAnteil?.[u]?.bestaetigtAm||spaetDazu(o,u)||ohneSubBericht(o,u))&&eigenerOk(o)&&!umfangOffen(o);
 // Fehlende (nicht abgegebene) Sub-Berichte, die der Chef überspringen darf – nur wenn sonst alles fertig ist
 const ohneMoeglich=o=>{ if(!can.planen()||!o.berichtStatus||["gesendet","pruefung"].includes(o.berichtStatus)||!eigenerOk(o)) return [];
   const l=anteilLeute(o), offen=l.filter(u=>!o.subAnteil?.[u]?.bestaetigtAm&&!spaetDazu(o,u)&&!ohneSubBericht(o,u));
@@ -2602,6 +2619,8 @@ function pruefZeilen(o){
     z+=btn("ok","einzel",`Montagebericht ${esc(nameOf(o.berichtVonSub))}`,`korrekt übernommen · ${fmtDT(o.bestaetigtAm||o.subGeprueftAm)}`);
     z+=eigeneZeilen(o,btn,gesendet);
   }
+  if(!gesendet&&can.planen()&&umfangOffen(o)){ const c=umfangCheck(o); z+=`<div class="banner warn small" style="margin-top:8px"><b>🧩 Nur ${c.vf} von ${c.kab} Kabinen?</b><div style="margin:2px 0 8px">Im Bericht stehen ${c.vf} Vorderfronten, der Auftrag hat ${c.kab} Kabinen. Bitte bestätigen: fertig oder Teilmontage.</div><button class="btn block" data-umfang="1">Fertig oder Teilmontage?</button></div>`; }
+  else if(o.montageUmfang?.art==="teil") z+=`<div class="ab-z"><span class="ab-i">🧩</span><div style="flex:1"><b>Teilmontage</b><div class="small mute">${esc(o.montageUmfang.montiert)} von ${esc(o.montageUmfang.gesamt)} Kabinen · Rest kommt später</div></div>${!gesendet&&can.planen()?`<button class="btn sm ghost" data-umfang="1">ändern</button>`:""}</div>`;
   const ohne=ohneMoeglich(o);
   if(ohne.length) z+=`<div class="banner warn small" style="margin-top:8px"><b>${ohne.length>1?"Berichte fehlen":"Bericht fehlt"}: ${ohne.map(u=>esc(nameOf(u))).join(", ")}</b><div style="margin:2px 0 8px">Stimmt der zusammengefügte Bericht trotzdem, kannst du ihn ohne ${ohne.length>1?"diese Berichte":"seinen Bericht"} an meta senden.</div>
     ${ohne.map(u=>`<button class="btn block" data-ohne="${esc(u)}" style="margin-top:6px">➡️ Ohne Bericht von ${esc(nameOf(u))} senden</button>`).join("")}</div>`;
@@ -3795,6 +3814,7 @@ function bindEinsatz(o){
   $("#berFertig") && ($("#berFertig").onclick=async()=>{
     const fk2=k=>Object.values(S.fotos).filter(x=>x.kat===k), hart=fehlendeAngaben(o,fk2).filter(x=>!x.soft&&!/Sichtabnahme/.test(x.t));
     if(hart.length && !await confirmBox("Trotzdem weiter?",`<b>Noch offen:</b>${missList(hart)}<div style="margin-top:6px">Du kannst das über „Schritt zurück“ noch ergänzen.</div>`,"Weiter")) return;
+    if(umfangOffen(S.orders[id]||o) && !await umfangFragen(id)) return;
     await upd(P,{bericht:{fertigAm:Date.now()}}); nachOben(); });
   $("#rkNein") && ($("#rkNein").onclick=async()=>{
     const rl=Object.values(S.reklas).filter(r=>r.auftragId===id&&!r.leerfahrt);
@@ -3808,6 +3828,7 @@ function bindEinsatz(o){
   $("#einfachAbgeben") && ($("#einfachAbgeben").onclick=async()=>{
     { const c=S.orders[id]||o; if(running(c)){ const z=[...c.zeiten]; z[z.length-1]={...z[z.length-1],e:Date.now()}; await upd(P,{zeiten:z}); } }
     const typ=Object.values(S.reklas).some(r=>r.auftragId===id&&!r.leerfahrt)?"rekla":"ok";
+    if(umfangOffen(S.orders[id]||o) && !await umfangFragen(id)) return;
     if(!await abschluss(id,typ)) return;
     upd(P,{bericht:{fertigAm:Date.now(),reklaFertig:Date.now()}}).catch(()=>{});
     if(can.planen()&&can.senden()) setTimeout(()=>berichtDialog(id,true),250);
@@ -4442,7 +4463,8 @@ const fmtZahl=v=>String(v).replace(".",",");
 function vdDefaults(o){
   const b=o.bericht||{};
   const rk=Object.values(S.reklas).filter(r=>r.auftragId===o.id).sort((a,c)=>c.am-a.am)[0];
-  const d={datum:tageText(o),art:istReklaAuftrag(o)?"rekla":"fertigmontage",ok:(o.abschluss&&o.abschluss.typ!=="ok")?"nein":"ja"};
+  const teil=!istReklaAuftrag(o)&&o.montageUmfang?.art==="teil";
+  const d={datum:tageText(o),art:istReklaAuftrag(o)?"rekla":teil?"teilmontage":"fertigmontage",ok:teil&&o.montageUmfang.ok!=null?(o.montageUmfang.ok?"ja":"nein"):(o.abschluss&&o.abschluss.typ!=="ok")?"nein":"ja"};
   d.m1=S.settings.monteurName||"JD Brüder GbR"; d.n1=S.settings.monteurNr||"286"; d.p1="100";
   // Bemerkungen: alle übrigen Berichtseinträge – Positionen mit Mengen, Tätigkeiten, Sonderleistungen, weitere Bemerkungen
   const tot=summeMengen(o); const lbl=k=>(S.lohnPos.find(p=>p.k===k)||{}).label||k;
@@ -5771,6 +5793,7 @@ function bindDetail(id){
   document.querySelectorAll("[data-zur-abnahme]").forEach(b=>b.onclick=()=>{ const fd=document.querySelector(`[data-fold="${id}:abn"]`); if(fd){ fd.open=true; S.fold[id+":abn"]=true; fd.scrollIntoView({behavior:"smooth",block:"start"}); return; } const k=document.querySelector("#abnahmeCard")||[...document.querySelectorAll("main .card h3")].find(h=>/Sichtabnahme/.test(h.textContent))?.closest(".card"); k?.scrollIntoView({behavior:"smooth",block:"start"}); });
   document.querySelectorAll("[data-pruef]").forEach(b=>b.onclick=()=>b.dataset.pruef==="einzel"?berichtAnsicht(id,{bestaetigen:true}):pruefDialog(id,b.dataset.pruef));
   $("#uebermitteln") && ($("#uebermitteln").onclick=()=>berichtDialog(id,true));
+  document.querySelectorAll("[data-umfang]").forEach(b=>b.onclick=async()=>{ await umfangFragen(id); render(); });
   document.querySelectorAll("[data-ohne]").forEach(b=>b.onclick=async()=>{ const u=b.dataset.ohne;
     if(!await confirmBox(`Ohne Bericht von ${esc(nameOf(u))} senden?`,`Sein Bericht fehlt noch. Der zusammengefügte Bericht geht dann <b>nur mit den vorhandenen Positionen</b> an meta. Prüf vorher, ob er stimmt.`,"Ja, ohne senden","warn")) return;
     await upd(orderPath(id),{ohneBericht:{[u]:{am:Date.now(),von:myId()}}}); toast("✓ Freigegeben – jetzt „An meta übermitteln“ tippen",3000); render(); });
