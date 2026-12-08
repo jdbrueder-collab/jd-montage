@@ -217,10 +217,55 @@ async function pushAbholbereit(db: any, id: string) {
 }
 /** Neue Reklamation (oder Leerfahrt) → Chefs sofort benachrichtigen (einmal je Reklamation) */
 const URSACHEN_TEXT: Record<string, string> = { selbst: "Selbst verursacht", baustelle: "Baustelle nicht montagefertig", teile: "Fehlerhafte Teile", sonst: "Sonstiges" };
+/** Abgleich Montagebericht ↔ Montageabrechnung (gleiche Zuordnung wie die Seite „Buchhaltung“ in der App) */
+const META_ART: [RegExp, string | null | ((m: RegExpMatchArray) => string)][] = [[/^D-KM$/i,"km"],[/LUX/i,null],[/Vorderfront.*ohne\s*Fu/i,"vorderfront_ohne_fussluft"],[/Vorderfront\s*h.ngend|h.ngende\s*Kab/i,"haengende_kabine"],[/Aufsatz.*Vorderfront/i,"aufsatz_vorderfront"],[/Aufsatz.*Trennwand/i,"aufsatz_trennwand"],[/Vorderfront/i,"vorderfront"],
+ [/Trennwand.*geteilt.*ohne\s*Fu/i,"trennwand_geteilt_ohne_fussluft"],[/Trennwand.*geteilt/i,"trennwand_geteilt"],[/Trennwand.*(zw\.|zwischen).*(o\.\s*FL|ohne)/i,"trennwand_zwischen_mauerwerk_o_fl"],[/Trennwand.*(zw\.|zwischen)/i,"trennwand_zwischen_mauerwerk"],[/Trennwand.*ohne\s*Fu/i,"trennwand_ohne_fussluft"],[/Trennwand.*40/i,"trennwand_40_mm"],[/Trennwand/i,"trennwand"],
+ [/Seitenwand.*ohne\s*Fu/i,"seitenwand_ohne_fussluft"],[/Seitenwand/i,"seitenwand"],[/Auftragspauschale/i,"auftragspauschale"],[/Montagestunde/i,"stunden"],[/Passschnitt/i,"passschnitt"],[/Aussparung/i,"aussparung"],[/Feinsteinzeug|FSZ/i,"bohrung_fsz"],[/^Abnahme/i,"abnahme"],[/Schamwand/i,"schamwand"],[/Aussteifung/i,"aussteifung_boden_decke"],[/Schattenfuge/i,"schattenfuge"],[/Sonderh/i,"sh_zulage"],[/BLENDE/i,"blende"],
+ [/^D-([1-5])\.?\s*OG/i,(m) => `vertragen_${m[1]}og`],[/^D-.[NB]$|bernachtung/i,"hotel_uebernachtung"],[/REKLPAU|R-PAUSCH/i,"reklapauschale_bei_fremdverschulden"],[/^D-UZV|Unterbankzentral/i,"unterbankzentralverriegelung"],[/^D-SPW|Spritzwand/i,"spritzwand"],[/^D-GA0?[12]\b/i,"sitzbank_ga01_ga02"],[/^D-GA0?7/i,"sitzbank_ga07"],[/^D-GA0?9/i,"sitzbank_ga09"],
+ [/^D-FV$|Fliesenversprung/i,"fliesenversprung_schliessen"],[/^D-DEMONT/i,"demontage_ohne_entsorgung"],[/^D-SOZU|^D-RH$|Rollenhalter|Sonderdr/i,"sonderdruecker_rollenhalter_etc"],[/^D-ZUSOD/i,"andere_duebel"],[/Versiegelung/i,"versiegelung"],[/Spiegel/i,"spiegel"],[/Schiebet.r.*Dusch/i,"schiebetuere_dusche"],[/Schiebet.r/i,"schiebetuere"],[/Rahment.r/i,"rahmentuere"],[/Klappb.nk/i,"klappbaenke"],
+ [/Vorh.ng.*schiene/i,"vorhangschiene"],[/Vorh.ng/i,"vorhaenge"],[/Ablage/i,"ablage"],[/Abschr.g/i,"abschraegung"],[/Abwinkl/i,"abwinklung"],[/Tropfkante/i,"tropfkante_an_tuer"],[/Schlie.blech/i,"schliessblech_feilen"],[/berwurf/i,"ueberwurfverriegelung"],[/Mehraufwand/i,"mehraufwand"]];
+function metaKey(artikel: string): string | null | undefined { const a = String(artikel || "").trim(); for (const [re, k] of META_ART) { const m = a.match(re); if (m) return typeof k === "function" ? k(m) : k; } return undefined; }
+const zahl = (v: any) => { const x = parseFloat(String(v ?? "").replace(",", ".")); return isNaN(x) ? 0 : x; };
+const rund = (x: number) => Math.round(x * 100) / 100;
+/** Was meta weniger abgerechnet hat als im Montagebericht steht – z. B. ["Trennwand 6 statt 17"]; leer = passt oder nicht prüfbar */
+async function abgleichFehlt(db: any, fid: string, f: any): Promise<{ fehlt: string[]; ziel: string }> {
+  if (f.art === "abnahme" || !(f.positionen || []).length) return { fehlt: [], ziel: fid };
+  const orders = await getCol(db, "auftraege"), lohn = Object.values(await getCol(db, "lohnberichte")) as any[];
+  const lp = ((await getDoc(db, "einstellungen", "lohnpositionen"))?.items || []) as any[];
+  const hid = f.auftragId || fid;
+  const ids = f.art === "andere" ? Object.keys(orders).filter((i) => (f.fuer || []).includes(orders[i].nr))
+    : [hid, ...Object.keys(orders).filter((i) => i !== hid && orders[i].abgerechnetMit && orders[i].abgerechnetMit === f.nr)];
+  const ours: Record<string, number> = {}, meta: Record<string, number> = {};
+  for (const id of new Set(ids)) {
+    const o = orders[id]; if (!o?.abschluss || o.berichtTyp === "leerfahrt") continue;
+    const t: Record<string, number> = {};
+    lohn.filter((l) => l.auftragId === id && !(o.nachgetragen?.[l.uid] && !o.nachgetragen[l.uid].imEinsatz)).forEach((l) => {
+      const m = { ...(l.mengen || {}), ...Object.fromEntries(Object.entries(o.kontrolle?.[l.uid]?.plus || {}).filter(([, v]) => v != null && v !== "")) };
+      Object.entries(m).forEach(([k, v]) => { const q = zahl(v); if (q) t[k] = (t[k] || 0) + q; }); });
+    delete t.auftragspauschale;
+    if (Object.keys(t).some((k) => k !== "stunden") && !/^R[\s-]?\d/i.test(String(o.nr || "").trim()) && lp.some((p) => p.k === "auftragspauschale")) t.auftragspauschale = 1;
+    const b = o.bericht || {};
+    const km = zahl(b.istKm) + (o.leerfahrten || []).reduce((a: number, x: any) => a + zahl(x.km), 0) + (o.einsatz?.hotelFahrten || []).reduce((a: number, x: any) => a + zahl(x?.km), 0);
+    if (km) t.km = km;
+    const sh = (b.sonder || []).filter((x: any) => String(x?.arbeit || "").trim()).reduce((a: number, x: any) => a + (zahl(x.personen) || 1) * zahl(x.min) / 60, 0);
+    if (sh > (t.stunden || 0)) t.stunden = sh;
+    Object.entries(t).forEach(([k, v]) => (ours[k] = rund((ours[k] || 0) + v)));
+  }
+  const ziel = [...new Set(ids)].find((i) => orders[i]) || fid;
+  if (!Object.keys(ours).length) return { fehlt: [], ziel };
+  const abn = await Promise.all([...new Set(ids)].map((i) => getDoc(db, "finanzen", i + "~abnahme")));
+  [f, ...abn].filter(Boolean).forEach((x: any) => (x.positionen || []).forEach((p: any) => { const k = metaKey(p.artikel), q = zahl(p.menge); if (k && q) meta[k] = rund((meta[k] || 0) + q); }));
+  const name = (k: string) => k === "km" ? "Kilometer" : k === "stunden" ? "Montagestunden" : lp.find((p) => p.k === k)?.label || k;
+  const fz = (x: number) => String(x).replace(".", ",");
+  return { ziel, fehlt: Object.keys(ours).filter((k) => (meta[k] || 0) < ours[k] && !f.abgleich?.ok?.[k]).map((k) => `${name(k)} ${fz(meta[k] || 0)} statt ${fz(ours[k])}`) };
+}
 /** Neue Montageabrechnung von meta → Chefs fragen, ob die Rechnung geschrieben werden soll */
 async function pushAbrechnung(db: any, id: string, f: any) {
   const kunde = f.kunde === "lu" ? "meta Luxemburg 🇱🇺" : "meta Deutschland 🇩🇪";
   const betrag = Number(f.summe || 0).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+  // Abgleich mit dem Montagebericht: fehlt etwas → „Bericht nicht korrekt“ statt „Rechnung freigeben?“
+  let fehlt: string[] = [], ziel = String(f.auftragId || id); try { ({ fehlt, ziel } = await abgleichFehlt(db, id, f)); } catch (e) { console.error(e); }
+  if (fehlt.length) return await pushSenden(db, await chefIds(db), { titel: `⚠️ Bericht nicht korrekt: ${f.nr}`, text: `meta hat weniger abgerechnet – ${fehlt.slice(0, 4).join(", ")}${fehlt.length > 4 ? " …" : ""}. Antippen zum Prüfen`, url: APP_URL + "#buch~" + encodeURIComponent(ziel) }).catch((e) => console.error(e));
   if (f.korrigiertAus) { const alt = Number(f.korrigiertAus.summe || 0).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
     return await pushSenden(db, await chefIds(db), { titel: `✓ Korrigierte Abrechnung ${f.nr}`, text: `meta hat korrigiert: ${betrag} netto (vorher ${alt}) – antippen zum Prüfen und Freigeben`, url: APP_URL + "#a-" + id }); }
   await pushSenden(db, await chefIds(db), { titel: `💶 Abrechnung ${f.nr}: Rechnung freigeben?`, text: `${kunde} · ${betrag} netto${f.art === "abnahme" ? " (Sichtabnahme)" : ""} – antippen zum Freigeben`, url: APP_URL + "#a-" + id }).catch((e) => console.error(e));

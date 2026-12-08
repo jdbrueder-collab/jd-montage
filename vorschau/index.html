@@ -769,7 +769,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="cfea3dfc717e";</script>
+<script>window.JD_BUILD="c60353d05656";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -1610,7 +1610,7 @@ function zeichnen(app,html){
   [...t.content.childNodes].forEach(n=>{ if(n===neuTb){ hinter=true; return; } (hinter?nach:vor).push(n); });
   altTb.before(...vor); altTb.after(...nach);
 }
-function route(){ const h=location.hash.replace(/^#/,""); if(h.startsWith("a-")) return {v:"detail",id:h.slice(2)};
+function route(){ const h=location.hash.replace(/^#/,""); if(h.startsWith("a-")) return {v:"detail",id:h.slice(2)}; if(h.startsWith("buch~")) return {v:"buch",id:decodeURIComponent(h.slice(5))};
   let v=h||"auftraege"; if(can.mitarbeiter() && (!h || ["rekla","woche"].includes(v))) v="zeit"; // Mitarbeiter: Zeiterfassung ist die Startseite, Aufträge gleich daneben
   return {v}; }
 function go(h){ if(location.hash==="#"+h) render(true); else location.hash=h; }
@@ -1628,6 +1628,7 @@ function renderNav(){
   if(can.zeit()) items.push(["zeit","⏱️","Zeit",azOffenAlt().length+(can.planen()?urlaubOffen().length:0)+(can.mitarbeiter()&&S.loaded?mitarbeiterOffen():0)]);
   items.push(["rekla","⚠️","Reklam.",meineR]);
   if(can.sub()) items.push(["meine","💶","Abrechnung"]);
+  if(can.finanzen()) items.push(["buch","📒","Buchhaltung",buchOffen()]);
   if(can.finanzen()) items.push(["geld","💶","Abrechnung", Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length]);
   items.push(["setup","⚙️","Setup",S.isOwner?Object.keys(S.anfragen).length+Object.values(S.zugang||{}).filter(z=>!z.code).length:0]); // Setup: Konto, Benachrichtigungen, Abmelden (Chef: alle Einstellungen)
   if(can.mitarbeiter()){ const z=items.findIndex(x=>x[0]==="zeit"); if(z>=0){ const zz=items.splice(z,1)[0]; const rest=items.filter(x=>x[0]!=="rekla"); items.splice(0,items.length,zz,...rest); } } // Mitarbeiter: Zeit zuerst, dann Aufträge (wie beim Chef), ohne Reklamationen
@@ -1660,6 +1661,7 @@ function render(scrollTop){
   else if(r.v==="woche") html+=viewWoche();
   else if(r.v==="rekla") html+=viewRekla();
   else if(r.v==="geld" && can.finanzen()) html+=viewGeld();
+  else if(r.v==="buch" && can.finanzen()) html+=viewBuch();
   else if(r.v==="zeit" && can.zeit()) html+=viewZeit();
   else if(r.v==="meine" && can.sub()) html+=viewSubAbrechnung();
   else if(r.v==="setup") html+=`<h2 style="margin:0 0 10px;font-size:20px">Setup</h2><div class="setup-grid">${kontoKarte()}${can.setup()?viewSetup():""}</div>`;
@@ -2907,7 +2909,7 @@ const lexBetragZeile=f=>{ const b=f?.lexBetrag; if(!b) return "";
 const lexToast=(r,sonst)=>r?.lexBetrag&&!r.lexBetrag.passt?toast("⚠️ Betrag in Lexware weicht von der meta-Abrechnung ab – siehe Abrechnung",8000):toast(sonst,5000);
 const LEX_LINK="https://app.lexware.de/permalink/invoices/edit/";
 const BEAN_GRUENDE=["Kilometer fehlen / falsch","Position fehlt","Menge stimmt nicht","Geschosse / Etagen fehlen","Übernachtung fehlt","Mehraufwand fehlt"];
-function beanstandenDialog(id){
+function beanstandenDialog(id,vorgabe){
   const o=S.orders[id], f=S.fin[id]; if(!o||!f) return;
   const an0=istTest(o)?testAn():"info@meta.de";
   const betreff=`Montageabrechnung für Auftrag ${o.nr} – bitte korrigieren`;
@@ -2924,6 +2926,7 @@ function beanstandenDialog(id){
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn warn" id="bgSend">✉️ An meta senden</button></div>`,(m,close)=>{
     const gruende=new Set(), liste=()=>[...gruende].map(g=>"- "+g).concat(m.querySelector("#bgText").value.trim()?["- "+m.querySelector("#bgText").value.trim()]:[]).join("\n");
     let selbst=false; const neu=()=>{ if(!selbst) m.querySelector("#bgBrief").value=brief(liste()); };
+    if(vorgabe) m.querySelector("#bgText").value=vorgabe;
     neu(); m.querySelector("#bgBrief").oninput=()=>{ selbst=true; };
     m.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{ const g=b.dataset.bg; gruende.has(g)?gruende.delete(g):gruende.add(g); b.classList.toggle("on",gruende.has(g)); neu(); });
     m.querySelector("#bgText").oninput=neu;
@@ -2969,6 +2972,132 @@ function finanzCard(o,f){
    ${lexBetragZeile(f)}
    ${(f.stornos||[]).map(x=>`<div class="small mute" style="margin-top:6px">↩︎ ${x.rechnungsNr?"Rechnung "+esc(x.rechnungsNr):"Freigabe"} storniert am ${fmtDT(x.am)}${x.grund?` – ${esc(x.grund)}`:""}${x.gutschriftId?` · <a href="https://app.lexware.de/permalink/credit-notes/edit/${esc(x.gutschriftId)}" target="_blank" rel="noopener">Rechnungskorrektur in Lexware</a>`:""}</div>`).join("")}
    ${actions}</div>`;
+}
+
+/* ---------- Buchhaltung: Montageberichte ↔ Montageabrechnungen von meta ---------- */
+// meta-Artikel → Position im Montagebericht (Reihenfolge zählt: Zulagen vor den Grundpositionen). null = nicht vergleichen (Zuschläge)
+const META_ART=[[/^D-KM$/i,"km"],[/LUX/i,null],[/Vorderfront.*ohne\s*Fu/i,"vorderfront_ohne_fussluft"],[/Vorderfront\s*h.ngend|h.ngende\s*Kab/i,"haengende_kabine"],[/Aufsatz.*Vorderfront/i,"aufsatz_vorderfront"],[/Aufsatz.*Trennwand/i,"aufsatz_trennwand"],[/Vorderfront/i,"vorderfront"],
+ [/Trennwand.*geteilt.*ohne\s*Fu/i,"trennwand_geteilt_ohne_fussluft"],[/Trennwand.*geteilt/i,"trennwand_geteilt"],[/Trennwand.*(zw\.|zwischen).*(o\.\s*FL|ohne)/i,"trennwand_zwischen_mauerwerk_o_fl"],[/Trennwand.*(zw\.|zwischen)/i,"trennwand_zwischen_mauerwerk"],[/Trennwand.*ohne\s*Fu/i,"trennwand_ohne_fussluft"],[/Trennwand.*40/i,"trennwand_40_mm"],[/Trennwand/i,"trennwand"],
+ [/Seitenwand.*ohne\s*Fu/i,"seitenwand_ohne_fussluft"],[/Seitenwand/i,"seitenwand"],[/Auftragspauschale/i,"auftragspauschale"],[/Montagestunde/i,"stunden"],[/Passschnitt/i,"passschnitt"],[/Aussparung/i,"aussparung"],[/Feinsteinzeug|FSZ/i,"bohrung_fsz"],[/^Abnahme/i,"abnahme"],[/Schamwand/i,"schamwand"],[/Aussteifung/i,"aussteifung_boden_decke"],[/Schattenfuge/i,"schattenfuge"],[/Sonderh/i,"sh_zulage"],[/BLENDE/i,"blende"],
+ [/^D-([1-5])\.?\s*OG/i,m=>`vertragen_${m[1]}og`],[/^D-.[NB]$|bernachtung/i,"hotel_uebernachtung"],[/REKLPAU|R-PAUSCH/i,"reklapauschale_bei_fremdverschulden"],[/^D-UZV|Unterbankzentral/i,"unterbankzentralverriegelung"],[/^D-SPW|Spritzwand/i,"spritzwand"],[/^D-GA0?[12]\b/i,"sitzbank_ga01_ga02"],[/^D-GA0?7/i,"sitzbank_ga07"],[/^D-GA0?9/i,"sitzbank_ga09"],
+ [/^D-FV$|Fliesenversprung/i,"fliesenversprung_schliessen"],[/^D-DEMONT/i,"demontage_ohne_entsorgung"],[/^D-SOZU|^D-RH$|Rollenhalter|Sonderdr/i,"sonderdruecker_rollenhalter_etc"],[/^D-ZUSOD/i,"andere_duebel"],[/Versiegelung/i,"versiegelung"],[/Spiegel/i,"spiegel"],[/Schiebet.r.*Dusch/i,"schiebetuere_dusche"],[/Schiebet.r/i,"schiebetuere"],[/Rahment.r/i,"rahmentuere"],[/Klappb.nk/i,"klappbaenke"],
+ [/Vorh.ng.*schiene/i,"vorhangschiene"],[/Vorh.ng/i,"vorhaenge"],[/Ablage/i,"ablage"],[/Abschr.g/i,"abschraegung"],[/Abwinkl/i,"abwinklung"],[/Tropfkante/i,"tropfkante_an_tuer"],[/Schlie.blech/i,"schliessblech_feilen"],[/berwurf/i,"ueberwurfverriegelung"],[/Mehraufwand/i,"mehraufwand"]];
+function metaKey(artikel){ const a=String(artikel||"").trim(); for(const [re,k] of META_ART){ const m=a.match(re); if(m) return typeof k==="function"?k(m):k; } return undefined; }
+// Was im Montagebericht steht – so, wie meta es abrechnet: Positionen, km (inkl. Leer- und Hotelfahrten), Stunden (Sonderarbeiten Personen × Dauer)
+function berichtMengen(o){ const t={...summeMengen(o)}, b=o.bericht||{};
+  const km=r2(nn(b.istKm)+leerKm(o)+hotelKm(o)); if(km) t.km=km;
+  const sh=r2(sonderFertig(b).reduce((a,s)=>a+(nn(s.personen)||1)*nn(s.min)/60,0)); if(sh>(t.stunden||0)) t.stunden=sh;
+  return t; }
+// Montageabrechnung zu einem Auftrag: eigene, Sammelabrechnung („/1 + /2 …“) oder Abrechnung unter anderer Nummer
+function abrGruppe(o){
+  const ist=f=>f&&f.art!=="abnahme";
+  let fid=ist(S.fin[o.id])?o.id:null;
+  if(!fid&&o.abgerechnetMit) fid=Object.keys(S.fin).find(k=>ist(S.fin[k])&&(S.fin[k].art==="andere"?(S.fin[k].fuer||[]).includes(o.nr):S.fin[k].nr===o.abgerechnetMit))||null;
+  if(!fid) return null;
+  const f=S.fin[fid], hid=f.auftragId||fid;
+  const ids=f.art==="andere"?Object.values(S.orders).filter(x=>(f.fuer||[]).includes(x.nr)).map(x=>x.id)
+    :[hid,...Object.values(S.orders).filter(x=>x.id!==hid&&x.abgerechnetMit&&x.abgerechnetMit===f.nr).map(x=>x.id)];
+  return {fid,f,ids:[...new Set(ids)].filter(i=>S.orders[i])};
+}
+const posLabel=k=>k==="km"?"Kilometer":k==="stunden"?"Montagestunden":(S.lohnPos.find(p=>p.k===k)||{}).label||(k.charAt(0).toUpperCase()+k.slice(1)).replace(/_/g," ");
+const posEinheit=k=>k==="km"?"km":k==="stunden"?"Std.":String((S.lohnPos.find(p=>p.k===k)||{}).einheit||"").replace(/\s*\(.*\)$/,"");
+function abgleich(g){
+  const ours={}, meta={}, fremd=[];
+  g.ids.forEach(i=>{ const o=S.orders[i]; if(!o?.abschluss||o.berichtTyp==="leerfahrt") return; Object.entries(berichtMengen(o)).forEach(([k,v])=>{ if(nn(v)) ours[k]=r2((ours[k]||0)+nn(v)); }); });
+  [g.f,...g.ids.map(i=>S.fin[i+"~abnahme"])].filter(Boolean).forEach(f=>(f.positionen||[]).forEach(p=>{ const k=metaKey(p.artikel), q=nn(p.menge); if(k===null||!q) return; if(k===undefined) fremd.push(p); else meta[k]=r2((meta[k]||0)+q); }));
+  const ok=g.f.abgleich?.ok||{}, reihe=["km",...S.lohnPos.map(p=>p.k)], ix=k=>{ const i=reihe.indexOf(k); return i<0?999:i; };
+  const zeilen=[...new Set([...Object.keys(ours),...Object.keys(meta)])].sort((a,b)=>ix(a)-ix(b)).map(k=>{ const a=ours[k]||0, m=meta[k]||0; return {k,a,m,st:m<a?(ok[k]?"quittiert":"fehlt"):m>a?"mehr":"gleich"}; });
+  return {zeilen,fremd,fehlt:zeilen.filter(z=>z.st==="fehlt"),ohnePos:!(g.f.positionen||[]).length,keinBericht:!g.ids.some(i=>S.orders[i]?.abschluss&&Object.values(S.lohn).some(l=>l.auftragId===i))};
+}
+const fehltText=z=>`${posLabel(z.k)}: im Montagebericht ${fmtZahl(z.a)}${posEinheit(z.k)?" "+posEinheit(z.k):""}, ${z.m?`abgerechnet nur ${fmtZahl(z.m)}`:"in der Abrechnung fehlt die Position"}`;
+const BUCH={bericht:["📝","Bericht noch nicht abgeschickt","warn"],wartet:["⏳","Wartet auf Montageabrechnung","info"],abweichung:["⚠️","Bericht nicht korrekt","bad"],pruefen:["🔎","Selbst prüfen","warn"],
+  passt:["✓","Passt – zur Rechnung freigeben","ok"],zurueck:["↩︎","An meta zurück – wartet auf Korrektur","warn"],rechnung:["💶","An Rechnung übergeben","info"],bezahlt:["🟢","Bezahlt","ok"],ohnePos:["💶","Abgerechnet","ok"]};
+function buchStand(o){
+  if(!berichtVerschickt(o)&&!abrGruppe(o)) return {k:"bericht"};
+  const g=abrGruppe(o);
+  if(!g) return {k:o.abgerechnet?"ohnePos":"wartet"};
+  const st=g.f.rechnungStatus||"offen";
+  if(st==="bezahlt") return {k:"bezahlt",g};
+  if(["freigegeben","erstellt","versendet"].includes(st)) return {k:"rechnung",g};
+  if(g.f.beanstandet) return {k:"zurueck",g};
+  const a=abgleich(g);
+  if(a.ohnePos||a.keinBericht) return {k:"pruefen",g,a};
+  return {k:a.fehlt.length?"abweichung":"passt",g,a};
+}
+const buchAuftraege=()=>Object.values(S.orders).filter(o=>!o.storniert&&o.berichtTyp!=="leerfahrt"&&(o.abschluss||abrGruppe(o)))
+  .sort((a,b)=>(b.berichtGesendetAm||b.abschluss?.am||0)-(a.berichtGesendetAm||a.abschluss?.am||0));
+const buchOffen=()=>can.finanzen()&&S.loaded?buchAuftraege().filter(o=>buchStand(o).k==="abweichung").length:0;
+const BUCH_FILTER=[["zutun","Zu tun",k=>["abweichung","passt","pruefen"].includes(k)],["abweichung","⚠️ Nicht korrekt",k=>k==="abweichung"],["wartet","⏳ Wartet",k=>k==="wartet"],["bericht","📝 Nicht abgeschickt",k=>k==="bericht"],["zurueck","↩︎ Bei meta",k=>k==="zurueck"],["rechnung","💶 Rechnung",k=>["rechnung","bezahlt","ohnePos"].includes(k)],["alle","Alle",()=>true]];
+function viewBuch(){
+  const alle=buchAuftraege().map(o=>({o,s:buchStand(o)})), f=BUCH_FILTER.find(x=>x[0]===S.buchFilter)||BUCH_FILTER[0];
+  const n=k=>alle.filter(r=>k(r.s.k)).length, zeig=alle.filter(r=>f[2](r.s.k));
+  const tag=t=>t?new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"}):"";
+  let h=`<h2 style="margin:0 0 4px;font-size:20px">📒 Buchhaltung</h2>
+   <div class="small mute" style="margin-bottom:10px">Jeder fertige Montagebericht: abgeschickt? Abrechnung von meta da? Die App vergleicht jede Position der Abrechnung mit dem Bericht – fehlt etwas, steht hier „Bericht nicht korrekt“ und du bekommst eine Benachrichtigung.</div>
+   <div class="fzeile" style="margin-bottom:10px">${BUCH_FILTER.map(([k,l,fn])=>`<button class="fp ${f[0]===k?"on":""}" data-bf="${k}">${l} <b>${n(fn)}</b></button>`).join("")}</div>`;
+  if(!zeig.length) h+=`<div class="empty">Hier ist gerade nichts.</div>`;
+  zeig.forEach(({o,s})=>{ const [ic,txt,cls]=BUCH[s.k], f2=s.g?.f;
+    const info=[berichtVerschickt(o)?`Bericht abgeschickt ${tag(o.berichtGesendetAm||o.abschluss?.am)}`:o.abschluss?`fertig ${tag(o.abschluss.am)}, noch nicht abgeschickt`:"",
+      f2?`Abrechnung ${tag(f2.datum)} · ${fmtEUR(f2.summe)}${s.g.ids.length>1?` · Sammelabrechnung (${s.g.ids.length})`:""}`:s.k==="wartet"?`seit ${Math.max(0,Math.floor((Date.now()-(o.berichtGesendetAm||o.abschluss?.am||Date.now()))/864e5))} Tagen`:o.abgerechnetMit?esc(o.abgerechnetMit):""].filter(Boolean).join(" · ");
+    h+=`<button class="order" data-buch="${esc(o.id)}" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer">
+     <div class="row between" style="flex-wrap:nowrap;gap:8px"><span class="nr">${esc(o.nr)}</span><span class="chip ${cls}">${ic} ${txt}</span></div>
+     <div class="small">${esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", "))}</div><div class="small mute">${info}</div>
+     ${s.k==="abweichung"?`<div class="small" style="color:var(--bad);margin-top:3px">Fehlt: ${s.a.fehlt.map(z=>`${esc(posLabel(z.k))} ${fmtZahl(z.m)} statt ${fmtZahl(z.a)}`).join(" · ")}</div>`:""}</button>`; });
+  return h;
+}
+function bindBuch(r){
+  document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ S.buchFilter=b.dataset.bf; render(); });
+  document.querySelectorAll("[data-buch]").forEach(b=>b.onclick=()=>buchDialog(b.dataset.buch));
+  if(r.id&&S.orders[r.id]){ history.replaceState(null,"","#buch"); buchDialog(r.id); }
+}
+async function berichtKorrigieren(id){ const c=S.orders[id]; if(!c) return;
+  if(berichtGesperrt(c)) await upd(orderPath(id),{aenderung:{von:myId(),am:Date.now(),art:"bericht",grund:"Abgleich mit der Montageabrechnung",status:"frei",vorher:lohnStand(id)}});
+  S.bearbeiten[id]=true; go("a-"+id); scrollTo(0,0); }
+function buchDialog(id){
+  const o=S.orders[id]; if(!o) return; const s=buchStand(o), g=s.g, f=g?.f, a=s.a||(g?abgleich(g):null);
+  const tag=t=>t?new Date(t).toLocaleDateString("de-DE"):"";
+  const SYM={fehlt:["✗","var(--bad)","fehlt"],quittiert:["✓","var(--mute)","ok so"],mehr:["＋","var(--ok)","mehr"],gleich:["✓","var(--ok)",""]};
+  const offen=g&&(g.f.rechnungStatus||"offen")==="offen"&&!g.f.beanstandet;
+  const tab=a&&!a.ohnePos?`<div style="overflow-x:auto"><table class="pos" style="margin-top:8px"><thead><tr><th>Position</th><th>Bericht</th><th>meta</th><th></th></tr></thead><tbody>${a.zeilen.map(z=>{ const [sy,col,t]=SYM[z.st];
+      return `<tr style="${z.st==="fehlt"?"background:rgba(220,38,38,.07)":""}"><td>${esc(posLabel(z.k))}</td><td>${z.a?fmtZahl(z.a):"–"}</td><td><b>${z.m?fmtZahl(z.m):"–"}</b></td><td style="color:${col};white-space:nowrap">${sy} ${t}${offen&&(z.st==="fehlt"||z.st==="quittiert")?` <button class="btn sm ghost" data-quitt="${esc(z.k)}" style="min-height:26px;padding:0 8px;font-size:12px">${z.st==="fehlt"?"ok so":"doch prüfen"}</button>`:""}</td></tr>`; }).join("")}</tbody></table></div>
+    ${a.fremd.length?`<div class="small mute" style="margin-top:6px">Weitere Positionen von meta (keiner Berichtsposition zugeordnet): ${a.fremd.map(p=>`${esc(p.artikel)} ${fmtZahl(nn(p.menge))}×`).join(", ")}</div>`:""}`:"";
+  const kopf=`<h2 style="margin-top:0">${esc(o.nr)} <span class="chip ${BUCH[s.k][2]}" style="font-size:13px;vertical-align:middle">${BUCH[s.k][0]} ${BUCH[s.k][1]}</span></h2>
+    <div class="small mute">${esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", "))}</div>
+    <div class="small" style="margin:8px 0">${berichtVerschickt(o)?`✓ Montagebericht abgeschickt am <b>${tag(o.berichtGesendetAm||o.abschluss?.am)}</b>`:o.abschluss?`📝 Bericht fertig am ${tag(o.abschluss.am)}, aber <b>noch nicht an meta abgeschickt</b>`:"Kein Montagebericht in der App"}<br>
+     ${f?`✓ Montageabrechnung von meta vom <b>${tag(f.datum)}</b> · <b>${fmtEUR(f.summe)}</b> netto${f.nr&&f.nr!==o.nr?` (Nr. ${esc(f.nr)})`:""}`:o.abgerechnet?`💶 Abgerechnet: ${esc(o.abgerechnetMit||"")}`:"⏳ Noch keine Montageabrechnung von meta"}
+     ${g&&g.ids.length>1?`<br>Gemeinsame Abrechnung für ${g.ids.map(i=>`<b>${esc(S.orders[i].nr)}</b>`).join(", ")} – verglichen wird mit allen Berichten zusammen.`:""}</div>`;
+  let hinweis="";
+  if(s.k==="abweichung") hinweis=`<div class="banner bad small">⚠️ <b>Bericht nicht korrekt:</b> meta hat weniger abgerechnet, als im Montagebericht steht.<br>Stimmt der Bericht nicht → <b>Bericht korrigieren</b>. Stimmt er → <b>an meta zurückschicken</b>. Ist es so in Ordnung → bei der Zeile „ok so“.</div>`;
+  else if(s.k==="passt") hinweis=`<div class="banner ok small">✓ Alles aus dem Montagebericht ist abgerechnet.</div>`;
+  else if(s.k==="pruefen") hinweis=`<div class="banner warn small">🔎 ${a?.keinBericht?"Zu diesem Auftrag gibt es keinen Montagebericht mit Positionen in der App":"meta hat keine einzelnen Positionen geschickt"} – bitte selbst prüfen.</div>`;
+  else if(s.k==="zurueck") hinweis=`<div class="banner warn small">↩︎ <b>Am ${fmtDT(f.beanstandet.am)} an meta zurückgeschickt</b> – die korrigierte Abrechnung ersetzt die alte, dann wird neu verglichen.<div style="margin-top:4px;white-space:pre-wrap">${esc(f.beanstandet.grund||"")}</div></div>`;
+  else if(s.k==="wartet") hinweis=`<div class="banner info small">⏳ Die Montageabrechnung von meta ist noch nicht da. Sobald sie kommt, vergleicht die App automatisch.</div>`;
+  else if(s.k==="bericht") hinweis=`<div class="banner warn small">📝 Der Montagebericht ist noch nicht an meta gegangen.</div>`;
+  else if(s.k==="rechnung") hinweis=`<div class="banner info small">💶 An die Rechnung übergeben – Stand: <b>${esc(RECHNUNG[f.rechnungStatus][0])}</b>${f.rechnungsNr?` · Rechnung ${esc(f.rechnungsNr)}`:""}</div>`;
+  const kannZurueck=offen&&!!S.orders[g.fid]&&can.senden()&&!f.lexId;
+  const knoepfe=`<div style="display:grid;gap:8px;margin-top:12px">
+    ${offen?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhFrei">💶 ${s.k==="abweichung"?"Trotzdem zur Rechnung freigeben":"Passt → zur Rechnung freigeben"}</button>`:""}
+    ${o.abschluss&&(offen||!g)?`<button class="btn block" id="bhKorr">✏️ Bericht korrigieren</button>`:""}
+    ${kannZurueck?`<button class="btn ghost block" id="bhZurueck" style="color:var(--warn)">⚠️ An meta zurückschicken${a?.fehlt.length?" – mit allem, was fehlt":""}</button>`:""}
+    ${s.k==="zurueck"?`<button class="btn sm ghost block" id="bhBeanWeg">Rücksendung zurücknehmen</button>`:""}
+    <a class="btn ghost block" href="#a-${esc(id)}" data-close>Zum Auftrag ›</a></div>`;
+  const notiz=g?`<label class="f">Notiz / Korrektur (nur intern)</label><textarea class="i" id="bhNotiz" style="min-height:54px" placeholder="z. B. km mit meta telefonisch geklärt">${esc(g.f.abgleich?.notiz||"")}</textarea>`:"";
+  modal(kopf+hinweis+tab+notiz+knoepfe,(m,close)=>{
+    const FP="finanzen/"+g?.fid;
+    const neu=()=>{ close(); render(); setTimeout(()=>buchDialog(id),0); };
+    m.querySelectorAll("[data-quitt]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.quitt, ok={...(g.f.abgleich?.ok||{})}; ok[k]?delete ok[k]:ok[k]=true;
+      const ab={...(g.f.abgleich||{}),ok,am:Date.now(),von:myId()}; await upd(FP,{abgleich:ab}); S.fin[g.fid]={...S.fin[g.fid],abgleich:ab}; neu(); });
+    const nz=m.querySelector("#bhNotiz"); if(nz) nz.onchange=async()=>{ const ab={...(g.f.abgleich||{}),notiz:nz.value.trim()}; await upd(FP,{abgleich:ab}); S.fin[g.fid]={...S.fin[g.fid],abgleich:ab}; toast("Notiz gespeichert ✓"); };
+    const k=m.querySelector("#bhKorr"); if(k) k.onclick=()=>{ close(); berichtKorrigieren(id); };
+    const z=m.querySelector("#bhZurueck"); if(z) z.onclick=()=>{ close(); beanstandenDialog(g.fid,(a?.fehlt||[]).map(fehltText).join("\n")); };
+    const bw=m.querySelector("#bhBeanWeg"); if(bw) bw.onclick=async()=>{ if(!await confirmBox("Rücksendung zurücknehmen?","Die Abrechnung gilt dann wieder so, wie meta sie geschickt hat. Eine Mail an meta geht dabei nicht raus.","Zurücknehmen")) return; await upd(FP,{beanstandet:null}); S.fin[g.fid]={...S.fin[g.fid],beanstandet:null}; neu(); };
+    const fr=m.querySelector("#bhFrei"); if(fr) fr.onclick=async()=>{ const f1=S.fin[g.fid];
+      if(!await confirmBox(s.k==="abweichung"?"Trotzdem freigeben?":"Zur Rechnung freigeben?",`${s.k==="abweichung"?`<div class="banner bad small" style="margin-bottom:8px">Es fehlt noch: ${esc(a.fehlt.map(z=>posLabel(z.k)).join(", "))}</div>`:""}Rechnung über <b>${fmtEUR(f1.summe)}</b> netto${bruttoVon(f1)!=null?` (+ ${ustVon(f1)} % MwSt = <b>${fmtEUR(bruttoVon(f1))}</b> brutto)`:""} an <b>${kundeText(f1)}</b> freigeben?<div class="small mute" style="margin-top:6px">Die App legt sie als Entwurf in Lexware Office an – dort prüfen und abschicken.</div>`,"Ja, freigeben","ok")) return;
+      close(); const fa=Date.now(); await upd(FP,{rechnungStatus:"freigegeben",freigegebenAm:fa}); S.fin[g.fid]={...S.fin[g.fid],rechnungStatus:"freigegeben",freigegebenAm:fa}; render();
+      toast("📑 Entwurf wird in Lexware angelegt …",9000);
+      try{ const r=await S.sync.run({lexRechnung:g.fid}); if(r?.ok) lexToast(r,`Entwurf in Lexware ✓ – ${r.kunde||kundeText(S.fin[g.fid])}`); else toast(r?.fehler||"Lexware: unbekannter Fehler",9000); }
+      catch(e){ toast("Lexware: "+(e.message||e),9000); } };
+  });
 }
 
 /* ---------- Einsatz-Ablauf ---------- */
@@ -5735,6 +5864,7 @@ function bindNachrichten(id){
 function bind(r){
   const app=$("#app");
   if($("#lexQ")) bindLexSuche();
+  if(r.v==="buch" && can.finanzen()) bindBuch(r);
   app.querySelectorAll("[data-fotos-handy]").forEach(b=>b.onclick=()=>fotosAufsHandy(b.dataset.fotosHandy));
   app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>history.length>1?history.back():go(can.mitarbeiter()?"zeit":"auftraege"));
   app.querySelectorAll("[data-zoom]").forEach(t=>t.onclick=e=>{ if(e.target.closest("[data-delfoto],[data-umfoto]")) return; galerieAb(t); });
