@@ -767,7 +767,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="1e53dd117434";</script>
+<script>window.JD_BUILD="ba64376d691e";</script>
 </head>
 <body>
 <header class="top">
@@ -3068,15 +3068,28 @@ function rgEintraege(jahr){
     else if(rest>0&&rest<1){ farbe="gruen"; st=`bezahlt – es fehlen nur ${fmtEUR(rest)} (Cent-Differenz)`; }
     if(farbe!=="gelb"&&farbe!=="rot"&&f?.beanstandet){ farbe="gelb"; st="Abrechnung bei meta in Korrektur"; }
     if(dop.length&&b.typ==="invoice"&&b.status!=="voided"){ farbe="gelb"; st=`doppelt? gleicher Betrag wie ${dop.join(", ")}${b.status==="paid"||b.status==="paidoff"?" · bezahlt":""}`; }
-    out.push({art:"lex",datum:d,b,f,fid:fz?.[0],au,farbe,st,betrag:Number(b.betrag)||0}); });
+    out.push({art:"lex",datum:d,b,f,fid:fz?.[0],au,farbe,st,betrag:Number(b.betrag)||0,netto:b.netto!=null?Number(b.netto):(f?Number(f.summe)||0:Number(b.betrag)||0)}); });
   // meta-Abrechnungen ohne (gefundene) Rechnung → rot
   Object.entries(S.fin).forEach(([fid,f])=>{ const d=new Date(f.datum||0); if(d.getFullYear()!==jahr) return;
     if(bel.some(b=>b.id===f.lexId||(f.rechnungsNr&&b.nr===f.rechnungsNr))) return;
     const st0=f.rechnungStatus||"offen", o=S.orders[f.auftragId||fid];
-    if(["erstellt","versendet","bezahlt"].includes(st0)&&f.rechnungsNr){ out.push({art:"fin",datum:new Date(f.versendetAm||f.erstelltAm||f.datum),f,fid,au:o?[o]:[],farbe:st0==="bezahlt"?"gruen":"blau",st:st0==="bezahlt"?"bezahlt":"geschrieben – Zahlung offen",betrag:Number(bruttoVon(f)??f.summe)||0,nr:f.rechnungsNr}); return; }
-    out.push({art:"fin",datum:d,f,fid,au:o?[o]:[],farbe:f.beanstandet?"gelb":"rot",st:(f.beanstandet?"Abrechnung bei meta in Korrektur – noch keine Rechnung":st0==="freigegeben"?"freigegeben, aber noch keine Rechnung in Lexware":"noch keine Rechnung geschrieben")+(f.art==="andere"?` · Abrechnung für ${(f.fuer||[]).join(", ")}`:f.art==="abnahme"?" · Sichtabnahme":""),betrag:Number(bruttoVon(f)??f.summe)||0}); });
+    if(["erstellt","versendet","bezahlt"].includes(st0)&&f.rechnungsNr){ out.push({art:"fin",datum:new Date(f.versendetAm||f.erstelltAm||f.datum),f,fid,au:o?[o]:[],farbe:st0==="bezahlt"?"gruen":"blau",st:st0==="bezahlt"?"bezahlt":"geschrieben – Zahlung offen",betrag:Number(bruttoVon(f)??f.summe)||0,netto:Number(f.summe)||0,nr:f.rechnungsNr}); return; }
+    out.push({art:"fin",datum:d,f,fid,au:o?[o]:[],farbe:f.beanstandet?"gelb":"rot",netto:Number(f.summe)||0,st:(f.beanstandet?"Abrechnung bei meta in Korrektur – noch keine Rechnung":st0==="freigegeben"?"freigegeben, aber noch keine Rechnung in Lexware":"noch keine Rechnung geschrieben")+(f.art==="andere"?` · Abrechnung für ${(f.fuer||[]).join(", ")}`:f.art==="abnahme"?" · Sichtabnahme":""),betrag:Number(bruttoVon(f)??f.summe)||0}); });
   return out.sort((a,b)=>b.datum-a.datum);
 }
+// Umsatz = geschriebene Rechnungen (ohne Entwürfe, ohne stornierte), Rechnungskorrekturen werden abgezogen
+function rgUmsatz(l){ const zaehlt=e=>e.b?!["draft","voided"].includes(e.b.status):e.farbe!=="rot"&&e.farbe!=="gelb";
+  const re=l.filter(zaehlt), vz=e=>e.b?.typ==="creditnote"?-1:1, s=(a,k)=>r2(a.reduce((x,e)=>x+vz(e)*(e[k]||0),0));
+  const bez=re.filter(e=>e.farbe==="gruen"), off=re.filter(e=>e.farbe!=="gruen"), rot=l.filter(e=>e.farbe==="rot"&&!e.b), dop=re.filter(e=>/^doppelt/.test(e.st));
+  return {netto:s(re,"netto"),brutto:s(re,"betrag"),n:re.length,bezahlt:s(bez,"betrag"),offen:s(off,"betrag"),rotNetto:s(rot,"netto"),rotN:rot.length,dopN:dop.length}; }
+function umsatzKarte(u,titel){
+  return `<div style="background:var(--greybg);border-radius:10px;padding:10px;margin:8px 0 4px">
+   <div class="row between" style="flex-wrap:nowrap;gap:8px"><span class="small mute">${esc(titel)}</span><span class="small mute">${u.n} Rechnung${u.n===1?"":"en"}</span></div>
+   <div style="font-size:22px;font-weight:800;margin:2px 0">${fmtEUR(u.netto)} <span class="small mute" style="font-weight:600">netto</span></div>
+   ${Math.abs(u.brutto-u.netto)>=0.01?`<div class="small mute">${fmtEUR(u.brutto)} brutto (inkl. 17 % MwSt Luxemburg)</div>`:""}
+   <div class="grid2" style="margin-top:8px;text-align:center"><div><div class="small mute">🟢 bezahlt</div><b>${fmtEUR(u.bezahlt)}</b></div><div><div class="small mute">🔵🟡 noch offen</div><b>${fmtEUR(u.offen)}</b></div></div>
+   ${u.rotN?`<div class="small" style="color:var(--bad);margin-top:6px">🔴 Dazu ${u.rotN} Abrechnung${u.rotN===1?"":"en"} ohne Rechnung: ${fmtEUR(u.rotNetto)} netto – zählen erst, wenn die Rechnung geschrieben ist.</div>`:""}
+   ${u.dopN?`<div class="small" style="color:#b58900;margin-top:4px">🟡 ${u.dopN} Rechnung${u.dopN===1?"":"en"} „doppelt?“ sind mitgezählt – bitte prüfen.</div>`:""}</div>`; }
 function viewRechnungen(){
   const jahr=new Date().getFullYear(), x=S.lexSuche||{}, alle=rgEintraege(jahr);
   const sum=(l,fa)=>l.filter(e=>e.farbe===fa);
@@ -3084,13 +3097,14 @@ function viewRechnungen(){
   let h=`<div class="card"><div class="row between" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0">🧾 Rechnungen an meta ${jahr}</h3><button class="btn sm ghost" id="rgLaden" ${x.laedt?"disabled":""}>${x.laedt?`<span class="spin"></span>`:"🔄"}</button></div>
    <div class="small mute" style="margin:4px 0 8px">${x.belege?`Aus Lexware Office · Stand ${fmtDT(x.stand)}${x.fehlen?` · ${x.fehlen} noch nicht ganz eingelesen`:""}`:x.fehler?`<span style="color:var(--bad)">${esc(x.fehler)}</span>`:"Rechnungen werden aus Lexware geholt …"}</div>
    <div class="small">🟢 bezahlt · 🔵 geschrieben, Zahlung offen · 🟡 in Korrektur (storniert, beanstandet, doppelt?) · 🔴 noch keine Rechnung</div>
-   <div style="margin-top:8px">${kopf(alle)}</div></div>`;
+   <div style="margin-top:8px">${kopf(alle)}</div>${alle.length?umsatzKarte(rgUmsatz(alle),`Umsatz ${jahr} bisher`):""}</div>`;
   const monate=[...new Set(alle.map(e=>e.datum.getMonth()))].sort((a,b)=>b-a);
   if(!alle.length) h+=`<div class="empty">${x.laedt?"Wird geladen …":"Noch keine Rechnungen in diesem Jahr."}</div>`;
   monate.forEach(mo=>{ const lm=alle.filter(e=>e.datum.getMonth()===mo), name=new Date(jahr,mo,1).toLocaleDateString("de-DE",{month:"long"});
     const offen=S.rgOffen?.[mo]??(mo===new Date().getMonth()||lm.some(e=>e.farbe==="rot"||e.farbe==="gelb"));
     const wochen=[...new Map(lm.map(e=>{ const w=isoWeek(e.datum); return [w.jahr*100+w.kw,w]; })).values()].sort((a,b)=>(b.jahr*100+b.kw)-(a.jahr*100+a.kw));
-    h+=`<details class="card" data-rgmon="${mo}" ${offen?"open":""}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">${esc(name)}</b><span style="text-align:right">${kopf(lm)}</span></summary>
+    h+=`<details class="card" data-rgmon="${mo}" ${offen?"open":""}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center"><span><b style="font-size:16px">${esc(name)}</b><div class="small mute">Umsatz ${fmtEUR(rgUmsatz(lm).netto)} netto</div></span><span style="text-align:right">${kopf(lm)}</span></summary>
+     ${umsatzKarte(rgUmsatz(lm),`Umsatz ${name}`)}
      ${wochen.map(w=>{ const lw=lm.filter(e=>{ const v=isoWeek(e.datum); return v.jahr===w.jahr&&v.kw===w.kw; }), mo1=mondayOf(w.jahr,w.kw), so=new Date(mo1); so.setDate(mo1.getDate()+6);
        return `<div style="margin-top:10px"><div class="small mute" style="font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px">KW ${w.kw} · ${mo1.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}–${so.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})} <span style="float:right">${fmtEUR(lw.reduce((a,e)=>a+e.betrag,0))}</span></div>
         ${lw.map(e=>{ const [col]=RG_FARBE[e.farbe], b=e.b, nr=b?(b.nr||"Entwurf"):e.nr||`Abrechnung ${e.f?.nr||e.fid}`, land=b?b.land==="LU":kundeVon(e.f)==="lu";
