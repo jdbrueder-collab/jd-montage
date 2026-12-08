@@ -1591,7 +1591,7 @@ function zeichnen(app,html){
   [...t.content.childNodes].forEach(n=>{ if(n===neuTb){ hinter=true; return; } (hinter?nach:vor).push(n); });
   altTb.before(...vor); altTb.after(...nach);
 }
-function route(){ const h=location.hash.replace(/^#/,""); if(h.startsWith("a-")) return {v:"detail",id:h.slice(2)};
+function route(){ const h=location.hash.replace(/^#/,""); if(h.startsWith("a-")) return {v:"detail",id:h.slice(2)}; if(h.startsWith("buch~")) return {v:"buch",id:decodeURIComponent(h.slice(5))};
   let v=h||"auftraege"; if(can.mitarbeiter() && (!h || ["rekla","woche"].includes(v))) v="zeit"; // Mitarbeiter: Zeiterfassung ist die Startseite, Aufträge gleich daneben
   return {v}; }
 function go(h){ if(location.hash==="#"+h) render(true); else location.hash=h; }
@@ -1609,6 +1609,7 @@ function renderNav(){
   if(can.zeit()) items.push(["zeit","⏱️","Zeit",azOffenAlt().length+(can.planen()?urlaubOffen().length:0)+(can.mitarbeiter()&&S.loaded?mitarbeiterOffen():0)]);
   items.push(["rekla","⚠️","Reklam.",meineR]);
   if(can.sub()) items.push(["meine","💶","Abrechnung"]);
+  if(can.finanzen()) items.push(["buch","📒","Buchhaltung",buchOffen()]);
   if(can.finanzen()) items.push(["geld","💶","Abrechnung", Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length]);
   items.push(["setup","⚙️","Setup",S.isOwner?Object.keys(S.anfragen).length+Object.values(S.zugang||{}).filter(z=>!z.code).length:0]); // Setup: Konto, Benachrichtigungen, Abmelden (Chef: alle Einstellungen)
   if(can.mitarbeiter()){ const z=items.findIndex(x=>x[0]==="zeit"); if(z>=0){ const zz=items.splice(z,1)[0]; const rest=items.filter(x=>x[0]!=="rekla"); items.splice(0,items.length,zz,...rest); } } // Mitarbeiter: Zeit zuerst, dann Aufträge (wie beim Chef), ohne Reklamationen
@@ -1641,6 +1642,7 @@ function render(scrollTop){
   else if(r.v==="woche") html+=viewWoche();
   else if(r.v==="rekla") html+=viewRekla();
   else if(r.v==="geld" && can.finanzen()) html+=viewGeld();
+  else if(r.v==="buch" && can.finanzen()) html+=viewBuch();
   else if(r.v==="zeit" && can.zeit()) html+=viewZeit();
   else if(r.v==="meine" && can.sub()) html+=viewSubAbrechnung();
   else if(r.v==="setup") html+=`<h2 style="margin:0 0 10px;font-size:20px">Setup</h2><div class="setup-grid">${kontoKarte()}${can.setup()?viewSetup():""}</div>`;
@@ -2577,8 +2579,25 @@ function stornoDialog(id){
    Erst wenn alle „korrekt“ sind, erscheint „An meta übermitteln“. */
 const anteilLeute=o=>[...new Set([...(gem(o)?(o.monteure||[]).filter(m=>S.roles[m]==="sub"):[]),...Object.keys(o.nachgetragen||{}),...Object.keys(o.subAnteil||{})])].filter(u=>S.roles[u]==="sub"||o.subAnteil?.[u]||spaetDazu(o,u));
 const eigenerOk=o=>!anteilLeute(o).length||!!o.eigenOk?.am||!!o.bestaetigtAm;
+// Vorderfronten = Kabinen? Weniger Vorderfronten im Bericht als Kabinen im Auftrag → fragen: fertig oder Teilmontage
+const umfangCheck=o=>{ if(!o||istReklaAuftrag(o)||o.berichtTyp==="leerfahrt") return null; const kab=nn(o.kabinen), vf=nn(summeMengen(o).vorderfront);
+  return kab>0&&vf>0&&vf<kab?{vf,kab}:null; };
+const umfangOffen=o=>!!umfangCheck(o)&&!o.montageUmfang;
+function umfangFragen(id){ const o=S.orders[id], c=umfangCheck(o)||{vf:"?",kab:nn(o?.kabinen)||"?"}, rk=Object.values(S.reklas).filter(r=>r.auftragId===id&&!r.leerfahrt).length;
+  return new Promise(res=>{ modal(`<h2>Auftrag fertig oder Teilmontage?</h2>
+    <div class="mute">Im Bericht stehen <b>${c.vf} Vorderfronten</b>, der Auftrag hat aber <b>${c.kab} Kabinen</b>. Sind alle Kabinen montiert?</div>
+    <label class="row" style="gap:8px;margin-top:12px;align-items:flex-start"><input type="checkbox" id="umOk" ${rk?"":"checked"} style="margin-top:3px"><span>Montage in Ordnung – keine Defekte, keine Reklamation${rk?`<div class="small mute">Achtung: Es sind ${rk} Reklamation(en) eingetragen.</div>`:""}</span></label>
+    <div style="display:grid;gap:8px;margin-top:14px">
+     <button class="btn pri block" data-um="teil" style="min-height:52px">🧩 Teilmontage – ${c.vf} von ${c.kab} Kabinen, Rest kommt später</button>
+     <button class="btn block" data-um="fertig">✓ Fertig – alle ${c.kab} Kabinen montiert</button>
+     <button class="btn ghost block" data-um="">Zurück – Bericht korrigieren</button></div>`,(m,close)=>{
+    m.querySelectorAll("[data-um]").forEach(b=>b.onclick=async()=>{ const art=b.dataset.um; close(); if(!art) return res(null);
+      const u={art,montiert:c.vf,gesamt:c.kab,ok:art==="fertig"?null:m.querySelector("#umOk").checked,am:Date.now(),von:myId()};
+      await upd(orderPath(id),{montageUmfang:u}); S.orders[id]={...S.orders[id],montageUmfang:u};
+      toast(art==="teil"?`🧩 Teilmontage: ${c.vf} von ${c.kab} Kabinen`:"✓ Als fertig markiert",2600); res(art); });
+  }); }); }
 const ohneSubBericht=(o,u)=>!!o?.ohneBericht?.[u]; // Chef hat entschieden: ohne den Bericht dieses Subs an meta senden
-const bereitZumSenden=o=>!!o.berichtStatus&&o.berichtStatus!=="gesendet"&&o.berichtStatus!=="pruefung"&&anteilLeute(o).every(u=>o.subAnteil?.[u]?.bestaetigtAm||spaetDazu(o,u)||ohneSubBericht(o,u))&&eigenerOk(o);
+const bereitZumSenden=o=>!!o.berichtStatus&&o.berichtStatus!=="gesendet"&&o.berichtStatus!=="pruefung"&&anteilLeute(o).every(u=>o.subAnteil?.[u]?.bestaetigtAm||spaetDazu(o,u)||ohneSubBericht(o,u))&&eigenerOk(o)&&!umfangOffen(o);
 // Fehlende (nicht abgegebene) Sub-Berichte, die der Chef überspringen darf – nur wenn sonst alles fertig ist
 const ohneMoeglich=o=>{ if(!can.planen()||!o.berichtStatus||["gesendet","pruefung"].includes(o.berichtStatus)||!eigenerOk(o)) return [];
   const l=anteilLeute(o), offen=l.filter(u=>!o.subAnteil?.[u]?.bestaetigtAm&&!spaetDazu(o,u)&&!ohneSubBericht(o,u));
@@ -2602,6 +2621,8 @@ function pruefZeilen(o){
     z+=btn("ok","einzel",`Montagebericht ${esc(nameOf(o.berichtVonSub))}`,`korrekt übernommen · ${fmtDT(o.bestaetigtAm||o.subGeprueftAm)}`);
     z+=eigeneZeilen(o,btn,gesendet);
   }
+  if(!gesendet&&can.planen()&&umfangOffen(o)){ const c=umfangCheck(o); z+=`<div class="banner warn small" style="margin-top:8px"><b>🧩 Nur ${c.vf} von ${c.kab} Kabinen?</b><div style="margin:2px 0 8px">Im Bericht stehen ${c.vf} Vorderfronten, der Auftrag hat ${c.kab} Kabinen. Bitte bestätigen: fertig oder Teilmontage.</div><button class="btn block" data-umfang="1">Fertig oder Teilmontage?</button></div>`; }
+  else if(o.montageUmfang?.art==="teil") z+=`<div class="ab-z"><span class="ab-i">🧩</span><div style="flex:1"><b>Teilmontage</b><div class="small mute">${esc(o.montageUmfang.montiert)} von ${esc(o.montageUmfang.gesamt)} Kabinen · Rest kommt später</div></div>${!gesendet&&can.planen()?`<button class="btn sm ghost" data-umfang="1">ändern</button>`:""}</div>`;
   const ohne=ohneMoeglich(o);
   if(ohne.length) z+=`<div class="banner warn small" style="margin-top:8px"><b>${ohne.length>1?"Berichte fehlen":"Bericht fehlt"}: ${ohne.map(u=>esc(nameOf(u))).join(", ")}</b><div style="margin:2px 0 8px">Stimmt der zusammengefügte Bericht trotzdem, kannst du ihn ohne ${ohne.length>1?"diese Berichte":"seinen Bericht"} an meta senden.</div>
     ${ohne.map(u=>`<button class="btn block" data-ohne="${esc(u)}" style="margin-top:6px">➡️ Ohne Bericht von ${esc(nameOf(u))} senden</button>`).join("")}</div>`;
@@ -2869,7 +2890,7 @@ const lexBetragZeile=f=>{ const b=f?.lexBetrag; if(!b) return "";
 const lexToast=(r,sonst)=>r?.lexBetrag&&!r.lexBetrag.passt?toast("⚠️ Betrag in Lexware weicht von der meta-Abrechnung ab – siehe Abrechnung",8000):toast(sonst,5000);
 const LEX_LINK="https://app.lexware.de/permalink/invoices/edit/";
 const BEAN_GRUENDE=["Kilometer fehlen / falsch","Position fehlt","Menge stimmt nicht","Geschosse / Etagen fehlen","Übernachtung fehlt","Mehraufwand fehlt"];
-function beanstandenDialog(id){
+function beanstandenDialog(id,vorgabe){
   const o=S.orders[id], f=S.fin[id]; if(!o||!f) return;
   const an0=istTest(o)?testAn():"info@meta.de";
   const betreff=`Montageabrechnung für Auftrag ${o.nr} – bitte korrigieren`;
@@ -2886,6 +2907,7 @@ function beanstandenDialog(id){
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn warn" id="bgSend">✉️ An meta senden</button></div>`,(m,close)=>{
     const gruende=new Set(), liste=()=>[...gruende].map(g=>"- "+g).concat(m.querySelector("#bgText").value.trim()?["- "+m.querySelector("#bgText").value.trim()]:[]).join("\n");
     let selbst=false; const neu=()=>{ if(!selbst) m.querySelector("#bgBrief").value=brief(liste()); };
+    if(vorgabe) m.querySelector("#bgText").value=vorgabe;
     neu(); m.querySelector("#bgBrief").oninput=()=>{ selbst=true; };
     m.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{ const g=b.dataset.bg; gruende.has(g)?gruende.delete(g):gruende.add(g); b.classList.toggle("on",gruende.has(g)); neu(); });
     m.querySelector("#bgText").oninput=neu;
@@ -2905,16 +2927,16 @@ function finanzCard(o,f){
    <button class="btn sm ghost" id="manFin" style="margin-top:8px">Summe von Hand eintragen</button></div>`;
   const st=f.rechnungStatus||"offen"; const order=["offen","freigegeben","erstellt","versendet","bezahlt"]; const idx=order.indexOf(st);
   let actions="";
-  if(st==="offen") actions=`<button class="btn pri block" id="rgFrei">Rechnung schreiben? → Freigeben</button>`;
+  if(st==="offen") actions=`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button><button class="btn sm ghost block" id="rgFrei" style="margin-top:6px">📑 Nur als Entwurf in Lexware anlegen</button>`;
   // Abrechnung stimmt nicht: freundliche Mail an meta, bis die korrigierte kommt ist die Freigabe gesperrt
   const bean=f.beanstandet, darfBean=!f.lexId&&(st==="offen"||st==="freigegeben")&&can.senden();
   if(bean) actions=`<div class="banner warn small" style="margin:0 0 8px">⚠️ <b>Beanstandet am ${fmtDT(bean.am)}</b> – wartet auf die korrigierte Abrechnung von meta.<div style="margin-top:4px;white-space:pre-wrap">${esc(bean.grund||"")}</div></div>
     <button class="btn sm ghost block" id="beanZurueck">Beanstandung zurücknehmen</button>`;
   else if(darfBean) actions+=`<button class="btn ghost block" id="beanstanden" style="margin-top:8px;color:var(--warn)">⚠️ Stimmt nicht – an meta zurückschicken</button>`;
-  if(st==="freigegeben") actions=(f.lexId?`<a class="btn pri block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener">📄 Entwurf in Lexware öffnen</a><button class="btn block" id="lexAbgl" style="margin-top:8px">🔄 Mit Lexware abgleichen (Betrag &amp; Nummer)</button>`
+  if(st==="freigegeben") actions=(f.lexId?`<button class="btn pri block" id="rgSenden" style="margin-bottom:8px">📨 Rechnung an meta senden</button><a class="btn block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener">📄 Entwurf in Lexware öffnen</a><button class="btn block" id="lexAbgl" style="margin-top:8px">🔄 Mit Lexware abgleichen (Betrag &amp; Nummer)</button>`
     :`<button class="btn pri block" id="lexNeu">📑 Entwurf in Lexware anlegen</button>`)
     +`<details style="margin-top:10px"><summary class="small mute" style="cursor:pointer">Von Hand in Lexware schreiben …</summary><button class="btn block" id="rgCopy" style="margin-top:8px">📋 Rechnungsdaten für Lexware kopieren</button><label class="f">Rechnungsnummer aus Lexware</label><input class="i" id="rgNr" placeholder="z. B. RE261105"><button class="btn block" id="rgErstellt" style="margin-top:8px">In Lexware erstellt ✓</button></details>`;
-  if(st==="erstellt") actions=`<button class="btn pri block" id="rgSend">Rechnung abschicken? → Als versendet markieren</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Betrag mit Lexware abgleichen</button>`:""}`;
+  if(st==="erstellt") actions=`<button class="btn pri block" id="rgSenden">📨 Rechnung an meta senden</button><button class="btn sm ghost block" id="rgSend" style="margin-top:6px">Schon selbst verschickt → als versendet markieren</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Betrag mit Lexware abgleichen</button>`:""}`;
   if(st==="versendet") actions=`<button class="btn ghost block" id="rgPaid">Zahlung eingegangen ✓</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Zahlung in Lexware prüfen</button>`:""}`;
   // Rechnung (oder Freigabe) zurücknehmen: kleiner Link ganz unten
   if(st!=="offen"&&!bean) actions+=`<button class="btn sm ghost block" id="rgStorno" style="margin-top:8px;color:var(--bad)">↩︎ ${st==="freigegeben"?"Freigabe zurücknehmen":"Rechnung stornieren"}</button>`;
@@ -2927,10 +2949,228 @@ function finanzCard(o,f){
    ${f.korrigiertAus?`<div class="banner ok small" style="margin:8px 0 0">✓ <b>Korrigierte Abrechnung</b> – ersetzt die vom ${new Date(f.korrigiertAus.datum||0).toLocaleDateString("de-DE")} (vorher ${fmtEUR(f.korrigiertAus.summe)}).</div>`:""}
    ${f.positionen?.length?`<table class="pos" style="margin-top:10px"><thead><tr><th>Artikel</th><th>Menge</th><th>EP</th><th>GP</th></tr></thead><tbody>${f.positionen.map(p=>`<tr><td>${esc(p.artikel)}</td><td>${esc(p.menge)}</td><td>${esc(Number(p.ep).toFixed(2))}</td><td>${esc(Number(p.gp).toFixed(2))}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Summe netto</td><td>${Number(f.summe).toFixed(2)}</td></tr></tfoot></table>`:""}
    <div class="steps">${order.slice(0,4).map((s,i)=>`<div class="${i<=idx&&st!=="offen"?"on":""}"></div>`).join("")}</div>
-   ${f.rechnungsNr?`<div class="small">Rechnung: <b>${esc(f.rechnungsNr)}</b></div>`:""}
+   ${f.rechnungsNr?`<div class="small">Rechnung: <b>${esc(f.rechnungsNr)}</b>${f.versand?.am?` · 📨 an ${esc(f.versand.an||"meta")} gesendet am ${fmtDT(f.versand.am)}`:""}</div>`:""}
    ${lexBetragZeile(f)}
+   ${f.lexId&&["erstellt","versendet","bezahlt"].includes(st)?`<button class="btn sm ghost block" id="rgTest" style="margin-top:6px">🧪 Test an JD Brüder</button>`:""}
    ${(f.stornos||[]).map(x=>`<div class="small mute" style="margin-top:6px">↩︎ ${x.rechnungsNr?"Rechnung "+esc(x.rechnungsNr):"Freigabe"} storniert am ${fmtDT(x.am)}${x.grund?` – ${esc(x.grund)}`:""}${x.gutschriftId?` · <a href="https://app.lexware.de/permalink/credit-notes/edit/${esc(x.gutschriftId)}" target="_blank" rel="noopener">Rechnungskorrektur in Lexware</a>`:""}</div>`).join("")}
    ${actions}</div>`;
+}
+
+/* ---------- Buchhaltung: Montageberichte ↔ Montageabrechnungen von meta ---------- */
+// meta-Artikel → Position im Montagebericht (Reihenfolge zählt: Zulagen vor den Grundpositionen). null = nicht vergleichen (Zuschläge)
+const META_ART=[[/^D-KM$/i,"km"],[/LUX/i,null],[/Vorderfront.*ohne\s*Fu/i,"vorderfront_ohne_fussluft"],[/Vorderfront\s*h.ngend|h.ngende\s*Kab/i,"haengende_kabine"],[/Aufsatz.*Vorderfront/i,"aufsatz_vorderfront"],[/Aufsatz.*Trennwand/i,"aufsatz_trennwand"],[/Vorderfront/i,"vorderfront"],
+ [/Trennwand.*geteilt.*ohne\s*Fu/i,"trennwand_geteilt_ohne_fussluft"],[/Trennwand.*geteilt/i,"trennwand_geteilt"],[/Trennwand.*(zw\.|zwischen).*(o\.\s*FL|ohne)/i,"trennwand_zwischen_mauerwerk_o_fl"],[/Trennwand.*(zw\.|zwischen)/i,"trennwand_zwischen_mauerwerk"],[/Trennwand.*ohne\s*Fu/i,"trennwand_ohne_fussluft"],[/Trennwand.*40/i,"trennwand_40_mm"],[/Trennwand/i,"trennwand"],
+ [/Seitenwand.*ohne\s*Fu/i,"seitenwand_ohne_fussluft"],[/Seitenwand/i,"seitenwand"],[/Auftragspauschale/i,"auftragspauschale"],[/Montagestunde/i,"stunden"],[/Passschnitt/i,"passschnitt"],[/Aussparung/i,"aussparung"],[/Feinsteinzeug|FSZ/i,"bohrung_fsz"],[/^Abnahme/i,"abnahme"],[/Schamwand/i,"schamwand"],[/Aussteifung/i,"aussteifung_boden_decke"],[/Schattenfuge/i,"schattenfuge"],[/Sonderh/i,"sh_zulage"],[/BLENDE/i,"blende"],
+ [/^D-([1-5])\.?\s*OG/i,m=>`vertragen_${m[1]}og`],[/^D-.[NB]$|bernachtung/i,"hotel_uebernachtung"],[/REKLPAU|R-PAUSCH/i,"reklapauschale_bei_fremdverschulden"],[/^D-UZV|Unterbankzentral/i,"unterbankzentralverriegelung"],[/^D-SPW|Spritzwand/i,"spritzwand"],[/^D-GA0?[12]\b/i,"sitzbank_ga01_ga02"],[/^D-GA0?7/i,"sitzbank_ga07"],[/^D-GA0?9/i,"sitzbank_ga09"],
+ [/^D-FV$|Fliesenversprung/i,"fliesenversprung_schliessen"],[/^D-DEMONT/i,"demontage_ohne_entsorgung"],[/^D-SOZU|^D-RH$|Rollenhalter|Sonderdr/i,"sonderdruecker_rollenhalter_etc"],[/^D-ZUSOD/i,"andere_duebel"],[/Versiegelung/i,"versiegelung"],[/Spiegel/i,"spiegel"],[/Schiebet.r.*Dusch/i,"schiebetuere_dusche"],[/Schiebet.r/i,"schiebetuere"],[/Rahment.r/i,"rahmentuere"],[/Klappb.nk/i,"klappbaenke"],
+ [/Vorh.ng.*schiene/i,"vorhangschiene"],[/Vorh.ng/i,"vorhaenge"],[/Ablage/i,"ablage"],[/Abschr.g/i,"abschraegung"],[/Abwinkl/i,"abwinklung"],[/Tropfkante/i,"tropfkante_an_tuer"],[/Schlie.blech/i,"schliessblech_feilen"],[/berwurf/i,"ueberwurfverriegelung"],[/Mehraufwand/i,"mehraufwand"]];
+function metaKey(artikel){ const a=String(artikel||"").trim(); for(const [re,k] of META_ART){ const m=a.match(re); if(m) return typeof k==="function"?k(m):k; } return undefined; }
+// Was im Montagebericht steht – so, wie meta es abrechnet: Positionen, km (inkl. Leer- und Hotelfahrten), Stunden (Sonderarbeiten Personen × Dauer)
+function berichtMengen(o){ const t={...summeMengen(o)}, b=o.bericht||{};
+  const km=r2(nn(b.istKm)+leerKm(o)+hotelKm(o)); if(km) t.km=km;
+  const sh=r2(sonderFertig(b).reduce((a,s)=>a+(nn(s.personen)||1)*nn(s.min)/60,0)); if(sh>(t.stunden||0)) t.stunden=sh;
+  return t; }
+// Montageabrechnung zu einem Auftrag: eigene, Sammelabrechnung („/1 + /2 …“) oder Abrechnung unter anderer Nummer
+function abrGruppe(o){
+  const ist=f=>f&&f.art!=="abnahme";
+  let fid=ist(S.fin[o.id])?o.id:null;
+  if(!fid&&o.abgerechnetMit) fid=Object.keys(S.fin).find(k=>ist(S.fin[k])&&(S.fin[k].art==="andere"?(S.fin[k].fuer||[]).includes(o.nr):S.fin[k].nr===o.abgerechnetMit))||null;
+  if(!fid) return null;
+  const f=S.fin[fid], hid=f.auftragId||fid;
+  const ids=f.art==="andere"?Object.values(S.orders).filter(x=>(f.fuer||[]).includes(x.nr)).map(x=>x.id)
+    :[hid,...Object.values(S.orders).filter(x=>x.id!==hid&&x.abgerechnetMit&&x.abgerechnetMit===f.nr).map(x=>x.id)];
+  return {fid,f,ids:[...new Set(ids)].filter(i=>S.orders[i])};
+}
+const posLabel=k=>k==="km"?"Kilometer":k==="stunden"?"Montagestunden":(S.lohnPos.find(p=>p.k===k)||{}).label||(k.charAt(0).toUpperCase()+k.slice(1)).replace(/_/g," ");
+const posEinheit=k=>k==="km"?"km":k==="stunden"?"Std.":String((S.lohnPos.find(p=>p.k===k)||{}).einheit||"").replace(/\s*\(.*\)$/,"");
+function abgleich(g){
+  const ours={}, meta={}, fremd=[];
+  g.ids.forEach(i=>{ const o=S.orders[i]; if(!o?.abschluss||o.berichtTyp==="leerfahrt") return; Object.entries(berichtMengen(o)).forEach(([k,v])=>{ if(nn(v)) ours[k]=r2((ours[k]||0)+nn(v)); }); });
+  [g.f,...g.ids.map(i=>S.fin[i+"~abnahme"])].filter(Boolean).forEach(f=>(f.positionen||[]).forEach(p=>{ const k=metaKey(p.artikel), q=nn(p.menge); if(k===null||!q) return; if(k===undefined) fremd.push(p); else meta[k]=r2((meta[k]||0)+q); }));
+  const ok=g.f.abgleich?.ok||{}, reihe=["km",...S.lohnPos.map(p=>p.k)], ix=k=>{ const i=reihe.indexOf(k); return i<0?999:i; };
+  const zeilen=[...new Set([...Object.keys(ours),...Object.keys(meta)])].sort((a,b)=>ix(a)-ix(b)).map(k=>{ const a=ours[k]||0, m=meta[k]||0; return {k,a,m,st:m<a?(ok[k]?"quittiert":"fehlt"):m>a?"mehr":"gleich"}; });
+  return {zeilen,fremd,fehlt:zeilen.filter(z=>z.st==="fehlt"),ohnePos:!(g.f.positionen||[]).length,keinBericht:!g.ids.some(i=>S.orders[i]?.abschluss&&Object.values(S.lohn).some(l=>l.auftragId===i))};
+}
+const fehltText=z=>`${posLabel(z.k)}: im Montagebericht ${fmtZahl(z.a)}${posEinheit(z.k)?" "+posEinheit(z.k):""}, ${z.m?`abgerechnet nur ${fmtZahl(z.m)}`:"in der Abrechnung fehlt die Position"}`;
+const BUCH={bericht:["📝","Bericht noch nicht abgeschickt","warn"],wartet:["⏳","Wartet auf Montageabrechnung","info"],abweichung:["⚠️","Bericht nicht korrekt","bad"],pruefen:["🔎","Selbst prüfen","warn"],
+  passt:["✓","Passt – zur Rechnung freigeben","ok"],zurueck:["↩︎","An meta zurück – wartet auf Korrektur","warn"],rechnung:["💶","An Rechnung übergeben","info"],bezahlt:["🟢","Bezahlt","ok"],ohnePos:["💶","Abgerechnet","ok"]};
+function buchStand(o){
+  if(!berichtVerschickt(o)&&!abrGruppe(o)) return {k:"bericht"};
+  const g=abrGruppe(o);
+  if(!g) return {k:o.abgerechnet?"ohnePos":"wartet"};
+  const st=g.f.rechnungStatus||"offen";
+  if(st==="bezahlt") return {k:"bezahlt",g};
+  if(["freigegeben","erstellt","versendet"].includes(st)) return {k:"rechnung",g};
+  if(g.f.beanstandet) return {k:"zurueck",g};
+  const a=abgleich(g);
+  if(a.ohnePos||a.keinBericht) return {k:"pruefen",g,a};
+  return {k:a.fehlt.length?"abweichung":"passt",g,a};
+}
+const buchAuftraege=()=>Object.values(S.orders).filter(o=>!o.storniert&&o.berichtTyp!=="leerfahrt"&&(o.abschluss||abrGruppe(o)))
+  .sort((a,b)=>(b.berichtGesendetAm||b.abschluss?.am||0)-(a.berichtGesendetAm||a.abschluss?.am||0));
+const buchOffen=()=>can.finanzen()&&S.loaded?buchAuftraege().filter(o=>buchStand(o).k==="abweichung").length:0;
+const BUCH_FILTER=[["zutun","Zu tun",k=>["abweichung","passt","pruefen"].includes(k)],["abweichung","⚠️ Nicht korrekt",k=>k==="abweichung"],["wartet","⏳ Wartet",k=>k==="wartet"],["bericht","📝 Nicht abgeschickt",k=>k==="bericht"],["zurueck","↩︎ Bei meta",k=>k==="zurueck"],["rechnung","💶 Rechnung",k=>["rechnung","bezahlt","ohnePos"].includes(k)],["alle","Alle",()=>true]];
+function viewBuch(){
+  const alle=buchAuftraege().map(o=>({o,s:buchStand(o)})), f=BUCH_FILTER.find(x=>x[0]===S.buchFilter)||BUCH_FILTER[0];
+  const n=k=>alle.filter(r=>k(r.s.k)).length, zeig=alle.filter(r=>f[2](r.s.k));
+  const tag=t=>t?new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"}):"";
+  let h=`<h2 style="margin:0 0 4px;font-size:20px">📒 Buchhaltung</h2>
+   <div class="seg" style="margin-bottom:10px"><button data-ba="berichte" class="${S.buchAnsicht!=="rechnungen"?"on":""}">📋 Berichte &amp; Abrechnungen</button><button data-ba="rechnungen" class="${S.buchAnsicht==="rechnungen"?"on":""}">🧾 Rechnungen nach Monat</button></div>`;
+  if(S.buchAnsicht==="rechnungen") return h+viewRechnungen();
+  h+=`<div class="small mute" style="margin-bottom:10px">Jeder fertige Montagebericht: abgeschickt? Abrechnung von meta da? Die App vergleicht jede Position der Abrechnung mit dem Bericht – fehlt etwas, steht hier „Bericht nicht korrekt“ und du bekommst eine Benachrichtigung.</div>
+   <div class="fzeile" style="margin-bottom:10px">${BUCH_FILTER.map(([k,l,fn])=>`<button class="fp ${f[0]===k?"on":""}" data-bf="${k}">${l} <b>${n(fn)}</b></button>`).join("")}</div>`;
+  if(!zeig.length) h+=`<div class="empty">Hier ist gerade nichts.</div>`;
+  zeig.forEach(({o,s})=>{ const [ic,txt,cls]=BUCH[s.k], f2=s.g?.f;
+    const info=[berichtVerschickt(o)?`Bericht abgeschickt ${tag(o.berichtGesendetAm||o.abschluss?.am)}`:o.abschluss?`fertig ${tag(o.abschluss.am)}, noch nicht abgeschickt`:"",
+      f2?`Abrechnung ${tag(f2.datum)} · ${fmtEUR(f2.summe)}${s.g.ids.length>1?` · Sammelabrechnung (${s.g.ids.length})`:""}`:s.k==="wartet"?`seit ${Math.max(0,Math.floor((Date.now()-(o.berichtGesendetAm||o.abschluss?.am||Date.now()))/864e5))} Tagen`:o.abgerechnetMit?esc(o.abgerechnetMit):""].filter(Boolean).join(" · ");
+    h+=`<button class="order" data-buch="${esc(o.id)}" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer">
+     <div class="row between" style="flex-wrap:nowrap;gap:8px"><span class="nr">${esc(o.nr)}</span><span class="chip ${cls}">${ic} ${txt}</span></div>
+     <div class="small">${esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", "))}</div><div class="small mute">${info}</div>
+     ${s.k==="abweichung"?`<div class="small" style="color:var(--bad);margin-top:3px">Fehlt: ${s.a.fehlt.map(z=>`${esc(posLabel(z.k))} ${fmtZahl(z.m)} statt ${fmtZahl(z.a)}`).join(" · ")}</div>`:""}</button>`; });
+  return h;
+}
+/* ---------- Buchhaltung: alle Rechnungen an meta dieses Jahr – nach Monat und Woche, farbig ---------- */
+// grün = bezahlt · blau = geschrieben, Zahlung offen · gelb = in Korrektur (storniert, beanstandet, doppelt?) · rot = noch keine Rechnung
+const RG_FARBE={gruen:["var(--ok)","🟢"],blau:["var(--accent)","🔵"],gelb:["#d9a400","🟡"],rot:["var(--bad)","🔴"]};
+function rgEintraege(jahr){
+  const bel=(S.lexSuche?.belege||[]), out=[];
+  const finZu=b=>Object.entries(S.fin).find(([,f])=>f.lexId===b.id||(f.rechnungsNr&&f.rechnungsNr===b.nr));
+  // doppelt? gleiche Auftragsnummer und gleicher Nettobetrag in zwei nicht stornierten Rechnungen
+  const schl=b=>{ const nrs=lxAuftraege(b).map(o=>o.nr); return nrs.length&&b.netto!=null?nrs.sort().join("+")+"|"+Number(b.netto).toFixed(2):null; };
+  const zaehl={}; bel.forEach(b=>{ if(b.typ!=="invoice"||["voided","draft"].includes(b.status)) return; const k=schl(b); if(k) (zaehl[k]=zaehl[k]||[]).push(b.nr); });
+  // auch ohne gleiche Auftragsnummer: gleicher Kunde und centgenau gleicher Nettobetrag innerhalb von 30 Tagen
+  const gleich=b=>bel.filter(c=>c!==b&&c.typ==="invoice"&&!["voided","draft"].includes(c.status)&&c.land===b.land&&c.netto!=null&&b.netto!=null&&Math.abs(c.netto-b.netto)<0.005&&Math.abs(new Date(c.datum)-new Date(b.datum))<=30*864e5).map(c=>c.nr);
+  bel.forEach(b=>{ const d=new Date(b.datum||0); if(d.getFullYear()!==jahr) return;
+    const fz=finZu(b), f=fz?.[1], au=lxAuftraege(b), k=schl(b), dop=[...new Set([...(k&&zaehl[k]?.length>1?zaehl[k].filter(n=>n!==b.nr):[]),...(b.typ==="invoice"&&!["voided","draft"].includes(b.status)?gleich(b):[])])];
+    let farbe="blau", st=b.status==="overdue"?"überfällig – Zahlung offen":"geschrieben – Zahlung offen";
+    const rest=Number(b.offen)||0;
+    if(b.typ==="creditnote"){ farbe="gelb"; st="Rechnungskorrektur"; }
+    else if(b.status==="draft"){ farbe="rot"; st="Entwurf – noch nicht fertig geschrieben"; }
+    else if(b.status==="voided"){ farbe="gelb"; st="storniert"; }
+    else if(["paid","paidoff"].includes(b.status)){ farbe="gruen"; st="bezahlt"; }
+    else if(rest>0&&rest<1){ farbe="gruen"; st=`bezahlt – es fehlen nur ${fmtEUR(rest)} (Cent-Differenz)`; }
+    if(farbe!=="gelb"&&farbe!=="rot"&&f?.beanstandet){ farbe="gelb"; st="Abrechnung bei meta in Korrektur"; }
+    if(dop.length&&b.typ==="invoice"&&b.status!=="voided"){ farbe="gelb"; st=`doppelt? gleicher Betrag wie ${dop.join(", ")}${b.status==="paid"||b.status==="paidoff"?" · bezahlt":""}`; }
+    out.push({art:"lex",datum:d,b,f,fid:fz?.[0],au,farbe,st,betrag:Number(b.betrag)||0}); });
+  // meta-Abrechnungen ohne (gefundene) Rechnung → rot
+  Object.entries(S.fin).forEach(([fid,f])=>{ const d=new Date(f.datum||0); if(d.getFullYear()!==jahr) return;
+    if(bel.some(b=>b.id===f.lexId||(f.rechnungsNr&&b.nr===f.rechnungsNr))) return;
+    const st0=f.rechnungStatus||"offen", o=S.orders[f.auftragId||fid];
+    if(["erstellt","versendet","bezahlt"].includes(st0)&&f.rechnungsNr){ out.push({art:"fin",datum:new Date(f.versendetAm||f.erstelltAm||f.datum),f,fid,au:o?[o]:[],farbe:st0==="bezahlt"?"gruen":"blau",st:st0==="bezahlt"?"bezahlt":"geschrieben – Zahlung offen",betrag:Number(bruttoVon(f)??f.summe)||0,nr:f.rechnungsNr}); return; }
+    out.push({art:"fin",datum:d,f,fid,au:o?[o]:[],farbe:f.beanstandet?"gelb":"rot",st:(f.beanstandet?"Abrechnung bei meta in Korrektur – noch keine Rechnung":st0==="freigegeben"?"freigegeben, aber noch keine Rechnung in Lexware":"noch keine Rechnung geschrieben")+(f.art==="andere"?` · Abrechnung für ${(f.fuer||[]).join(", ")}`:f.art==="abnahme"?" · Sichtabnahme":""),betrag:Number(bruttoVon(f)??f.summe)||0}); });
+  return out.sort((a,b)=>b.datum-a.datum);
+}
+function viewRechnungen(){
+  const jahr=new Date().getFullYear(), x=S.lexSuche||{}, alle=rgEintraege(jahr);
+  const sum=(l,fa)=>l.filter(e=>e.farbe===fa);
+  const kopf=l=>["gruen","blau","gelb","rot"].map(fa=>{ const t=sum(l,fa); return t.length?`<span class="small" style="white-space:nowrap;margin-right:8px">${RG_FARBE[fa][1]} ${t.length}${fa!=="gruen"?` · ${fmtEUR(t.reduce((a,e)=>a+e.betrag,0))}`:""}</span>`:""; }).join("");
+  let h=`<div class="card"><div class="row between" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0">🧾 Rechnungen an meta ${jahr}</h3><button class="btn sm ghost" id="rgLaden" ${x.laedt?"disabled":""}>${x.laedt?`<span class="spin"></span>`:"🔄"}</button></div>
+   <div class="small mute" style="margin:4px 0 8px">${x.belege?`Aus Lexware Office · Stand ${fmtDT(x.stand)}${x.fehlen?` · ${x.fehlen} noch nicht ganz eingelesen`:""}`:x.fehler?`<span style="color:var(--bad)">${esc(x.fehler)}</span>`:"Rechnungen werden aus Lexware geholt …"}</div>
+   <div class="small">🟢 bezahlt · 🔵 geschrieben, Zahlung offen · 🟡 in Korrektur (storniert, beanstandet, doppelt?) · 🔴 noch keine Rechnung</div>
+   <div style="margin-top:8px">${kopf(alle)}</div></div>`;
+  const monate=[...new Set(alle.map(e=>e.datum.getMonth()))].sort((a,b)=>b-a);
+  if(!alle.length) h+=`<div class="empty">${x.laedt?"Wird geladen …":"Noch keine Rechnungen in diesem Jahr."}</div>`;
+  monate.forEach(mo=>{ const lm=alle.filter(e=>e.datum.getMonth()===mo), name=new Date(jahr,mo,1).toLocaleDateString("de-DE",{month:"long"});
+    const offen=S.rgOffen?.[mo]??(mo===new Date().getMonth()||lm.some(e=>e.farbe==="rot"||e.farbe==="gelb"));
+    const wochen=[...new Map(lm.map(e=>{ const w=isoWeek(e.datum); return [w.jahr*100+w.kw,w]; })).values()].sort((a,b)=>(b.jahr*100+b.kw)-(a.jahr*100+a.kw));
+    h+=`<details class="card" data-rgmon="${mo}" ${offen?"open":""}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">${esc(name)}</b><span style="text-align:right">${kopf(lm)}</span></summary>
+     ${wochen.map(w=>{ const lw=lm.filter(e=>{ const v=isoWeek(e.datum); return v.jahr===w.jahr&&v.kw===w.kw; }), mo1=mondayOf(w.jahr,w.kw), so=new Date(mo1); so.setDate(mo1.getDate()+6);
+       return `<div style="margin-top:10px"><div class="small mute" style="font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px">KW ${w.kw} · ${mo1.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}–${so.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})} <span style="float:right">${fmtEUR(lw.reduce((a,e)=>a+e.betrag,0))}</span></div>
+        ${lw.map(e=>{ const [col]=RG_FARBE[e.farbe], b=e.b, nr=b?(b.nr||"Entwurf"):e.nr||`Abrechnung ${e.f?.nr||e.fid}`, land=b?b.land==="LU":kundeVon(e.f)==="lu";
+          return `<div style="border-left:4px solid ${col};padding:6px 8px;margin-top:6px;background:var(--greybg);border-radius:8px">
+           <div class="row between" style="flex-wrap:nowrap;gap:8px"><b>${b?.typ==="creditnote"?"↩︎ ":""}${esc(nr)} <span class="small mute" style="font-weight:400">${e.datum.toLocaleDateString("de-DE")} · ${land?"🇱🇺":"🇩🇪"}</span></b><b>${fmtEUR(e.betrag)}</b></div>
+           <div class="small" style="color:${col};font-weight:600">${esc(e.st)}</div>
+           <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${e.au.map(o=>`<button class="chip info" data-rgauf="${esc(o.id)}" style="border:0;cursor:pointer">Auftrag ${esc(o.nr)} ›</button>`).join("")}${!e.au.length&&e.f?`<span class="chip">Abrechnung ${esc(e.f.nr||e.fid)}</span>`:""}${b?`<a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a>`:""}${b&&b.typ==="invoice"&&!["draft","voided"].includes(b.status)?`<button class="chip" data-rgtest="${esc(b.id)}" style="border:0;cursor:pointer">🧪 Test an JD Brüder</button>`:""}</div></div>`; }).join("")}</div>`; }).join("")}</details>`; });
+  return h;
+}
+async function rgLaden(){ await lexSucheLaden(); if(route().v==="buch"&&S.buchAnsicht==="rechnungen") render(); }
+function bindBuch(r){
+  document.querySelectorAll("[data-ba]").forEach(b=>b.onclick=()=>{ S.buchAnsicht=b.dataset.ba; render(); });
+  document.querySelectorAll("[data-rgmon]").forEach(d=>d.ontoggle=()=>{ S.rgOffen={...(S.rgOffen||{}),[d.dataset.rgmon]:d.open}; });
+  document.querySelectorAll("[data-rgauf]").forEach(b=>b.onclick=()=>buchDialog(b.dataset.rgauf));
+  document.querySelectorAll("[data-rgtest]").forEach(b=>b.onclick=()=>rechnungTest(b.dataset.rgtest,b));
+  const rl=$("#rgLaden"); if(rl) rl.onclick=()=>{ rgLaden(); render(); };
+  if(S.buchAnsicht==="rechnungen"&&!S.lexSuche?.belege&&!S.lexSuche?.laedt&&!S.lexSuche?.fehler){ rgLaden(); setTimeout(()=>{ if(route().v==="buch") render(); },50); }
+  document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ S.buchFilter=b.dataset.bf; render(); });
+  document.querySelectorAll("[data-buch]").forEach(b=>b.onclick=()=>buchDialog(b.dataset.buch));
+  if(r.id&&S.orders[r.id]){ history.replaceState(null,"","#buch"); buchDialog(r.id); }
+}
+async function berichtKorrigieren(id){ const c=S.orders[id]; if(!c) return;
+  if(berichtGesperrt(c)) await upd(orderPath(id),{aenderung:{von:myId(),am:Date.now(),art:"bericht",grund:"Abgleich mit der Montageabrechnung",status:"frei",vorher:lohnStand(id)}});
+  S.bearbeiten[id]=true; go("a-"+id); scrollTo(0,0); }
+// Rechnung fertig schreiben (Lexware) und an meta senden – Kunde, Anschrift, Steuer aus Lexware; Luxemburg: Summe der Abrechnung + 17 % MwSt
+const rechnungAn=fid=>{ const o=S.orders[S.fin[fid]?.auftragId||fid]; return istTest(o||{nr:S.fin[fid]?.nr})?testAn():(S.settings.rechnungEmail||"rechnung-buha@meta.de"); };
+async function rechnungSenden(fid,fehlt=[]){
+  const f=S.fin[fid]; if(!f) return; const o=S.orders[f.auftragId||fid]||{nr:f.nr};
+  const hatLex=!!f.lexId, lu=kundeVon(f)==="lu";
+  const txt=`${fehlt.length?`<div class="banner bad small" style="margin-bottom:8px">⚠️ Laut Abgleich fehlt noch: ${esc(fehlt.join(", "))}</div>`:""}
+   <div class="small" style="line-height:1.6">Auftrag <b>${esc(o.nr||f.nr)}</b><br>
+    An <b>${esc(kundeText(f))}</b>${f.lexKunde?` <span class="mute">(${esc(f.lexKunde)})</span>`:""} – Anschrift aus Lexware Office<br>
+    Netto <b>${fmtEUR(f.summe)}</b>${lu?` + 17 % MwSt Luxemburg = <b>${fmtEUR(bruttoVon(f))} brutto</b>`:` · Steuer wie bei euren bisherigen Rechnungen an meta Deutschland`}<br>
+    Mail an <b>${esc(rechnungAn(fid))}</b> · Betreff „Rechnung RE… von JD Brüder GbR“, PDF im Anhang</div>
+   ${testHinweis(o)}
+   <div class="small mute" style="margin-top:8px">${hatLex?"Die Rechnung liegt schon in Lexware – die App prüft den Betrag und schickt sie.":"Die Rechnung wird in Lexware <b>fest geschrieben</b> (Rechnungsnummer) – danach nur noch per Storno änderbar."} Passt der Betrag in Lexware nicht zur meta-Abrechnung, wird nichts gesendet.</div>`;
+  if(!await confirmBox(hatLex?"Rechnung an meta senden?":"Rechnung schreiben und senden?",txt,"📨 Ja, senden","ok")) return;
+  toast(`⏳ Rechnung wird ${hatLex?"":"geschrieben und "}gesendet …`,30000);
+  try{ const r=await S.sync.run({lexSenden:fid}); document.querySelectorAll(".toast").forEach(x=>x.remove());
+    if(r?.ok){ S.fin[fid]={...S.fin[fid],rechnungStatus:"versendet",rechnungsNr:r.rechnungsNr||S.fin[fid].rechnungsNr,versand:{am:Date.now(),an:r.an}}; render();
+      toast(r.schon?`Rechnung ${r.rechnungsNr||""} war schon gesendet`:`📨 Rechnung ${r.rechnungsNr} an ${r.an} gesendet ✓`,7000); }
+    else{ toast(r?.fehler||"Senden fehlgeschlagen",10000); if(r?.link) window.open(r.link,"_blank","noopener"); }
+  }catch(e){ document.querySelectorAll(".toast").forEach(x=>x.remove()); toast("Senden fehlgeschlagen: "+(e.message||e),9000); }
+}
+async function rechnungTest(lexId,btn){ if(btn){ btn.disabled=true; btn.textContent="⏳ wird gesendet …"; }
+  try{ const r=await S.sync.run({lexTestSenden:lexId});
+    toast(r?.ok?`🧪 Test-Rechnung ${r.rechnungsNr} an ${r.an} gesendet – im Postfach ansehen`:(r?.fehler||"Test fehlgeschlagen"),9000); }
+  catch(e){ toast("Test fehlgeschlagen: "+(e.message||e),9000); }
+  if(btn){ btn.disabled=false; btn.textContent="🧪 Test an JD Brüder"; } }
+function buchDialog(id){
+  const o=S.orders[id]; if(!o) return; const s=buchStand(o), g=s.g, f=g?.f, a=s.a||(g?abgleich(g):null);
+  const tag=t=>t?new Date(t).toLocaleDateString("de-DE"):"";
+  const SYM={fehlt:["✗","var(--bad)","fehlt"],quittiert:["✓","var(--mute)","ok so"],mehr:["＋","var(--ok)","mehr"],gleich:["✓","var(--ok)",""]};
+  const offen=g&&(g.f.rechnungStatus||"offen")==="offen"&&!g.f.beanstandet;
+  const tab=a&&!a.ohnePos?`<div style="overflow-x:auto"><table class="pos" style="margin-top:8px"><thead><tr><th>Position</th><th>Bericht</th><th>meta</th><th></th></tr></thead><tbody>${a.zeilen.map(z=>{ const [sy,col,t]=SYM[z.st];
+      return `<tr style="${z.st==="fehlt"?"background:rgba(220,38,38,.07)":""}"><td>${esc(posLabel(z.k))}</td><td>${z.a?fmtZahl(z.a):"–"}</td><td><b>${z.m?fmtZahl(z.m):"–"}</b></td><td style="color:${col};white-space:nowrap">${sy} ${t}${offen&&(z.st==="fehlt"||z.st==="quittiert")?` <button class="btn sm ghost" data-quitt="${esc(z.k)}" style="min-height:26px;padding:0 8px;font-size:12px">${z.st==="fehlt"?"ok so":"doch prüfen"}</button>`:""}</td></tr>`; }).join("")}</tbody></table></div>
+    ${a.fremd.length?`<div class="small mute" style="margin-top:6px">Weitere Positionen von meta (keiner Berichtsposition zugeordnet): ${a.fremd.map(p=>`${esc(p.artikel)} ${fmtZahl(nn(p.menge))}×`).join(", ")}</div>`:""}`:"";
+  const kopf=`<h2 style="margin-top:0">${esc(o.nr)} <span class="chip ${BUCH[s.k][2]}" style="font-size:13px;vertical-align:middle">${BUCH[s.k][0]} ${BUCH[s.k][1]}</span></h2>
+    <div class="small mute">${esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", "))}</div>
+    <div class="small" style="margin:8px 0">${berichtVerschickt(o)?`✓ Montagebericht abgeschickt am <b>${tag(o.berichtGesendetAm||o.abschluss?.am)}</b>`:o.abschluss?`📝 Bericht fertig am ${tag(o.abschluss.am)}, aber <b>noch nicht an meta abgeschickt</b>`:"Kein Montagebericht in der App"}<br>
+     ${f?`✓ Montageabrechnung von meta vom <b>${tag(f.datum)}</b> · <b>${fmtEUR(f.summe)}</b> netto${f.nr&&f.nr!==o.nr?` (Nr. ${esc(f.nr)})`:""}`:o.abgerechnet?`💶 Abgerechnet: ${esc(o.abgerechnetMit||"")}`:"⏳ Noch keine Montageabrechnung von meta"}
+     ${g&&g.ids.length>1?`<br>Gemeinsame Abrechnung für ${g.ids.map(i=>`<b>${esc(S.orders[i].nr)}</b>`).join(", ")} – verglichen wird mit allen Berichten zusammen.`:""}</div>`;
+  let hinweis="";
+  if(s.k==="abweichung") hinweis=`<div class="banner bad small">⚠️ <b>Bericht nicht korrekt:</b> meta hat weniger abgerechnet, als im Montagebericht steht.<br>Stimmt der Bericht nicht → <b>Bericht korrigieren</b>. Stimmt er → <b>an meta zurückschicken</b>. Ist es so in Ordnung → bei der Zeile „ok so“.</div>`;
+  else if(s.k==="passt") hinweis=`<div class="banner ok small">✓ Alles aus dem Montagebericht ist abgerechnet.</div>`;
+  else if(s.k==="pruefen") hinweis=`<div class="banner warn small">🔎 ${a?.keinBericht?"Zu diesem Auftrag gibt es keinen Montagebericht mit Positionen in der App":"meta hat keine einzelnen Positionen geschickt"} – bitte selbst prüfen.</div>`;
+  else if(s.k==="zurueck") hinweis=`<div class="banner warn small">↩︎ <b>Am ${fmtDT(f.beanstandet.am)} an meta zurückgeschickt</b> – die korrigierte Abrechnung ersetzt die alte, dann wird neu verglichen.<div style="margin-top:4px;white-space:pre-wrap">${esc(f.beanstandet.grund||"")}</div></div>`;
+  else if(s.k==="wartet") hinweis=`<div class="banner info small">⏳ Die Montageabrechnung von meta ist noch nicht da. Sobald sie kommt, vergleicht die App automatisch.</div>`;
+  else if(s.k==="bericht") hinweis=`<div class="banner warn small">📝 Der Montagebericht ist noch nicht an meta gegangen.</div>`;
+  else if(s.k==="rechnung") hinweis=`<div class="banner info small">💶 An die Rechnung übergeben – Stand: <b>${esc(RECHNUNG[f.rechnungStatus][0])}</b>${f.rechnungsNr?` · Rechnung ${esc(f.rechnungsNr)}`:""}</div>`;
+  const kannZurueck=offen&&!!S.orders[g.fid]&&can.senden()&&!f.lexId;
+  const knoepfe=`<div style="display:grid;gap:8px;margin-top:12px">
+    ${offen?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
+      <button class="btn sm ghost block" id="bhFrei">📑 Nur als Entwurf in Lexware anlegen</button>`:""}
+    ${s.k==="rechnung"&&["freigegeben","erstellt"].includes(f.rechnungStatus)&&!f.versand?`<button class="btn pri block" id="bhSenden">📨 Rechnung an meta senden</button>`:""}
+    ${o.abschluss&&(offen||!g)?`<button class="btn block" id="bhKorr">✏️ Bericht korrigieren</button>`:""}
+    ${kannZurueck?`<button class="btn ghost block" id="bhZurueck" style="color:var(--warn)">⚠️ An meta zurückschicken${a?.fehlt.length?" – mit allem, was fehlt":""}</button>`:""}
+    ${s.k==="zurueck"?`<button class="btn sm ghost block" id="bhBeanWeg">Rücksendung zurücknehmen</button>`:""}
+    <a class="btn ghost block" href="#a-${esc(id)}" data-close>Zum Auftrag ›</a></div>`;
+  const notiz=g?`<label class="f">Notiz / Korrektur (nur intern)</label><textarea class="i" id="bhNotiz" style="min-height:54px" placeholder="z. B. km mit meta telefonisch geklärt">${esc(g.f.abgleich?.notiz||"")}</textarea>`:"";
+  modal(kopf+hinweis+tab+notiz+knoepfe,(m,close)=>{
+    const FP="finanzen/"+g?.fid;
+    const neu=()=>{ close(); render(); setTimeout(()=>buchDialog(id),0); };
+    m.querySelectorAll("[data-quitt]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.quitt, ok={...(g.f.abgleich?.ok||{})}; ok[k]?delete ok[k]:ok[k]=true;
+      const ab={...(g.f.abgleich||{}),ok,am:Date.now(),von:myId()}; await upd(FP,{abgleich:ab}); S.fin[g.fid]={...S.fin[g.fid],abgleich:ab}; neu(); });
+    const nz=m.querySelector("#bhNotiz"); if(nz) nz.onchange=async()=>{ const ab={...(g.f.abgleich||{}),notiz:nz.value.trim()}; await upd(FP,{abgleich:ab}); S.fin[g.fid]={...S.fin[g.fid],abgleich:ab}; toast("Notiz gespeichert ✓"); };
+    const k=m.querySelector("#bhKorr"); if(k) k.onclick=()=>{ close(); berichtKorrigieren(id); };
+    const z=m.querySelector("#bhZurueck"); if(z) z.onclick=()=>{ close(); beanstandenDialog(g.fid,(a?.fehlt||[]).map(fehltText).join("\n")); };
+    const bw=m.querySelector("#bhBeanWeg"); if(bw) bw.onclick=async()=>{ if(!await confirmBox("Rücksendung zurücknehmen?","Die Abrechnung gilt dann wieder so, wie meta sie geschickt hat. Eine Mail an meta geht dabei nicht raus.","Zurücknehmen")) return; await upd(FP,{beanstandet:null}); S.fin[g.fid]={...S.fin[g.fid],beanstandet:null}; neu(); };
+    const sd=m.querySelector("#bhSenden"); if(sd) sd.onclick=()=>{ close(); rechnungSenden(g.fid,(a?.fehlt||[]).map(z=>posLabel(z.k))); };
+    const fr=m.querySelector("#bhFrei"); if(fr) fr.onclick=async()=>{ const f1=S.fin[g.fid];
+      if(!await confirmBox(s.k==="abweichung"?"Trotzdem freigeben?":"Zur Rechnung freigeben?",`${s.k==="abweichung"?`<div class="banner bad small" style="margin-bottom:8px">Es fehlt noch: ${esc(a.fehlt.map(z=>posLabel(z.k)).join(", "))}</div>`:""}Rechnung über <b>${fmtEUR(f1.summe)}</b> netto${bruttoVon(f1)!=null?` (+ ${ustVon(f1)} % MwSt = <b>${fmtEUR(bruttoVon(f1))}</b> brutto)`:""} an <b>${kundeText(f1)}</b> freigeben?<div class="small mute" style="margin-top:6px">Die App legt sie als Entwurf in Lexware Office an – dort prüfen und abschicken.</div>`,"Ja, freigeben","ok")) return;
+      close(); const fa=Date.now(); await upd(FP,{rechnungStatus:"freigegeben",freigegebenAm:fa}); S.fin[g.fid]={...S.fin[g.fid],rechnungStatus:"freigegeben",freigegebenAm:fa}; render();
+      toast("📑 Entwurf wird in Lexware angelegt …",9000);
+      try{ const r=await S.sync.run({lexRechnung:g.fid}); if(r?.ok) lexToast(r,`Entwurf in Lexware ✓ – ${r.kunde||kundeText(S.fin[g.fid])}`); else toast(r?.fehler||"Lexware: unbekannter Fehler",9000); }
+      catch(e){ toast("Lexware: "+(e.message||e),9000); } };
+  });
 }
 
 /* ---------- Einsatz-Ablauf ---------- */
@@ -3795,6 +4035,7 @@ function bindEinsatz(o){
   $("#berFertig") && ($("#berFertig").onclick=async()=>{
     const fk2=k=>Object.values(S.fotos).filter(x=>x.kat===k), hart=fehlendeAngaben(o,fk2).filter(x=>!x.soft&&!/Sichtabnahme/.test(x.t));
     if(hart.length && !await confirmBox("Trotzdem weiter?",`<b>Noch offen:</b>${missList(hart)}<div style="margin-top:6px">Du kannst das über „Schritt zurück“ noch ergänzen.</div>`,"Weiter")) return;
+    if(umfangOffen(S.orders[id]||o) && !await umfangFragen(id)) return;
     await upd(P,{bericht:{fertigAm:Date.now()}}); nachOben(); });
   $("#rkNein") && ($("#rkNein").onclick=async()=>{
     const rl=Object.values(S.reklas).filter(r=>r.auftragId===id&&!r.leerfahrt);
@@ -3808,6 +4049,7 @@ function bindEinsatz(o){
   $("#einfachAbgeben") && ($("#einfachAbgeben").onclick=async()=>{
     { const c=S.orders[id]||o; if(running(c)){ const z=[...c.zeiten]; z[z.length-1]={...z[z.length-1],e:Date.now()}; await upd(P,{zeiten:z}); } }
     const typ=Object.values(S.reklas).some(r=>r.auftragId===id&&!r.leerfahrt)?"rekla":"ok";
+    if(umfangOffen(S.orders[id]||o) && !await umfangFragen(id)) return;
     if(!await abschluss(id,typ)) return;
     upd(P,{bericht:{fertigAm:Date.now(),reklaFertig:Date.now()}}).catch(()=>{});
     if(can.planen()&&can.senden()) setTimeout(()=>berichtDialog(id,true),250);
@@ -4442,7 +4684,8 @@ const fmtZahl=v=>String(v).replace(".",",");
 function vdDefaults(o){
   const b=o.bericht||{};
   const rk=Object.values(S.reklas).filter(r=>r.auftragId===o.id).sort((a,c)=>c.am-a.am)[0];
-  const d={datum:tageText(o),art:istReklaAuftrag(o)?"rekla":"fertigmontage",ok:(o.abschluss&&o.abschluss.typ!=="ok")?"nein":"ja"};
+  const teil=!istReklaAuftrag(o)&&o.montageUmfang?.art==="teil";
+  const d={datum:tageText(o),art:istReklaAuftrag(o)?"rekla":teil?"teilmontage":"fertigmontage",ok:teil&&o.montageUmfang.ok!=null?(o.montageUmfang.ok?"ja":"nein"):(o.abschluss&&o.abschluss.typ!=="ok")?"nein":"ja"};
   d.m1=S.settings.monteurName||"JD Brüder GbR"; d.n1=S.settings.monteurNr||"286"; d.p1="100";
   // Bemerkungen: alle übrigen Berichtseinträge – Positionen mit Mengen, Tätigkeiten, Sonderleistungen, weitere Bemerkungen
   const tot=summeMengen(o); const lbl=k=>(S.lohnPos.find(p=>p.k===k)||{}).label||k;
@@ -5694,6 +5937,7 @@ function bindNachrichten(id){
 function bind(r){
   const app=$("#app");
   if($("#lexQ")) bindLexSuche();
+  if(r.v==="buch" && can.finanzen()) bindBuch(r);
   app.querySelectorAll("[data-fotos-handy]").forEach(b=>b.onclick=()=>fotosAufsHandy(b.dataset.fotosHandy));
   app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>history.length>1?history.back():go(can.mitarbeiter()?"zeit":"auftraege"));
   app.querySelectorAll("[data-zoom]").forEach(t=>t.onclick=e=>{ if(e.target.closest("[data-delfoto],[data-umfoto]")) return; galerieAb(t); });
@@ -5771,6 +6015,7 @@ function bindDetail(id){
   document.querySelectorAll("[data-zur-abnahme]").forEach(b=>b.onclick=()=>{ const fd=document.querySelector(`[data-fold="${id}:abn"]`); if(fd){ fd.open=true; S.fold[id+":abn"]=true; fd.scrollIntoView({behavior:"smooth",block:"start"}); return; } const k=document.querySelector("#abnahmeCard")||[...document.querySelectorAll("main .card h3")].find(h=>/Sichtabnahme/.test(h.textContent))?.closest(".card"); k?.scrollIntoView({behavior:"smooth",block:"start"}); });
   document.querySelectorAll("[data-pruef]").forEach(b=>b.onclick=()=>b.dataset.pruef==="einzel"?berichtAnsicht(id,{bestaetigen:true}):pruefDialog(id,b.dataset.pruef));
   $("#uebermitteln") && ($("#uebermitteln").onclick=()=>berichtDialog(id,true));
+  document.querySelectorAll("[data-umfang]").forEach(b=>b.onclick=async()=>{ await umfangFragen(id); render(); });
   document.querySelectorAll("[data-ohne]").forEach(b=>b.onclick=async()=>{ const u=b.dataset.ohne;
     if(!await confirmBox(`Ohne Bericht von ${esc(nameOf(u))} senden?`,`Sein Bericht fehlt noch. Der zusammengefügte Bericht geht dann <b>nur mit den vorhandenen Positionen</b> an meta. Prüf vorher, ob er stimmt.`,"Ja, ohne senden","warn")) return;
     await upd(orderPath(id),{ohneBericht:{[u]:{am:Date.now(),von:myId()}}}); toast("✓ Freigegeben – jetzt „An meta übermitteln“ tippen",3000); render(); });
@@ -5937,6 +6182,8 @@ function bindDetail(id){
     catch(e){ toast("Lexware: "+(e.message||e),9000); } };
   $("#beanstanden") && ($("#beanstanden").onclick=()=>beanstandenDialog(id));
   $("#beanZurueck") && ($("#beanZurueck").onclick=async()=>{ if(!await confirmBox("Beanstandung zurücknehmen?","Die Abrechnung gilt dann wieder so, wie meta sie geschickt hat. Eine Mail an meta geht dabei nicht raus.","Zurücknehmen")) return; await upd("finanzen/"+id,{beanstandet:null}); S.fin[id]={...S.fin[id],beanstandet:null}; render(); });
+  $("#rgSenden") && ($("#rgSenden").onclick=()=>rechnungSenden(id));
+  $("#rgTest") && ($("#rgTest").onclick=()=>rechnungTest(S.fin[id].lexId,$("#rgTest")));
   $("#rgFrei") && ($("#rgFrei").onclick=async()=>{ const f=S.fin[id];
     if(!await confirmBox("Rechnung schreiben?",`Rechnung über <b>${fmtEUR(f.summe)}</b> netto${bruttoVon(f)!=null?` (+ ${ustVon(f)} % MwSt = <b>${fmtEUR(bruttoVon(f))}</b> brutto)`:""} an <b>${kundeText(f)}</b> für Auftrag ${esc(o.nr)} freigeben?<div class="small mute" style="margin-top:6px">Die App legt sie als Entwurf in Lexware Office an – dort prüfen und abschicken.</div>`,"Ja, freigeben","ok")) return;
     await upd(FP,{rechnungStatus:"freigegeben",freigegebenAm:Date.now()}); await lexAnlegen(); });
