@@ -1079,6 +1079,24 @@ async function lexVorlage(kontaktId: string) {
   for (const v of l.content || []) { try { return await lex(`/invoices/${v.id}`); } catch (_) { /* nächste */ } }
   return null;
 }
+async function lexDoppelt(kontaktId: string, f: any) {
+  const netto = rund2(Number(f.summe) || 0); if (!netto) return null;
+  const betraege = [netto, rund2(netto * 1.17), rund2(netto * 1.19)];
+  const nrs = [f.nr, ...(f.fuer || [])].filter(Boolean).map((n: string) => String(n).trim());
+  const l = await lex(`/voucherlist?voucherType=invoice&voucherStatus=draft,open,paid,paidoff&contactId=${kontaktId}&sort=voucherDate,DESC&size=100`);
+  for (const v of l.content || []) {
+    if (!betraege.some((x) => Math.abs((Number(v.totalAmount) || 0) - x) < 0.02)) continue;
+    try { const d = await lex(`/invoices/${v.id}`);
+      // Text ohne Leerzeichen um „/“ und „-“, dann Nummer als ganzes Wort suchen (17023 ≠ 170231, 17463/3 ≠ 17463/31)
+      const t = " " + [d.title, d.introduction, d.remark, ...(d.lineItems || []).flatMap((x: any) => [x.name, x.description])].filter(Boolean).join(" ").replace(/\s*([/-])\s*/g, "$1").toUpperCase() + " ";
+      const enthaelt = (n: string) => { const k = n.replace(/\s*([/-])\s*/g, "$1").toUpperCase(); let i = t.indexOf(k);
+        while (i >= 0) { const vor = t[i - 1], nach = t[i + k.length]; if (!/[0-9]/.test(vor) && !/[0-9/]/.test(nach)) return true; i = t.indexOf(k, i + 1); } return false; };
+      if (nrs.some(enthaelt))
+        return { id: v.id, nr: v.voucherNumber || "", datum: String(v.voucherDate || "").slice(0, 10).split("-").reverse().join("."), betrag: v.totalAmount, status: v.voucherStatus };
+    } catch (_) { /* nächste */ }
+  }
+  return null;
+}
 async function lexRechnung(db: any, fid: string, fertig = false) {
   try {
     const f = await getDoc(db, "finanzen", fid);
@@ -1090,6 +1108,9 @@ async function lexRechnung(db: any, fid: string, fertig = false) {
     if (!kontakt) return { fehler: `In Lexware gibt es keinen eindeutigen Kunden „${kName}“ – bitte unter Setup → Lexware zuordnen.`, alle: k.alle };
     const vorlage = await lexVorlage(kontakt.id);
     if (!vorlage) return { fehler: `Für ${kontakt.name} gibt es in Lexware noch keine Rechnung, von der die App Steuer und Zahlungsbedingungen übernehmen kann. Bitte die erste Rechnung von Hand schreiben.` };
+    // Schutz gegen doppelte Rechnungen: gibt es an diesen Kunden schon eine nicht stornierte Rechnung mit diesem Betrag und dieser Auftragsnummer?
+    const doppelt = await lexDoppelt(kontakt.id, f);
+    if (doppelt) return { fehler: `Für ${f.nr} gibt es in Lexware schon die Rechnung ${doppelt.nr || "(Entwurf)"} vom ${doppelt.datum} über ${Number(doppelt.betrag).toLocaleString("de-DE", { style: "currency", currency: "EUR" })} – es wurde keine zweite angelegt.`, doppelt, code: "doppelt" };
     const tc = vorlage.taxConditions || {};
     const steuer = tc.taxType && tc.taxType !== "gross" ? { taxType: tc.taxType, ...(tc.taxSubType ? { taxSubType: tc.taxSubType } : {}), ...(tc.taxTypeNote ? { taxTypeNote: tc.taxTypeNote } : {}) } : { taxType: "net" };
     // Luxemburg immer 17 % auf die Netto-Summe von meta, sonst der Satz der letzten Rechnung an denselben Kunden

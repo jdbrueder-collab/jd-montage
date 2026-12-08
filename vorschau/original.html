@@ -3014,7 +3014,9 @@ function viewBuch(){
   const n=k=>alle.filter(r=>k(r.s.k)).length, zeig=alle.filter(r=>f[2](r.s.k));
   const tag=t=>t?new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"}):"";
   let h=`<h2 style="margin:0 0 4px;font-size:20px">📒 Buchhaltung</h2>
-   <div class="small mute" style="margin-bottom:10px">Jeder fertige Montagebericht: abgeschickt? Abrechnung von meta da? Die App vergleicht jede Position der Abrechnung mit dem Bericht – fehlt etwas, steht hier „Bericht nicht korrekt“ und du bekommst eine Benachrichtigung.</div>
+   <div class="seg" style="margin-bottom:10px"><button data-ba="berichte" class="${S.buchAnsicht!=="rechnungen"?"on":""}">📋 Berichte &amp; Abrechnungen</button><button data-ba="rechnungen" class="${S.buchAnsicht==="rechnungen"?"on":""}">🧾 Rechnungen nach Monat</button></div>`;
+  if(S.buchAnsicht==="rechnungen") return h+viewRechnungen();
+  h+=`<div class="small mute" style="margin-bottom:10px">Jeder fertige Montagebericht: abgeschickt? Abrechnung von meta da? Die App vergleicht jede Position der Abrechnung mit dem Bericht – fehlt etwas, steht hier „Bericht nicht korrekt“ und du bekommst eine Benachrichtigung.</div>
    <div class="fzeile" style="margin-bottom:10px">${BUCH_FILTER.map(([k,l,fn])=>`<button class="fp ${f[0]===k?"on":""}" data-bf="${k}">${l} <b>${n(fn)}</b></button>`).join("")}</div>`;
   if(!zeig.length) h+=`<div class="empty">Hier ist gerade nichts.</div>`;
   zeig.forEach(({o,s})=>{ const [ic,txt,cls]=BUCH[s.k], f2=s.g?.f;
@@ -3026,7 +3028,67 @@ function viewBuch(){
      ${s.k==="abweichung"?`<div class="small" style="color:var(--bad);margin-top:3px">Fehlt: ${s.a.fehlt.map(z=>`${esc(posLabel(z.k))} ${fmtZahl(z.m)} statt ${fmtZahl(z.a)}`).join(" · ")}</div>`:""}</button>`; });
   return h;
 }
+/* ---------- Buchhaltung: alle Rechnungen an meta dieses Jahr – nach Monat und Woche, farbig ---------- */
+// grün = bezahlt · blau = geschrieben, Zahlung offen · gelb = in Korrektur (storniert, beanstandet, doppelt?) · rot = noch keine Rechnung
+const RG_FARBE={gruen:["var(--ok)","🟢"],blau:["var(--accent)","🔵"],gelb:["#d9a400","🟡"],rot:["var(--bad)","🔴"]};
+function rgEintraege(jahr){
+  const bel=(S.lexSuche?.belege||[]), out=[];
+  const finZu=b=>Object.entries(S.fin).find(([,f])=>f.lexId===b.id||(f.rechnungsNr&&f.rechnungsNr===b.nr));
+  // doppelt? gleiche Auftragsnummer und gleicher Nettobetrag in zwei nicht stornierten Rechnungen
+  const schl=b=>{ const nrs=lxAuftraege(b).map(o=>o.nr); return nrs.length&&b.netto!=null?nrs.sort().join("+")+"|"+Number(b.netto).toFixed(2):null; };
+  const zaehl={}; bel.forEach(b=>{ if(b.typ!=="invoice"||["voided","draft"].includes(b.status)) return; const k=schl(b); if(k) (zaehl[k]=zaehl[k]||[]).push(b.nr); });
+  // auch ohne gleiche Auftragsnummer: gleicher Kunde und centgenau gleicher Nettobetrag innerhalb von 30 Tagen
+  const gleich=b=>bel.filter(c=>c!==b&&c.typ==="invoice"&&!["voided","draft"].includes(c.status)&&c.land===b.land&&c.netto!=null&&b.netto!=null&&Math.abs(c.netto-b.netto)<0.005&&Math.abs(new Date(c.datum)-new Date(b.datum))<=30*864e5).map(c=>c.nr);
+  bel.forEach(b=>{ const d=new Date(b.datum||0); if(d.getFullYear()!==jahr) return;
+    const fz=finZu(b), f=fz?.[1], au=lxAuftraege(b), k=schl(b), dop=[...new Set([...(k&&zaehl[k]?.length>1?zaehl[k].filter(n=>n!==b.nr):[]),...(b.typ==="invoice"&&!["voided","draft"].includes(b.status)?gleich(b):[])])];
+    let farbe="blau", st=b.status==="overdue"?"überfällig – Zahlung offen":"geschrieben – Zahlung offen";
+    const rest=Number(b.offen)||0;
+    if(b.typ==="creditnote"){ farbe="gelb"; st="Rechnungskorrektur"; }
+    else if(b.status==="draft"){ farbe="rot"; st="Entwurf – noch nicht fertig geschrieben"; }
+    else if(b.status==="voided"){ farbe="gelb"; st="storniert"; }
+    else if(["paid","paidoff"].includes(b.status)){ farbe="gruen"; st="bezahlt"; }
+    else if(rest>0&&rest<1){ farbe="gruen"; st=`bezahlt – es fehlen nur ${fmtEUR(rest)} (Cent-Differenz)`; }
+    if(farbe!=="gelb"&&farbe!=="rot"&&f?.beanstandet){ farbe="gelb"; st="Abrechnung bei meta in Korrektur"; }
+    if(dop.length&&b.typ==="invoice"&&b.status!=="voided"){ farbe="gelb"; st=`doppelt? gleicher Betrag wie ${dop.join(", ")}${b.status==="paid"||b.status==="paidoff"?" · bezahlt":""}`; }
+    out.push({art:"lex",datum:d,b,f,fid:fz?.[0],au,farbe,st,betrag:Number(b.betrag)||0}); });
+  // meta-Abrechnungen ohne (gefundene) Rechnung → rot
+  Object.entries(S.fin).forEach(([fid,f])=>{ const d=new Date(f.datum||0); if(d.getFullYear()!==jahr) return;
+    if(bel.some(b=>b.id===f.lexId||(f.rechnungsNr&&b.nr===f.rechnungsNr))) return;
+    const st0=f.rechnungStatus||"offen", o=S.orders[f.auftragId||fid];
+    if(["erstellt","versendet","bezahlt"].includes(st0)&&f.rechnungsNr){ out.push({art:"fin",datum:new Date(f.versendetAm||f.erstelltAm||f.datum),f,fid,au:o?[o]:[],farbe:st0==="bezahlt"?"gruen":"blau",st:st0==="bezahlt"?"bezahlt":"geschrieben – Zahlung offen",betrag:Number(bruttoVon(f)??f.summe)||0,nr:f.rechnungsNr}); return; }
+    out.push({art:"fin",datum:d,f,fid,au:o?[o]:[],farbe:f.beanstandet?"gelb":"rot",st:(f.beanstandet?"Abrechnung bei meta in Korrektur – noch keine Rechnung":st0==="freigegeben"?"freigegeben, aber noch keine Rechnung in Lexware":"noch keine Rechnung geschrieben")+(f.art==="andere"?` · Abrechnung für ${(f.fuer||[]).join(", ")}`:f.art==="abnahme"?" · Sichtabnahme":""),betrag:Number(bruttoVon(f)??f.summe)||0}); });
+  return out.sort((a,b)=>b.datum-a.datum);
+}
+function viewRechnungen(){
+  const jahr=new Date().getFullYear(), x=S.lexSuche||{}, alle=rgEintraege(jahr);
+  const sum=(l,fa)=>l.filter(e=>e.farbe===fa);
+  const kopf=l=>["gruen","blau","gelb","rot"].map(fa=>{ const t=sum(l,fa); return t.length?`<span class="small" style="white-space:nowrap;margin-right:8px">${RG_FARBE[fa][1]} ${t.length}${fa!=="gruen"?` · ${fmtEUR(t.reduce((a,e)=>a+e.betrag,0))}`:""}</span>`:""; }).join("");
+  let h=`<div class="card"><div class="row between" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0">🧾 Rechnungen an meta ${jahr}</h3><button class="btn sm ghost" id="rgLaden" ${x.laedt?"disabled":""}>${x.laedt?`<span class="spin"></span>`:"🔄"}</button></div>
+   <div class="small mute" style="margin:4px 0 8px">${x.belege?`Aus Lexware Office · Stand ${fmtDT(x.stand)}${x.fehlen?` · ${x.fehlen} noch nicht ganz eingelesen`:""}`:x.fehler?`<span style="color:var(--bad)">${esc(x.fehler)}</span>`:"Rechnungen werden aus Lexware geholt …"}</div>
+   <div class="small">🟢 bezahlt · 🔵 geschrieben, Zahlung offen · 🟡 in Korrektur (storniert, beanstandet, doppelt?) · 🔴 noch keine Rechnung</div>
+   <div style="margin-top:8px">${kopf(alle)}</div></div>`;
+  const monate=[...new Set(alle.map(e=>e.datum.getMonth()))].sort((a,b)=>b-a);
+  if(!alle.length) h+=`<div class="empty">${x.laedt?"Wird geladen …":"Noch keine Rechnungen in diesem Jahr."}</div>`;
+  monate.forEach(mo=>{ const lm=alle.filter(e=>e.datum.getMonth()===mo), name=new Date(jahr,mo,1).toLocaleDateString("de-DE",{month:"long"});
+    const offen=S.rgOffen?.[mo]??(mo===new Date().getMonth()||lm.some(e=>e.farbe==="rot"||e.farbe==="gelb"));
+    const wochen=[...new Map(lm.map(e=>{ const w=isoWeek(e.datum); return [w.jahr*100+w.kw,w]; })).values()].sort((a,b)=>(b.jahr*100+b.kw)-(a.jahr*100+a.kw));
+    h+=`<details class="card" data-rgmon="${mo}" ${offen?"open":""}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:16px">${esc(name)}</b><span style="text-align:right">${kopf(lm)}</span></summary>
+     ${wochen.map(w=>{ const lw=lm.filter(e=>{ const v=isoWeek(e.datum); return v.jahr===w.jahr&&v.kw===w.kw; }), mo1=mondayOf(w.jahr,w.kw), so=new Date(mo1); so.setDate(mo1.getDate()+6);
+       return `<div style="margin-top:10px"><div class="small mute" style="font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px">KW ${w.kw} · ${mo1.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}–${so.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})} <span style="float:right">${fmtEUR(lw.reduce((a,e)=>a+e.betrag,0))}</span></div>
+        ${lw.map(e=>{ const [col]=RG_FARBE[e.farbe], b=e.b, nr=b?(b.nr||"Entwurf"):e.nr||`Abrechnung ${e.f?.nr||e.fid}`, land=b?b.land==="LU":kundeVon(e.f)==="lu";
+          return `<div style="border-left:4px solid ${col};padding:6px 8px;margin-top:6px;background:var(--greybg);border-radius:8px">
+           <div class="row between" style="flex-wrap:nowrap;gap:8px"><b>${b?.typ==="creditnote"?"↩︎ ":""}${esc(nr)} <span class="small mute" style="font-weight:400">${e.datum.toLocaleDateString("de-DE")} · ${land?"🇱🇺":"🇩🇪"}</span></b><b>${fmtEUR(e.betrag)}</b></div>
+           <div class="small" style="color:${col};font-weight:600">${esc(e.st)}</div>
+           <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${e.au.map(o=>`<button class="chip info" data-rgauf="${esc(o.id)}" style="border:0;cursor:pointer">Auftrag ${esc(o.nr)} ›</button>`).join("")}${!e.au.length&&e.f?`<span class="chip">Abrechnung ${esc(e.f.nr||e.fid)}</span>`:""}${b?`<a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a>`:""}</div></div>`; }).join("")}</div>`; }).join("")}</details>`; });
+  return h;
+}
+async function rgLaden(){ await lexSucheLaden(); if(route().v==="buch"&&S.buchAnsicht==="rechnungen") render(); }
 function bindBuch(r){
+  document.querySelectorAll("[data-ba]").forEach(b=>b.onclick=()=>{ S.buchAnsicht=b.dataset.ba; render(); });
+  document.querySelectorAll("[data-rgmon]").forEach(d=>d.ontoggle=()=>{ S.rgOffen={...(S.rgOffen||{}),[d.dataset.rgmon]:d.open}; });
+  document.querySelectorAll("[data-rgauf]").forEach(b=>b.onclick=()=>buchDialog(b.dataset.rgauf));
+  const rl=$("#rgLaden"); if(rl) rl.onclick=()=>{ rgLaden(); render(); };
+  if(S.buchAnsicht==="rechnungen"&&!S.lexSuche?.belege&&!S.lexSuche?.laedt&&!S.lexSuche?.fehler){ rgLaden(); setTimeout(()=>{ if(route().v==="buch") render(); },50); }
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ S.buchFilter=b.dataset.bf; render(); });
   document.querySelectorAll("[data-buch]").forEach(b=>b.onclick=()=>buchDialog(b.dataset.buch));
   if(r.id&&S.orders[r.id]){ history.replaceState(null,"","#buch"); buchDialog(r.id); }
