@@ -769,7 +769,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="c60353d05656";</script>
+<script>window.JD_BUILD="ca796838f652";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -2946,16 +2946,16 @@ function finanzCard(o,f){
    <button class="btn sm ghost" id="manFin" style="margin-top:8px">Summe von Hand eintragen</button></div>`;
   const st=f.rechnungStatus||"offen"; const order=["offen","freigegeben","erstellt","versendet","bezahlt"]; const idx=order.indexOf(st);
   let actions="";
-  if(st==="offen") actions=`<button class="btn pri block" id="rgFrei">Rechnung schreiben? → Freigeben</button>`;
+  if(st==="offen") actions=`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button><button class="btn sm ghost block" id="rgFrei" style="margin-top:6px">📑 Nur als Entwurf in Lexware anlegen</button>`;
   // Abrechnung stimmt nicht: freundliche Mail an meta, bis die korrigierte kommt ist die Freigabe gesperrt
   const bean=f.beanstandet, darfBean=!f.lexId&&(st==="offen"||st==="freigegeben")&&can.senden();
   if(bean) actions=`<div class="banner warn small" style="margin:0 0 8px">⚠️ <b>Beanstandet am ${fmtDT(bean.am)}</b> – wartet auf die korrigierte Abrechnung von meta.<div style="margin-top:4px;white-space:pre-wrap">${esc(bean.grund||"")}</div></div>
     <button class="btn sm ghost block" id="beanZurueck">Beanstandung zurücknehmen</button>`;
   else if(darfBean) actions+=`<button class="btn ghost block" id="beanstanden" style="margin-top:8px;color:var(--warn)">⚠️ Stimmt nicht – an meta zurückschicken</button>`;
-  if(st==="freigegeben") actions=(f.lexId?`<a class="btn pri block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener">📄 Entwurf in Lexware öffnen</a><button class="btn block" id="lexAbgl" style="margin-top:8px">🔄 Mit Lexware abgleichen (Betrag &amp; Nummer)</button>`
+  if(st==="freigegeben") actions=(f.lexId?`<button class="btn pri block" id="rgSenden" style="margin-bottom:8px">📨 Rechnung an meta senden</button><a class="btn block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener">📄 Entwurf in Lexware öffnen</a><button class="btn block" id="lexAbgl" style="margin-top:8px">🔄 Mit Lexware abgleichen (Betrag &amp; Nummer)</button>`
     :`<button class="btn pri block" id="lexNeu">📑 Entwurf in Lexware anlegen</button>`)
     +`<details style="margin-top:10px"><summary class="small mute" style="cursor:pointer">Von Hand in Lexware schreiben …</summary><button class="btn block" id="rgCopy" style="margin-top:8px">📋 Rechnungsdaten für Lexware kopieren</button><label class="f">Rechnungsnummer aus Lexware</label><input class="i" id="rgNr" placeholder="z. B. RE261105"><button class="btn block" id="rgErstellt" style="margin-top:8px">In Lexware erstellt ✓</button></details>`;
-  if(st==="erstellt") actions=`<button class="btn pri block" id="rgSend">Rechnung abschicken? → Als versendet markieren</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Betrag mit Lexware abgleichen</button>`:""}`;
+  if(st==="erstellt") actions=`<button class="btn pri block" id="rgSenden">📨 Rechnung an meta senden</button><button class="btn sm ghost block" id="rgSend" style="margin-top:6px">Schon selbst verschickt → als versendet markieren</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Betrag mit Lexware abgleichen</button>`:""}`;
   if(st==="versendet") actions=`<button class="btn ghost block" id="rgPaid">Zahlung eingegangen ✓</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Zahlung in Lexware prüfen</button>`:""}`;
   // Rechnung (oder Freigabe) zurücknehmen: kleiner Link ganz unten
   if(st!=="offen"&&!bean) actions+=`<button class="btn sm ghost block" id="rgStorno" style="margin-top:8px;color:var(--bad)">↩︎ ${st==="freigegeben"?"Freigabe zurücknehmen":"Rechnung stornieren"}</button>`;
@@ -2968,7 +2968,7 @@ function finanzCard(o,f){
    ${f.korrigiertAus?`<div class="banner ok small" style="margin:8px 0 0">✓ <b>Korrigierte Abrechnung</b> – ersetzt die vom ${new Date(f.korrigiertAus.datum||0).toLocaleDateString("de-DE")} (vorher ${fmtEUR(f.korrigiertAus.summe)}).</div>`:""}
    ${f.positionen?.length?`<table class="pos" style="margin-top:10px"><thead><tr><th>Artikel</th><th>Menge</th><th>EP</th><th>GP</th></tr></thead><tbody>${f.positionen.map(p=>`<tr><td>${esc(p.artikel)}</td><td>${esc(p.menge)}</td><td>${esc(Number(p.ep).toFixed(2))}</td><td>${esc(Number(p.gp).toFixed(2))}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Summe netto</td><td>${Number(f.summe).toFixed(2)}</td></tr></tfoot></table>`:""}
    <div class="steps">${order.slice(0,4).map((s,i)=>`<div class="${i<=idx&&st!=="offen"?"on":""}"></div>`).join("")}</div>
-   ${f.rechnungsNr?`<div class="small">Rechnung: <b>${esc(f.rechnungsNr)}</b></div>`:""}
+   ${f.rechnungsNr?`<div class="small">Rechnung: <b>${esc(f.rechnungsNr)}</b>${f.versand?.am?` · 📨 an ${esc(f.versand.an||"meta")} gesendet am ${fmtDT(f.versand.am)}`:""}</div>`:""}
    ${lexBetragZeile(f)}
    ${(f.stornos||[]).map(x=>`<div class="small mute" style="margin-top:6px">↩︎ ${x.rechnungsNr?"Rechnung "+esc(x.rechnungsNr):"Freigabe"} storniert am ${fmtDT(x.am)}${x.grund?` – ${esc(x.grund)}`:""}${x.gutschriftId?` · <a href="https://app.lexware.de/permalink/credit-notes/edit/${esc(x.gutschriftId)}" target="_blank" rel="noopener">Rechnungskorrektur in Lexware</a>`:""}</div>`).join("")}
    ${actions}</div>`;
@@ -3053,6 +3053,26 @@ function bindBuch(r){
 async function berichtKorrigieren(id){ const c=S.orders[id]; if(!c) return;
   if(berichtGesperrt(c)) await upd(orderPath(id),{aenderung:{von:myId(),am:Date.now(),art:"bericht",grund:"Abgleich mit der Montageabrechnung",status:"frei",vorher:lohnStand(id)}});
   S.bearbeiten[id]=true; go("a-"+id); scrollTo(0,0); }
+// Rechnung fertig schreiben (Lexware) und an meta senden – Kunde, Anschrift, Steuer aus Lexware; Luxemburg: Summe der Abrechnung + 17 % MwSt
+const rechnungAn=fid=>{ const o=S.orders[S.fin[fid]?.auftragId||fid]; return istTest(o||{nr:S.fin[fid]?.nr})?testAn():(S.settings.rechnungEmail||"rechnung-buha@meta.de"); };
+async function rechnungSenden(fid,fehlt=[]){
+  const f=S.fin[fid]; if(!f) return; const o=S.orders[f.auftragId||fid]||{nr:f.nr};
+  const hatLex=!!f.lexId, lu=kundeVon(f)==="lu";
+  const txt=`${fehlt.length?`<div class="banner bad small" style="margin-bottom:8px">⚠️ Laut Abgleich fehlt noch: ${esc(fehlt.join(", "))}</div>`:""}
+   <div class="small" style="line-height:1.6">Auftrag <b>${esc(o.nr||f.nr)}</b><br>
+    An <b>${esc(kundeText(f))}</b>${f.lexKunde?` <span class="mute">(${esc(f.lexKunde)})</span>`:""} – Anschrift aus Lexware Office<br>
+    Netto <b>${fmtEUR(f.summe)}</b>${lu?` + 17 % MwSt Luxemburg = <b>${fmtEUR(bruttoVon(f))} brutto</b>`:` · Steuer wie bei euren bisherigen Rechnungen an meta Deutschland`}<br>
+    Mail an <b>${esc(rechnungAn(fid))}</b> · Betreff „Rechnung RE… von JD Brüder GbR“, PDF im Anhang</div>
+   ${testHinweis(o)}
+   <div class="small mute" style="margin-top:8px">${hatLex?"Die Rechnung liegt schon in Lexware – die App prüft den Betrag und schickt sie.":"Die Rechnung wird in Lexware <b>fest geschrieben</b> (Rechnungsnummer) – danach nur noch per Storno änderbar."} Passt der Betrag in Lexware nicht zur meta-Abrechnung, wird nichts gesendet.</div>`;
+  if(!await confirmBox(hatLex?"Rechnung an meta senden?":"Rechnung schreiben und senden?",txt,"📨 Ja, senden","ok")) return;
+  toast(`⏳ Rechnung wird ${hatLex?"":"geschrieben und "}gesendet …`,30000);
+  try{ const r=await S.sync.run({lexSenden:fid}); document.querySelectorAll(".toast").forEach(x=>x.remove());
+    if(r?.ok){ S.fin[fid]={...S.fin[fid],rechnungStatus:"versendet",rechnungsNr:r.rechnungsNr||S.fin[fid].rechnungsNr,versand:{am:Date.now(),an:r.an}}; render();
+      toast(r.schon?`Rechnung ${r.rechnungsNr||""} war schon gesendet`:`📨 Rechnung ${r.rechnungsNr} an ${r.an} gesendet ✓`,7000); }
+    else{ toast(r?.fehler||"Senden fehlgeschlagen",10000); if(r?.link) window.open(r.link,"_blank","noopener"); }
+  }catch(e){ document.querySelectorAll(".toast").forEach(x=>x.remove()); toast("Senden fehlgeschlagen: "+(e.message||e),9000); }
+}
 function buchDialog(id){
   const o=S.orders[id]; if(!o) return; const s=buchStand(o), g=s.g, f=g?.f, a=s.a||(g?abgleich(g):null);
   const tag=t=>t?new Date(t).toLocaleDateString("de-DE"):"";
@@ -3076,7 +3096,9 @@ function buchDialog(id){
   else if(s.k==="rechnung") hinweis=`<div class="banner info small">💶 An die Rechnung übergeben – Stand: <b>${esc(RECHNUNG[f.rechnungStatus][0])}</b>${f.rechnungsNr?` · Rechnung ${esc(f.rechnungsNr)}`:""}</div>`;
   const kannZurueck=offen&&!!S.orders[g.fid]&&can.senden()&&!f.lexId;
   const knoepfe=`<div style="display:grid;gap:8px;margin-top:12px">
-    ${offen?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhFrei">💶 ${s.k==="abweichung"?"Trotzdem zur Rechnung freigeben":"Passt → zur Rechnung freigeben"}</button>`:""}
+    ${offen?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
+      <button class="btn sm ghost block" id="bhFrei">📑 Nur als Entwurf in Lexware anlegen</button>`:""}
+    ${s.k==="rechnung"&&["freigegeben","erstellt"].includes(f.rechnungStatus)&&!f.versand?`<button class="btn pri block" id="bhSenden">📨 Rechnung an meta senden</button>`:""}
     ${o.abschluss&&(offen||!g)?`<button class="btn block" id="bhKorr">✏️ Bericht korrigieren</button>`:""}
     ${kannZurueck?`<button class="btn ghost block" id="bhZurueck" style="color:var(--warn)">⚠️ An meta zurückschicken${a?.fehlt.length?" – mit allem, was fehlt":""}</button>`:""}
     ${s.k==="zurueck"?`<button class="btn sm ghost block" id="bhBeanWeg">Rücksendung zurücknehmen</button>`:""}
@@ -3091,6 +3113,7 @@ function buchDialog(id){
     const k=m.querySelector("#bhKorr"); if(k) k.onclick=()=>{ close(); berichtKorrigieren(id); };
     const z=m.querySelector("#bhZurueck"); if(z) z.onclick=()=>{ close(); beanstandenDialog(g.fid,(a?.fehlt||[]).map(fehltText).join("\n")); };
     const bw=m.querySelector("#bhBeanWeg"); if(bw) bw.onclick=async()=>{ if(!await confirmBox("Rücksendung zurücknehmen?","Die Abrechnung gilt dann wieder so, wie meta sie geschickt hat. Eine Mail an meta geht dabei nicht raus.","Zurücknehmen")) return; await upd(FP,{beanstandet:null}); S.fin[g.fid]={...S.fin[g.fid],beanstandet:null}; neu(); };
+    const sd=m.querySelector("#bhSenden"); if(sd) sd.onclick=()=>{ close(); rechnungSenden(g.fid,(a?.fehlt||[]).map(z=>posLabel(z.k))); };
     const fr=m.querySelector("#bhFrei"); if(fr) fr.onclick=async()=>{ const f1=S.fin[g.fid];
       if(!await confirmBox(s.k==="abweichung"?"Trotzdem freigeben?":"Zur Rechnung freigeben?",`${s.k==="abweichung"?`<div class="banner bad small" style="margin-bottom:8px">Es fehlt noch: ${esc(a.fehlt.map(z=>posLabel(z.k)).join(", "))}</div>`:""}Rechnung über <b>${fmtEUR(f1.summe)}</b> netto${bruttoVon(f1)!=null?` (+ ${ustVon(f1)} % MwSt = <b>${fmtEUR(bruttoVon(f1))}</b> brutto)`:""} an <b>${kundeText(f1)}</b> freigeben?<div class="small mute" style="margin-top:6px">Die App legt sie als Entwurf in Lexware Office an – dort prüfen und abschicken.</div>`,"Ja, freigeben","ok")) return;
       close(); const fa=Date.now(); await upd(FP,{rechnungStatus:"freigegeben",freigegebenAm:fa}); S.fin[g.fid]={...S.fin[g.fid],rechnungStatus:"freigegeben",freigegebenAm:fa}; render();
@@ -6109,6 +6132,7 @@ function bindDetail(id){
     catch(e){ toast("Lexware: "+(e.message||e),9000); } };
   $("#beanstanden") && ($("#beanstanden").onclick=()=>beanstandenDialog(id));
   $("#beanZurueck") && ($("#beanZurueck").onclick=async()=>{ if(!await confirmBox("Beanstandung zurücknehmen?","Die Abrechnung gilt dann wieder so, wie meta sie geschickt hat. Eine Mail an meta geht dabei nicht raus.","Zurücknehmen")) return; await upd("finanzen/"+id,{beanstandet:null}); S.fin[id]={...S.fin[id],beanstandet:null}; render(); });
+  $("#rgSenden") && ($("#rgSenden").onclick=()=>rechnungSenden(id));
   $("#rgFrei") && ($("#rgFrei").onclick=async()=>{ const f=S.fin[id];
     if(!await confirmBox("Rechnung schreiben?",`Rechnung über <b>${fmtEUR(f.summe)}</b> netto${bruttoVon(f)!=null?` (+ ${ustVon(f)} % MwSt = <b>${fmtEUR(bruttoVon(f))}</b> brutto)`:""} an <b>${kundeText(f)}</b> für Auftrag ${esc(o.nr)} freigeben?<div class="small mute" style="margin-top:6px">Die App legt sie als Entwurf in Lexware Office an – dort prüfen und abschicken.</div>`,"Ja, freigeben","ok")) return;
     await upd(FP,{rechnungStatus:"freigegeben",freigegebenAm:Date.now()}); await lexAnlegen(); });
