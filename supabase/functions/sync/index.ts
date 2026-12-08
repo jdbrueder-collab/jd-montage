@@ -81,6 +81,7 @@ Deno.serve(async (req) => {
       if (body?.lexStatus) return json(await lexStatus(db));
       if (body?.lexRechnung) return json(await lexRechnung(db, String(body.lexRechnung)));
       if (body?.lexSenden) return json(await lexSenden(db, String(body.lexSenden)));
+      if (body?.lexTestSenden) return json(await lexTestSenden(String(body.lexTestSenden)));
       // Admin: Mailverkehr je Auftrag
       if (body?.mailsFuer) return json(await mailsFuer(db, String(body.mailsFuer)));
       if (body?.mailsOffen) return json(await mailsOffen(db));
@@ -1486,6 +1487,20 @@ async function lexSenden(db: any, fid: string) {
     const jetzt = Date.now();
     await updDoc(db, "finanzen", fid, { rechnungStatus: "versendet", versendetAm: jetzt, rechnungsNr: nr, versand: { am: jetzt, an, nr, mailId: gesendet?.id || "", test } });
     return { ok: true, rechnungsNr: nr, an, test, lexBetrag: abgl?.lexBetrag || null, brutto: Number(inv.totalPrice?.totalGrossAmount) || null };
+  } catch (e: any) { return { fehler: e.message || String(e), code: e.code || "" }; }
+}
+/** Test: eine fertige Rechnung aus Lexware genau so, wie meta sie bekäme, nur an das eigene JD-Brüder-Postfach – ändert nichts am Stand */
+async function lexTestSenden(lexId: string) {
+  try {
+    const inv = await lex(`/invoices/${encodeURIComponent(lexId)}`);
+    if ((inv.voucherStatus || "") === "draft") return { fehler: "Das ist noch ein Entwurf – zum Testen eine fertige Rechnung nehmen." };
+    const nr = inv.voucherNumber || "";
+    const datum = new Date(inv.voucherDate || Date.now()).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" });
+    const an = (await gmail("profile")).emailAddress;
+    const pdf = await lexPdf(lexId);
+    const body = `TEST – diese Mail ging nur an JD Brüder, nicht an meta. So würde sie bei meta (rechnung-buha@meta.de) ankommen:\n\n-----\n\nSehr geehrte Damen und Herren,\n\nim Anhang finden Sie Ihre Rechnung ${nr} vom ${datum}.\n\nBei Fragen stehen wir Ihnen gerne zur Verfügung.\n\nMit freundlichen Grüßen\n\nJonathan & David Apelt`;
+    await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ to: an, subject: `TEST – Rechnung ${nr} von JD Brüder GbR`, body, attachments: [{ filename: `Rechnung_${nr}_${datum}.pdf`, mimeType: "application/pdf", content: pdf }] }) }) });
+    return { ok: true, an, rechnungsNr: nr, brutto: Number(inv.totalPrice?.totalGrossAmount) || null, netto: Number(inv.totalPrice?.totalNetAmount) || null };
   } catch (e: any) { return { fehler: e.message || String(e), code: e.code || "" }; }
 }
 async function lexAbgleich(db: any, fid: string) {

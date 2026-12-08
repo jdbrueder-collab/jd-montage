@@ -2951,6 +2951,7 @@ function finanzCard(o,f){
    <div class="steps">${order.slice(0,4).map((s,i)=>`<div class="${i<=idx&&st!=="offen"?"on":""}"></div>`).join("")}</div>
    ${f.rechnungsNr?`<div class="small">Rechnung: <b>${esc(f.rechnungsNr)}</b>${f.versand?.am?` · 📨 an ${esc(f.versand.an||"meta")} gesendet am ${fmtDT(f.versand.am)}`:""}</div>`:""}
    ${lexBetragZeile(f)}
+   ${f.lexId&&["erstellt","versendet","bezahlt"].includes(st)?`<button class="btn sm ghost block" id="rgTest" style="margin-top:6px">🧪 Test an JD Brüder</button>`:""}
    ${(f.stornos||[]).map(x=>`<div class="small mute" style="margin-top:6px">↩︎ ${x.rechnungsNr?"Rechnung "+esc(x.rechnungsNr):"Freigabe"} storniert am ${fmtDT(x.am)}${x.grund?` – ${esc(x.grund)}`:""}${x.gutschriftId?` · <a href="https://app.lexware.de/permalink/credit-notes/edit/${esc(x.gutschriftId)}" target="_blank" rel="noopener">Rechnungskorrektur in Lexware</a>`:""}</div>`).join("")}
    ${actions}</div>`;
 }
@@ -3079,7 +3080,7 @@ function viewRechnungen(){
           return `<div style="border-left:4px solid ${col};padding:6px 8px;margin-top:6px;background:var(--greybg);border-radius:8px">
            <div class="row between" style="flex-wrap:nowrap;gap:8px"><b>${b?.typ==="creditnote"?"↩︎ ":""}${esc(nr)} <span class="small mute" style="font-weight:400">${e.datum.toLocaleDateString("de-DE")} · ${land?"🇱🇺":"🇩🇪"}</span></b><b>${fmtEUR(e.betrag)}</b></div>
            <div class="small" style="color:${col};font-weight:600">${esc(e.st)}</div>
-           <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${e.au.map(o=>`<button class="chip info" data-rgauf="${esc(o.id)}" style="border:0;cursor:pointer">Auftrag ${esc(o.nr)} ›</button>`).join("")}${!e.au.length&&e.f?`<span class="chip">Abrechnung ${esc(e.f.nr||e.fid)}</span>`:""}${b?`<a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a>`:""}</div></div>`; }).join("")}</div>`; }).join("")}</details>`; });
+           <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${e.au.map(o=>`<button class="chip info" data-rgauf="${esc(o.id)}" style="border:0;cursor:pointer">Auftrag ${esc(o.nr)} ›</button>`).join("")}${!e.au.length&&e.f?`<span class="chip">Abrechnung ${esc(e.f.nr||e.fid)}</span>`:""}${b?`<a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a>`:""}${b&&b.typ==="invoice"&&!["draft","voided"].includes(b.status)?`<button class="chip" data-rgtest="${esc(b.id)}" style="border:0;cursor:pointer">🧪 Test an JD Brüder</button>`:""}</div></div>`; }).join("")}</div>`; }).join("")}</details>`; });
   return h;
 }
 async function rgLaden(){ await lexSucheLaden(); if(route().v==="buch"&&S.buchAnsicht==="rechnungen") render(); }
@@ -3087,6 +3088,7 @@ function bindBuch(r){
   document.querySelectorAll("[data-ba]").forEach(b=>b.onclick=()=>{ S.buchAnsicht=b.dataset.ba; render(); });
   document.querySelectorAll("[data-rgmon]").forEach(d=>d.ontoggle=()=>{ S.rgOffen={...(S.rgOffen||{}),[d.dataset.rgmon]:d.open}; });
   document.querySelectorAll("[data-rgauf]").forEach(b=>b.onclick=()=>buchDialog(b.dataset.rgauf));
+  document.querySelectorAll("[data-rgtest]").forEach(b=>b.onclick=()=>rechnungTest(b.dataset.rgtest,b));
   const rl=$("#rgLaden"); if(rl) rl.onclick=()=>{ rgLaden(); render(); };
   if(S.buchAnsicht==="rechnungen"&&!S.lexSuche?.belege&&!S.lexSuche?.laedt&&!S.lexSuche?.fehler){ rgLaden(); setTimeout(()=>{ if(route().v==="buch") render(); },50); }
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ S.buchFilter=b.dataset.bf; render(); });
@@ -3116,6 +3118,11 @@ async function rechnungSenden(fid,fehlt=[]){
     else{ toast(r?.fehler||"Senden fehlgeschlagen",10000); if(r?.link) window.open(r.link,"_blank","noopener"); }
   }catch(e){ document.querySelectorAll(".toast").forEach(x=>x.remove()); toast("Senden fehlgeschlagen: "+(e.message||e),9000); }
 }
+async function rechnungTest(lexId,btn){ if(btn){ btn.disabled=true; btn.textContent="⏳ wird gesendet …"; }
+  try{ const r=await S.sync.run({lexTestSenden:lexId});
+    toast(r?.ok?`🧪 Test-Rechnung ${r.rechnungsNr} an ${r.an} gesendet – im Postfach ansehen`:(r?.fehler||"Test fehlgeschlagen"),9000); }
+  catch(e){ toast("Test fehlgeschlagen: "+(e.message||e),9000); }
+  if(btn){ btn.disabled=false; btn.textContent="🧪 Test an JD Brüder"; } }
 function buchDialog(id){
   const o=S.orders[id]; if(!o) return; const s=buchStand(o), g=s.g, f=g?.f, a=s.a||(g?abgleich(g):null);
   const tag=t=>t?new Date(t).toLocaleDateString("de-DE"):"";
@@ -6176,6 +6183,7 @@ function bindDetail(id){
   $("#beanstanden") && ($("#beanstanden").onclick=()=>beanstandenDialog(id));
   $("#beanZurueck") && ($("#beanZurueck").onclick=async()=>{ if(!await confirmBox("Beanstandung zurücknehmen?","Die Abrechnung gilt dann wieder so, wie meta sie geschickt hat. Eine Mail an meta geht dabei nicht raus.","Zurücknehmen")) return; await upd("finanzen/"+id,{beanstandet:null}); S.fin[id]={...S.fin[id],beanstandet:null}; render(); });
   $("#rgSenden") && ($("#rgSenden").onclick=()=>rechnungSenden(id));
+  $("#rgTest") && ($("#rgTest").onclick=()=>rechnungTest(S.fin[id].lexId,$("#rgTest")));
   $("#rgFrei") && ($("#rgFrei").onclick=async()=>{ const f=S.fin[id];
     if(!await confirmBox("Rechnung schreiben?",`Rechnung über <b>${fmtEUR(f.summe)}</b> netto${bruttoVon(f)!=null?` (+ ${ustVon(f)} % MwSt = <b>${fmtEUR(bruttoVon(f))}</b> brutto)`:""} an <b>${kundeText(f)}</b> für Auftrag ${esc(o.nr)} freigeben?<div class="small mute" style="margin-top:6px">Die App legt sie als Entwurf in Lexware Office an – dort prüfen und abschicken.</div>`,"Ja, freigeben","ok")) return;
     await upd(FP,{rechnungStatus:"freigegeben",freigegebenAm:Date.now()}); await lexAnlegen(); });
