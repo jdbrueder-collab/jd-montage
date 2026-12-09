@@ -767,7 +767,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="f625ca7c3c42";</script>
+<script>window.JD_BUILD="b232f81d836d";</script>
 </head>
 <body>
 <header class="top">
@@ -1362,7 +1362,7 @@ function achtungListe(o){
   const d=o.dokInfo||{};
   if(Array.isArray(d.achtung)&&d.achtung.length) return d.achtung.map(String).filter(Boolean).slice(0,6);
   // noch ohne Markierung von Claude: nur die Sätze, die nach „unbedingt beachten“ klingen
-  const saetze=t=>String(t||"").split(/(?<=[a-zäöüß0-9)]{2}[.!?])\s+/).map(x=>x.trim()).filter(x=>x&&WICHTIG_RX.test(x)&&!/arbeitsschutz|gbu|gefährdungsbeurteilung|rechnung/i.test(x));
+  const saetze=t=>String(t||"").replace(/([a-zäöüß0-9)]{2}[.!?])\s+/g,"$1\n").split("\n").map(x=>x.trim()).filter(x=>x&&WICHTIG_RX.test(x)&&!/arbeitsschutz|gbu|gefährdungsbeurteilung|rechnung/i.test(x));
   const l=[], dazu=t=>{ const k=t.toLowerCase().slice(0,40); if(!l.some(x=>x.toLowerCase().includes(k)||k.includes(x.toLowerCase().slice(0,40))||t.toLowerCase().includes(x.toLowerCase()))) l.push(t.length>160?t.slice(0,157)+"…":t); };
   saetze(o.montageHinweise).forEach(dazu);
   (d.hinweise||[]).filter(h=>h.text&&!/arbeitsschutz|gbu/i.test(h.titel||"")).forEach(h=>saetze(h.text).slice(0,2).forEach(dazu));
@@ -2907,6 +2907,31 @@ const lexBetragZeile=f=>{ const b=f?.lexBetrag; if(!b) return "";
 const lexToast=(r,sonst)=>r?.lexBetrag&&!r.lexBetrag.passt?toast("⚠️ Betrag in Lexware weicht von der meta-Abrechnung ab – siehe Abrechnung",8000):toast(sonst,5000);
 const LEX_LINK="https://app.lexware.de/permalink/invoices/edit/";
 const BEAN_GRUENDE=["Kilometer fehlen / falsch","Position fehlt","Menge stimmt nicht","Geschosse / Etagen fehlen","Übernachtung fehlt","Mehraufwand fehlt"];
+// Luxemburg: Rechnung wird von Hand in Lexware geschrieben – Auftragstext und Summe zum Kopieren
+const lexZeile=(f,o)=>{ const ort=String(o?.plzOrt||"").replace(/^\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+/,"").trim()||String(o?.bauvorhaben||f?.bauvorhaben||"").replace(/^.*,\s*/,"").replace(/^\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+/,"").trim();
+  const nr=String(o?.nr||f?.nr||"").trim(), mit=t=>ort?`${t}, ${ort}`:t;
+  if(/^R[\s-]?\d/i.test(nr)) return mit(`Reklamation ${nr}`); if(f?.art==="abnahme") return mit(`Sichtabnahme zu Auftrag ${nr}`);
+  return mit(`Über die erfolgte Montage von Auftrag ${f?.art==="andere"&&(f.fuer||[]).length?f.fuer.join(", "):nr}`); };
+const summeText=f=>(Number(f?.summe)||0).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});
+const istLux=f=>kundeVon(f)==="lu";
+async function kopieren(t,was){ try{ await navigator.clipboard.writeText(t); toast(`📋 ${was} kopiert – in Lexware einfügen`); }
+  catch(e){ modal(`<h2>${esc(was)}</h2><div class="small mute">Lange drücken → Kopieren</div><textarea class="i" style="min-height:90px" readonly>${esc(t)}</textarea><button class="btn block" data-close style="margin-top:10px">Schließen</button>`,m=>{ const ta=m.querySelector("textarea"); ta.focus(); ta.select(); }); } }
+function luxKopierHtml(fid,o){ const f=S.fin[fid];
+  return `<div class="banner info small" style="margin:8px 0">🇱🇺 <b>Luxemburg wird von Hand in Lexware geschrieben</b> (Kunde meta Luxemburg, Layout „Luxemburg“). Auftrag und Summe kopieren und in Lexware einfügen.</div>
+   <div style="background:var(--greybg);border-radius:10px;padding:10px">
+    <div class="small mute">Auftrag (Text der Position)</div><div style="font-weight:600;margin:2px 0 6px">${esc(lexZeile(f,o))}</div>
+    <button class="btn block" data-kop="text" data-fid="${esc(fid)}">📋 Auftrag kopieren</button>
+    <div class="small mute" style="margin-top:10px">Summe netto</div><div style="font-size:20px;font-weight:800;margin:2px 0">${esc(summeText(f))} €</div>
+    <div class="small mute" style="margin-bottom:6px">In Lexware 17 % MwSt wählen → ${fmtEUR(bruttoVon(f))} brutto</div>
+    <button class="btn block" data-kop="summe" data-fid="${esc(fid)}">📋 Summe kopieren</button></div>
+   <label class="f">Rechnungsnummer aus Lexware</label><input class="i" id="luxNr" placeholder="z. B. RE260490">
+   <button class="btn pri block" id="luxErstellt" data-fid="${esc(fid)}" style="margin-top:8px">✓ In Lexware geschrieben</button>`; }
+function bindLuxKopier(root,nachher){
+  root.querySelectorAll("[data-kop]").forEach(b=>b.onclick=()=>{ const fid=b.dataset.fid, f=S.fin[fid], o=S.orders[f?.auftragId||fid]||{nr:f?.nr};
+    b.dataset.kop==="text"?kopieren(lexZeile(f,o),"Auftrag"):kopieren(summeText(f),"Summe"); });
+  const e=root.querySelector("#luxErstellt"); if(e) e.onclick=async()=>{ const fid=e.dataset.fid, nr=(root.querySelector("#luxNr")?.value||"").trim();
+    if(!nr) return toast("Bitte die Rechnungsnummer aus Lexware eintragen");
+    const p={rechnungStatus:"erstellt",rechnungsNr:nr,erstelltAm:Date.now()}; await upd("finanzen/"+fid,p); S.fin[fid]={...S.fin[fid],...p}; toast(`Rechnung ${nr} eingetragen ✓`); nachher&&nachher(); render(); }; }
 function beanstandenDialog(id,vorgabe){
   const o=S.orders[id], f=S.fin[id]; if(!o||!f) return;
   const an0=istTest(o)?testAn():"info@meta.de";
@@ -2944,16 +2969,17 @@ function finanzCard(o,f){
    <button class="btn sm ghost" id="manFin" style="margin-top:8px">Summe von Hand eintragen</button></div>`;
   const st=f.rechnungStatus||"offen"; const order=["offen","freigegeben","erstellt","versendet","bezahlt"]; const idx=order.indexOf(st);
   let actions="";
-  if(st==="offen") actions=`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button><button class="btn sm ghost block" id="rgFrei" style="margin-top:6px">📑 Nur als Entwurf in Lexware anlegen</button>`;
+  if(st==="offen") actions=istLux(f)?luxKopierHtml(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id||idOf(o.nr),o):`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button><button class="btn sm ghost block" id="rgFrei" style="margin-top:6px">📑 Nur als Entwurf in Lexware anlegen</button>`;
   // Abrechnung stimmt nicht: freundliche Mail an meta, bis die korrigierte kommt ist die Freigabe gesperrt
   const bean=f.beanstandet, darfBean=!f.lexId&&(st==="offen"||st==="freigegeben")&&can.senden();
   if(bean) actions=`<div class="banner warn small" style="margin:0 0 8px">⚠️ <b>Beanstandet am ${fmtDT(bean.am)}</b> – wartet auf die korrigierte Abrechnung von meta.<div style="margin-top:4px;white-space:pre-wrap">${esc(bean.grund||"")}</div></div>
     <button class="btn sm ghost block" id="beanZurueck">Beanstandung zurücknehmen</button>`;
   else if(darfBean) actions+=`<button class="btn ghost block" id="beanstanden" style="margin-top:8px;color:var(--warn)">⚠️ Stimmt nicht – an meta zurückschicken</button>`;
-  if(st==="freigegeben") actions=(f.lexId?`<button class="btn pri block" id="rgSenden" style="margin-bottom:8px">📨 Rechnung an meta senden</button><a class="btn block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener">📄 Entwurf in Lexware öffnen</a><button class="btn block" id="lexAbgl" style="margin-top:8px">🔄 Mit Lexware abgleichen (Betrag &amp; Nummer)</button>`
+  if(st==="freigegeben"&&istLux(f)) actions=(f.lexId?`<a class="btn block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener" style="margin-bottom:6px">📄 Entwurf in Lexware öffnen</a>`:"")+luxKopierHtml(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id||idOf(o.nr),o);
+  else if(st==="freigegeben") actions=(f.lexId?`<button class="btn pri block" id="rgSenden" style="margin-bottom:8px">📨 Rechnung an meta senden</button><a class="btn block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener">📄 Entwurf in Lexware öffnen</a><button class="btn block" id="lexAbgl" style="margin-top:8px">🔄 Mit Lexware abgleichen (Betrag &amp; Nummer)</button>`
     :`<button class="btn pri block" id="lexNeu">📑 Entwurf in Lexware anlegen</button>`)
     +`<details style="margin-top:10px"><summary class="small mute" style="cursor:pointer">Von Hand in Lexware schreiben …</summary><button class="btn block" id="rgCopy" style="margin-top:8px">📋 Rechnungsdaten für Lexware kopieren</button><label class="f">Rechnungsnummer aus Lexware</label><input class="i" id="rgNr" placeholder="z. B. RE261105"><button class="btn block" id="rgErstellt" style="margin-top:8px">In Lexware erstellt ✓</button></details>`;
-  if(st==="erstellt") actions=`<button class="btn pri block" id="rgSenden">📨 Rechnung an meta senden</button><button class="btn sm ghost block" id="rgSend" style="margin-top:6px">Schon selbst verschickt → als versendet markieren</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Betrag mit Lexware abgleichen</button>`:""}`;
+  if(st==="erstellt") actions=`${istLux(f)?"":`<button class="btn pri block" id="rgSenden">📨 Rechnung an meta senden</button>`}<button class="btn ${istLux(f)?"pri":"sm ghost"} block" id="rgSend" style="margin-top:6px">${istLux(f)?"Aus Lexware verschickt → als versendet markieren":"Schon selbst verschickt → als versendet markieren"}</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Betrag mit Lexware abgleichen</button>`:""}`;
   if(st==="versendet") actions=`<button class="btn ghost block" id="rgPaid">Zahlung eingegangen ✓</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Zahlung in Lexware prüfen</button>`:""}`;
   // Rechnung (oder Freigabe) zurücknehmen: kleiner Link ganz unten
   if(st!=="offen"&&!bean) actions+=`<button class="btn sm ghost block" id="rgStorno" style="margin-top:8px;color:var(--bad)">↩︎ ${st==="freigegeben"?"Freigabe zurücknehmen":"Rechnung stornieren"}</button>`;
@@ -3133,6 +3159,7 @@ async function berichtKorrigieren(id){ const c=S.orders[id]; if(!c) return;
 const rechnungAn=fid=>{ const o=S.orders[S.fin[fid]?.auftragId||fid]; return istTest(o||{nr:S.fin[fid]?.nr})?testAn():(S.settings.rechnungEmail||"rechnung-buha@meta.de"); };
 async function rechnungSenden(fid,fehlt=[]){
   const f=S.fin[fid]; if(!f) return; const o=S.orders[f.auftragId||fid]||{nr:f.nr};
+  if(istLux(f)) return toast("🇱🇺 Luxemburg wird von Hand in Lexware geschrieben und verschickt – Auftrag und Summe kopieren");
   const hatLex=!!f.lexId, lu=kundeVon(f)==="lu";
   const txt=`${fehlt.length?`<div class="banner bad small" style="margin-bottom:8px">⚠️ Laut Abgleich fehlt noch: ${esc(fehlt.join(", "))}</div>`:""}
    <div class="small" style="line-height:1.6">Auftrag <b>${esc(o.nr||f.nr)}</b><br>
@@ -3177,9 +3204,10 @@ function buchDialog(id){
   else if(s.k==="rechnung") hinweis=`<div class="banner info small">💶 An die Rechnung übergeben – Stand: <b>${esc(RECHNUNG[f.rechnungStatus][0])}</b>${f.rechnungsNr?` · Rechnung ${esc(f.rechnungsNr)}`:""}</div>`;
   const kannZurueck=offen&&!!S.orders[g.fid]&&can.senden()&&!f.lexId;
   const knoepfe=`<div style="display:grid;gap:8px;margin-top:12px">
-    ${offen?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
+    ${offen&&istLux(f)?`<div>${luxKopierHtml(g.fid,S.orders[g.f.auftragId||g.fid]||o)}</div>`:""}
+    ${offen&&!istLux(f)?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
       <button class="btn sm ghost block" id="bhFrei">📑 Nur als Entwurf in Lexware anlegen</button>`:""}
-    ${s.k==="rechnung"&&["freigegeben","erstellt"].includes(f.rechnungStatus)&&!f.versand?`<button class="btn pri block" id="bhSenden">📨 Rechnung an meta senden</button>`:""}
+    ${s.k==="rechnung"&&!istLux(f)&&["freigegeben","erstellt"].includes(f.rechnungStatus)&&!f.versand?`<button class="btn pri block" id="bhSenden">📨 Rechnung an meta senden</button>`:""}
     ${o.abschluss&&(offen||!g)?`<button class="btn block" id="bhKorr">✏️ Bericht korrigieren</button>`:""}
     ${kannZurueck?`<button class="btn ghost block" id="bhZurueck" style="color:var(--warn)">⚠️ An meta zurückschicken${a?.fehlt.length?" – mit allem, was fehlt":""}</button>`:""}
     ${s.k==="zurueck"?`<button class="btn sm ghost block" id="bhBeanWeg">Rücksendung zurücknehmen</button>`:""}
@@ -3194,6 +3222,7 @@ function buchDialog(id){
     const k=m.querySelector("#bhKorr"); if(k) k.onclick=()=>{ close(); berichtKorrigieren(id); };
     const z=m.querySelector("#bhZurueck"); if(z) z.onclick=()=>{ close(); beanstandenDialog(g.fid,(a?.fehlt||[]).map(fehltText).join("\n")); };
     const bw=m.querySelector("#bhBeanWeg"); if(bw) bw.onclick=async()=>{ if(!await confirmBox("Rücksendung zurücknehmen?","Die Abrechnung gilt dann wieder so, wie meta sie geschickt hat. Eine Mail an meta geht dabei nicht raus.","Zurücknehmen")) return; await upd(FP,{beanstandet:null}); S.fin[g.fid]={...S.fin[g.fid],beanstandet:null}; neu(); };
+    bindLuxKopier(m,()=>close());
     const sd=m.querySelector("#bhSenden"); if(sd) sd.onclick=()=>{ close(); rechnungSenden(g.fid,(a?.fehlt||[]).map(z=>posLabel(z.k))); };
     const fr=m.querySelector("#bhFrei"); if(fr) fr.onclick=async()=>{ const f1=S.fin[g.fid];
       if(!await confirmBox(s.k==="abweichung"?"Trotzdem freigeben?":"Zur Rechnung freigeben?",`${s.k==="abweichung"?`<div class="banner bad small" style="margin-bottom:8px">Es fehlt noch: ${esc(a.fehlt.map(z=>posLabel(z.k)).join(", "))}</div>`:""}Rechnung über <b>${fmtEUR(f1.summe)}</b> netto${bruttoVon(f1)!=null?` (+ ${ustVon(f1)} % MwSt = <b>${fmtEUR(bruttoVon(f1))}</b> brutto)`:""} an <b>${kundeText(f1)}</b> freigeben?<div class="small mute" style="margin-top:6px">Die App legt sie als Entwurf in Lexware Office an – dort prüfen und abschicken.</div>`,"Ja, freigeben","ok")) return;
@@ -5402,7 +5431,7 @@ async function azSpeichern(uid,tag,neu,grund){
   const id=azId(uid,tag), alt=S.az[id]||null;
   const hist=[...(alt?.historie||[])];
   if(alt && grund!==null) hist.push({am:Date.now(),von:myId(),grund:grund||"",alt:{bloecke:alt.bloecke||[],abw:alt.abw||null,autoPause:alt.autoPause||0,notiz:alt.notiz||""}});
-  const doc={art:"tag",uid,tag,bloecke:[],abw:null,autoPause:0,notiz:"",...(alt?{bloecke:alt.bloecke,abw:alt.abw||null,autoPause:alt.autoPause||0,notiz:alt.notiz||""}:{}),...neu,historie:hist,am:Date.now(),von:myId()};
+  const doc={art:"tag",uid,tag,bloecke:[],abw:null,autoPause:0,notiz:"",...(alt?{bloecke:alt.bloecke,abw:alt.abw||null,autoPause:alt.autoPause||0,notiz:alt.notiz||"",...(alt.km?{km:alt.km}:{})}:{}),...neu,historie:hist,am:Date.now(),von:myId()};
   delete doc.id; S.az[id]={id,...doc}; await setDoc("arbeitszeit/"+id,doc);
 }
 // Stempeluhr
@@ -5445,6 +5474,35 @@ function azStempelKarte(){
    ${azPruefen(uid,tag).map(w=>`<div class="small" style="color:var(--warn);margin-top:6px">⚠️ ${esc(w)}</div>`).join("")}
   </div>`;
 }
+// Gefahrene Kilometer: die Fahrt wird in km angegeben (keine Stunden), gestempelt wird die Zeit auf der Baustelle
+const kmTag=(uid,tag)=>(azTag(uid,tag)?.km||[]).reduce((a,k)=>a+nn(k.km),0);
+const kmMonat=(uid,monat)=>Object.values(S.az).filter(t=>t.uid===uid&&t.art!=="urlaub"&&String(t.tag||"").startsWith(monat)).reduce((a,t)=>a+(t.km||[]).reduce((b,k)=>b+nn(k.km),0),0);
+function azKmKarte(){
+  const uid=myId(), tag=tagKey(new Date()), l=azTag(uid,tag)?.km||[], auf=meineOffenenEinsaetze().slice(0,8), hAuf=auf.find(o=>o.termin&&terminTag(o)===tag);
+  const kmF=v=>fmtZahl(Math.round(nn(v)*10)/10);
+  return `<div class="card az-km"><h3>🚗 Gefahrene Kilometer</h3>
+   <div class="small mute">Für die Fahrt nur die Kilometer eintragen – Stunden werden auf der Baustelle gestempelt.</div>
+   <div class="row" style="gap:8px;margin-top:10px;align-items:stretch"><input class="i" id="kmNeu" type="text" inputmode="decimal" placeholder="km" autocomplete="off" style="flex:1;min-width:0;font-size:22px;font-weight:700;text-align:center">
+     <button class="btn pri" id="kmPlus" style="min-height:52px;padding:0 18px">＋ Eintragen</button></div>
+   ${auf.length?`<select class="i" id="kmAuf" style="margin-top:8px"><option value="">Ohne Auftrag</option>${auf.map(o=>`<option value="${esc(o.id)}" ${o===hAuf?"selected":""}>${esc(o.nr)} · ${esc(o.bauvorhaben||"")}</option>`).join("")}</select>`:""}
+   ${l.length?`<div style="margin-top:10px">${l.map((k,i)=>`<div class="row between small" style="padding:6px 0;border-top:1px solid var(--line)"><span>🚗 <b>${kmF(k.km)} km</b> · ${fmtUhr(k.am)}${k.auftragId&&S.orders[k.auftragId]?` · ${esc(S.orders[k.auftragId].nr)}`:""}</span><button class="btn sm ghost" data-kmweg="${i}" aria-label="Eintrag löschen">✕</button></div>`).join("")}</div>`:""}
+   <div class="row between small" style="margin-top:8px"><span class="mute">Heute</span><b>${kmF(kmTag(uid,tag))} km</b></div>
+   <div class="row between small"><span class="mute">Diesen Monat</span><b>${kmF(kmMonat(uid,tag.slice(0,7)))} km</b></div>
+  </div>`;
+}
+function bindKmKarte(){
+  const uid=myId(), tag=tagKey(new Date());
+  const plus=async()=>{ const inp=$("#kmNeu"); if(!inp) return; const v=parseFloat(String(inp.value).trim().replace(",","."));
+    if(!(v>0)) return toast("Bitte die gefahrenen Kilometer als Zahl eintragen"); if(v>2000) return toast("Mehr als 2000 km an einem Stück? Bitte prüfen");
+    if(azGesperrt(uid,tag)) return toast("Der Monat ist schon abgeschlossen");
+    const l=[...(azTag(uid,tag)?.km||[]),{km:Math.round(v*10)/10,am:Date.now(),auftragId:$("#kmAuf")?.value||null}];
+    $("#kmPlus").disabled=true; await azSpeichern(uid,tag,{km:l},null); toast(`🚗 ${fmtZahl(Math.round(v*10)/10)} km eingetragen ✓`,2200); render(); };
+  $("#kmPlus") && ($("#kmPlus").onclick=plus);
+  $("#kmNeu") && ($("#kmNeu").onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); plus(); } });
+  document.querySelectorAll("[data-kmweg]").forEach(b=>b.onclick=async()=>{ const l=[...(azTag(uid,tag)?.km||[])], k=l[+b.dataset.kmweg]; if(!k) return;
+    if(!await confirmBox("Eintrag löschen?",`${fmtZahl(k.km)} km von ${fmtUhr(k.am)} Uhr löschen?`,"Löschen","bad")) return;
+    l.splice(+b.dataset.kmweg,1); await azSpeichern(uid,tag,{km:l},null); render(); });
+}
 function viewZeit(){
   const chef=can.planen(), leute=azLeute(); if(!S.azUid||!leute.includes(S.azUid)) S.azUid=myId();
   const uid=S.azUid, heute=tagKey(new Date()), monat=S.azMonat||heute.slice(0,7), mo=azMonat(uid,monat), md=S.az[azMid(uid,monat)];
@@ -5455,18 +5513,19 @@ function viewZeit(){
   }
   if(chef) h+=urlaubAntraegeChef();
   if(uid===myId()) h+=azStempelKarte();
+  if(uid===myId() && can.mitarbeiter()) h+=azKmKarte();
   if(uid===myId()) h+=meineEinsaetzeKarte();
   const kon=azKonto(uid);
   h+=`<div class="card">
    <div class="row between"><button class="btn sm ghost" data-azm="-1">‹</button><b>${new Date(monat+"-01T12:00").toLocaleDateString("de-DE",{month:"long",year:"numeric"})}${uid!==myId()?` · ${esc(nameOf(uid))}`:""}</b><button class="btn sm ghost" data-azm="1">›</button></div>
    <div class="grid3 az-sum"><div><span>Soll</span><b>${fmtMin(mo.soll)}</b></div><div><span>Ist</span><b>${fmtMin(mo.ist)}</b></div><div><span>Saldo</span><b class="${mo.saldo<0?"neg":"pos"}">${mo.saldo>0?"+":""}${fmtMin(mo.saldo)}</b></div></div>
-   <div class="small mute" style="text-align:center;margin-top:4px">Stundenkonto gesamt: <b>${kon>0?"+":""}${fmtMin(kon)} Std.</b></div>
+   <div class="small mute" style="text-align:center;margin-top:4px">Stundenkonto gesamt: <b>${kon>0?"+":""}${fmtMin(kon)} Std.</b>${kmMonat(uid,monat)?` · 🚗 ${fmtZahl(Math.round(kmMonat(uid,monat)*10)/10)} km gefahren`:""}</div>
    <div class="az-liste">${mo.tage.map(tag=>{ const t=azTag(uid,tag), r=azRechnen(t), a=AZ_ABW[t?.abw], w=azPruefen(uid,tag), ft=feiertagName(tag), we=[0,6].includes(new Date(tag+"T12:00").getDay());
      if((tag>heute||tag<azStart(uid)) && !t) return "";
      if(!t && (we||ft) ) return `<div class="az-z leer"><span class="d">${azTagText(tag)}</span><span class="mute small" style="flex:1">${ft?"🎉 "+esc(ft):"Wochenende"}</span></div>`;
      return `<button class="az-z ${w.length?"warn":""} ${tag===heute?"heute":""}" data-aztag="${tag}" data-azuid="${esc(uid)}"><span class="d">${azTagText(tag)}</span>
        <span style="flex:1;text-align:left">${a?`${a[0]} ${a[1]}`:r.bl.length?`${fmtUhr(r.beginn)}–${r.laeuft?"läuft":fmtUhr(r.ende)} <span class="mute small">· ${r.pauseMin} P</span>`:`<span class="mute">${azSoll(uid,tag)?"keine Zeit erfasst":""}</span>`}${(t?.historie||[]).length?` <span class="small mute">✎</span>`:""}</span>
-       <b>${a?"":r.bl.length?fmtMin(r.netto):""}</b>${w.length?`<span title="${esc(w.join(" · "))}">⚠️</span>`:""}</button>`; }).join("")}</div>
+       ${kmTag(uid,tag)?`<span class="small mute" style="margin-right:6px">🚗 ${fmtZahl(Math.round(kmTag(uid,tag)*10)/10)} km</span>`:""}<b>${a?"":r.bl.length?fmtMin(r.netto):""}</b>${w.length?`<span title="${esc(w.join(" · "))}">⚠️</span>`:""}</button>`; }).join("")}</div>
    <button class="btn sm ghost block" data-aztag="${monat===heute.slice(0,7)?heute:monat+"-01"}" data-azuid="${esc(uid)}" data-azneu="1" style="margin-top:8px">＋ Tag nachtragen / Abwesenheit</button>
   </div>
   ${verdienstKarte(uid,mo)}
@@ -5546,6 +5605,7 @@ let azTimer=null;
 function bindZeit(){
   const uid=S.azUid||myId(), monat=S.azMonat||tagKey(new Date()).slice(0,7);
   clearInterval(azTimer); azTimer=setInterval(()=>{ const el=$("#azLive"); if(!el) return clearInterval(azTimer); el.textContent=fmtMin(azRechnen(azTag(myId(),tagKey(new Date()))).netto); },30000);
+  bindKmKarte();
   document.querySelectorAll("[data-az]").forEach(b=>b.onclick=async()=>{ b.disabled=true; await azStempel(b.dataset.az==="fertig"?"gehenNachPause":b.dataset.az).catch(e=>toast("Fehler: "+(e.message||e))); render(); });
   document.querySelectorAll("[data-aztag]").forEach(b=>b.onclick=e=>{ e.preventDefault(); azTagDialog(b.dataset.azuid||myId(),b.dataset.aztag,!!b.dataset.azneu); });
   document.querySelectorAll("[data-azwer]").forEach(b=>b.onclick=()=>{ S.azUid=b.dataset.azwer; render(); });
@@ -6214,6 +6274,7 @@ function bindDetail(id){
   $("#beanstanden") && ($("#beanstanden").onclick=()=>beanstandenDialog(id));
   $("#beanZurueck") && ($("#beanZurueck").onclick=async()=>{ if(!await confirmBox("Beanstandung zurücknehmen?","Die Abrechnung gilt dann wieder so, wie meta sie geschickt hat. Eine Mail an meta geht dabei nicht raus.","Zurücknehmen")) return; await upd("finanzen/"+id,{beanstandet:null}); S.fin[id]={...S.fin[id],beanstandet:null}; render(); });
   $("#rgSenden") && ($("#rgSenden").onclick=()=>rechnungSenden(id));
+  if($("#luxErstellt")) bindLuxKopier(document);
   $("#rgTest") && ($("#rgTest").onclick=()=>rechnungTest(S.fin[id].lexId,$("#rgTest")));
   $("#rgFrei") && ($("#rgFrei").onclick=async()=>{ const f=S.fin[id];
     if(!await confirmBox("Rechnung schreiben?",`Rechnung über <b>${fmtEUR(f.summe)}</b> netto${bruttoVon(f)!=null?` (+ ${ustVon(f)} % MwSt = <b>${fmtEUR(bruttoVon(f))}</b> brutto)`:""} an <b>${kundeText(f)}</b> für Auftrag ${esc(o.nr)} freigeben?<div class="small mute" style="margin-top:6px">Die App legt sie als Entwurf in Lexware Office an – dort prüfen und abschicken.</div>`,"Ja, freigeben","ok")) return;
