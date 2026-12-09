@@ -284,6 +284,8 @@ details.erf-sum[open]{padding-bottom:8px}
 .nw-z.rk{border-color:#f3c7c3}
 .erf-wahl{display:flex;flex-wrap:wrap;gap:6px}
 .az-st.arbeit{border-left:5px solid var(--ok)}.az-st.pause{border-left:5px solid var(--warn)}
+.rg-pt{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.rg-paar{display:flex;gap:6px;margin-top:6px}.rg-box{flex:1;min-width:0;background:var(--greybg);border-radius:8px;padding:7px 8px;border-top:3px solid var(--line)}
 .az-uhr{font-size:34px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .az-sum{text-align:center;margin-top:10px;display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px}.az-sum span{display:block;font-size:12px;color:var(--mute)}.az-sum b{font-size:17px}.az-sum b.neg{color:var(--bad)}.az-sum b.pos{color:var(--ok)}
 .az-liste{margin-top:10px;display:grid;gap:2px}
@@ -1548,6 +1550,7 @@ async function boot(){
   db.doc("einstellungen/lohnpositionen").onSnapshot(d=>{ S.lohnPos=(d.exists?d.data().items:null)||[]; scheduleRender(); },()=>{});
   db.collection("lohnberichte").onSnapshot(snap=>{ const l={}; snap.docs.forEach(d=>l[d.id]={id:d.id,...d.data()}); S.lohn=l; loadProfiles(Object.values(l).map(x=>x.uid)); scheduleRender(); },()=>{});
   if(S.isOwner) db.doc("lohn/mailinfo").onSnapshot(d=>{ S.mailInfo=d.exists?d.data():null; scheduleRender(); },()=>{});
+  if(S.isOwner) db.doc("lohn/rgabgleich").onSnapshot(d=>{ S.rgAbgl=d.exists?d.data():{}; scheduleRender(); },()=>{});
   if(S.isOwner) db.doc("lohn/preise").onSnapshot(d=>{ S.preise=d.exists?d.data():null; scheduleRender();
     if(S.preise && (S.preise.subStand||0)<2 && !S._subNeu){ S._subNeu=1; setTimeout(()=>savePreise({subStand:2}).catch(e=>console.error(e)),2500); } },()=>{});
   else if(myId()) db.doc("lohnsicht/"+myId()).onSnapshot(d=>{ S.preise=d.exists?d.data():null; scheduleRender(); },()=>{});
@@ -3057,30 +3060,126 @@ function viewBuch(){
 }
 /* ---------- Buchhaltung: alle Rechnungen an meta dieses Jahr – nach Monat und Woche, farbig ---------- */
 // grün = bezahlt · blau = geschrieben, Zahlung offen · gelb = in Korrektur (storniert, beanstandet, doppelt?) · rot = noch keine Rechnung
-const RG_FARBE={gruen:["var(--ok)","🟢"],blau:["var(--accent)","🔵"],gelb:["#d9a400","🟡"],rot:["var(--bad)","🔴"]};
+// ---------- Rechnungs-Abgleich: meta-Abrechnung ↔ Lexware-Rechnung ----------
+// Entscheidungen (gehört dazu / gehört nicht dazu / kein Doppel / ausblenden) liegen in lohn/rgabgleich (nur Inhaber)
+const rgNrRx=nr=>{ const e=String(nr).trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\//g,"\\s*/\\s*").replace(/^R-?/i,"R?\\s*-?\\s*"); return new RegExp(`(^|[^\\d])${e}(?![\\d/])`,"i"); };
+const rgTextNrs=b=>{ const out=[], rx=/(?:^|[^\d\/])(R\s*-?\s*\d{5}|\d{5}(?:\s*\/\s*\d{1,2})?)(?!\d)/gi; let m; const t=" "+(b.text||""); while((m=rx.exec(t))) out.push(m[1].replace(/\s+/g,"").toUpperCase()); return [...new Set(out)]; };
+const RG_RANG={offen:0,freigegeben:1,erstellt:2,versendet:3,bezahlt:4};
+const rgBezahlt=b=>["paid","paidoff"].includes(b.status)||((Number(b.offen)||0)>0&&(Number(b.offen)||0)<1&&b.status!=="draft");
+const rgSoll=b=>b.status==="draft"?"freigegeben":rgBezahlt(b)?"bezahlt":"erstellt";
+const rgDiff=(b,f)=>r2((Number(b.netto)||0)-(Number(f.summe)||0));
+function rgAbgleich(){
+  const alle=S.lexSuche?.belege||[], bel=alle.filter(b=>b.typ==="invoice"&&b.status!=="voided");
+  const E=S.rgAbgl||{}, zu=E.zu||{}, nicht=E.nicht||{}, kd=E.keinDoppel||{}, weg=E.weg||{};
+  const byId=Object.fromEntries(alle.map(b=>[b.id,b]));
+  const nrsVon=f=>(f.art==="andere"&&(f.fuer||[]).length?f.fuer:[f.nr]).filter(Boolean);
+  const kand=f=>{ const rx=nrsVon(f).map(rgNrRx); return bel.filter(b=>rx.some(r=>r.test(" "+(b.text||"")+" "))); };
+  const gleich=(b,f)=>b.netto!=null&&Math.abs(Number(b.netto)-Number(f.summe))<0.02;
+  const fz={}, lz={}, setz=(fid,b,art)=>{ fz[fid]=fz[fid]||{ids:[],art}; fz[fid].ids.push(b.id); lz[b.id]=fid; };
+  const fins=Object.entries(S.fin).filter(([,f])=>f&&f.summe!=null);
+  Object.entries(zu).forEach(([lid,x])=>{ if(byId[lid]&&byId[lid].status!=="voided"&&S.fin[x.fid]) setz(x.fid,byId[lid],"bestaetigt"); });
+  fins.forEach(([fid,f])=>{ if(fz[fid]) return; const b=kand(f).find(b=>!lz[b.id]&&gleich(b,f)&&!nicht[b.id+"|"+fid]); if(b) setz(fid,b,"genau"); });
+  fins.forEach(([fid,f])=>{ if(fz[fid]) return; const b=bel.find(b=>!lz[b.id]&&(b.id===f.lexId||(f.rechnungsNr&&b.nr===f.rechnungsNr))); if(b) setz(fid,b,gleich(b,f)?"genau":"app"); });
+  // zu prüfen: Nummer passt, Betrag nicht · oder: gleicher Betrag, aber ohne Auftragsnummer in der Rechnung
+  const pruef=[];
+  fins.forEach(([fid,f])=>{ if(f.beanstandet) return;
+    const z=fz[fid];
+    if(z&&z.art==="app"){ const b=byId[z.ids[0]]; if(!gleich(b,f)) pruef.push({art:"betrag",fid,f,bel:[b]}); return; }
+    if(z) return;
+    const k=kand(f).filter(b=>!lz[b.id]&&!nicht[b.id+"|"+fid]);
+    if(k.length){ pruef.push({art:"betrag",fid,f,bel:k}); return; }
+    const t=new Date(f.datum||0), o=bel.filter(b=>!lz[b.id]&&!nicht[b.id+"|"+fid]&&gleich(b,f)&&Math.abs(new Date(b.datum)-t)<75*864e5&&!rgTextNrs(b).length);
+    if(o.length) pruef.push({art:"ohneNr",fid,f,bel:o}); });
+  // App noch nicht auf Stand: Abrechnung passt zu einer Rechnung, in der App fehlt aber die Verbindung oder der Zahlstand
+  const veraltet=Object.entries(fz).map(([fid,z])=>({fid,f:S.fin[fid],b:byId[z.ids[0]],art:z.art})).filter(({f,b,art})=>f&&b&&art!=="app"&&b.status!=="draft"&&(!f.beanstandet||(rgBezahlt(b)&&Math.abs(rgDiff(b,f))<0.02))&&
+    ((f.lexId!==b.id&&f.rechnungsNr!==b.nr)||(RG_RANG[f.rechnungStatus||"offen"]??0)<RG_RANG[rgSoll(b)]));
+  // vielleicht doppelt: gleiche Auftragsnummern und gleicher Betrag, oder gleicher Betrag beim selben Kunden innerhalb von 30 Tagen
+  const dop=[], schon=new Set(), nrsB=b=>rgTextNrs(b).sort().join("+");
+  bel.filter(b=>b.status!=="draft"&&b.netto!=null).forEach((a,i,l)=>l.slice(i+1).forEach(c=>{
+    if(Math.abs(Number(a.netto)-Number(c.netto))>=0.005||a.land!==c.land) return;
+    const gleicheNr=nrsB(a)&&nrsB(a)===nrsB(c), nah=Math.abs(new Date(a.datum)-new Date(c.datum))<=30*864e5;
+    if(!(gleicheNr||nah)) return; const key=[a.id,c.id].sort().join("|"); if(kd[key]||schon.has(key)) return; schon.add(key); dop.push({key,a,c,gleicheNr}); }));
+  // alte Entwürfe in Lexware
+  const inPruef=new Set(pruef.flatMap(p=>p.bel.map(b=>b.id)));
+  const entw=bel.filter(b=>b.status==="draft"&&!inPruef.has(b.id)&&!weg["l:"+b.id]&&Date.now()-new Date(b.datum||0)>2*864e5).sort((a,b)=>String(a.datum).localeCompare(String(b.datum)));
+  return {fz,lz,pruef,veraltet,dop,entw,byId};
+}
+async function rgMerk(fn){ const x=JSON.parse(JSON.stringify(S.rgAbgl||{})); fn(x); x.am=Date.now(); S.rgAbgl=x; await setDoc("lohn/rgabgleich",x); render(); }
+const rgFinNr=f=>f.art==="andere"&&(f.fuer||[]).length?`${f.fuer.join(", ")} (Abr. ${f.nr})`:f.art==="abnahme"?`${f.nr} · Sichtabnahme`:f.nr;
+function rgBelBox(b,f){ const d=f?rgDiff(b,f):0, [st]=LX_STATUS[b.status]||[b.status];
+  return `<div class="rg-box" style="border-top-color:var(--accent)"><div class="small mute">Rechnung Lexware</div><b>${esc(b.nr||"Entwurf")}</b> <span class="small mute">${lxDatum(b.datum)}</span>
+   <div style="font-weight:800;font-size:16px">${fmtEUR(b.netto)} <span class="small mute" style="font-weight:500">netto</span></div>
+   <div class="small">${esc(st)}${b.land==="LU"?" · 🇱🇺":""}</div>${f&&Math.abs(d)>=0.02?`<div class="small" style="color:var(--bad);font-weight:700">${d>0?"+":""}${fmtEUR(d)} Unterschied</div>`:""}
+   <div class="small mute" style="margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(rgTextNrs(b).join(", ")||"keine Auftragsnummer")}</div></div>`; }
+function rgFinBox(fid,f){ return `<div class="rg-box" style="border-top-color:#d9a400"><div class="small mute">Abrechnung meta</div><b>${esc(rgFinNr(f))}</b> <span class="small mute">${f.datum?new Date(f.datum).toLocaleDateString("de-DE"):""}</span>
+   <div style="font-weight:800;font-size:16px">${fmtEUR(f.summe)} <span class="small mute" style="font-weight:500">netto</span></div><div class="small">${kundeVon(f)==="lu"?"🇱🇺 Luxemburg":"🇩🇪 Deutschland"}</div></div>`; }
+function rgPruefKarte(Z,ohne=[]){
+  if(!S.lexSuche?.belege) return "";
+  const n=Z.pruef.reduce((a,p)=>a+p.bel.length,0)+Z.dop.length+Z.entw.length+Z.veraltet.length+ohne.length;
+  if(!n) return `<div class="card" style="border-left:5px solid var(--ok)"><b>✓ Alles zugeordnet</b><div class="small mute">Keine abweichenden Beträge, keine doppelten Rechnungen, keine alten Entwürfe gefunden.</div></div>`;
+  let h=`<div class="card" style="border-left:5px solid #d9a400"><h3 style="margin:0">🔍 Zu prüfen <span class="chip warn">${n}</span></h3><div class="small mute" style="margin:2px 0 4px">Hier passen Abrechnung und Rechnung nicht eindeutig zusammen. Was du bestätigst, verschwindet aus der Liste.</div>`;
+  if(Z.veraltet.length) h+=`<div class="rg-pt"><b>🔗 Passt genau – in der App noch nicht eingetragen (${Z.veraltet.length})</b><div class="small mute">Gleiche Nummer und gleicher Betrag. Die App kennt die Rechnung oder den Zahlungseingang noch nicht.</div>
+    ${Z.veraltet.map(v=>`<div class="row between small" style="padding:5px 0;border-top:1px solid var(--line);flex-wrap:nowrap;gap:6px"><span style="min-width:0">${esc(rgFinNr(v.f))} → <b>${esc(v.b.nr)}</b> · ${fmtEUR(v.b.netto)}${v.f.beanstandet?`<br><span class="mute">war beanstandet – korrigierte Rechnung ist bezahlt</span>`:""}</span><span class="chip ${rgBezahlt(v.b)?"ok":"info"}" style="flex:none">${rgBezahlt(v.b)?"bezahlt":"offen"}</span></div>`).join("")}
+    <button class="btn pri block" id="rgVerbinden" style="margin-top:6px">🔗 Alle ${Z.veraltet.length} in der App eintragen</button></div>`;
+  Z.pruef.forEach(p=>p.bel.forEach(b=>{ h+=`<div class="rg-pt"><b>${p.art==="betrag"?"≠ Nummer passt, Betrag nicht":"❓ Gleicher Betrag, aber ohne Auftragsnummer"}</b>
+    <div class="rg-paar">${rgFinBox(p.fid,p.f)}${rgBelBox(b,p.f)}</div>
+    <div class="grid2" style="margin-top:6px"><button class="btn ok" data-rgzu="${esc(b.id)}|${esc(p.fid)}">✓ Gehört dazu</button><button class="btn ghost" data-rgnicht="${esc(b.id)}|${esc(p.fid)}">✗ Gehört nicht dazu</button></div>
+    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a>${S.orders[p.f.auftragId||p.fid]?`<button class="chip info" data-rgauf="${esc(p.f.auftragId||p.fid)}" style="border:0;cursor:pointer">Auftrag ${esc(S.orders[p.f.auftragId||p.fid].nr)} ›</button>`:""}</div></div>`; }));
+  Z.dop.forEach(d=>{ h+=`<div class="rg-pt"><b>⚠️ Vielleicht doppelt geschrieben</b><div class="small mute">Gleicher Betrag${d.gleicheNr?" und gleiche Auftragsnummer":" kurz nacheinander"}${rgTextNrs(d.a).join()!==rgTextNrs(d.c).join()&&rgTextNrs(d.a).length&&rgTextNrs(d.c).length?", aber verschiedene Aufträge":""}. Ist eine zu viel, in Lexware stornieren.</div>
+    <div class="rg-paar">${rgBelBox(d.a)}${rgBelBox(d.c)}</div>
+    <button class="btn ghost block" data-rgkd="${esc(d.key)}" style="margin-top:6px">✓ Kein Doppel – beide richtig</button>
+    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><a class="chip" href="${lxLink(d.a)}" target="_blank" rel="noopener">${esc(d.a.nr)} in Lexware ›</a><a class="chip" href="${lxLink(d.c)}" target="_blank" rel="noopener">${esc(d.c.nr)} in Lexware ›</a></div></div>`; });
+  if(ohne.length) h+=`<div class="rg-pt"><b>🔴 Abrechnung da, aber noch keine Rechnung (${ohne.length})</b><div class="small mute">Zusammen ${fmtEUR(ohne.reduce((a,e)=>a+e.netto,0))} netto.</div>
+    ${ohne.map(e=>{ const oid=S.orders[e.f.auftragId||e.fid]?(e.f.auftragId||e.fid):null; return `<div class="row between small" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap;gap:6px"><span style="min-width:0"><b>${esc(rgFinNr(e.f))}</b> · ${fmtEUR(e.netto)} · ${kundeVon(e.f)==="lu"?"🇱🇺":"🇩🇪"} <span class="mute">vom ${e.datum.toLocaleDateString("de-DE")}${e.f.beanstandet?" · beanstandet":e.f.rechnungStatus==="freigegeben"?" · freigegeben":""}</span></span>${oid?`<button class="chip info" data-rgauf="${esc(oid)}" style="border:0;cursor:pointer;flex:none">Öffnen ›</button>`:""}</div>`; }).join("")}</div>`;
+  Z.entw.forEach(b=>{ h+=`<div class="rg-pt"><b>📝 Entwurf seit ${lxDatum(b.datum)}</b><div class="small mute">Nicht fertig geschrieben – in Lexware fertigstellen oder löschen.</div>
+    <div class="rg-paar">${rgBelBox(b)}</div>
+    <div class="grid2" style="margin-top:6px"><a class="btn ghost" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware öffnen ›</a><button class="btn ghost" data-rgweg="l:${esc(b.id)}">Ausblenden</button></div></div>`; });
+  return h+`</div>`;
+}
+function rgZuDialog(lid,fid){
+  const b=rgAbgleich().byId[lid], f=S.fin[fid]; if(!b||!f) return; const d=rgDiff(b,f), bez=rgBezahlt(b);
+  modal(`<h2 style="margin-top:0">Rechnung zuordnen</h2>
+   <div class="rg-paar">${rgFinBox(fid,f)}${rgBelBox(b,f)}</div>
+   ${Math.abs(d)>=0.02?`<div class="banner warn small" style="margin-top:8px">Die Rechnung ist <b>${fmtEUR(Math.abs(d))} ${d>0?"höher":"niedriger"}</b> als die Abrechnung. Mit „Gehört dazu“ gilt sie trotzdem als Rechnung zu dieser Abrechnung.</div>`:""}
+   <label class="f">Notiz <span class="mute" style="font-weight:500">(freiwillig)</span></label><input class="i" id="rzNotiz" placeholder="z. B. Zulage nachberechnet, Teilrechnung …">
+   <label class="row" style="gap:8px;margin-top:10px;align-items:center"><input type="checkbox" id="rzFertig" ${bez?"checked":""} style="width:22px;height:22px"> <span><b>Fertig abgebucht</b><div class="small mute">${bez?"In Lexware als bezahlt markiert.":"Haken setzen, wenn meta schon bezahlt hat."}</div></span></label>
+   <button class="btn ok block" id="rzOk" style="margin-top:12px">✓ Gehört dazu – speichern</button><button class="btn ghost block" data-close style="margin-top:6px">Abbrechen</button>`,(m,close)=>{
+    m.querySelector("#rzOk").onclick=async()=>{ const notiz=m.querySelector("#rzNotiz").value.trim(), fertig=m.querySelector("#rzFertig").checked;
+      const soll=fertig?"bezahlt":rgSoll(b), st=(RG_RANG[f.rechnungStatus||"offen"]??0)>RG_RANG[soll]?f.rechnungStatus:soll;
+      const p={lexId:b.id,rechnungsNr:b.nr||"",rechnungStatus:st,abgleichRg:{am:Date.now(),von:myId(),notiz,diff:d,lexNr:b.nr||""},...(fertig&&!f.bezahltAm?{bezahltAm:Date.now()}:{})};
+      m.querySelector("#rzOk").disabled=true; await upd("finanzen/"+fid,p); S.fin[fid]={...f,...p};
+      await rgMerk(x=>{ x.zu=x.zu||{}; x.zu[lid]={fid,am:Date.now(),von:myId(),notiz,diff:d}; });
+      close(); toast(`✓ ${b.nr||"Entwurf"} gehört zu ${rgFinNr(f)}${fertig?" – fertig abgebucht":""}`,3000); }; });
+}
+const RG_FARBE={grau:["var(--mute)","⚪"],gruen:["var(--ok)","🟢"],blau:["var(--accent)","🔵"],gelb:["#d9a400","🟡"],rot:["var(--bad)","🔴"]};
 function rgEintraege(jahr){
-  const bel=(S.lexSuche?.belege||[]), out=[];
-  const finZu=b=>Object.entries(S.fin).find(([,f])=>f.lexId===b.id||(f.rechnungsNr&&f.rechnungsNr===b.nr));
+  const bel=(S.lexSuche?.belege||[]), out=[], Z=rgAbgleich(), kd=S.rgAbgl?.keinDoppel||{};
+  const finZu=b=>Z.lz[b.id]?[Z.lz[b.id],S.fin[Z.lz[b.id]]]:null;
+  const pruefArt=Object.fromEntries(Z.pruef.flatMap(p=>p.bel.map(b=>[b.id,p])));
   // doppelt? gleiche Auftragsnummer und gleicher Nettobetrag in zwei nicht stornierten Rechnungen
   const schl=b=>{ const nrs=lxAuftraege(b).map(o=>o.nr); return nrs.length&&b.netto!=null?nrs.sort().join("+")+"|"+Number(b.netto).toFixed(2):null; };
-  const zaehl={}; bel.forEach(b=>{ if(b.typ!=="invoice"||["voided","draft"].includes(b.status)) return; const k=schl(b); if(k) (zaehl[k]=zaehl[k]||[]).push(b.nr); });
+  const zaehl={}; bel.forEach(b=>{ if(b.typ!=="invoice"||["voided","draft"].includes(b.status)) return; const k=schl(b); if(k) (zaehl[k]=zaehl[k]||[]).push(b); });
   // auch ohne gleiche Auftragsnummer: gleicher Kunde und centgenau gleicher Nettobetrag innerhalb von 30 Tagen
-  const gleich=b=>bel.filter(c=>c!==b&&c.typ==="invoice"&&!["voided","draft"].includes(c.status)&&c.land===b.land&&c.netto!=null&&b.netto!=null&&Math.abs(c.netto-b.netto)<0.005&&Math.abs(new Date(c.datum)-new Date(b.datum))<=30*864e5).map(c=>c.nr);
+  const ok2=(a,c)=>kd[[a.id,c.id].sort().join("|")];
+  const gleich=b=>bel.filter(c=>c!==b&&!ok2(b,c)&&c.typ==="invoice"&&!["voided","draft"].includes(c.status)&&c.land===b.land&&c.netto!=null&&b.netto!=null&&Math.abs(c.netto-b.netto)<0.005&&Math.abs(new Date(c.datum)-new Date(b.datum))<=30*864e5).map(c=>c.nr);
   bel.forEach(b=>{ const d=new Date(b.datum||0); if(d.getFullYear()!==jahr) return;
-    const fz=finZu(b), f=fz?.[1], au=lxAuftraege(b), k=schl(b), dop=[...new Set([...(k&&zaehl[k]?.length>1?zaehl[k].filter(n=>n!==b.nr):[]),...(b.typ==="invoice"&&!["voided","draft"].includes(b.status)?gleich(b):[])])];
+    const fz=finZu(b), f=fz?.[1], au=lxAuftraege(b), k=schl(b), dop=[...new Set([...(k&&zaehl[k]?.length>1?zaehl[k].filter(c=>c!==b&&!ok2(b,c)).map(c=>c.nr):[]),...(b.typ==="invoice"&&!["voided","draft"].includes(b.status)?gleich(b):[])])];
     let farbe="blau", st=b.status==="overdue"?"überfällig – Zahlung offen":"geschrieben – Zahlung offen";
     const rest=Number(b.offen)||0;
-    if(b.typ==="creditnote"){ farbe="gelb"; st="Rechnungskorrektur"; }
+    if(b.typ==="creditnote"){ farbe="grau"; st="Rechnungskorrektur (Gutschrift)"; }
     else if(b.status==="draft"){ farbe="rot"; st="Entwurf – noch nicht fertig geschrieben"; }
-    else if(b.status==="voided"){ farbe="gelb"; st="storniert"; }
+    else if(b.status==="voided"){ farbe="grau"; st="storniert"; }
     else if(["paid","paidoff"].includes(b.status)){ farbe="gruen"; st="bezahlt"; }
     else if(rest>0&&rest<1){ farbe="gruen"; st=`bezahlt – es fehlen nur ${fmtEUR(rest)} (Cent-Differenz)`; }
-    if(farbe!=="gelb"&&farbe!=="rot"&&f?.beanstandet){ farbe="gelb"; st="Abrechnung bei meta in Korrektur"; }
+    if(!["gelb","rot","grau"].includes(farbe)&&f?.beanstandet){ farbe="gelb"; st="Abrechnung bei meta in Korrektur"; }
     if(dop.length&&b.typ==="invoice"&&b.status!=="voided"){ farbe="gelb"; st=`doppelt? gleicher Betrag wie ${dop.join(", ")}${b.status==="paid"||b.status==="paidoff"?" · bezahlt":""}`; }
+    const zg=fz&&Z.fz[fz[0]];
+    if(f&&zg?.art==="bestaetigt"&&!["gelb","grau"].includes(farbe)){ const df=rgDiff(b,f); st+=` · ✓ zugeordnet zu Abrechnung ${rgFinNr(f)}${Math.abs(df)>=0.02?` (${df>0?"+":""}${fmtEUR(df)})`:""}`; if(f.rechnungStatus==="bezahlt"&&farbe==="blau"){ farbe="gruen"; st=st.replace(/^[^·]*/,"fertig abgebucht "); } }
+    const pa=pruefArt[b.id]; if(pa&&!["gelb","grau"].includes(farbe)){ farbe="gelb"; st=pa.art==="ohneNr"?`gleicher Betrag wie Abrechnung ${rgFinNr(pa.f)} – oben unter „Zu prüfen“ zuordnen`:`Betrag passt nicht zu Abrechnung ${rgFinNr(pa.f)} – oben unter „Zu prüfen“`; }
     out.push({art:"lex",datum:d,b,f,fid:fz?.[0],au,farbe,st,betrag:Number(b.betrag)||0,netto:b.netto!=null?Number(b.netto):(f?Number(f.summe)||0:Number(b.betrag)||0)}); });
   // meta-Abrechnungen ohne (gefundene) Rechnung → rot
   Object.entries(S.fin).forEach(([fid,f])=>{ const d=new Date(f.datum||0); if(d.getFullYear()!==jahr) return;
-    if(bel.some(b=>b.id===f.lexId||(f.rechnungsNr&&b.nr===f.rechnungsNr))) return;
+    if(Z.fz[fid]||bel.some(b=>b.status!=="voided"&&(b.id===f.lexId||(f.rechnungsNr&&b.nr===f.rechnungsNr)))) return;
     const st0=f.rechnungStatus||"offen", o=S.orders[f.auftragId||fid];
     if(["erstellt","versendet","bezahlt"].includes(st0)&&f.rechnungsNr){ out.push({art:"fin",datum:new Date(f.versendetAm||f.erstelltAm||f.datum),f,fid,au:o?[o]:[],farbe:st0==="bezahlt"?"gruen":"blau",st:st0==="bezahlt"?"bezahlt":"geschrieben – Zahlung offen",betrag:Number(bruttoVon(f)??f.summe)||0,netto:Number(f.summe)||0,nr:f.rechnungsNr}); return; }
     out.push({art:"fin",datum:d,f,fid,au:o?[o]:[],farbe:f.beanstandet?"gelb":"rot",netto:Number(f.summe)||0,st:(f.beanstandet?"Abrechnung bei meta in Korrektur – noch keine Rechnung":st0==="freigegeben"?"freigegeben, aber noch keine Rechnung in Lexware":"noch keine Rechnung geschrieben")+(f.art==="andere"?` · Abrechnung für ${(f.fuer||[]).join(", ")}`:f.art==="abnahme"?" · Sichtabnahme":""),betrag:Number(bruttoVon(f)??f.summe)||0}); });
@@ -3100,17 +3199,17 @@ function umsatzKarte(u,titel){
    ${u.rotN?`<div class="small" style="color:var(--bad);margin-top:6px">🔴 Dazu ${u.rotN} Abrechnung${u.rotN===1?"":"en"} ohne Rechnung: ${fmtEUR(u.rotNetto)} netto – zählen erst, wenn die Rechnung geschrieben ist.</div>`:""}
    ${u.dopN?`<div class="small" style="color:#b58900;margin-top:4px">🟡 ${u.dopN} Rechnung${u.dopN===1?"":"en"} „doppelt?“ sind mitgezählt – bitte prüfen.</div>`:""}</div>`; }
 function viewRechnungen(){
-  const jahr=new Date().getFullYear(), x=S.lexSuche||{}, alle=rgEintraege(jahr);
+  const jahr=new Date().getFullYear(), x=S.lexSuche||{}, alle=rgEintraege(jahr), Z=rgAbgleich();
   const sum=(l,fa)=>l.filter(e=>e.farbe===fa);
-  const kopf=l=>["gruen","blau","gelb","rot"].map(fa=>{ const t=sum(l,fa); return t.length?`<span class="small" style="white-space:nowrap;margin-right:8px">${RG_FARBE[fa][1]} ${t.length}${fa!=="gruen"?` · ${fmtEUR(t.reduce((a,e)=>a+e.betrag,0))}`:""}</span>`:""; }).join("");
+  const kopf=l=>["gruen","blau","gelb","rot","grau"].map(fa=>{ const t=sum(l,fa); return t.length?`<span class="small" style="white-space:nowrap;margin-right:8px">${RG_FARBE[fa][1]} ${t.length}${!["gruen","grau"].includes(fa)?` · ${fmtEUR(t.reduce((a,e)=>a+e.betrag,0))}`:""}</span>`:""; }).join("");
   let h=`<div class="card"><div class="row between" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0">🧾 Rechnungen an meta ${jahr}</h3><button class="btn sm ghost" id="rgLaden" ${x.laedt?"disabled":""}>${x.laedt?`<span class="spin"></span>`:"🔄"}</button></div>
    <div class="small mute" style="margin:4px 0 8px">${x.belege?`Aus Lexware Office · Stand ${fmtDT(x.stand)}${x.fehlen?` · ${x.fehlen} noch nicht ganz eingelesen`:""}`:x.fehler?`<span style="color:var(--bad)">${esc(x.fehler)}</span>`:"Rechnungen werden aus Lexware geholt …"}</div>
-   <div class="small">🟢 bezahlt · 🔵 geschrieben, Zahlung offen · 🟡 in Korrektur (storniert, beanstandet, doppelt?) · 🔴 noch keine Rechnung</div>
-   <div style="margin-top:8px">${kopf(alle)}</div>${alle.length?umsatzKarte(rgUmsatz(alle),`Umsatz ${jahr} bisher`):""}</div>`;
+   <div class="small">🟢 bezahlt · 🔵 geschrieben, Zahlung offen · 🟡 prüfen (Betrag weicht ab, beanstandet, doppelt?) · 🔴 noch keine Rechnung · ⚪ storniert</div>
+   <div style="margin-top:8px">${kopf(alle)}</div>${alle.length?umsatzKarte(rgUmsatz(alle),`Umsatz ${jahr} bisher`):""}</div>${rgPruefKarte(Z,alle.filter(e=>e.art==="fin"&&(e.farbe==="rot"||(e.farbe==="gelb"&&!e.b))&&!Z.pruef.some(p=>p.fid===e.fid)))}`;
   const monate=[...new Set(alle.map(e=>e.datum.getMonth()))].sort((a,b)=>b-a);
   if(!alle.length) h+=`<div class="empty">${x.laedt?"Wird geladen …":"Noch keine Rechnungen in diesem Jahr."}</div>`;
   monate.forEach(mo=>{ const lm=alle.filter(e=>e.datum.getMonth()===mo), name=new Date(jahr,mo,1).toLocaleDateString("de-DE",{month:"long"});
-    const offen=S.rgOffen?.[mo]??(mo===new Date().getMonth()||lm.some(e=>e.farbe==="rot"||e.farbe==="gelb"));
+    const offen=S.rgOffen?.[mo]??(mo===new Date().getMonth());
     const wochen=[...new Map(lm.map(e=>{ const w=isoWeek(e.datum); return [w.jahr*100+w.kw,w]; })).values()].sort((a,b)=>(b.jahr*100+b.kw)-(a.jahr*100+a.kw));
     h+=`<details class="card" data-rgmon="${mo}" ${offen?"open":""}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center"><span><b style="font-size:16px">${esc(name)}</b><div class="small mute">Umsatz ${fmtEUR(rgUmsatz(lm).netto)} netto</div></span><span style="text-align:right">${kopf(lm)}</span></summary>
      ${umsatzKarte(rgUmsatz(lm),`Umsatz ${name}`)}
@@ -3120,7 +3219,7 @@ function viewRechnungen(){
           return `<div style="border-left:4px solid ${col};padding:6px 8px;margin-top:6px;background:var(--greybg);border-radius:8px">
            <div class="row between" style="flex-wrap:nowrap;gap:8px"><b>${b?.typ==="creditnote"?"↩︎ ":""}${esc(nr)} <span class="small mute" style="font-weight:400">${e.datum.toLocaleDateString("de-DE")} · ${land?"🇱🇺":"🇩🇪"}</span></b><b>${fmtEUR(e.betrag)}</b></div>
            <div class="small" style="color:${col};font-weight:600">${esc(e.st)}</div>
-           <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${e.au.map(o=>`<button class="chip info" data-rgauf="${esc(o.id)}" style="border:0;cursor:pointer">Auftrag ${esc(o.nr)} ›</button>`).join("")}${!e.au.length&&e.f?`<span class="chip">Abrechnung ${esc(e.f.nr||e.fid)}</span>`:""}${b?`<a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a>`:""}${b&&b.typ==="invoice"&&!["draft","voided"].includes(b.status)?`<button class="chip" data-rgtest="${esc(b.id)}" style="border:0;cursor:pointer">🧪 Test an JD Brüder</button>`:""}</div></div>`; }).join("")}</div>`; }).join("")}</details>`; });
+           <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${e.au.map(o=>`<button class="chip info" data-rgauf="${esc(o.id)}" style="border:0;cursor:pointer">Auftrag ${esc(o.nr)} ›</button>`).join("")}${e.b&&e.f?`<span class="chip ${Z.fz[e.fid]?.art==="bestaetigt"||Math.abs(rgDiff(e.b,e.f))<0.02?"ok":"warn"}">↔ Abrechnung ${esc(rgFinNr(e.f))} · ${fmtEUR(e.f.summe)}</span>`:""}${!e.au.length&&e.f&&!e.b?`<span class="chip">Abrechnung ${esc(e.f.nr||e.fid)}</span>`:""}${b?`<a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a>`:""}${b&&b.typ==="invoice"&&!["draft","voided"].includes(b.status)?`<button class="chip" data-rgtest="${esc(b.id)}" style="border:0;cursor:pointer">🧪 Test an JD Brüder</button>`:""}</div></div>`; }).join("")}</div>`; }).join("")}</details>`; });
   return h;
 }
 async function rgLaden(){ await lexSucheLaden(); if(route().v==="buch"&&S.buchAnsicht==="rechnungen") render(); }
@@ -3129,6 +3228,14 @@ function bindBuch(r){
   document.querySelectorAll("[data-rgmon]").forEach(d=>d.ontoggle=()=>{ S.rgOffen={...(S.rgOffen||{}),[d.dataset.rgmon]:d.open}; });
   document.querySelectorAll("[data-rgauf]").forEach(b=>b.onclick=()=>buchDialog(b.dataset.rgauf));
   document.querySelectorAll("[data-rgtest]").forEach(b=>b.onclick=()=>rechnungTest(b.dataset.rgtest,b));
+  document.querySelectorAll("[data-rgzu]").forEach(b=>b.onclick=()=>{ const [lid,fid]=b.dataset.rgzu.split("|"); rgZuDialog(lid,fid); });
+  document.querySelectorAll("[data-rgnicht]").forEach(b=>b.onclick=async()=>{ const [lid,fid]=b.dataset.rgnicht.split("|"); await rgMerk(x=>{ x.nicht=x.nicht||{}; x.nicht[lid+"|"+fid]={am:Date.now(),von:myId()}; }); toast("Gemerkt: gehört nicht dazu"); });
+  document.querySelectorAll("[data-rgkd]").forEach(b=>b.onclick=async()=>{ await rgMerk(x=>{ x.keinDoppel=x.keinDoppel||{}; x.keinDoppel[b.dataset.rgkd]={am:Date.now(),von:myId()}; }); toast("Gemerkt: kein Doppel ✓"); });
+  document.querySelectorAll("[data-rgweg]").forEach(b=>b.onclick=async()=>{ await rgMerk(x=>{ x.weg=x.weg||{}; x.weg[b.dataset.rgweg]={am:Date.now(),von:myId()}; }); });
+  const rv=$("#rgVerbinden"); if(rv) rv.onclick=async()=>{ const l=rgAbgleich().veraltet; rv.disabled=true;
+    for(const v of l){ const soll=rgSoll(v.b), st=(RG_RANG[v.f.rechnungStatus||"offen"]??0)>RG_RANG[soll]?v.f.rechnungStatus:soll;
+      const p={lexId:v.b.id,rechnungsNr:v.b.nr,rechnungStatus:st,...(st==="bezahlt"&&!v.f.bezahltAm?{bezahltAm:Date.now()}:{}),...(v.f.beanstandet?{beanstandet:null}:{})}; await upd("finanzen/"+v.fid,p); S.fin[v.fid]={...v.f,...p}; }
+    toast(`🔗 ${l.length} Abrechnung${l.length===1?"":"en"} mit ihrer Rechnung verbunden ✓`,3000); render(); };
   const rl=$("#rgLaden"); if(rl) rl.onclick=()=>{ rgLaden(); render(); };
   if(S.buchAnsicht==="rechnungen"&&!S.lexSuche?.belege&&!S.lexSuche?.laedt&&!S.lexSuche?.fehler){ rgLaden(); setTimeout(()=>{ if(route().v==="buch") render(); },50); }
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ S.buchFilter=b.dataset.bf; render(); });
