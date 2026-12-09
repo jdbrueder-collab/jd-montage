@@ -284,6 +284,8 @@ details.erf-sum[open]{padding-bottom:8px}
 .nw-z.rk{border-color:#f3c7c3}
 .erf-wahl{display:flex;flex-wrap:wrap;gap:6px}
 .az-st.arbeit{border-left:5px solid var(--ok)}.az-st.pause{border-left:5px solid var(--warn)}
+.rg-pt{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.rg-paar{display:flex;gap:6px;margin-top:6px}.rg-box{flex:1;min-width:0;background:var(--greybg);border-radius:8px;padding:7px 8px;border-top:3px solid var(--line)}
 .az-uhr{font-size:34px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .az-sum{text-align:center;margin-top:10px;display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px}.az-sum span{display:block;font-size:12px;color:var(--mute)}.az-sum b{font-size:17px}.az-sum b.neg{color:var(--bad)}.az-sum b.pos{color:var(--ok)}
 .az-liste{margin-top:10px;display:grid;gap:2px}
@@ -1151,6 +1153,123 @@ document.addEventListener("click",e=>{ const a=e.target.closest("a[data-pdf]"); 
 // Einheitliches Abzeichen (rote Zahl) – Leiste, „Zu tun“, Nachrichten, Setup
 const badge=n=>`<span class="badge">${n>99?"99+":n}</span>`;
 
+/* ============ Sprache: Deutsch oder Moldauisch (Rumänisch) für Mitarbeiter ============
+   Die App ist deutsch geschrieben. Bei „ro“ übersetzt ein Beobachter jeden sichtbaren Text,
+   sobald er erscheint (Seiten, Fenster, Hinweise). Daten (Berichte, PDF an meta) bleiben deutsch. */
+const SPRACHEN={de:["🇩🇪","Deutsch"],ro:["🇲🇩","Română (Moldova)"]};
+const sprache=()=>{ try{ const s=localStorage.getItem("jdSprache"); return SPRACHEN[s]?s:""; }catch(e){ return ""; } };
+const RO=new Map(Object.entries({
+// Anmeldung
+"Welches Gerät nutzt du? Die App passt sich daran an.":"Ce telefon folosești? Aplicația se adaptează.",
+"Ansicht und Benachrichtigungen fürs iPhone":"Afișare și notificări pentru iPhone","Samsung, Pixel, Xiaomi …":"Samsung, Pixel, Xiaomi …","Windows-PC oder Mac":"PC Windows sau Mac",
+"Melde dich mit deiner E-Mail-Adresse an.":"Conectează-te cu adresa ta de e-mail.","E-Mail":"E-mail","Weiter":"Continuă","Anmelden":"Conectare","Code":"Cod","Andere E-Mail":"Alt e-mail",
+"Gib den Code ein, den du von JD Brüder bekommen hast.":"Introdu codul primit de la JD Brüder.",
+"Wir haben dir einen Code per Mail geschickt. Schau auch im Spam-Ordner nach.":"Ți-am trimis un cod pe e-mail. Verifică și dosarul Spam.",
+"Deine Anfrage ist bei JD Brüder. Du bekommst deinen Code persönlich – dann hier eingeben.":"Cererea ta a ajuns la JD Brüder. Primești codul personal – apoi îl introduci aici.",
+"✓ Anfrage gesendet. JD Brüder gibt dir deinen Code persönlich – dann hier eingeben. Du kannst die Seite so lange schließen.":"✓ Cerere trimisă. JD Brüder îți dă codul personal – apoi îl introduci aici. Poți închide pagina între timp.",
+"ist noch nicht freigeschaltet.":"nu este încă activat.","Frag deinen Zugang an. JD Brüder legt fest, was du in der App siehst, und gibt dir deinen Code persönlich.":"Cere acces. JD Brüder stabilește ce vezi în aplicație și îți dă codul personal.",
+"Ich bin":"Eu sunt","Mitarbeiter von JD Brüder":"Angajat JD Brüder","Subunternehmer":"Subcontractor","Dein Name *":"Numele tău *","Firma":"Firma","Telefon":"Telefon","Zugang anfragen":"Cere acces","Ich habe schon einen Code":"Am deja un cod",
+"Bitte eine gültige E-Mail-Adresse eingeben.":"Te rog introdu o adresă de e-mail validă.","Bitte den 6-stelligen Code eingeben.":"Te rog introdu codul din 6 cifre.","Bitte deinen Namen eintragen.":"Te rog scrie numele tău.","Bitte kurz warten und dann nochmal versuchen.":"Te rog așteaptă puțin și încearcă din nou.",
+"🎬 Video: So funktioniert die App":"🎬 Video: Cum funcționează aplicația","📲 App auf den Startbildschirm holen":"📲 Pune aplicația pe ecranul principal",
+"Dann öffnest du die Montage-App mit einem Tipp wie jede andere App – ohne Link suchen.":"Apoi deschizi aplicația cu o atingere, ca pe oricare alta – fără să cauți linkul.",
+"iPhone / iPad":"iPhone / iPad","Android-Handy":"Telefon Android","Computer (Chrome / Edge)":"Calculator (Chrome / Edge)","(dein Gerät)":"(telefonul tău)","Verstanden":"Am înțeles","📲 Jetzt installieren":"📲 Instalează acum",
+// Navigation, allgemein
+"Zeit":"Timp","Zeiterfassung":"Pontaj","Aufträge":"Comenzi","Fahrten":"Drumuri","Setup":"Setări","Zu tun":"De făcut","Nachrichten":"Mesaje","Nachricht":"Mesaj","Abbrechen":"Anulează","Speichern":"Salvează","Schließen":"Închide","Zurück":"Înapoi","‹ Zurück":"‹ Înapoi","Senden":"Trimite","Bestätigen":"Confirmă","bestätigen":"confirmă","Hinzufügen":"Adaugă","Löschen":"Șterge","Ja":"Da","Nein":"Nu","ja":"da","nein":"nu","✓ Ja":"✓ Da","✕ Nein":"✕ Nu","Später":"Mai târziu","Vorschau":"Previzualizare","Alle":"Toate","Heute":"Azi","heute":"azi","Gesendet ✓":"Trimis ✓","Gespeichert ✓":"Salvat ✓","Gespeichert":"Salvat","Erledigt":"Gata","Noch offen":"Încă deschis","Ich":"Eu","und":"și","an":"la","vor":"înainte de","Datum":"Data","Von":"De la","Bis":"Până la","vor":"","(erkannt)":"(recunoscut)","(nur intern)":"(doar intern)","(nur intern, nicht im Bericht)":"(doar intern, nu apare în raport)","Bauleistung":"Lucrare","Fertigstellung":"Finalizare","lfm":"ml","Übernehmen":"Preia","schreiben":"scrie","unterwegs / vor Ort":"pe drum / la fața locului","nicht angegeben · ändern":"necompletat · schimbă","● läuft":"● în curs","✓ Eingetragen":"✓ Completate","Subunternehmer hinzufügen":"Adaugă subcontractor",
+"Weiter geht es erst, wenn der Kunde per E-Mail":"Continui doar după ce clientul aprobă pe e-mail","telefonisch freigegeben hat.":"la telefon.","Freigabe liegt":"Aprobare primită","per E-Mail":"pe e-mail","Freigabe wurde":"Aprobare","telefonisch bestätigt":"confirmată la telefon",
+"Das Schreiben wird automatisch mit den Auftragsdaten ausgefüllt. Du siehst es vor dem Versand.":"Scrisoarea se completează automat cu datele comenzii. O vezi înainte de trimitere.",
+"Montage-Abrechnung (nur gefahrene km und Geschosse)":"Decont de montaj (doar km parcurși și etaje)","Monteur / Monteursnummer / Anteil %":"Montator / număr montator / cotă %",
+"– Geschosse, Aufbau, Hinweise, Anlagen …":"– etaje, montaj, indicații, anexe …","– antippen, dann springst du hin:":"– atinge și ajungi acolo:","– die Positionen setzt die App automatisch untereinander davor":"– pozițiile le pune aplicația automat una sub alta, înainte","– kreuzt der Abnehmende an –":"– bifează cel care face recepția –",
+"Wird automatisch aus dem Auftrag und dem Montagebericht ausgefüllt: oben die Kopfdaten, unter Bemerkungen Positionen, Tätigkeiten und weitere Bemerkungen, Sonderarbeiten bei den Stunden (was dort nicht mehr passt, ganz unten bei der Montage-Abrechnung), ganz unten km und Geschosse. Du kannst alles überschreiben. Preise stehen hier nie drin.":"Se completează automat din comandă și din raportul de montaj: sus datele de bază, la observații pozițiile, activitățile și alte observații, lucrările speciale la ore (ce nu mai încape acolo, jos la decontul de montaj), jos de tot km și etajele. Poți modifica orice. Prețuri nu apar niciodată aici.",
+"Trennwand":"Perete despărțitor (Trennwand)","Vorderfront":"Front (Vorderfront)","Seitenwand":"Perete lateral (Seitenwand)","Urinaltrennwand":"Paravan pisoar (Urinaltrennwand)","WC-Trennwände":"Pereți despărțitori WC","Schränke":"Dulapuri (Schränke)","Ablage montieren":"Montare poliță (Ablage)","Spiegel montieren":"Montare oglindă (Spiegel)","Kabine demontieren":"Demontare cabină","Feinsteinzeugfliesen bohren":"Găurire gresie porțelanată","Passschnitt":"Tăiere pe măsură (Passschnitt)","Aussparung":"Decupaj (Aussparung)","Vorhangschiene":"Șină de perdea (Vorhangschiene)","Art":"Tip","Notiz":"Notiță","Bemerkungen":"Observații","Bemerkung (optional)":"Observație (opțional)","Adresse":"Adresă","Foto":"Poză","Fotos":"Poze","Navi":"Navigație","Anrufen":"Sună","Abmelden":"Deconectare","Abmelden?":"Te deconectezi?","Du musst dich danach mit deiner E-Mail-Adresse neu anmelden.":"După aceea trebuie să te conectezi din nou cu adresa de e-mail.","Keine.":"Niciuna.","– keine –":"– niciuna –","läuft":"în curs","aus":"oprit","Stück":"bucăți","Std.":"ore","Min.":"min.","Monteur":"Montator","Monteur(e)":"Montator(i)","Termin":"Programare","Planung":"Planificare","Baustelle":"Șantier","Unterlagen":"Documente","Einsatz":"Lucrare","Montage":"Montaj","Lieferung":"Livrare","Reklamation":"Reclamație","Reklamationen":"Reclamații","Sichtabnahme":"Recepție vizuală","Montagebericht":"Raport de montaj","Auftraggeber":"Beneficiar","Bauleiter":"Șef de șantier","Land":"Țara","Deutschland":"Germania",
+"Mein Konto":"Contul meu","Mein Gerät":"Telefonul meu","Die App passt Ansicht und Benachrichtigungen daran an.":"Aplicația adaptează afișarea și notificările.","Benachrichtigungen":"Notificări","Einschalten":"Activează","Einschalten, damit du Termine, Nachrichten und Bestätigungen sofort aufs Handy bekommst.":"Activează, ca să primești imediat pe telefon programări, mesaje și confirmări.","Du bekommst eine Nachricht aufs Handy bei":"Primești un mesaj pe telefon la","neuen Terminen":"programări noi","von JD Brüder und sobald dein":"de la JD Brüder și de îndată ce","Benachrichtigungen ausgeschaltet":"Notificări dezactivate",
+// Zeiterfassung
+"Kommen":"Încep lucrul","Pause":"Pauză","■ Gehen":"■ Plec","✓ Feierabend":"✓ Gata pe azi","Nochmal einstempeln":"Pontează din nou","Nicht eingestempelt":"Nepontat","○ aus":"○ oprit","● arbeitet":"● lucrează","⏸ Pause":"⏸ Pauză","Eingestempelt ✓":"Pontat ✓","Pause ⏸":"Pauză ⏸",
+"Gefahrene Kilometer":"Kilometri parcurși","Für die Fahrt nur die Kilometer eintragen – Stunden werden auf der Baustelle gestempelt.":"Pentru drum scrie doar kilometrii – orele se pontează pe șantier.","＋ Eintragen":"＋ Adaugă","Ohne Auftrag":"Fără comandă","Diesen Monat":"Luna aceasta","Eintrag löschen?":"Ștergi înregistrarea?","Bitte die gefahrenen Kilometer als Zahl eintragen":"Te rog scrie kilometrii parcurși ca număr","Mehr als 2000 km an einem Stück? Bitte prüfen":"Peste 2000 km dintr-o dată? Te rog verifică","Der Monat ist schon abgeschlossen":"Luna este deja închisă",
+"Meine Einsätze":"Lucrările mele","Gerade keine Einsätze für dich.":"Momentan nu ai lucrări.","Soll":"Normă","Ist":"Efectiv","Saldo":"Sold","Stundenkonto gesamt:":"Cont de ore total:","＋ Tag nachtragen / Abwesenheit":"＋ Adaugă o zi / absență","Abwesenheit":"Absență","Urlaub":"Concediu","🏖 Urlaub":"🏖 Concediu","🤒 Krank":"🤒 Bolnav","🎓 Berufsschule":"🎓 Școala profesională","🎉 Feiertag":"🎉 Sărbătoare legală","⏳ Überstundenabbau":"⏳ Recuperare ore suplimentare","Überstundenabbau":"Recuperare ore suplimentare","⛔ Unbezahlt frei":"⛔ Liber neplătit","Unbezahlt frei":"Liber neplătit","Sonderurlaub":"Concediu special","Wochenende":"Weekend",
+"Monatsabschluss":"Închiderea lunii","✓ Monat bestätigen":"✓ Confirm luna","Monat bestätigen?":"Confirmi luna?","Du bestätigst, dass deine Arbeitszeiten in diesem Monat richtig sind.":"Confirmi că orele tale de lucru din luna aceasta sunt corecte.","Noch nicht vom Mitarbeiter bestätigt":"Încă neconfirmat de angajat","Noch nicht vom Chef freigegeben":"Încă neaprobat de șef","Verdienst":"Câștig","Dein Stundenlohn ist noch nicht hinterlegt – JD Brüder trägt ihn ein.":"Salariul tău pe oră nu este încă trecut – JD Brüder îl completează.",
+"Urlaubsantrag":"Cerere de concediu","＋ Antrag":"＋ Cerere","Antrag stellen":"Trimite cererea","Anspruch":"Drept","Rest":"Rămas","Genehmigt":"Aprobat","wartet auf Bestätigung":"așteaptă confirmarea","Antrag gestellt ✓ – JD Brüder entscheidet":"Cerere trimisă ✓ – JD Brüder decide","= 1 Arbeitstag":"= 1 zi lucrătoare","Im Zeitraum liegt kein Arbeitstag":"În perioada aleasă nu este nicio zi lucrătoare",
+"Arbeitszeit":"Timp de lucru","Arbeitszeit gesamt":"Timp de lucru total","Arbeitszeit (von – bis, Lücken zählen als Pause)":"Timp de lucru (de la – până la, golurile contează ca pauză)","＋ Zeitblock":"＋ Interval","Grund der Änderung *":"Motivul modificării *","Nichts erfasst.":"Nimic înregistrat.","keine Zeit erfasst":"niciun timp înregistrat","Bitte den Grund der Änderung angeben":"Te rog scrie motivul modificării","Bitte bei jedem Block das Ende eintragen":"Te rog scrie ora de sfârșit la fiecare interval",
+"Erfassung nach § 16 ArbZG · Beginn, Ende und Pausen je Tag · jede Änderung wird mit Grund protokolliert · Aufbewahrung mind. 2 Jahre · Feiertage Rheinland-Pfalz.":"Evidență conform § 16 ArbZG · început, sfârșit și pauze pe zi · orice modificare se înregistrează cu motiv · păstrare min. 2 ani · sărbători legale Renania-Palatinat.",
+"Gesetzliche Pause fehlt":"Lipsește pauza legală","Ja, abziehen":"Da, scade","Erst den offenen Tag abschließen (Ende nachtragen)":"Mai întâi închide ziua deschisă (adaugă ora de sfârșit)",
+// Aufträge, Einsatz
+"Du bist eingeteilt":"Ești programat","Termin noch nicht bestätigt":"Programare încă neconfirmată","Bin unterwegs":"Sunt pe drum","Bin vor Ort":"Sunt la fața locului","Komme später":"Întârzii","Bitte zurückrufen":"Te rog sună înapoi","Zur Baustelle":"Spre șantier","Mehr zur Baustelle":"Mai multe despre șantier","Auftrag zuteilen":"Repartizează comanda",
+"Alles, was noch nicht erledigt ist – von neu bis montiert. Tipp auf eine Überschrift, um nur diesen Bereich zu sehen.":"Tot ce nu e încă gata – de la nou până la montat. Atinge un titlu ca să vezi doar acea secțiune.",
+"Blau umrandet: deine Aufträge (du bist eingeteilt) – nur dort kannst du Einsatz, Bericht und Unterlagen öffnen. Graue Karten: nicht für dich freigegeben.":"Chenar albastru: comenzile tale (ești programat) – doar acolo poți deschide lucrarea, raportul și documentele. Carduri gri: nu sunt pentru tine.",
+"NEU":"NOU","Terminiert":"Programat","Termi­niert":"Programat","Montagebereit":"Gata de montaj","Montage­bereit":"Gata de montaj","Montagebereit – Termin folgt":"Gata de montaj – urmează programarea","Montiert":"Montat","Montiert – warten auf Montageabrechnung":"Montat – se așteaptă decontul de montaj","✓ Abholbereit":"✓ Gata de ridicat","✓ abholbereit":"✓ gata de ridicat","🆕 Neu – Ware noch nicht fertig":"🆕 Nou – marfa nu e încă gata","Bericht offen":"Raport deschis","Bericht bestätigt":"Raport confirmat","Montage vorbei – Bericht noch offen":"Montaj terminat – raportul e încă deschis","Nicht für dich freigegeben":"Nu este pentru tine",
+"Womit wird gefahren?":"Cu ce mergeți?","Losfahren":"Plecăm","Auto":"Mașină","Auto mit Anhänger":"Mașină cu remorcă","Gefahren mit":"Mers cu","Neues Fahrzeug":"Vehicul nou","＋ Auto":"＋ Mașină","Kennzeichen *":"Număr de înmatriculare *","Kilometerstand jetzt *":"Kilometrajul acum *","Noch kein Fahrzeug angelegt.":"Niciun vehicul adăugat încă.","Erst ein Fahrzeug anlegen (Fahrten → ＋ Auto)":"Mai întâi adaugă un vehicul (Drumuri → ＋ Mașină)","Tippe auf „＋ Auto“ und trage Kennzeichen und aktuellen Kilometerstand ein.":"Atinge „＋ Mașină“ și scrie numărul de înmatriculare și kilometrajul actual.","Fahrtenbuch":"Foaie de parcurs","Gehört zu / fährt":"Aparține de / conduce",
+"Auf der Baustelle angekommen?":"Ați ajuns pe șantier?","✓ Ja, wir sind angekommen":"✓ Da, am ajuns","Angekommen":"Am ajuns","Wie viele Kilometer hin?":"Câți kilometri dus?","(einfache Strecke, je Fahrzeug – nicht je Person)":"(doar dus, pe vehicul – nu pe persoană)","Die Rückfahrt rechnet die App dazu (hin + zurück). Wer mitfährt, zählt nicht extra.":"Întoarcerea o adaugă aplicația (dus + întors). Cine merge ca pasager nu se numără separat.","(hin + zurück)":"(dus + întors)",
+"Angekommen ✓ – bitte die gefahrenen km eintragen":"Ați ajuns ✓ – te rog scrie km parcurși","Gute Fahrt 🚗 – Kilometerstand gespeichert":"Drum bun 🚗 – kilometrajul a fost salvat","Gute Fahrt 🚗 – beim Ankommen „Angekommen“ tippen":"Drum bun 🚗 – când ajungeți, atinge „Am ajuns“","Gute Fahrt 🚗 – wenn du zurück in die App kommst, fragt sie nach der Ankunft":"Drum bun 🚗 – când revii în aplicație, te întreabă de sosire","Fahrt gespeichert ✓":"Drum salvat ✓",
+"Baustelle montagebereit?":"Șantierul e gata pentru montaj?","Wie viele Personen sind vor Ort?":"Câte persoane sunteți la fața locului?","Montage beginnen?":"Începeți montajul?","Ja, beginnen":"Da, începem","✓ Ja – Montage los":"✓ Da – începe montajul","Montage läuft ⏱ – jetzt Vorher-Fotos machen 📷":"Montajul rulează ⏱ – acum fă pozele „înainte“ 📷","Montagestart":"Început montaj",
+"Vorher":"Înainte","Vorher-Fotos":"Poze „înainte“","Vorher-Fotos machen":"Fă poze „înainte“","Vorher-Foto machen":"Fă o poză „înainte“","Bitte fotografiert die Baustelle, bevor ihr anfangt. So ist festgehalten, wie ihr sie vorgefunden habt.":"Te rog fotografiați șantierul înainte să începeți. Așa rămâne dovada cum l-ați găsit.","Bitte zuerst mindestens ein Vorher-Foto machen.":"Te rog fă mai întâi cel puțin o poză „înainte“.","Weiter → Montage":"Mai departe → Montaj",
+"Baustelle nicht montagebereit.":"Șantierul nu e gata pentru montaj.","Was ist nicht fertig?":"Ce nu este gata?","Material fehlt":"Lipsește material","Schreiben: Baustelle nicht montagebereit":"Scrisoare: șantierul nu e gata pentru montaj","Schreiben ansehen & senden":"Vezi și trimite scrisoarea","1. Schreiben an den Kunden":"1. Scrisoare către client","2. Freigabe":"2. Aprobare","Kunde gerade da?":"Clientul e aici acum?","telefonisch bestätigt":"confirmat la telefon","per E-Mail":"pe e-mail","„Weiter“ geht erst, wenn beide Freigaben abgehakt sind.":"„Mai departe“ merge doar după ce ambele aprobări sunt bifate.","✕ Ohne Freigabe beenden – Leerfahrt – Baustelle nicht montagefertig":"✕ Termină fără aprobare – drum în gol – șantierul nu e gata","Schreiben gesendet ✓ – jetzt den Kunden anrufen":"Scrisoare trimisă ✓ – acum sună clientul",
+"Zeit stoppen":"Oprește timpul","■ Timer stoppen – Montage abgeschlossen":"■ Oprește cronometrul – montaj terminat","Pause – Zeit angehalten":"Pauză – timpul e oprit","Fotos je Position, wenn etwas fertig ist":"Poze pe fiecare poziție, când ceva e gata","Foto nach der Montage machen":"Fă poza după montaj","Nach der Montage":"După montaj","Erfasst während der Arbeit":"Înregistrat în timpul lucrului","Während der Arbeit erfassen":"Înregistrează în timpul lucrului","Nachweis / Mehraufwand":"Dovadă / muncă suplimentară","Noch nichts erfasst. Nachweise zählen automatisch im Montagebericht mit.":"Nimic înregistrat încă. Dovezile intră automat în raportul de montaj.","Passschnitt, Bohrung, Zeit …":"Tăiere pe măsură, găurire, timp …","Stunden (Zusatzarbeit)":"Ore (muncă suplimentară)","Mehraufwand eingetragen ✓ – steht im Montagebericht":"Muncă suplimentară adăugată ✓ – apare în raportul de montaj","Montage abgeschlossen ✓ – jetzt oben die Berichte prüfen":"Montaj terminat ✓ – acum verifică rapoartele de sus",
+"Übernachtung":"Cazare","Übernachtungen":"Cazări","Habt ihr übernachtet?":"Ați dormit la hotel?","Ja, übernachtet":"Da, am dormit","Nein, noch nicht":"Nu, încă nu","Bei „Ja“ für jede Nacht eintragen: an welchem Tag und wie viele Personen.":"La „Da“, scrie pentru fiecare noapte: în ce zi și câte persoane.","Feierabend – ab ins Hotel":"Gata pe azi – la hotel","Feierabend 🏠 – den Bericht kannst du jederzeit fertig schreiben":"Gata pe azi 🏠 – raportul îl poți termina oricând",
+"Trag bei jeder Position die Menge ein – daraus entsteht der Montagebericht an meta.":"Scrie cantitatea la fiecare poziție – din asta se face raportul de montaj pentru meta.","Kilometer & Geschosse":"Kilometri și etaje","Gefahrene km":"Km parcurși","Geschosse":"Etaje","Geschosse (Material getragen)":"Etaje (material cărat)","Geschoss wählen …":"Alege etajul …","＋ Geschoss":"＋ Etaj","Häufig":"Des folosite","Oder selbst eintragen":"Sau scrie singur","Stunden (Sonderleistungen: Personen × Std. für …)":"Ore (lucrări speciale: persoane × ore pentru …)","Die Serie legt JD Brüder noch fest. Die Mengen kannst du schon eintragen.":"Seria o stabilește JD Brüder. Cantitățile le poți scrie deja.","Kommt aus dem Einsatz – nur ändern, wenn etwas nicht stimmt.":"Vine din lucrare – schimbă doar dacă ceva nu e corect.",
+"Bericht fertig?":"Raportul e gata?","✓ Bericht fertig – weiter → Reklamation":"✓ Raport gata – mai departe → Reclamație","Bitte prüfen: ":"Te rog verifică: ","• Fotos nach der Montage fehlen":"• Lipsesc pozele după montaj","• Geschosse fehlen":"• Lipsesc etajele","• Keine Positionen im Montagebericht eingetragen":"• Nicio poziție în raportul de montaj","• Kilometer fehlen":"• Lipsesc kilometrii","• Serie fehlt – JD Brüder legt sie noch fest":"• Lipsește seria – o stabilește JD Brüder","• Vorher-Fotos fehlen":"• Lipsesc pozele „înainte“","• Übernachtung? (Ja/Nein) nicht angegeben":"• Cazare? (Da/Nu) necompletat","Fertigen Bericht ansehen":"Vezi raportul terminat","Montagebericht-PDF (meta-Vordruck)":"Raport de montaj PDF (formular meta)",
+"Gab es eine Reklamation?":"A fost o reclamație?","＋ Reklamation":"＋ Reclamație","Zum Beispiel beschädigte oder fehlende Teile, falsche Maße. Reklamationen kommen im Montagebericht unter „Fertigung“.":"De exemplu piese deteriorate sau lipsă, dimensiuni greșite. Reclamațiile apar în raportul de montaj la „Fertigung“.","kaputt, fehlt, falsch":"stricat, lipsește, greșit","Fertigung (fehlende/falsche Teile)":"Producție (piese lipsă/greșite)","Reklamation gelöscht":"Reclamație ștearsă",
+"Sichtabnahme erfolgt?":"Recepția vizuală s-a făcut?","Sichtabnahme schon jetzt machen – den Bericht schreibt ihr danach einfach weiter.":"Faceți recepția vizuală acum – raportul îl continuați după aceea.","Sichtabnahmebescheinigung":"Certificat de recepție vizuală","Sichtabnahme durch (Firma)":"Recepție vizuală făcută de (firma)","Mängel festgestellt?":"S-au găsit defecte?","Nein, keine Mängel":"Nu, fără defecte","Unterschreiben":"Semnează","Name in Druckbuchstaben":"Numele cu majuscule","Unterschrift fehlt noch – am Handy unterschreiben lassen oder unten bei „Bericht an meta“ per Mail anfordern.":"Lipsește încă semnătura – semnează pe telefon sau cere-o pe e-mail jos la „Bericht an meta“.","Sichtabnahme gespeichert ✓":"Recepție vizuală salvată ✓","Bitte unterschreiben":"Te rog semnează","Bitte ankreuzen: Mängel oder keine Mängel":"Te rog bifează: defecte sau fără defecte","Bitte den Namen der unterschreibenden Person eintragen":"Te rog scrie numele persoanei care semnează","Leistung fertiggestellt am":"Lucrare terminată la",
+"Schritt zurück":"Pas înapoi","Fotos aufs Handy":"Poze pe telefon","Fotos aufs Handy speichern":"Salvează pozele pe telefon","Alle Fotos aufs Handy":"Toate pozele pe telefon","antippen zum Ansehen":"atinge ca să vezi","Mit zwei Fingern zoomen · doppelt tippen · ⟳ drehen":"Mărește cu două degete · atinge de două ori · ⟳ rotește","Foto wird gespeichert …":"Poza se salvează …","Foto konnte nicht gespeichert werden":"Poza nu a putut fi salvată","Foto-Upload fehlgeschlagen – bitte nochmal":"Încărcarea pozei a eșuat – te rog încă o dată","Bitte ein Foto machen":"Te rog fă o poză","Bitte mindestens ein Foto hinzufügen":"Te rog adaugă cel puțin o poză",
+"Noch keine Nachrichten. Geht an:":"Încă nu sunt mesaje. Merge la:","Noch nichts eingetragen.":"Încă nimic trecut.","0 Dateien":"0 fișiere","Teilmontage":"Montaj parțial","Restmontage":"Montaj rest","Fertigmontage":"Montaj final","Rekl. Behebung":"Remediere reclamație","Sonstiges":"Altele","Montage ok":"Montaj ok","Bitte nur eine Zahl eintragen":"Te rog scrie doar un număr","Bitte die Anzahl der Personen vor Ort eintragen":"Te rog scrie câte persoane sunt la fața locului","Bitte eintragen, wie viele km ihr gefahren seid":"Te rog scrie câți km ați parcurs","Bitte eintragen, womit gefahren wird":"Te rog scrie cu ce mergeți","Bitte den Kilometerstand eintragen":"Te rog scrie kilometrajul","Bitte erst etwas schreiben":"Te rog scrie mai întâi ceva","Bitte mindestens eine Nacht eintragen":"Te rog trece cel puțin o noapte","Bitte bei jeder Nacht den Tag eintragen":"Te rog scrie ziua la fiecare noapte","Bitte bei jeder Nacht die Anzahl der Personen eintragen":"Te rog scrie numărul de persoane la fiecare noapte","Bitte kurz beschreiben, was nicht fertig war":"Te rog descrie pe scurt ce nu era gata","Bitte kurz beschreiben, was passiert ist":"Te rog descrie pe scurt ce s-a întâmplat","Bitte mindestens eine Position mit Menge eintragen":"Te rog trece cel puțin o poziție cu cantitate","Bitte z. B. 3:30 oder 3,5 eintragen":"Te rog scrie de ex. 3:30 sau 3,5","Notiz gespeichert ✓":"Notiță salvată ✓","Bestätigt ✓":"Confirmat ✓","Danke – JD Brüder sieht: Termin passt ✓":"Mulțumim – JD Brüder vede: programarea e bună ✓","Nicht gesendet – bitte nochmal":"Netrimis – te rog încă o dată","Speichern fehlgeschlagen: ":"Salvarea a eșuat: ",
+"Nicht für dich freigegeben – Unterlagen und Bericht erst, wenn JD Brüder dich einteilt":"Nu este pentru tine – documentele și raportul doar după ce JD Brüder te programează","Für diesen Auftrag ist noch keine Adresse eingetragen – bitte in den Unterlagen nachsehen":"Pentru această comandă nu e trecută adresa – te rog uită-te în documente","Mit diesem Auto ist gerade eine Fahrt offen – erst „Angekommen“ eintragen":"Cu această mașină e un drum deschis – mai întâi apasă „Am ajuns“",
+"@Nachricht an JD Brüder …":"Mesaj către JD Brüder …","@Was wurde gemacht …":"Ce s-a făcut …","@z. B. vergessen auszustempeln":"de ex. am uitat să mă depontez","@z. B. Familienfeier":"de ex. eveniment în familie","@z. B. Fliesen fehlen, Wände nicht verputzt …":"de ex. lipsește faianța, pereții netencuiți …","@z. B. Sprinter weiß":"de ex. Sprinter alb","@Schließen":"Închide","@Löschen":"Șterge","@Eintrag löschen":"Șterge înregistrarea","@Aktualisieren – neuesten Stand laden":"Actualizează","@optional":"opțional","@Suchen: Nummer, Bauvorhaben, Ort":"Caută: număr, șantier, localitate","@Termin noch nicht bestätigt":"Programare încă neconfirmată",
+}));
+// Texte mit Zahlen/Uhrzeiten
+const RO_RX=[
+ [/^Abfahrt\s+(.*)$/,"Plecare $1"],[/^Mit dabei: (.+)$/,"Împreună cu: $1"],[/^heute · (.+)$/,"azi · $1"],[/^Fest: (.+)$/,(m,a)=>"Fix: "+(roText(a)||a)],
+ [/^Arbeit seit (.+)$/,"Lucrezi de la $1"],[/^Pause seit (.+)$/,"Pauză de la $1"],[/^Feierabend seit (.+)$/,"Gata pe azi de la $1"],[/^heute · Pause (\d+) Min\.$/,"azi · pauză $1 min."],
+ [/^Ausgestempelt ✓ – heute (.+) Std\.$/,"Depontat ✓ – azi $1 ore"],[/^Feierabend ✓ – heute (.+) Std\.$/,"Gata pe azi ✓ – azi $1 ore"],[/^🚗 (.+) km eingetragen ✓$/,"🚗 $1 km adăugați ✓"],[/^(.+) km von (.+) Uhr löschen\?$/,"Ștergi $1 km de la ora $2?"],
+ [/^(-?[−\d]+:\d\d) Std\.$/,"$1 ore"],[/^Angekommen um (.+) Uhr$/,"Ați ajuns la ora $1"],[/^Schritt (\d+) von (\d+):$/,"Pasul $1 din $2:"],[/^KW (\d+)\/(\d+)$/,"Săpt. $1/$2"],[/^KW (\d+)$/,"Săpt. $1"],
+ [/^Angekommen ✓ – (.+) km im Fahrtenbuch$/,"Ați ajuns ✓ – $1 km în foaia de parcurs"],[/^Urlaub (\d{4})$/,"Concediu $1"],[/^Achtung: erst (.+) Std\. Ruhezeit seit gestern \(gesetzlich 11\)$/,"Atenție: doar $1 ore de odihnă de ieri (legal 11)"],
+ [/^(\d+) Dateien$/,"$1 fișiere"],[/^(\d+) Vorher-Foto\(s\) anhängen$/,"Atașează $1 poze „înainte“"],[/^Menü öffnen(.*)$/,"Deschide meniul$1"],[/^Zu tun, (\d+) offen$/,"De făcut, $1 deschise"],
+ [/^(.+) – Termin noch nicht bestätigt$/,"$1 – programare încă neconfirmată"],[/^✓ Montage beendet am (.+)\. Jetzt den Montagebericht ausfüllen\.$/,"✓ Montaj terminat la $1. Acum completează raportul de montaj."],
+ [/^Heute (.+) Std\. gearbeitet, aber nur (\d+) Min\. Pause \(nötig: (\d+) Min\. nach § 4 ArbZG\)\.$/,"Azi ai lucrat $1 ore, dar doar $2 min. pauză (necesar: $3 min. conform § 4 ArbZG)."],
+ [/^Fehlende (\d+) Min\. als Pause abziehen\?$/,"Scad cele $1 min. lipsă ca pauză?"],
+ [/^(.+): nicht ausgestempelt – $/,"$1: nedepontat – "],[/^Ende nachtragen$/,"Adaugă ora de sfârșit"],[/^ · (.+) km gefahren$/," · $1 km parcurși"],[/^Bisher: (.+)$/,"Până acum: $1"],
+];
+const RO_WORT=[["Januar","ianuarie"],["Februar","februarie"],["März","martie"],["April","aprilie"],["Mai","mai"],["Juni","iunie"],["Juli","iulie"],["August","august"],["September","septembrie"],["Oktober","octombrie"],["November","noiembrie"],["Dezember","decembrie"],
+ ["Montag","luni"],["Dienstag","marți"],["Mittwoch","miercuri"],["Donnerstag","joi"],["Freitag","vineri"],["Samstag","sâmbătă"],["Sonntag","duminică"]].map(([d,r])=>[new RegExp(`(^|[^A-Za-zÄÖÜäöüß])${d}(?![A-Za-zäöüß])`,"g"),`$1${r}`]);
+const RO_TAG=[["Mo","Lu"],["Di","Ma"],["Mi","Mi"],["Do","Jo"],["Fr","Vi"],["Sa","Sâ"],["So","Du"]].map(([d,r])=>[new RegExp(`^${d}(\\.?,) `),`${r}$1 `]);
+function roText(s){
+  let r=RO.get(s); if(r!=null) return r;
+  for(const [rx,rep] of RO_RX) if(rx.test(s)) return s.replace(rx,rep);
+  let w=s; for(const [rx,rep] of RO_TAG) w=w.replace(rx,rep); for(const [rx,rep] of RO_WORT) w=w.replace(rx,rep);
+  if(/ Std\.$/.test(w)) w=w.replace(/ Std\.$/," ore");
+  if(w!==s&&/^[A-ZÄÖÜ]/.test(s)) w=w.charAt(0).toUpperCase()+w.slice(1);
+  return w!==s?w:null; }
+const RO_ATTR=["placeholder","title","aria-label"], RO_SKIP=new Set(["SCRIPT","STYLE","TEXTAREA","INPUT","CODE"]);
+function roUebersetzen(root){
+  if(!root) return;
+  if(root.nodeType===3){ const p=root.parentElement; if(!p||RO_SKIP.has(p.tagName)||p.closest("[data-notr],[contenteditable]")) return; const t=root.nodeValue, s=t.trim(); if(!s||!/[A-Za-zÄÖÜäöüß]/.test(s)) return; const r=roText(s); if(r!=null&&r!==s) root.nodeValue=t.replace(s,r); return; }
+  if(root.nodeType!==1||RO_SKIP.has(root.tagName)||root.closest?.("[data-notr]")) return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), l=[]; let n; while((n=w.nextNode())) l.push(n); l.forEach(roUebersetzen);
+  [root,...root.querySelectorAll("[placeholder],[title],[aria-label]")].forEach(el=>RO_ATTR.forEach(a=>{ const v=el.getAttribute?.(a); if(!v) return; const r=RO.get("@"+v)??roText(v); if(r!=null&&r!==v) el.setAttribute(a,r); }));
+}
+let roBeob=null;
+function spracheStarten(){
+  const ro=sprache()==="ro"; document.documentElement.lang=ro?"ro":"de";
+  if(!ro||roBeob||!document.body) return;
+  roUebersetzen(document.body);
+  roBeob=new MutationObserver(ms=>{ for(const m of ms){ if(m.type==="characterData") roUebersetzen(m.target); else { m.addedNodes.forEach(roUebersetzen); if(m.type==="attributes") roUebersetzen(m.target); } } });
+  roBeob.observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+function spracheSetzen(s){ const vorher=sprache(); try{ localStorage.setItem("jdSprache",s); }catch(e){}
+  if(vorher==="ro"&&s!=="ro") location.reload(); else spracheStarten(); }
+// Auswahl beim Öffnen: auf der Anmeldeseite und bei Mitarbeitern, solange noch keine Sprache gewählt ist
+function spracheWahl(){
+  if(document.getElementById("jdSpracheWahl")) return;
+  const d=document.createElement("div"); d.id="jdSpracheWahl"; d.setAttribute("data-notr","");
+  d.style.cssText="position:fixed;inset:0;z-index:300;background:var(--bg,#f3f4f6);display:flex;align-items:center;justify-content:center;padding:20px";
+  d.innerHTML=`<div class="card" style="max-width:380px;width:100%;text-align:center"><div style="font-size:40px">🌐</div><h2 style="margin:6px 0 2px">Sprache · Limba</h2><div class="small mute">Bitte wählen · Te rog alege</div>
+   <div style="display:grid;gap:10px;margin-top:16px">${Object.entries(SPRACHEN).map(([k,[f,n]])=>`<button class="btn block" data-spr="${k}" style="min-height:60px;font-size:18px;font-weight:700">${f} ${n}</button>`).join("")}</div>
+   <div class="small mute" style="margin-top:12px">Später änderbar unter „Zeit“ · Se poate schimba mai târziu la „Timp“</div></div>`;
+  document.body.appendChild(d);
+  d.querySelectorAll("[data-spr]").forEach(b=>b.onclick=()=>{ d.remove(); spracheSetzen(b.dataset.spr); });
+}
+const spracheBeob=new MutationObserver(()=>spracheFragen());
+function spracheFragen(){ if(sprache()){ spracheBeob.disconnect(); return; } try{ if(document.getElementById("lv")||(S.loaded&&can.mitarbeiter())) spracheWahl(); }catch(e){} }
+spracheBeob.observe(document.documentElement,{childList:true,subtree:true});
+if(document.body) spracheStarten(); else document.addEventListener("DOMContentLoaded",spracheStarten);
+
 /* ============ Gerät (iPhone / Android / Computer) ============ */
 const GERAETE={ios:"iPhone",android:"Android",pc:"Computer"};
 function meinGeraet(){
@@ -1548,6 +1667,7 @@ async function boot(){
   db.doc("einstellungen/lohnpositionen").onSnapshot(d=>{ S.lohnPos=(d.exists?d.data().items:null)||[]; scheduleRender(); },()=>{});
   db.collection("lohnberichte").onSnapshot(snap=>{ const l={}; snap.docs.forEach(d=>l[d.id]={id:d.id,...d.data()}); S.lohn=l; loadProfiles(Object.values(l).map(x=>x.uid)); scheduleRender(); },()=>{});
   if(S.isOwner) db.doc("lohn/mailinfo").onSnapshot(d=>{ S.mailInfo=d.exists?d.data():null; scheduleRender(); },()=>{});
+  if(S.isOwner) db.doc("lohn/rgabgleich").onSnapshot(d=>{ S.rgAbgl=d.exists?d.data():{}; scheduleRender(); },()=>{});
   if(S.isOwner) db.doc("lohn/preise").onSnapshot(d=>{ S.preise=d.exists?d.data():null; scheduleRender();
     if(S.preise && (S.preise.subStand||0)<2 && !S._subNeu){ S._subNeu=1; setTimeout(()=>savePreise({subStand:2}).catch(e=>console.error(e)),2500); } },()=>{});
   else if(myId()) db.doc("lohnsicht/"+myId()).onSnapshot(d=>{ S.preise=d.exists?d.data():null; scheduleRender(); },()=>{});
@@ -3057,30 +3177,126 @@ function viewBuch(){
 }
 /* ---------- Buchhaltung: alle Rechnungen an meta dieses Jahr – nach Monat und Woche, farbig ---------- */
 // grün = bezahlt · blau = geschrieben, Zahlung offen · gelb = in Korrektur (storniert, beanstandet, doppelt?) · rot = noch keine Rechnung
-const RG_FARBE={gruen:["var(--ok)","🟢"],blau:["var(--accent)","🔵"],gelb:["#d9a400","🟡"],rot:["var(--bad)","🔴"]};
+// ---------- Rechnungs-Abgleich: meta-Abrechnung ↔ Lexware-Rechnung ----------
+// Entscheidungen (gehört dazu / gehört nicht dazu / kein Doppel / ausblenden) liegen in lohn/rgabgleich (nur Inhaber)
+const rgNrRx=nr=>{ const e=String(nr).trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\//g,"\\s*/\\s*").replace(/^R-?/i,"R?\\s*-?\\s*"); return new RegExp(`(^|[^\\d])${e}(?![\\d/])`,"i"); };
+const rgTextNrs=b=>{ const out=[], rx=/(?:^|[^\d\/])(R\s*-?\s*\d{5}|\d{5}(?:\s*\/\s*\d{1,2})?)(?!\d)/gi; let m; const t=" "+(b.text||""); while((m=rx.exec(t))) out.push(m[1].replace(/\s+/g,"").toUpperCase()); return [...new Set(out)]; };
+const RG_RANG={offen:0,freigegeben:1,erstellt:2,versendet:3,bezahlt:4};
+const rgBezahlt=b=>["paid","paidoff"].includes(b.status)||((Number(b.offen)||0)>0&&(Number(b.offen)||0)<1&&b.status!=="draft");
+const rgSoll=b=>b.status==="draft"?"freigegeben":rgBezahlt(b)?"bezahlt":"erstellt";
+const rgDiff=(b,f)=>r2((Number(b.netto)||0)-(Number(f.summe)||0));
+function rgAbgleich(){
+  const alle=S.lexSuche?.belege||[], bel=alle.filter(b=>b.typ==="invoice"&&b.status!=="voided");
+  const E=S.rgAbgl||{}, zu=E.zu||{}, nicht=E.nicht||{}, kd=E.keinDoppel||{}, weg=E.weg||{};
+  const byId=Object.fromEntries(alle.map(b=>[b.id,b]));
+  const nrsVon=f=>(f.art==="andere"&&(f.fuer||[]).length?f.fuer:[f.nr]).filter(Boolean);
+  const kand=f=>{ const rx=nrsVon(f).map(rgNrRx); return bel.filter(b=>rx.some(r=>r.test(" "+(b.text||"")+" "))); };
+  const gleich=(b,f)=>b.netto!=null&&Math.abs(Number(b.netto)-Number(f.summe))<0.02;
+  const fz={}, lz={}, setz=(fid,b,art)=>{ fz[fid]=fz[fid]||{ids:[],art}; fz[fid].ids.push(b.id); lz[b.id]=fid; };
+  const fins=Object.entries(S.fin).filter(([,f])=>f&&f.summe!=null);
+  Object.entries(zu).forEach(([lid,x])=>{ if(byId[lid]&&byId[lid].status!=="voided"&&S.fin[x.fid]) setz(x.fid,byId[lid],"bestaetigt"); });
+  fins.forEach(([fid,f])=>{ if(fz[fid]) return; const b=kand(f).find(b=>!lz[b.id]&&gleich(b,f)&&!nicht[b.id+"|"+fid]); if(b) setz(fid,b,"genau"); });
+  fins.forEach(([fid,f])=>{ if(fz[fid]) return; const b=bel.find(b=>!lz[b.id]&&(b.id===f.lexId||(f.rechnungsNr&&b.nr===f.rechnungsNr))); if(b) setz(fid,b,gleich(b,f)?"genau":"app"); });
+  // zu prüfen: Nummer passt, Betrag nicht · oder: gleicher Betrag, aber ohne Auftragsnummer in der Rechnung
+  const pruef=[];
+  fins.forEach(([fid,f])=>{ if(f.beanstandet) return;
+    const z=fz[fid];
+    if(z&&z.art==="app"){ const b=byId[z.ids[0]]; if(!gleich(b,f)) pruef.push({art:"betrag",fid,f,bel:[b]}); return; }
+    if(z) return;
+    const k=kand(f).filter(b=>!lz[b.id]&&!nicht[b.id+"|"+fid]);
+    if(k.length){ pruef.push({art:"betrag",fid,f,bel:k}); return; }
+    const t=new Date(f.datum||0), o=bel.filter(b=>!lz[b.id]&&!nicht[b.id+"|"+fid]&&gleich(b,f)&&Math.abs(new Date(b.datum)-t)<75*864e5&&!rgTextNrs(b).length);
+    if(o.length) pruef.push({art:"ohneNr",fid,f,bel:o}); });
+  // App noch nicht auf Stand: Abrechnung passt zu einer Rechnung, in der App fehlt aber die Verbindung oder der Zahlstand
+  const veraltet=Object.entries(fz).map(([fid,z])=>({fid,f:S.fin[fid],b:byId[z.ids[0]],art:z.art})).filter(({f,b,art})=>f&&b&&art!=="app"&&b.status!=="draft"&&(!f.beanstandet||(rgBezahlt(b)&&Math.abs(rgDiff(b,f))<0.02))&&
+    ((f.lexId!==b.id&&f.rechnungsNr!==b.nr)||(RG_RANG[f.rechnungStatus||"offen"]??0)<RG_RANG[rgSoll(b)]));
+  // vielleicht doppelt: gleiche Auftragsnummern und gleicher Betrag, oder gleicher Betrag beim selben Kunden innerhalb von 30 Tagen
+  const dop=[], schon=new Set(), nrsB=b=>rgTextNrs(b).sort().join("+");
+  bel.filter(b=>b.status!=="draft"&&b.netto!=null).forEach((a,i,l)=>l.slice(i+1).forEach(c=>{
+    if(Math.abs(Number(a.netto)-Number(c.netto))>=0.005||a.land!==c.land) return;
+    const gleicheNr=nrsB(a)&&nrsB(a)===nrsB(c), nah=Math.abs(new Date(a.datum)-new Date(c.datum))<=30*864e5;
+    if(!(gleicheNr||nah)) return; const key=[a.id,c.id].sort().join("|"); if(kd[key]||schon.has(key)) return; schon.add(key); dop.push({key,a,c,gleicheNr}); }));
+  // alte Entwürfe in Lexware
+  const inPruef=new Set(pruef.flatMap(p=>p.bel.map(b=>b.id)));
+  const entw=bel.filter(b=>b.status==="draft"&&!inPruef.has(b.id)&&!weg["l:"+b.id]&&Date.now()-new Date(b.datum||0)>2*864e5).sort((a,b)=>String(a.datum).localeCompare(String(b.datum)));
+  return {fz,lz,pruef,veraltet,dop,entw,byId};
+}
+async function rgMerk(fn){ const x=JSON.parse(JSON.stringify(S.rgAbgl||{})); fn(x); x.am=Date.now(); S.rgAbgl=x; await setDoc("lohn/rgabgleich",x); render(); }
+const rgFinNr=f=>f.art==="andere"&&(f.fuer||[]).length?`${f.fuer.join(", ")} (Abr. ${f.nr})`:f.art==="abnahme"?`${f.nr} · Sichtabnahme`:f.nr;
+function rgBelBox(b,f){ const d=f?rgDiff(b,f):0, [st]=LX_STATUS[b.status]||[b.status];
+  return `<div class="rg-box" style="border-top-color:var(--accent)"><div class="small mute">Rechnung Lexware</div><b>${esc(b.nr||"Entwurf")}</b> <span class="small mute">${lxDatum(b.datum)}</span>
+   <div style="font-weight:800;font-size:16px">${fmtEUR(b.netto)} <span class="small mute" style="font-weight:500">netto</span></div>
+   <div class="small">${esc(st)}${b.land==="LU"?" · 🇱🇺":""}</div>${f&&Math.abs(d)>=0.02?`<div class="small" style="color:var(--bad);font-weight:700">${d>0?"+":""}${fmtEUR(d)} Unterschied</div>`:""}
+   <div class="small mute" style="margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(rgTextNrs(b).join(", ")||"keine Auftragsnummer")}</div></div>`; }
+function rgFinBox(fid,f){ return `<div class="rg-box" style="border-top-color:#d9a400"><div class="small mute">Abrechnung meta</div><b>${esc(rgFinNr(f))}</b> <span class="small mute">${f.datum?new Date(f.datum).toLocaleDateString("de-DE"):""}</span>
+   <div style="font-weight:800;font-size:16px">${fmtEUR(f.summe)} <span class="small mute" style="font-weight:500">netto</span></div><div class="small">${kundeVon(f)==="lu"?"🇱🇺 Luxemburg":"🇩🇪 Deutschland"}</div></div>`; }
+function rgPruefKarte(Z,ohne=[]){
+  if(!S.lexSuche?.belege) return "";
+  const n=Z.pruef.reduce((a,p)=>a+p.bel.length,0)+Z.dop.length+Z.entw.length+Z.veraltet.length+ohne.length;
+  if(!n) return `<div class="card" style="border-left:5px solid var(--ok)"><b>✓ Alles zugeordnet</b><div class="small mute">Keine abweichenden Beträge, keine doppelten Rechnungen, keine alten Entwürfe gefunden.</div></div>`;
+  let h=`<div class="card" style="border-left:5px solid #d9a400"><h3 style="margin:0">🔍 Zu prüfen <span class="chip warn">${n}</span></h3><div class="small mute" style="margin:2px 0 4px">Hier passen Abrechnung und Rechnung nicht eindeutig zusammen. Was du bestätigst, verschwindet aus der Liste.</div>`;
+  if(Z.veraltet.length) h+=`<div class="rg-pt"><b>🔗 Passt genau – in der App noch nicht eingetragen (${Z.veraltet.length})</b><div class="small mute">Gleiche Nummer und gleicher Betrag. Die App kennt die Rechnung oder den Zahlungseingang noch nicht.</div>
+    ${Z.veraltet.map(v=>`<div class="row between small" style="padding:5px 0;border-top:1px solid var(--line);flex-wrap:nowrap;gap:6px"><span style="min-width:0">${esc(rgFinNr(v.f))} → <b>${esc(v.b.nr)}</b> · ${fmtEUR(v.b.netto)}${v.f.beanstandet?`<br><span class="mute">war beanstandet – korrigierte Rechnung ist bezahlt</span>`:""}</span><span class="chip ${rgBezahlt(v.b)?"ok":"info"}" style="flex:none">${rgBezahlt(v.b)?"bezahlt":"offen"}</span></div>`).join("")}
+    <button class="btn pri block" id="rgVerbinden" style="margin-top:6px">🔗 Alle ${Z.veraltet.length} in der App eintragen</button></div>`;
+  Z.pruef.forEach(p=>p.bel.forEach(b=>{ h+=`<div class="rg-pt"><b>${p.art==="betrag"?"≠ Nummer passt, Betrag nicht":"❓ Gleicher Betrag, aber ohne Auftragsnummer"}</b>
+    <div class="rg-paar">${rgFinBox(p.fid,p.f)}${rgBelBox(b,p.f)}</div>
+    <div class="grid2" style="margin-top:6px"><button class="btn ok" data-rgzu="${esc(b.id)}|${esc(p.fid)}">✓ Gehört dazu</button><button class="btn ghost" data-rgnicht="${esc(b.id)}|${esc(p.fid)}">✗ Gehört nicht dazu</button></div>
+    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a>${S.orders[p.f.auftragId||p.fid]?`<button class="chip info" data-rgauf="${esc(p.f.auftragId||p.fid)}" style="border:0;cursor:pointer">Auftrag ${esc(S.orders[p.f.auftragId||p.fid].nr)} ›</button>`:""}</div></div>`; }));
+  Z.dop.forEach(d=>{ h+=`<div class="rg-pt"><b>⚠️ Vielleicht doppelt geschrieben</b><div class="small mute">Gleicher Betrag${d.gleicheNr?" und gleiche Auftragsnummer":" kurz nacheinander"}${rgTextNrs(d.a).join()!==rgTextNrs(d.c).join()&&rgTextNrs(d.a).length&&rgTextNrs(d.c).length?", aber verschiedene Aufträge":""}. Ist eine zu viel, in Lexware stornieren.</div>
+    <div class="rg-paar">${rgBelBox(d.a)}${rgBelBox(d.c)}</div>
+    <button class="btn ghost block" data-rgkd="${esc(d.key)}" style="margin-top:6px">✓ Kein Doppel – beide richtig</button>
+    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><a class="chip" href="${lxLink(d.a)}" target="_blank" rel="noopener">${esc(d.a.nr)} in Lexware ›</a><a class="chip" href="${lxLink(d.c)}" target="_blank" rel="noopener">${esc(d.c.nr)} in Lexware ›</a></div></div>`; });
+  if(ohne.length) h+=`<div class="rg-pt"><b>🔴 Abrechnung da, aber noch keine Rechnung (${ohne.length})</b><div class="small mute">Zusammen ${fmtEUR(ohne.reduce((a,e)=>a+e.netto,0))} netto.</div>
+    ${ohne.map(e=>{ const oid=S.orders[e.f.auftragId||e.fid]?(e.f.auftragId||e.fid):null; return `<div class="row between small" style="padding:6px 0;border-top:1px solid var(--line);flex-wrap:nowrap;gap:6px"><span style="min-width:0"><b>${esc(rgFinNr(e.f))}</b> · ${fmtEUR(e.netto)} · ${kundeVon(e.f)==="lu"?"🇱🇺":"🇩🇪"} <span class="mute">vom ${e.datum.toLocaleDateString("de-DE")}${e.f.beanstandet?" · beanstandet":e.f.rechnungStatus==="freigegeben"?" · freigegeben":""}</span></span>${oid?`<button class="chip info" data-rgauf="${esc(oid)}" style="border:0;cursor:pointer;flex:none">Öffnen ›</button>`:""}</div>`; }).join("")}</div>`;
+  Z.entw.forEach(b=>{ h+=`<div class="rg-pt"><b>📝 Entwurf seit ${lxDatum(b.datum)}</b><div class="small mute">Nicht fertig geschrieben – in Lexware fertigstellen oder löschen.</div>
+    <div class="rg-paar">${rgBelBox(b)}</div>
+    <div class="grid2" style="margin-top:6px"><a class="btn ghost" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware öffnen ›</a><button class="btn ghost" data-rgweg="l:${esc(b.id)}">Ausblenden</button></div></div>`; });
+  return h+`</div>`;
+}
+function rgZuDialog(lid,fid){
+  const b=rgAbgleich().byId[lid], f=S.fin[fid]; if(!b||!f) return; const d=rgDiff(b,f), bez=rgBezahlt(b);
+  modal(`<h2 style="margin-top:0">Rechnung zuordnen</h2>
+   <div class="rg-paar">${rgFinBox(fid,f)}${rgBelBox(b,f)}</div>
+   ${Math.abs(d)>=0.02?`<div class="banner warn small" style="margin-top:8px">Die Rechnung ist <b>${fmtEUR(Math.abs(d))} ${d>0?"höher":"niedriger"}</b> als die Abrechnung. Mit „Gehört dazu“ gilt sie trotzdem als Rechnung zu dieser Abrechnung.</div>`:""}
+   <label class="f">Notiz <span class="mute" style="font-weight:500">(freiwillig)</span></label><input class="i" id="rzNotiz" placeholder="z. B. Zulage nachberechnet, Teilrechnung …">
+   <label class="row" style="gap:8px;margin-top:10px;align-items:center"><input type="checkbox" id="rzFertig" ${bez?"checked":""} style="width:22px;height:22px"> <span><b>Fertig abgebucht</b><div class="small mute">${bez?"In Lexware als bezahlt markiert.":"Haken setzen, wenn meta schon bezahlt hat."}</div></span></label>
+   <button class="btn ok block" id="rzOk" style="margin-top:12px">✓ Gehört dazu – speichern</button><button class="btn ghost block" data-close style="margin-top:6px">Abbrechen</button>`,(m,close)=>{
+    m.querySelector("#rzOk").onclick=async()=>{ const notiz=m.querySelector("#rzNotiz").value.trim(), fertig=m.querySelector("#rzFertig").checked;
+      const soll=fertig?"bezahlt":rgSoll(b), st=(RG_RANG[f.rechnungStatus||"offen"]??0)>RG_RANG[soll]?f.rechnungStatus:soll;
+      const p={lexId:b.id,rechnungsNr:b.nr||"",rechnungStatus:st,abgleichRg:{am:Date.now(),von:myId(),notiz,diff:d,lexNr:b.nr||""},...(fertig&&!f.bezahltAm?{bezahltAm:Date.now()}:{})};
+      m.querySelector("#rzOk").disabled=true; await upd("finanzen/"+fid,p); S.fin[fid]={...f,...p};
+      await rgMerk(x=>{ x.zu=x.zu||{}; x.zu[lid]={fid,am:Date.now(),von:myId(),notiz,diff:d}; });
+      close(); toast(`✓ ${b.nr||"Entwurf"} gehört zu ${rgFinNr(f)}${fertig?" – fertig abgebucht":""}`,3000); }; });
+}
+const RG_FARBE={grau:["var(--mute)","⚪"],gruen:["var(--ok)","🟢"],blau:["var(--accent)","🔵"],gelb:["#d9a400","🟡"],rot:["var(--bad)","🔴"]};
 function rgEintraege(jahr){
-  const bel=(S.lexSuche?.belege||[]), out=[];
-  const finZu=b=>Object.entries(S.fin).find(([,f])=>f.lexId===b.id||(f.rechnungsNr&&f.rechnungsNr===b.nr));
+  const bel=(S.lexSuche?.belege||[]), out=[], Z=rgAbgleich(), kd=S.rgAbgl?.keinDoppel||{};
+  const finZu=b=>Z.lz[b.id]?[Z.lz[b.id],S.fin[Z.lz[b.id]]]:null;
+  const pruefArt=Object.fromEntries(Z.pruef.flatMap(p=>p.bel.map(b=>[b.id,p])));
   // doppelt? gleiche Auftragsnummer und gleicher Nettobetrag in zwei nicht stornierten Rechnungen
   const schl=b=>{ const nrs=lxAuftraege(b).map(o=>o.nr); return nrs.length&&b.netto!=null?nrs.sort().join("+")+"|"+Number(b.netto).toFixed(2):null; };
-  const zaehl={}; bel.forEach(b=>{ if(b.typ!=="invoice"||["voided","draft"].includes(b.status)) return; const k=schl(b); if(k) (zaehl[k]=zaehl[k]||[]).push(b.nr); });
+  const zaehl={}; bel.forEach(b=>{ if(b.typ!=="invoice"||["voided","draft"].includes(b.status)) return; const k=schl(b); if(k) (zaehl[k]=zaehl[k]||[]).push(b); });
   // auch ohne gleiche Auftragsnummer: gleicher Kunde und centgenau gleicher Nettobetrag innerhalb von 30 Tagen
-  const gleich=b=>bel.filter(c=>c!==b&&c.typ==="invoice"&&!["voided","draft"].includes(c.status)&&c.land===b.land&&c.netto!=null&&b.netto!=null&&Math.abs(c.netto-b.netto)<0.005&&Math.abs(new Date(c.datum)-new Date(b.datum))<=30*864e5).map(c=>c.nr);
+  const ok2=(a,c)=>kd[[a.id,c.id].sort().join("|")];
+  const gleich=b=>bel.filter(c=>c!==b&&!ok2(b,c)&&c.typ==="invoice"&&!["voided","draft"].includes(c.status)&&c.land===b.land&&c.netto!=null&&b.netto!=null&&Math.abs(c.netto-b.netto)<0.005&&Math.abs(new Date(c.datum)-new Date(b.datum))<=30*864e5).map(c=>c.nr);
   bel.forEach(b=>{ const d=new Date(b.datum||0); if(d.getFullYear()!==jahr) return;
-    const fz=finZu(b), f=fz?.[1], au=lxAuftraege(b), k=schl(b), dop=[...new Set([...(k&&zaehl[k]?.length>1?zaehl[k].filter(n=>n!==b.nr):[]),...(b.typ==="invoice"&&!["voided","draft"].includes(b.status)?gleich(b):[])])];
+    const fz=finZu(b), f=fz?.[1], au=lxAuftraege(b), k=schl(b), dop=[...new Set([...(k&&zaehl[k]?.length>1?zaehl[k].filter(c=>c!==b&&!ok2(b,c)).map(c=>c.nr):[]),...(b.typ==="invoice"&&!["voided","draft"].includes(b.status)?gleich(b):[])])];
     let farbe="blau", st=b.status==="overdue"?"überfällig – Zahlung offen":"geschrieben – Zahlung offen";
     const rest=Number(b.offen)||0;
-    if(b.typ==="creditnote"){ farbe="gelb"; st="Rechnungskorrektur"; }
+    if(b.typ==="creditnote"){ farbe="grau"; st="Rechnungskorrektur (Gutschrift)"; }
     else if(b.status==="draft"){ farbe="rot"; st="Entwurf – noch nicht fertig geschrieben"; }
-    else if(b.status==="voided"){ farbe="gelb"; st="storniert"; }
+    else if(b.status==="voided"){ farbe="grau"; st="storniert"; }
     else if(["paid","paidoff"].includes(b.status)){ farbe="gruen"; st="bezahlt"; }
     else if(rest>0&&rest<1){ farbe="gruen"; st=`bezahlt – es fehlen nur ${fmtEUR(rest)} (Cent-Differenz)`; }
-    if(farbe!=="gelb"&&farbe!=="rot"&&f?.beanstandet){ farbe="gelb"; st="Abrechnung bei meta in Korrektur"; }
+    if(!["gelb","rot","grau"].includes(farbe)&&f?.beanstandet){ farbe="gelb"; st="Abrechnung bei meta in Korrektur"; }
     if(dop.length&&b.typ==="invoice"&&b.status!=="voided"){ farbe="gelb"; st=`doppelt? gleicher Betrag wie ${dop.join(", ")}${b.status==="paid"||b.status==="paidoff"?" · bezahlt":""}`; }
+    const zg=fz&&Z.fz[fz[0]];
+    if(f&&zg?.art==="bestaetigt"&&!["gelb","grau"].includes(farbe)){ const df=rgDiff(b,f); st+=` · ✓ zugeordnet zu Abrechnung ${rgFinNr(f)}${Math.abs(df)>=0.02?` (${df>0?"+":""}${fmtEUR(df)})`:""}`; if(f.rechnungStatus==="bezahlt"&&farbe==="blau"){ farbe="gruen"; st=st.replace(/^[^·]*/,"fertig abgebucht "); } }
+    const pa=pruefArt[b.id]; if(pa&&!["gelb","grau"].includes(farbe)){ farbe="gelb"; st=pa.art==="ohneNr"?`gleicher Betrag wie Abrechnung ${rgFinNr(pa.f)} – oben unter „Zu prüfen“ zuordnen`:`Betrag passt nicht zu Abrechnung ${rgFinNr(pa.f)} – oben unter „Zu prüfen“`; }
     out.push({art:"lex",datum:d,b,f,fid:fz?.[0],au,farbe,st,betrag:Number(b.betrag)||0,netto:b.netto!=null?Number(b.netto):(f?Number(f.summe)||0:Number(b.betrag)||0)}); });
   // meta-Abrechnungen ohne (gefundene) Rechnung → rot
   Object.entries(S.fin).forEach(([fid,f])=>{ const d=new Date(f.datum||0); if(d.getFullYear()!==jahr) return;
-    if(bel.some(b=>b.id===f.lexId||(f.rechnungsNr&&b.nr===f.rechnungsNr))) return;
+    if(Z.fz[fid]||bel.some(b=>b.status!=="voided"&&(b.id===f.lexId||(f.rechnungsNr&&b.nr===f.rechnungsNr)))) return;
     const st0=f.rechnungStatus||"offen", o=S.orders[f.auftragId||fid];
     if(["erstellt","versendet","bezahlt"].includes(st0)&&f.rechnungsNr){ out.push({art:"fin",datum:new Date(f.versendetAm||f.erstelltAm||f.datum),f,fid,au:o?[o]:[],farbe:st0==="bezahlt"?"gruen":"blau",st:st0==="bezahlt"?"bezahlt":"geschrieben – Zahlung offen",betrag:Number(bruttoVon(f)??f.summe)||0,netto:Number(f.summe)||0,nr:f.rechnungsNr}); return; }
     out.push({art:"fin",datum:d,f,fid,au:o?[o]:[],farbe:f.beanstandet?"gelb":"rot",netto:Number(f.summe)||0,st:(f.beanstandet?"Abrechnung bei meta in Korrektur – noch keine Rechnung":st0==="freigegeben"?"freigegeben, aber noch keine Rechnung in Lexware":"noch keine Rechnung geschrieben")+(f.art==="andere"?` · Abrechnung für ${(f.fuer||[]).join(", ")}`:f.art==="abnahme"?" · Sichtabnahme":""),betrag:Number(bruttoVon(f)??f.summe)||0}); });
@@ -3100,17 +3316,17 @@ function umsatzKarte(u,titel){
    ${u.rotN?`<div class="small" style="color:var(--bad);margin-top:6px">🔴 Dazu ${u.rotN} Abrechnung${u.rotN===1?"":"en"} ohne Rechnung: ${fmtEUR(u.rotNetto)} netto – zählen erst, wenn die Rechnung geschrieben ist.</div>`:""}
    ${u.dopN?`<div class="small" style="color:#b58900;margin-top:4px">🟡 ${u.dopN} Rechnung${u.dopN===1?"":"en"} „doppelt?“ sind mitgezählt – bitte prüfen.</div>`:""}</div>`; }
 function viewRechnungen(){
-  const jahr=new Date().getFullYear(), x=S.lexSuche||{}, alle=rgEintraege(jahr);
+  const jahr=new Date().getFullYear(), x=S.lexSuche||{}, alle=rgEintraege(jahr), Z=rgAbgleich();
   const sum=(l,fa)=>l.filter(e=>e.farbe===fa);
-  const kopf=l=>["gruen","blau","gelb","rot"].map(fa=>{ const t=sum(l,fa); return t.length?`<span class="small" style="white-space:nowrap;margin-right:8px">${RG_FARBE[fa][1]} ${t.length}${fa!=="gruen"?` · ${fmtEUR(t.reduce((a,e)=>a+e.betrag,0))}`:""}</span>`:""; }).join("");
+  const kopf=l=>["gruen","blau","gelb","rot","grau"].map(fa=>{ const t=sum(l,fa); return t.length?`<span class="small" style="white-space:nowrap;margin-right:8px">${RG_FARBE[fa][1]} ${t.length}${!["gruen","grau"].includes(fa)?` · ${fmtEUR(t.reduce((a,e)=>a+e.betrag,0))}`:""}</span>`:""; }).join("");
   let h=`<div class="card"><div class="row between" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0">🧾 Rechnungen an meta ${jahr}</h3><button class="btn sm ghost" id="rgLaden" ${x.laedt?"disabled":""}>${x.laedt?`<span class="spin"></span>`:"🔄"}</button></div>
    <div class="small mute" style="margin:4px 0 8px">${x.belege?`Aus Lexware Office · Stand ${fmtDT(x.stand)}${x.fehlen?` · ${x.fehlen} noch nicht ganz eingelesen`:""}`:x.fehler?`<span style="color:var(--bad)">${esc(x.fehler)}</span>`:"Rechnungen werden aus Lexware geholt …"}</div>
-   <div class="small">🟢 bezahlt · 🔵 geschrieben, Zahlung offen · 🟡 in Korrektur (storniert, beanstandet, doppelt?) · 🔴 noch keine Rechnung</div>
-   <div style="margin-top:8px">${kopf(alle)}</div>${alle.length?umsatzKarte(rgUmsatz(alle),`Umsatz ${jahr} bisher`):""}</div>`;
+   <div class="small">🟢 bezahlt · 🔵 geschrieben, Zahlung offen · 🟡 prüfen (Betrag weicht ab, beanstandet, doppelt?) · 🔴 noch keine Rechnung · ⚪ storniert</div>
+   <div style="margin-top:8px">${kopf(alle)}</div>${alle.length?umsatzKarte(rgUmsatz(alle),`Umsatz ${jahr} bisher`):""}</div>${rgPruefKarte(Z,alle.filter(e=>e.art==="fin"&&(e.farbe==="rot"||(e.farbe==="gelb"&&!e.b))&&!Z.pruef.some(p=>p.fid===e.fid)))}`;
   const monate=[...new Set(alle.map(e=>e.datum.getMonth()))].sort((a,b)=>b-a);
   if(!alle.length) h+=`<div class="empty">${x.laedt?"Wird geladen …":"Noch keine Rechnungen in diesem Jahr."}</div>`;
   monate.forEach(mo=>{ const lm=alle.filter(e=>e.datum.getMonth()===mo), name=new Date(jahr,mo,1).toLocaleDateString("de-DE",{month:"long"});
-    const offen=S.rgOffen?.[mo]??(mo===new Date().getMonth()||lm.some(e=>e.farbe==="rot"||e.farbe==="gelb"));
+    const offen=S.rgOffen?.[mo]??(mo===new Date().getMonth());
     const wochen=[...new Map(lm.map(e=>{ const w=isoWeek(e.datum); return [w.jahr*100+w.kw,w]; })).values()].sort((a,b)=>(b.jahr*100+b.kw)-(a.jahr*100+a.kw));
     h+=`<details class="card" data-rgmon="${mo}" ${offen?"open":""}><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:center"><span><b style="font-size:16px">${esc(name)}</b><div class="small mute">Umsatz ${fmtEUR(rgUmsatz(lm).netto)} netto</div></span><span style="text-align:right">${kopf(lm)}</span></summary>
      ${umsatzKarte(rgUmsatz(lm),`Umsatz ${name}`)}
@@ -3120,7 +3336,7 @@ function viewRechnungen(){
           return `<div style="border-left:4px solid ${col};padding:6px 8px;margin-top:6px;background:var(--greybg);border-radius:8px">
            <div class="row between" style="flex-wrap:nowrap;gap:8px"><b>${b?.typ==="creditnote"?"↩︎ ":""}${esc(nr)} <span class="small mute" style="font-weight:400">${e.datum.toLocaleDateString("de-DE")} · ${land?"🇱🇺":"🇩🇪"}</span></b><b>${fmtEUR(e.betrag)}</b></div>
            <div class="small" style="color:${col};font-weight:600">${esc(e.st)}</div>
-           <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${e.au.map(o=>`<button class="chip info" data-rgauf="${esc(o.id)}" style="border:0;cursor:pointer">Auftrag ${esc(o.nr)} ›</button>`).join("")}${!e.au.length&&e.f?`<span class="chip">Abrechnung ${esc(e.f.nr||e.fid)}</span>`:""}${b?`<a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a>`:""}${b&&b.typ==="invoice"&&!["draft","voided"].includes(b.status)?`<button class="chip" data-rgtest="${esc(b.id)}" style="border:0;cursor:pointer">🧪 Test an JD Brüder</button>`:""}</div></div>`; }).join("")}</div>`; }).join("")}</details>`; });
+           <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${e.au.map(o=>`<button class="chip info" data-rgauf="${esc(o.id)}" style="border:0;cursor:pointer">Auftrag ${esc(o.nr)} ›</button>`).join("")}${e.b&&e.f?`<span class="chip ${Z.fz[e.fid]?.art==="bestaetigt"||Math.abs(rgDiff(e.b,e.f))<0.02?"ok":"warn"}">↔ Abrechnung ${esc(rgFinNr(e.f))} · ${fmtEUR(e.f.summe)}</span>`:""}${!e.au.length&&e.f&&!e.b?`<span class="chip">Abrechnung ${esc(e.f.nr||e.fid)}</span>`:""}${b?`<a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a>`:""}${b&&b.typ==="invoice"&&!["draft","voided"].includes(b.status)?`<button class="chip" data-rgtest="${esc(b.id)}" style="border:0;cursor:pointer">🧪 Test an JD Brüder</button>`:""}</div></div>`; }).join("")}</div>`; }).join("")}</details>`; });
   return h;
 }
 async function rgLaden(){ await lexSucheLaden(); if(route().v==="buch"&&S.buchAnsicht==="rechnungen") render(); }
@@ -3129,6 +3345,14 @@ function bindBuch(r){
   document.querySelectorAll("[data-rgmon]").forEach(d=>d.ontoggle=()=>{ S.rgOffen={...(S.rgOffen||{}),[d.dataset.rgmon]:d.open}; });
   document.querySelectorAll("[data-rgauf]").forEach(b=>b.onclick=()=>buchDialog(b.dataset.rgauf));
   document.querySelectorAll("[data-rgtest]").forEach(b=>b.onclick=()=>rechnungTest(b.dataset.rgtest,b));
+  document.querySelectorAll("[data-rgzu]").forEach(b=>b.onclick=()=>{ const [lid,fid]=b.dataset.rgzu.split("|"); rgZuDialog(lid,fid); });
+  document.querySelectorAll("[data-rgnicht]").forEach(b=>b.onclick=async()=>{ const [lid,fid]=b.dataset.rgnicht.split("|"); await rgMerk(x=>{ x.nicht=x.nicht||{}; x.nicht[lid+"|"+fid]={am:Date.now(),von:myId()}; }); toast("Gemerkt: gehört nicht dazu"); });
+  document.querySelectorAll("[data-rgkd]").forEach(b=>b.onclick=async()=>{ await rgMerk(x=>{ x.keinDoppel=x.keinDoppel||{}; x.keinDoppel[b.dataset.rgkd]={am:Date.now(),von:myId()}; }); toast("Gemerkt: kein Doppel ✓"); });
+  document.querySelectorAll("[data-rgweg]").forEach(b=>b.onclick=async()=>{ await rgMerk(x=>{ x.weg=x.weg||{}; x.weg[b.dataset.rgweg]={am:Date.now(),von:myId()}; }); });
+  const rv=$("#rgVerbinden"); if(rv) rv.onclick=async()=>{ const l=rgAbgleich().veraltet; rv.disabled=true;
+    for(const v of l){ const soll=rgSoll(v.b), st=(RG_RANG[v.f.rechnungStatus||"offen"]??0)>RG_RANG[soll]?v.f.rechnungStatus:soll;
+      const p={lexId:v.b.id,rechnungsNr:v.b.nr,rechnungStatus:st,...(st==="bezahlt"&&!v.f.bezahltAm?{bezahltAm:Date.now()}:{}),...(v.f.beanstandet?{beanstandet:null}:{})}; await upd("finanzen/"+v.fid,p); S.fin[v.fid]={...v.f,...p}; }
+    toast(`🔗 ${l.length} Abrechnung${l.length===1?"":"en"} mit ihrer Rechnung verbunden ✓`,3000); render(); };
   const rl=$("#rgLaden"); if(rl) rl.onclick=()=>{ rgLaden(); render(); };
   if(S.buchAnsicht==="rechnungen"&&!S.lexSuche?.belege&&!S.lexSuche?.laedt&&!S.lexSuche?.fehler){ rgLaden(); setTimeout(()=>{ if(route().v==="buch") render(); },50); }
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ S.buchFilter=b.dataset.bf; render(); });
@@ -5489,7 +5713,7 @@ function bindKmKarte(){
 function viewZeit(){
   const chef=can.planen(), leute=azLeute(); if(!S.azUid||!leute.includes(S.azUid)) S.azUid=myId();
   const uid=S.azUid, heute=tagKey(new Date()), monat=S.azMonat||heute.slice(0,7), mo=azMonat(uid,monat), md=S.az[azMid(uid,monat)];
-  let h=`<h2 style="margin:0 0 10px;font-size:20px">Zeiterfassung</h2>`;
+  let h=`<div class="row between" style="margin:0 0 10px;flex-wrap:nowrap;gap:8px"><h2 style="margin:0;font-size:20px">Zeiterfassung</h2>${can.mitarbeiter()||uid===myId()&&!chef?`<button class="btn sm ghost" id="sprWechsel" data-notr style="flex:none">${sprache()==="ro"?"🇩🇪 Deutsch":"🇲🇩 Română"}</button>`:""}</div>`;
   if(chef && leute.length>1){
     h+=`<div class="card"><h3>Heute im Team</h3>${leute.map(u=>{ const r=azRechnen(azTag(u,heute)), a=AZ_ABW[azTag(u,heute)?.abw];
       return `<button class="az-team ${u===uid?"on":""}" data-azwer="${esc(u)}"><span class="av">${esc(initials(u))}</span><b style="flex:1;text-align:left">${esc(nameOf(u))}</b><span class="small ${r.laeuft?"":"mute"}">${a?a[0]+" "+a[1]:r.laeuft?`● seit ${fmtUhr(r.bl.find(b=>!b.bis)?.von)}`:r.bl.length?`${fmtMin(r.netto)} Std.`:"–"}</span></button>`; }).join("")}</div>`;
@@ -5589,6 +5813,7 @@ function bindZeit(){
   const uid=S.azUid||myId(), monat=S.azMonat||tagKey(new Date()).slice(0,7);
   clearInterval(azTimer); azTimer=setInterval(()=>{ const el=$("#azLive"); if(!el) return clearInterval(azTimer); el.textContent=fmtMin(azRechnen(azTag(myId(),tagKey(new Date()))).netto); },30000);
   bindKmKarte();
+  $("#sprWechsel") && ($("#sprWechsel").onclick=()=>{ spracheSetzen(sprache()==="ro"?"de":"ro"); render(); });
   document.querySelectorAll("[data-az]").forEach(b=>b.onclick=async()=>{ b.disabled=true; await azStempel(b.dataset.az==="fertig"?"gehenNachPause":b.dataset.az).catch(e=>toast("Fehler: "+(e.message||e))); render(); });
   document.querySelectorAll("[data-aztag]").forEach(b=>b.onclick=e=>{ e.preventDefault(); azTagDialog(b.dataset.azuid||myId(),b.dataset.aztag,!!b.dataset.azneu); });
   document.querySelectorAll("[data-azwer]").forEach(b=>b.onclick=()=>{ S.azUid=b.dataset.azwer; render(); });
