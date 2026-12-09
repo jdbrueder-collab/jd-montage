@@ -771,7 +771,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="3db0a2a802dc";</script>
+<script>window.JD_BUILD="7fbc01c6b7bb";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -3179,9 +3179,11 @@ function viewBuch(){
   const alle=buchAuftraege().map(o=>({o,s:buchStand(o)})), f=BUCH_FILTER.find(x=>x[0]===S.buchFilter)||BUCH_FILTER[0];
   const n=k=>alle.filter(r=>k(r.s.k)).length, zeig=alle.filter(r=>f[2](r.s.k));
   const tag=t=>t?new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"}):"";
+  const rgN=rgOffenZahl();
   let h=`<h2 style="margin:0 0 4px;font-size:20px">📒 Buchhaltung</h2>
-   <div class="seg" style="margin-bottom:10px"><button data-ba="berichte" class="${S.buchAnsicht!=="rechnungen"?"on":""}">📋 Berichte &amp; Abrechnungen</button><button data-ba="rechnungen" class="${S.buchAnsicht==="rechnungen"?"on":""}">🧾 Rechnungen nach Monat</button></div>`;
+   <div class="seg" style="margin-bottom:10px"><button data-ba="berichte" class="${S.buchAnsicht!=="rechnungen"?"on":""}">📋 Berichte &amp; Abrechnungen</button><button data-ba="rechnungen" class="${S.buchAnsicht==="rechnungen"?"on":""}">🧾 Rechnungen nach Monat${rgN?` <span class="chip warn" style="margin-left:2px">${rgN}</span>`:""}</button></div>`;
   if(S.buchAnsicht==="rechnungen") return h+viewRechnungen();
+  if(rgN) h+=`<button class="card" data-ba="rechnungen" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border-left:5px solid #d9a400"><div class="row between" style="flex-wrap:nowrap;gap:8px"><b>🔍 ${rgN} Rechnung${rgN===1?"":"en"} zu prüfen</b><span class="chip warn" style="flex:none">Jetzt prüfen ›</span></div><div class="small mute">Zuordnungen bestätigen, Stornos, doppelte und fehlende Rechnungen.</div></button>`;
   h+=`<div class="small mute" style="margin-bottom:10px">Jeder fertige Montagebericht: abgeschickt? Abrechnung von meta da? Die App vergleicht jede Position der Abrechnung mit dem Bericht – fehlt etwas, steht hier „Bericht nicht korrekt“ und du bekommst eine Benachrichtigung.</div>
    <div class="fzeile" style="margin-bottom:10px">${BUCH_FILTER.map(([k,l,fn])=>`<button class="fp ${f[0]===k?"on":""}" data-bf="${k}">${l} <b>${n(fn)}</b></button>`).join("")}</div>`;
   if(!zeig.length) h+=`<div class="empty">Hier ist gerade nichts.</div>`;
@@ -3265,9 +3267,13 @@ function rgBelBox(b,f){ const d=f?rgDiff(b,f):0, [st]=LX_STATUS[b.status]||[b.st
 function rgFinBox(fid,f){ return `<div class="rg-box" style="border-top-color:#d9a400"><div class="small mute">Abrechnung meta</div><b>${esc(rgFinNr(f))}</b> <span class="small mute">${f.datum?new Date(f.datum).toLocaleDateString("de-DE"):""}</span>
    <div style="font-weight:800;font-size:16px">${fmtEUR(f.summe)} <span class="small mute" style="font-weight:500">netto</span></div><div class="small">${kundeVon(f)==="lu"?"🇱🇺 Luxemburg":"🇩🇪 Deutschland"}</div></div>`; }
 const rgKnoepfe=(ja,nein)=>`<div class="grid2" style="margin-top:6px">${ja}${nein}</div>`;
+const rgOhne=(alle,Z)=>alle.filter(e=>e.art==="fin"&&(e.farbe==="rot"||(e.farbe==="gelb"&&!e.b))&&!Z.pruef.some(p=>p.fid===e.fid));
+const rgAnzahl=(Z,ohne)=>Z.frage.length+Z.pruef.reduce((a,p)=>a+p.bel.length,0)+Z.weitere.length+Z.storno.length+Z.dop.length+Z.entw.length+Z.veraltet.length+ohne.length;
+// offene Punkte für die Buchhaltung oben: null, solange die Rechnungen noch nicht geladen sind
+function rgOffenZahl(){ if(!S.lexSuche?.belege) return null; const Z=rgAbgleich(); return rgAnzahl(Z,rgOhne(rgEintraege(new Date().getFullYear()),Z)); }
 function rgPruefKarte(Z,ohne=[]){
   if(!S.lexSuche?.belege) return "";
-  const n=Z.frage.length+Z.pruef.reduce((a,p)=>a+p.bel.length,0)+Z.weitere.length+Z.storno.length+Z.dop.length+Z.entw.length+Z.veraltet.length+ohne.length;
+  const n=rgAnzahl(Z,ohne);
   if(!n) return `<div class="card" style="border-left:5px solid var(--ok)"><b>✓ Alles geprüft</b><div class="small mute">Alle Abrechnungen sind ihren Rechnungen zugeordnet, keine doppelten, keine offenen Stornos, keine alten Entwürfe.</div></div>`;
   const lex=b=>`<a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">${esc(b.nr||"Entwurf")} in Lexware ›</a>`;
   const auf=f=>{ const oid=f.auftragId&&S.orders[f.auftragId]?f.auftragId:null; return oid?`<button class="chip info" data-rgauf="${esc(oid)}" style="border:0;cursor:pointer">Auftrag ${esc(S.orders[oid].nr)} ›</button>`:""; };
@@ -3342,6 +3348,7 @@ function rgAndersDialog(fid){
       m.querySelectorAll("[data-rgwahl]").forEach(b=>b.onclick=()=>{ close(); rgZuDialog(b.dataset.rgwahl,fid); }); };
     m.querySelector("#rwQ").oninput=zeig; zeig(); });
 }
+const RG_REIHE=["rot","gelb","blau","gruen","grau"];
 const RG_FARBE={grau:["var(--mute)","⚪"],gruen:["var(--ok)","🟢"],blau:["var(--accent)","🔵"],gelb:["#d9a400","🟡"],rot:["var(--bad)","🔴"]};
 function rgEintraege(jahr){
   const bel=(S.lexSuche?.belege||[]), out=[], Z=rgAbgleich(), kd=S.rgAbgl?.keinDoppel||{};
@@ -3394,10 +3401,10 @@ function viewRechnungen(){
   const jahr=new Date().getFullYear(), x=S.lexSuche||{}, alle=rgEintraege(jahr), Z=rgAbgleich();
   const sum=(l,fa)=>l.filter(e=>e.farbe===fa);
   const kopf=l=>["gruen","blau","gelb","rot","grau"].map(fa=>{ const t=sum(l,fa); return t.length?`<span class="small" style="white-space:nowrap;margin-right:8px">${RG_FARBE[fa][1]} ${t.length}${!["gruen","grau"].includes(fa)?` · ${fmtEUR(t.reduce((a,e)=>a+e.betrag,0))}`:""}</span>`:""; }).join("");
-  let h=`<div class="card"><div class="row between" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0">🧾 Rechnungen an meta ${jahr}</h3><button class="btn sm ghost" id="rgLaden" ${x.laedt?"disabled":""}>${x.laedt?`<span class="spin"></span>`:"🔄"}</button></div>
+  let h=`${rgPruefKarte(Z,rgOhne(alle,Z))}<div class="card"><div class="row between" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0">🧾 Rechnungen an meta ${jahr}</h3><button class="btn sm ghost" id="rgLaden" ${x.laedt?"disabled":""}>${x.laedt?`<span class="spin"></span>`:"🔄"}</button></div>
    <div class="small mute" style="margin:4px 0 8px">${x.belege?`Aus Lexware Office · Stand ${fmtDT(x.stand)}${x.fehlen?` · ${x.fehlen} noch nicht ganz eingelesen`:""}`:x.fehler?`<span style="color:var(--bad)">${esc(x.fehler)}</span>`:"Rechnungen werden aus Lexware geholt …"}</div>
    <div class="small">🟢 bezahlt · 🔵 geschrieben, Zahlung offen · 🟡 prüfen (Betrag weicht ab, beanstandet, doppelt?) · 🔴 noch keine Rechnung · ⚪ storniert</div>
-   <div style="margin-top:8px">${kopf(alle)}</div>${alle.length?umsatzKarte(rgUmsatz(alle),`Umsatz ${jahr} bisher`):""}</div>${rgPruefKarte(Z,alle.filter(e=>e.art==="fin"&&(e.farbe==="rot"||(e.farbe==="gelb"&&!e.b))&&!Z.pruef.some(p=>p.fid===e.fid)))}`;
+   <div style="margin-top:8px">${kopf(alle)}</div>${alle.length?umsatzKarte(rgUmsatz(alle),`Umsatz ${jahr} bisher`):""}</div>`;
   const monate=[...new Set(alle.map(e=>e.datum.getMonth()))].sort((a,b)=>b-a);
   if(!alle.length) h+=`<div class="empty">${x.laedt?"Wird geladen …":"Noch keine Rechnungen in diesem Jahr."}</div>`;
   monate.forEach(mo=>{ const lm=alle.filter(e=>e.datum.getMonth()===mo), name=new Date(jahr,mo,1).toLocaleDateString("de-DE",{month:"long"});
@@ -3407,14 +3414,14 @@ function viewRechnungen(){
      ${umsatzKarte(rgUmsatz(lm),`Umsatz ${name}`)}
      ${wochen.map(w=>{ const lw=lm.filter(e=>{ const v=isoWeek(e.datum); return v.jahr===w.jahr&&v.kw===w.kw; }), mo1=mondayOf(w.jahr,w.kw), so=new Date(mo1); so.setDate(mo1.getDate()+6);
        return `<div style="margin-top:10px"><div class="small mute" style="font-weight:700;border-bottom:1px solid var(--line);padding-bottom:3px">KW ${w.kw} · ${mo1.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}–${so.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})} <span style="float:right">${fmtEUR(lw.reduce((a,e)=>a+e.betrag,0))}</span></div>
-        ${lw.map(e=>{ const [col]=RG_FARBE[e.farbe], b=e.b, nr=b?(b.nr||"Entwurf"):e.nr||`Abrechnung ${e.f?.nr||e.fid}`, land=b?b.land==="LU":kundeVon(e.f)==="lu";
+        ${lw.sort((a,c)=>RG_REIHE.indexOf(a.farbe)-RG_REIHE.indexOf(c.farbe)).map(e=>{ const [col]=RG_FARBE[e.farbe], b=e.b, nr=b?(b.nr||"Entwurf"):e.nr||`Abrechnung ${e.f?.nr||e.fid}`, land=b?b.land==="LU":kundeVon(e.f)==="lu";
           return `<div style="border-left:4px solid ${col};padding:6px 8px;margin-top:6px;background:var(--greybg);border-radius:8px">
            <div class="row between" style="flex-wrap:nowrap;gap:8px"><b>${b?.typ==="creditnote"?"↩︎ ":""}${esc(nr)} <span class="small mute" style="font-weight:400">${e.datum.toLocaleDateString("de-DE")} · ${land?"🇱🇺":"🇩🇪"}</span></b><b>${fmtEUR(e.betrag)}</b></div>
            <div class="small" style="color:${col};font-weight:600">${esc(e.st)}</div>
            <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap">${e.au.map(o=>`<button class="chip info" data-rgauf="${esc(o.id)}" style="border:0;cursor:pointer">Auftrag ${esc(o.nr)} ›</button>`).join("")}${e.b&&e.f?`<span class="chip ${Z.fz[e.fid]?.art==="bestaetigt"||Math.abs(rgDiff(e.b,e.f))<0.02?"ok":"warn"}">↔ Abrechnung ${esc(rgFinNr(e.f))} · ${fmtEUR(e.f.summe)}</span>`:""}${!e.au.length&&e.f&&!e.b?`<span class="chip">Abrechnung ${esc(e.f.nr||e.fid)}</span>`:""}${b?`<a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a>`:""}${b&&b.typ==="invoice"&&!["draft","voided"].includes(b.status)?`<button class="chip" data-rgtest="${esc(b.id)}" style="border:0;cursor:pointer">🧪 Test an JD Brüder</button>`:""}</div></div>`; }).join("")}</div>`; }).join("")}</details>`; });
   return h;
 }
-async function rgLaden(){ await lexSucheLaden(); if(route().v==="buch"&&S.buchAnsicht==="rechnungen") render(); }
+async function rgLaden(){ await lexSucheLaden(); if(route().v==="buch") render(); }
 function bindBuch(r){
   document.querySelectorAll("[data-ba]").forEach(b=>b.onclick=()=>{ S.buchAnsicht=b.dataset.ba; render(); });
   document.querySelectorAll("[data-rgmon]").forEach(d=>d.ontoggle=()=>{ S.rgOffen={...(S.rgOffen||{}),[d.dataset.rgmon]:d.open}; });
@@ -3435,7 +3442,7 @@ function bindBuch(r){
     ra.disabled=true; for(const x of l) await rgZuordnen(x.b.id,x.fid); toast(`✓ ${l.length} bestätigt`,2500); };
   const rv=$("#rgVerbinden"); if(rv) rv.onclick=async()=>{ const l=rgAbgleich().veraltet; rv.disabled=true; for(const v of l) await rgZuordnen(v.b.id,v.fid); toast(`🔗 ${l.length} eingetragen ✓`,2500); };
   const rl=$("#rgLaden"); if(rl) rl.onclick=()=>{ rgLaden(); render(); };
-  if(S.buchAnsicht==="rechnungen"&&!S.lexSuche?.belege&&!S.lexSuche?.laedt&&!S.lexSuche?.fehler){ rgLaden(); setTimeout(()=>{ if(route().v==="buch") render(); },50); }
+  if(!S.lexSuche?.belege&&!S.lexSuche?.laedt&&!S.lexSuche?.fehler){ rgLaden(); if(S.buchAnsicht==="rechnungen") setTimeout(()=>{ if(route().v==="buch") render(); },50); }
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ S.buchFilter=b.dataset.bf; render(); });
   document.querySelectorAll("[data-buch]").forEach(b=>b.onclick=()=>buchDialog(b.dataset.buch));
   if(r.id&&S.orders[r.id]){ history.replaceState(null,"","#buch"); buchDialog(r.id); }
