@@ -1072,13 +1072,22 @@ async function lexStatus(db: any) {
     try { a = await lexArtikel(db); } catch (e: any) { artikelFehler = e.message || String(e); }
     if (!a.artikel) { for (const c of [k.de, k.lu]) { if (!c || a.artikel) continue; try { const v = ausVorlage(await lexVorlage(c.id)); if (v) a.artikel = { ...v, ausRechnung: true }; } catch (_) { /* weiter */ } } }
     const artikelKunde = { lu: artikelNachNr(a.artikelAlle, "lu"), de: artikelNachNr(a.artikelAlle, "de") };
-    return { ok: true, ...k, ...a, artikelKunde, artikelFehler }; }
+    let layouts: any = null; try { layouts = { de: (await lexLayout("de"))?.name || null, lu: (await lexLayout("lu"))?.name || null }; } catch (_) { /* ohne */ }
+    return { ok: true, ...k, ...a, artikelKunde, artikelFehler, layouts }; }
   catch (e: any) { return { ok: false, code: e.code || "", fehler: e.message || String(e) }; }
 }
 async function lexVorlage(kontaktId: string) {
   const l = await lex(`/voucherlist?voucherType=invoice&voucherStatus=open,paid,paidoff&contactId=${kontaktId}&sort=voucherDate,DESC&size=5`);
   for (const v of l.content || []) { try { return await lex(`/invoices/${v.id}`); } catch (_) { /* nächste */ } }
   return null;
+}
+/** Drucklayout in Lexware: Rechnungen an meta Luxemburg mit Layout „Luxemburg“, alle anderen mit „Standard“ */
+async function lexLayout(kunde: string) {
+  const l = await lex("/print-layouts");
+  const alle = (Array.isArray(l) ? l : l?.content || []) as any[];
+  const name = (x: any) => String(x?.name || "").trim();
+  if (kunde === "lu") return alle.find((x) => /luxemb/i.test(name(x))) || null;
+  return alle.find((x) => /^standard$/i.test(name(x))) || alle.find((x) => x.default) || null;
 }
 async function lexDoppelt(kontaktId: string, f: any) {
   const netto = rund2(Number(f.summe) || 0); if (!netto) return null;
@@ -1111,6 +1120,9 @@ async function lexRechnung(db: any, fid: string, fertig = false) {
     if (!vorlage) return { fehler: `Für ${kontakt.name} gibt es in Lexware noch keine Rechnung, von der die App Steuer und Zahlungsbedingungen übernehmen kann. Bitte die erste Rechnung von Hand schreiben.` };
     // Schutz gegen doppelte Rechnungen: gibt es an diesen Kunden schon eine nicht stornierte Rechnung mit diesem Betrag und dieser Auftragsnummer?
     const doppelt = await lexDoppelt(kontakt.id, f);
+    // Layout: Luxemburg muss gefunden werden, sonst keine Rechnung (falsches Layout wäre bei meta Luxemburg nicht richtig)
+    let layout: any = null; try { layout = await lexLayout(kunde); } catch (_) { /* unten behandelt */ }
+    if (kunde === "lu" && !layout) return { fehler: "In Lexware gibt es kein Drucklayout „Luxemburg“ – die Rechnung an meta Luxemburg wurde nicht angelegt. Bitte in Lexware unter Einstellungen → Layouts prüfen.", code: "layout" };
     if (doppelt) return { fehler: `Für ${f.nr} gibt es in Lexware schon die Rechnung ${doppelt.nr || "(Entwurf)"} vom ${doppelt.datum} über ${Number(doppelt.betrag).toLocaleString("de-DE", { style: "currency", currency: "EUR" })} – es wurde keine zweite angelegt.`, doppelt, code: "doppelt" };
     const tc = vorlage.taxConditions || {};
     const steuer = tc.taxType && tc.taxType !== "gross" ? { taxType: tc.taxType, ...(tc.taxSubType ? { taxSubType: tc.taxSubType } : {}), ...(tc.taxTypeNote ? { taxTypeNote: tc.taxTypeNote } : {}) } : { taxType: "net" };
@@ -1138,6 +1150,7 @@ async function lexRechnung(db: any, fid: string, fertig = false) {
       taxConditions: steuer,
       shippingConditions: { shippingType: "service", shippingDate: tag(o.abschluss?.am || f.datum || Date.now()) },
       title: "Rechnung",
+      ...(layout?.id ? { printLayoutId: layout.id } : {}),
     };
     if (vorlage.introduction) body.introduction = vorlage.introduction;
     if (vorlage.paymentConditions) body.paymentConditions = vorlage.paymentConditions;
@@ -1146,7 +1159,7 @@ async function lexRechnung(db: any, fid: string, fertig = false) {
     const ziel = "/invoices" + (fertig ? "?finalize=true" : "");
     try { r = await lex(ziel, { method: "POST", body: JSON.stringify(body) }); }
     catch (e: any) { if (!art?.id || e.code !== "lex_fehler") throw e; body.lineItems = zeilen = zeile(false); r = await lex(ziel, { method: "POST", body: JSON.stringify(body) }); } // Verknüpfung mit dem Artikel abgelehnt → gleiche Position ohne Verknüpfung
-    await updDoc(db, "finanzen", fid, { lexId: r.id, lexAm: Date.now(), lexKunde: kontakt.name, kunde, rechnungStatus: f.rechnungStatus === "offen" ? "freigegeben" : f.rechnungStatus });
+    await updDoc(db, "finanzen", fid, { lexId: r.id, lexAm: Date.now(), lexKunde: kontakt.name, lexLayout: layout?.name || "", kunde, rechnungStatus: f.rechnungStatus === "offen" ? "freigegeben" : f.rechnungStatus });
     // gleich danach Beträge prüfen (Netto, bei Luxemburg Brutto mit 17 %)
     const abgl: any = await lexAbgleich(db, fid).catch(() => null);
     return { ok: true, id: r.id, link: LEX_LINK + r.id, kunde: kontakt.name, positionen: zeilen.length, text: beschreibung, artikelBeschreibung: !!artBesch, lexBetrag: abgl?.lexBetrag || null };
