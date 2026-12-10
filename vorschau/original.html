@@ -708,6 +708,8 @@ main{padding-top:14px}
 .kal-o::before{content:"";position:absolute;left:6px;top:9px;bottom:9px;width:4px;border-radius:4px;background:var(--brand2)}
 .kal-o.fertig::before,.kal-o.abh::before{background:var(--ok)}.kal-o.laeuft::before{background:var(--accent)}.kal-o.ueber::before,.kal-o.storno::before{background:var(--bad)}.kal-o.offen::before{background:#98a2b3}
 .kal-o.laeuft{background:#fffaf0}.kal-o.ueber{background:#fff7f6}
+.kal-o.am-r::before{background:var(--bad)}.kal-o.am-y::before{background:#f5b301}.kal-o.am-g::before{background:#22a55a}.kal-o.am-rg::before{background:linear-gradient(var(--bad) 50%,#f5b301 50%)}
+.amp-leg span{display:inline-flex;align-items:center;gap:5px;margin-right:10px;font-size:12.5px}
 .kal-o:active,.eg:active{transform:scale(.99)}
 .kal-o:hover{filter:none}
 .li-nr{font-size:15px}
@@ -1563,6 +1565,11 @@ async function unterlagenPdf(id){
 const terminiert=o=>o.terminStatus==="fest" || !!o.einsatz || (o.zeiten||[]).length>0;
 // Abholbereit, außer der Chef hat ihn von Hand zurück nach „Nicht verplant“ geschoben
 const abhBereit=o=>o.prodStatus==="abholbereit" && !o.nichtVerplant;
+// produziert = abholbereit (von JD Brüder oder meta gemeldet) – oder die Montage hat schon begonnen
+const istProduziert=o=>abhBereit(o)||!!o.abholbereitBestaetigt||!!o.einsatz?.abfahrtAm||!!o.einsatz?.startAm||(o.zeiten||[]).length>0;
+// Ampel nur bis zur Montage (Neu, Montagebereit, Terminiert)
+const ampelKarte=o=>!o.storniert&&!istFertig(o)&&["offen","abholbereit","arbeit"].includes(phase(o))?ampel(o):null;
+const ampelLegende=()=>`<div class="geld-leg amp-leg">${["r","y","rg","g"].map(k=>`<span><span class="dot ${k}"></span>${esc(AMPEL[k])}</span>`).join("")}</div>`;
 function phase(o){
   if(o.storniert) return "storniert";
   if(gem(o) && can.sub() && (o.monteure||[]).includes(myId())) return o.subAnteil?.[myId()]?.abgegebenAm?(abgerechnet(o)?"erledigt":"fertig"):terminiert(o)||istFertig(o)||o.berichtFehlt?.[myId()]||o.nachgetragen?.[myId()]?"arbeit":abhBereit(o)?"abholbereit":"offen"; // gemeinsamer Auftrag: Sub ist fertig, wenn sein Anteil abgegeben ist
@@ -1884,6 +1891,7 @@ function statusPills(o, imKal){
     else if(o.einsatz?.fahrzeug && !o.einsatz?.startAm) p.push(["info","🚐 unterwegs"]);
     if(!imKal) p.push(o.termin?["",kurzDatum(o.termin)]:["warn","ohne Datum"]);
     if(chef && !(o.monteure||[]).length) p.push(["warn","👷 ohne Team"]);
+    if(chef && ampelKarte(o)==="rg" && !running(o)) p.push(["gelb","🏭 Produktion offen"]);
     if(!chef && terminOffenFuerMich(o)) p.push(["warn","👍 bestätigen"]);
   } else if(ph==="abholbereit") p.push(["abh",o.abholbereitBestaetigt?"✓ abholbereit · meta":"✓ abholbereit"]);
   else {
@@ -1906,7 +1914,7 @@ function liKarte(o, imKal){
   const ph=phase(o), fertig=istFertig(o)||ph==="erledigt"||ph==="fertig"||ph==="rechnung";
   const gs=(ph==="rechnung"||ph==="erledigt")&&can.planen()?geldStand(o):null;
   const fremd=!freiFuerMich(o), meins=!can.planen()&&!fremd;
-  const cls=(gs?"g-"+gs+" ":"")+(fremd?"fremd ":meins?"meins ":"")+(o.storniert?"storno":fertig?"fertig":running(o)?"laeuft":ueberfaellig(o)?"ueber":ph==="abholbereit"?"abh":ph==="offen"?"offen":"");
+  const cls=(gs?"g-"+gs+" ":"")+(fremd?"fremd ":meins?"meins ":"")+(o.storniert?"storno":fertig?"fertig":running(o)?"laeuft":ueberfaellig(o)?"ueber":ampelKarte(o)?"am-"+ampelKarte(o):"");
   const p=statusPills(o, imKal), av=avatare(o);
   return `<${fremd?"div":"a"} class="kal-o ${imKal?"":"li"} ${cls}" ${fremd?`data-fremd="1" title="Nicht für dich freigegeben"`:`href="#a-${esc(o.id)}"`}>
     <div class="row between" style="flex-wrap:nowrap;gap:4px"><b class="li-nr">${esc(o.nr)}</b><span class="small">${landOf(o)==="lu"?"🇱🇺":""}${o.kabinen&&o.kabinen!=="0"?` <span class="mute">${esc(o.kabinen)} Kab.</span>`:""}</span></div>
@@ -1938,10 +1946,12 @@ function alleBereiche(list){
     let inhalt;
     if(STUFEN[k]&&chef) inhalt=stufenGruppen(g,STUFEN[k]);
     else { g.sort((a,b)=>(k==="arbeit"?String(a.termin||"9").localeCompare(String(b.termin||"9")):kw(a)-kw(b))||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true}));
-      inhalt=`<div class="li-grid">${g.map(o=>`<div class="li-w">${liKarte(o)}</div>`).join("")}</div>`; }
+      inhalt=`<div class="li-grid">${g.map(o=>`<div class="li-w">${liKarte(o)}${k==="offen"&&chef?neuKnoepfe(o):""}</div>`).join("")}</div>`; }
     return `<section class="alle-b alle-${k}">${k==="offen"?`<div class="alle-kopf"><span>${t}</span><span class="alle-n">${g.length}</span></div>`:`<button type="button" class="alle-kopf" data-f="${k}"><span>${t}</span><span class="alle-n">${g.length} ›</span></button>`}${inhalt}</section>`; }).join("");
   return out||`<div class="empty">Alles erledigt 👍</div>`;
 }
+// Auftrag unter „Neu“: gleich terminieren (wird gelb-rot) oder erst „fertig produziert“ melden (wird gelb)
+const neuKnoepfe=o=>`<div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap"><button class="li-akt" style="margin:3px 0 0" data-termin-neu="${esc(o.id)}">📅 Terminieren ›</button><button class="li-akt" style="margin:3px 0 0" data-fertigprod="${esc(o.id)}">🏭 Fertig produziert ›</button></div>`;
 function stufenGruppen(list,stufen){
   const rest=[...list]; const nachDatum=(a,b)=>(b.abschluss?.am||0)-(a.abschluss?.am||0);
   return stufen.map(([titel,cls,f])=>{ const g=rest.filter(f); g.forEach(o=>rest.splice(rest.indexOf(o),1)); if(!g.length) return "";
@@ -1955,7 +1965,7 @@ function gruppen(list){
   const keys=Object.keys(groups).map(Number).sort((a,b)=>absteigend?b-a:a-b);
   const nowK=wkKey(NOW.jahr,NOW.kw);
   const nvKnopf=o=>S.filter==="abholbereit"&&!S.q.trim()&&can.planen()&&phase(o)==="abholbereit"?`<button class="li-akt" data-nv="${esc(o.id)}">↩ nach „Neu“</button>`
-    :S.filter==="offen"&&!S.q.trim()&&can.planen()&&phase(o)==="offen"?`<button class="li-akt" data-fertigprod="${esc(o.id)}">🏭 Fertig produziert ›</button>`:"";
+    :S.filter==="offen"&&!S.q.trim()&&can.planen()&&phase(o)==="offen"?neuKnoepfe(o):"";
   return keys.map(k=>{ const g=groups[k];
     g.items.sort((a,b)=>String(a.nr).localeCompare(String(b.nr),"de",{numeric:true}));
     let range=""; if(k){ const m=mondayOf(g.w.jahr,g.w.kw); const f=new Date(m); f.setDate(f.getDate()+4); range=`${m.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}–${f.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}`; }
@@ -2026,14 +2036,14 @@ const seitenUmschalter=()=>can.planen()?`<div class="seiten" id="seiten"><button
 const bauherrOk=o=>["zugesagt","uebernommen","kw_zugesagt","kw_wunsch"].includes(o.terminAnfrage?.status)||o.terminQuelle==="bauleiter"||!!o.bauherrOk;
 const istAbh=o=>abhBereit(o)||!!o.abholbereitBestaetigt;
 const hatTermin=o=>terminiert(o)||!!o.termin||!!o.terminAnfrage?.antwort?.kwKey;
-// Ampel: rot = noch nicht abholbereit · rot/gelb = terminiert, aber noch nicht abholbereit · gelb = abholbereit, Termin fehlt oder noch nicht bestätigt · grün = abholbereit und Termin vom Bauleiter bestätigt
-function ampel(o){ const abh=istAbh(o), t=hatTermin(o); if(!abh) return t?"rg":"r"; return t&&bauherrOk(o)?"g":"y"; }
-const AMPEL={r:"Nicht abholbereit",rg:"Terminiert, nicht abholbereit",y:"Termin offen",g:"Bereit & bestätigt"};
+// Ampel: rot = weder produziert noch terminiert · gelb-rot = terminiert, Produktion noch offen · gelb = produziert, noch kein Termin · grün = produziert und terminiert
+function ampel(o){ const p=istProduziert(o), t=hatTermin(o); if(!p) return t?"rg":"r"; return t?"g":"y"; }
+const AMPEL={r:"Nicht produziert, kein Termin",rg:"Terminiert, Produktion offen",y:"Produziert, kein Termin",g:"Produziert & terminiert"};
 function ampelText(o){ const a=ampel(o);
-  if(a==="r") return "Noch nicht abholbereit";
-  if(a==="rg") return "Terminiert · noch nicht abholbereit";
-  if(a==="g") return "Abholbereit · Termin bestätigt";
-  return hatTermin(o)?"Abholbereit · Bestätigung vom Bauleiter fehlt":o.terminAnfrage?.am?"Abholbereit · Terminanfrage läuft":"Abholbereit · noch kein Termin"; }
+  if(a==="r") return o.terminAnfrage?.am?"Noch nicht produziert · Terminanfrage läuft":"Noch nicht produziert · kein Termin";
+  if(a==="rg") return "Terminiert · Produktion noch offen";
+  if(a==="g") return bauherrOk(o)?"Produziert · terminiert · Bauleiter ✓":"Produziert · terminiert · Bauleiter noch nicht bestätigt";
+  return o.terminAnfrage?.am?"Produziert · Terminanfrage läuft":"Produziert · noch kein Termin"; }
 const imEingang=o=>sichtbar(o) && !o.storniert && !istFertig(o) && ["offen","abholbereit","arbeit"].includes(phase(o)) && !istTest(o);
 function eingangKarte(o){
   const a=ampel(o), w=planWeek(o), neu=(o.erstelltAm||0)>Date.now()-3*86400000;
@@ -2085,6 +2095,7 @@ function viewListe(){
   if(S.filter==="alle" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">Alles, was noch nicht erledigt ist – von neu bis ${can.finanzen()?"zum Geldeingang":"montiert"}. Tipp auf eine Überschrift, um nur diesen Bereich zu sehen.</div>`;
   if(!can.planen() && !suche && !spez && S.filter!=="erledigt" && S.filter!=="storniert") h+=`<div class="small mute" style="margin:4px 2px 0">Blau umrandet: deine Aufträge (du bist eingeteilt) – nur dort kannst du Einsatz, Bericht und Unterlagen öffnen. Graue Karten: nicht für dich freigegeben.</div>`;
   if(S.filter==="abholbereit" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.planen()?"Ware ist fertig – jetzt einen Termin machen und das Team einteilen.":"Ware ist fertig – JD Brüder macht den Termin und teilt das Team ein."}</div>`;
+  if(["offen","abholbereit","arbeit","alle"].includes(S.filter) && !suche && !spez && can.planen()) h+=ampelLegende();
   if((S.filter==="rechnung"||S.filter==="alle") && !suche && !spez && can.finanzen()) h+=geldLegende(list);
   if(S.filter==="erledigt" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.finanzen()?"🟢 Geld ist eingegangen – nichts mehr zu tun.":"Komplett fertig – die Vergütung von meta ist da."}</div>`;
   if(!Object.keys(S.orders).length){
@@ -2505,7 +2516,10 @@ function viewDetail(id){
      </div>`}
      ${!kompakt&&!nurAnsehen&&((addr&&unsicher(o,"adresse"))||(o.bauleiterTel&&unsicher(o,"bauleiterTel")))?`<div class="small" style="margin-top:8px;color:var(--warn)">⚠️ ${[addr&&unsicher(o,"adresse")?"Adresse":"",o.bauleiterTel&&unsicher(o,"bauleiterTel")?"Telefonnummer":""].filter(Boolean).join(" und ")} beim Auslesen unsicher – <a href="#" data-dok="1">bitte im Dokument prüfen</a>.</div>`:""}</div>`;
 
-  if(nurAnsehen && can.planen() && !o.storniert) h+=`<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>Noch nicht abholbereit</b><div class="small mute">Weißt du schon, dass es fertig produziert ist? Dann direkt weiter zu „Abholbereit“ und terminieren.</div></div><button class="btn pri" data-fertigprod="${esc(id)}">🏭 Fertig produziert – kann terminiert werden</button></div>`;
+  if(nurAnsehen && can.planen() && !o.storniert) h+=`<div class="card" style="border-left:5px solid var(--bad)"><b><span class="dot r"></span> Noch nicht produziert, noch kein Termin</b><div class="small mute" style="margin:2px 0 10px">Du kannst schon jetzt terminieren – der Auftrag steht dann <b>gelb-rot</b> unter „Terminiert“, bis die Produktion bestätigt ist. Oder erst „Fertig produziert“ melden, dann ist er <b>gelb</b>.</div>
+    <div class="grid2"><button class="btn pri" data-termin-neu="${esc(id)}">📅 Terminieren</button><button class="btn" data-fertigprod="${esc(id)}">🏭 Fertig produziert</button></div></div>`;
+  if(!nurAnsehen && can.planen() && !kompakt && !imEinsatz && ampelKarte(o)==="rg") h+=`<div class="card" style="border-left:5px solid;border-image:linear-gradient(var(--bad) 50%,#f5b301 50%) 1"><b><span class="dot rg"></span> Terminiert – Produktion noch nicht bestätigt</b><div class="small mute" style="margin:2px 0 10px">Sobald die Ware fertig ist, hier bestätigen (oder meta meldet „Abholbereit“). Dann wird der Auftrag grün.</div>
+    <button class="btn ok block" data-fertigprod="${esc(id)}">🏭 Fertig produziert</button></div>`;
   if(kompakt) h+=abschlussStand(o,f,reklas);
   if(!kompakt&&(!nurAnsehen||can.planen())&&!imEinsatz) h+=terminAnfrageKarte(o);
   if(!kompakt) h+=subModusKarte(o);
@@ -2683,7 +2697,7 @@ async function terminDialog(id){
       const mon=[...m.querySelectorAll("input[type=checkbox]:checked")].map(i=>i.value);
       await upd(orderPath(id),{termin:new Date(d+"T08:00:00").getTime(),terminStatus:"fest",monteure:mon,...(ts?{serie:ts.value}:{})});
       S.sync?.run({termin:id}).catch(()=>{}); // Eingeteilte bekommen eine Nachricht
-      close(); toast(`Terminiert für ${new Date(d).toLocaleDateString("de-DE")} ✓`);
+      close(); toast(`${istProduziert(o)?"🟢":"🟡🔴"} Terminiert für ${new Date(d).toLocaleDateString("de-DE")}${istProduziert(o)?"":" – Produktion noch offen"}`,3500);
       const neu=mon.filter(u=>!(o.monteure||[]).includes(u)); if(neu.some(u=>S.roles[u]==="sub")) setTimeout(()=>subModusFragen(id,neu),300);
     };
     m.querySelector("#st") && (m.querySelector("#st").onclick=()=>{ close(); setTimeout(()=>stornoDialog(id),50); });
@@ -6347,9 +6361,10 @@ function bind(r){
   app.querySelectorAll("[data-kal-tag]").forEach(c=>c.onclick=()=>{ S.kal={ansicht:"woche",start:montagVon(new Date(+c.dataset.kalTag)).getTime()}; render(); });
   app.querySelectorAll("[data-nv]").forEach(b=>b.onclick=async e=>{ e.preventDefault(); e.stopPropagation(); const o=S.orders[b.dataset.nv]; if(!o) return;
     const nv={am:Date.now(),von:myId()}; await upd(orderPath(o.id),{nichtVerplant:nv}); S.orders[o.id]={...S.orders[o.id],nichtVerplant:nv}; render(); toast(`${o.nr} steht jetzt unter „Neu“`,3000); });
+  app.querySelectorAll("[data-termin-neu]").forEach(b=>b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); terminDialog(b.dataset.terminNeu); });
   app.querySelectorAll("[data-fertigprod]").forEach(b=>b.onclick=async e=>{ e.preventDefault(); e.stopPropagation(); const o=S.orders[b.dataset.fertigprod]; if(!o) return;
     const p={prodStatus:"abholbereit",abholbereitAm:o.abholbereitAm||Date.now(),abholbereitManuell:{am:Date.now(),von:myId()},nichtVerplant:null};
-    await upd(orderPath(o.id),p); S.orders[o.id]={...S.orders[o.id],...p}; render(); toast(`🏭 ${o.nr} ist fertig produziert – steht jetzt unter „Abholbereit“`,3500); });
+    await upd(orderPath(o.id),p); S.orders[o.id]={...S.orders[o.id],...p}; render(); toast(terminiert(o)?`🟢 ${o.nr} ist fertig produziert und terminiert`:`🟡 ${o.nr} ist fertig produziert – steht jetzt unter „Montagebereit“`,3500); });
   app.querySelectorAll("[data-nv-zurueck]").forEach(b=>b.onclick=async e=>{ e.preventDefault(); const o=S.orders[b.dataset.nvZurueck]; if(!o) return;
     await upd(orderPath(o.id),{nichtVerplant:null}); S.orders[o.id]={...S.orders[o.id],nichtVerplant:null}; render(); toast(`${o.nr} steht wieder unter „Abholbereit“`,3000); });
   app.querySelectorAll("[data-rk-toggle]").forEach(b=>b.onclick=async()=>{ const rk=S.reklas[b.dataset.rkToggle]; await upd("reklamationen/"+rk.id,{offen:!rk.offen, erledigtAm:rk.offen?Date.now():null, erledigtVon:rk.offen?myId():null}); toast(rk.offen?"Reklamation erledigt ✓":"Wieder geöffnet"); });
