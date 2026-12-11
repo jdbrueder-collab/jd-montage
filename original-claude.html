@@ -186,6 +186,11 @@ table.pos tfoot td{font-weight:800;border-bottom:0}
 .eg-st{font-size:12.5px;font-weight:600;margin-top:2px}.eg.r .eg-st{color:var(--bad)}.eg.rg .eg-st{color:var(--warn)}.eg.y .eg-st{color:var(--warn)}.eg.g .eg-st{color:var(--ok)}
 .eg-r{flex:none;padding:10px 12px 10px 0;text-align:right;font-weight:750;font-size:14px;line-height:1.3}
 .eg-r span{display:block;font-weight:500;font-size:12.5px;color:var(--mute)}
+.eg-kw{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:18px 2px 0;font-size:14px;font-weight:800;color:var(--ink)}
+.eg-kw>span:last-child{color:var(--mute);font-weight:700;font-size:12.5px}
+.eg-kw-d{font-weight:500;font-size:12.5px;color:var(--mute)}
+.eg-kw-j{font-size:11.5px;font-weight:750;color:var(--accent)}.eg-kw.jetzt{color:var(--brand2)}
+.eg-kw-v{font-size:11.5px;font-weight:650;color:var(--bad)}
 .kal-o.abh{border-left-color:var(--ok)}.kal-o.offen{border-left-color:#98a2b3}
 .kal-o.storno{border-left-color:var(--bad);opacity:.7}.kal-o.storno .kal-bv{text-decoration:line-through}
 .li-fuss{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;align-items:center}
@@ -2049,14 +2054,16 @@ function ampelText(o){ const a=ampel(o);
   if(a==="g") return bauherrOk(o)?"Produziert · terminiert · Bauleiter ✓":"Produziert · terminiert · Bauleiter noch nicht bestätigt";
   return o.terminAnfrage?.am?"Produziert · Terminanfrage läuft":"Produziert · noch kein Termin"; }
 const imEingang=o=>sichtbar(o) && !o.storniert && !istFertig(o) && ["offen","abholbereit","arbeit"].includes(phase(o)) && !istTest(o);
-function eingangKarte(o){
-  const a=ampel(o), w=planWeek(o), neu=(o.erstelltAm||0)>Date.now()-3*86400000;
+function eingangKarte(o,gruppeKw){
+  const a=ampel(o), neu=(o.erstelltAm||0)>Date.now()-3*86400000;
+  // In der KW-Gruppe steht die KW schon oben – rechts dann nur, wenn der Termin in einer anderen Woche liegt
+  const w=gruppeKw?(o.termin&&isoWeek(new Date(o.termin)).kw!==gruppeKw?isoWeek(new Date(o.termin)):{}):planWeek(o);
   const tag=o.termin?new Date(o.termin).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}):"";
   return `<a class="eg ${a}" href="#a-${esc(o.id)}"><span class="eg-bar" title="${esc(AMPEL[a])}"></span>
     <div class="eg-m"><div class="eg-k"><b>${esc(o.nr)}</b>${neu?`<span class="eg-neu">NEU</span>`:""}${landOf(o)==="lu"?" 🇱🇺":""}</div>
       <div class="eg-bv">${esc(o.bauvorhaben||"Bauvorhaben unbekannt")}</div>
       ${o.plzOrt?`<div class="eg-s">${esc(o.plzOrt)}</div>`:""}<div class="eg-st">${esc(ampelText(o))}</div></div>
-    <div class="eg-r">${w.kw?`KW ${esc(w.kw)}`:"–"}${tag?`<span>${esc(tag)}</span>`:o.kabinen&&o.kabinen!=="0"?`<span>${esc(o.kabinen)} Kab.</span>`:""}</div></a>`;
+    <div class="eg-r">${w.kw?`KW ${esc(w.kw)}`:gruppeKw?"":"–"}${tag?`<span>${esc(tag)}</span>`:o.kabinen&&o.kabinen!=="0"?`<span>${esc(o.kabinen)} Kab.</span>`:""}</div></a>`;
 }
 function viewEingang(){
   let list=Object.values(S.orders).filter(imEingang);
@@ -2064,10 +2071,19 @@ function viewEingang(){
   const n={alle:list.length,r:0,rg:0,y:0,g:0}; list.forEach(o=>n[ampel(o)]++);
   const f=S.ampelF&&n[S.ampelF]!=null?S.ampelF:"alle";
   if(f!=="alle") list=list.filter(o=>ampel(o)===f);
-  list.sort((a,b)=>(b.erstelltAm||0)-(a.erstelltAm||0)||String(b.nr).localeCompare(String(a.nr),"de",{numeric:true}));
+  // Nach KW wie in der meta-Wochenübersicht (jeden Freitag); hat der Auftrag schon einen Termin, zählt dessen Woche. Ohne KW ans Ende
+  const listeK=o=>{ const w=planWeek(o); return w.kw&&w.jahr?wkKey(+w.jahr,+w.kw):0; }, gr={};
+  list.forEach(o=>{ const k=listeK(o); (gr[k]=gr[k]||[]).push(o); });
+  const nowK=wkKey(NOW.jahr,NOW.kw);
+  const keys=Object.keys(gr).map(Number).sort((a,b)=>(a?a:1e9)-(b?b:1e9));
+  const kopf=k=>{ if(!k) return `<span>Ohne KW</span>`; const j=Math.floor(k/100), kw=k%100, mo=mondayOf(j,kw), fr=new Date(mo); fr.setDate(mo.getDate()+4);
+    const dm=d=>d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"});
+    return `<span>KW ${kw}${j!==NOW.jahr?"/"+j:""} <span class="eg-kw-d">${dm(mo)}–${dm(fr)}</span>${k===nowK?` <span class="eg-kw-j">diese Woche</span>`:k<nowK?` <span class="eg-kw-v">vorbei</span>`:""}</span>`; };
+  const sortiert=g=>g.sort((a,b)=>String(a.termin||"9").localeCompare(String(b.termin||"9"))||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true}));
+  const inhalt=keys.map(k=>`<div class="eg-kw ${k===nowK?"jetzt":""}">${kopf(k)}<span>${gr[k].length}</span></div>${sortiert(gr[k]).map(o=>eingangKarte(o,k%100||0)).join("")}`).join("");
   return `${fahrtLeiste()}<div class="toolbar">${suchFeld("Suchen: Nummer, Bauvorhaben, Ort")}<button class="btn" id="newOrder" title="Auftrag von Hand anlegen" aria-label="Auftrag von Hand anlegen" style="min-width:48px;font-size:22px;padding:0 10px">＋</button></div>
   <div class="ampel-f">${[["alle","Alle"],["r",AMPEL.r],["rg",AMPEL.rg],["y",AMPEL.y],["g",AMPEL.g]].map(([k,l])=>`<button data-ampel="${k}" class="${f===k?"on":""}">${k==="alle"?"":`<span class="dot ${k}"></span>`}${esc(l)} <span class="n">${n[k]}</span></button>`).join("")}</div>
-  ${list.length?list.map(eingangKarte).join(""):`<div class="empty">${q?"Keine Treffer.":"Keine offenen Aufträge in dieser Ansicht."}</div>`}`;
+  ${list.length?inhalt:`<div class="empty">${q?"Keine Treffer.":"Keine offenen Aufträge in dieser Ansicht."}</div>`}`;
 }
 function viewListe(){
   if(can.planen() && seite()==="eingang") return seitenUmschalter()+viewEingang();
@@ -7227,13 +7243,19 @@ async function berichtDialog(id,geprueft){
   if(o.unterschrift) cands.push({assetId:o.unterschrift.assetId,label:"Unterschrift",def:true,png:true});
   const subject=`${o.nr} ${o.bauvorhaben||""}`.trim()+(typ==="leerfahrt"?" – Leerfahrt":typ==="rekla"?" – Reklamation":"");
   const to=istTest(o)?testAn():(S.settings.berichtEmail||"Montagebericht@meta.de");
+  // Eigener Text wird auf diesem Gerät zwischengespeichert (14 Tage) – Zurückgehen/Schließen löscht ihn nicht mehr
+  const ENTW="jdBerichtEntwurf:"+id, textStd=berichtText(o);
+  let entw=null; try{ entw=JSON.parse(localStorage.getItem(ENTW)||"null"); }catch(e){}
+  if(entw && !(Date.now()-(entw.am||0)<14*86400000)){ entw=null; try{ localStorage.removeItem(ENTW); }catch(e){} }
+  const entwAlt=!!entw && (entw.text!==textStd || entw.sj!==subject);
   modal(`<h2>Bericht abschicken</h2>${testHinweis(o)}
    <label class="f">PDF-Vorschau Montagebericht</label>
    <div id="pv" style="min-height:60px"><span class="spin"></span> Vorschau wird erstellt …</div>
    <div class="small mute">Stimmt etwas nicht? Schließen und im Montagebericht oder unter „Montagebericht-PDF“ korrigieren.</div>
    <label class="f">An</label><input class="i" id="to" value="${esc(to)}">
-   <label class="f">Betreff</label><input class="i" id="sj" value="${esc(subject)}">
-   <label class="f">Text</label><textarea class="i" id="bd" style="min-height:240px">${esc(berichtText(o))}</textarea>
+   <label class="f">Betreff</label><input class="i" id="sj" value="${esc(entwAlt&&entw.sj!=null?entw.sj:subject)}">
+   <label class="f">Text</label>${entwAlt?`<div class="small" id="entwHin" style="color:var(--ok);margin-bottom:4px">✓ Dein Text vom ${esc(fmtDT(entw.am))} ist wiederhergestellt. <a href="#" id="entwWeg">Ursprünglichen Text einsetzen</a></div>`:""}<textarea class="i" id="bd" style="min-height:240px">${esc(entwAlt?entw.text:textStd)}</textarea>
+   <div class="small mute" id="entwSt" style="min-height:16px"></div>
    <label class="row" style="margin-top:10px;gap:8px"><input type="checkbox" id="withPdf" checked style="width:20px;height:20px"><b>Montagebericht als PDF anhängen${abnahmeOk(o)?" (mit unterschriebener Sichtabnahme)":""}</b></label>
    ${abnahmeOk(o)?"":`<div class="small mute">Sichtabnahme noch nicht erfolgt – sie wird nicht mitgeschickt.</div>`}
    <label class="f">Fotos anhängen</label>
@@ -7241,6 +7263,13 @@ async function berichtDialog(id,geprueft){
    <div id="st" class="small mute" style="margin-top:8px"></div>
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">✉︎ Jetzt senden</button></div>`,(m,close)=>{
     renderVordruck(o).then(cs=>{ const show=o.unterschrift?cs:cs.slice(0,1); m.querySelector("#pv").innerHTML=show.map(c=>`<img src="${c.toDataURL("image/jpeg",.8)}" alt="Vorschau" style="width:100%;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:zoom-in" data-z>`).join(""); m.querySelectorAll("#pv [data-z]").forEach(im=>im.onclick=()=>vorschauZeigen(show,`Montagebericht ${o.nr}`)); }).catch(()=>{ m.querySelector("#pv").textContent="Vorschau nicht möglich."; });
+    const bdF=m.querySelector("#bd"), sjF=m.querySelector("#sj"), entwSt=m.querySelector("#entwSt");
+    const entwSichern=()=>{ try{ if(bdF.value===textStd && sjF.value===subject){ localStorage.removeItem(ENTW); entwSt.textContent=""; }
+      else { localStorage.setItem(ENTW,JSON.stringify({text:bdF.value,sj:sjF.value,am:Date.now()})); entwSt.textContent="✓ Text zwischengespeichert – bleibt erhalten, wenn du zurückgehst."; } }catch(e){} };
+    bdF.addEventListener("input",entwSichern); sjF.addEventListener("input",entwSichern);
+    m.querySelector("#entwWeg") && (m.querySelector("#entwWeg").onclick=async ev=>{ ev.preventDefault();
+      if(!await confirmBox("Ursprünglichen Text einsetzen?","Dein geschriebener Text wird dann verworfen.","Einsetzen","warn")) return;
+      bdF.value=textStd; sjF.value=subject; entwSichern(); m.querySelector("#entwHin")?.remove(); });
     m.querySelector("#ok").onclick=async()=>{
       const btn=m.querySelector("#ok"), st=m.querySelector("#st");
       const toV=m.querySelector("#to").value.trim(); if(!/@/.test(toV)) return toast("Empfänger fehlt");
@@ -7269,6 +7298,7 @@ async function berichtDialog(id,geprueft){
       try{
         const r=await S.mcp.callTool(GM,"send_message",{to:[toV],subject:sj,body,attachments:pk[0].atts});
         await upd(orderPath(id),{berichtStatus:"gesendet",berichtGesendetAm:Date.now(),berichtAn:toV,berichtMailId:r.payload?.id||""});
+        try{ localStorage.removeItem(ENTW); }catch(e){}
         let fehlt=0;
         for(let i=1;i<n;i++){
           st.innerHTML=`<span class="spin"></span> weitere Fotos werden gesendet … (Mail ${i+1} von ${n})`;
