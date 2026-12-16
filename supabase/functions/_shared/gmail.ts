@@ -66,11 +66,13 @@ export function message(m: any) {
 // RFC 2047 für Umlaute im Betreff, Base64 mit Zeilenumbrüchen für MIME
 export const enc = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 export const wrap = (s: string) => s.replace(/.{1,76}/g, "$&\r\n");
-export function mime({ to, subject, body, attachments = [] }: any) {
+// antwortAuf: { messageId, references } → die Mail hängt beim Empfänger im selben Verlauf
+export function mime({ to, subject, body, attachments = [], antwortAuf = null }: any) {
   const b = "jd" + crypto.randomUUID().replace(/-/g, "");
   const lines = [
     `To: ${(Array.isArray(to) ? to : [to]).join(", ")}`,
     `Subject: =?UTF-8?B?${enc(subject || "")}?=`,
+    ...(antwortAuf?.messageId ? [`In-Reply-To: ${antwortAuf.messageId}`, `References: ${[antwortAuf.references, antwortAuf.messageId].filter(Boolean).join(" ")}`] : []),
     "MIME-Version: 1.0",
     `Content-Type: multipart/mixed; boundary="${b}"`,
     "",

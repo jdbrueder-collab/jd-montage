@@ -8,7 +8,7 @@ import { DOMParser } from "npm:linkedom@0.18.5";
 import * as webpush from "jsr:@negrel/webpush@0.3.0";
 import { accessToken, b64urlToStd, gmail, message, mime } from "../_shared/gmail.ts";
 import {
-  art, cleanSubject, DECK_FELDER, kundeAusAbrechnung, DECK_PROMPT, eigenerText, findeAuftrag, idOf, istAbnahmeVerguetung, istEigenerBericht, kwAusMail, mitAbgerechnet, nrAusMail,
+  art, cleanSubject, DECK_FELDER, kundeAusAbrechnung, DECK_PROMPT, eigenerText, findeAuftrag, idOf, istAbnahmeVerguetung, istEigenerBericht, korrekturLesen, korrekturPositionen, kwAusMail, mitAbgerechnet, nrAusMail,
   parseAbrechnung, parseUebersicht, parseZusage, rechnungsZeile, reklaAufstellung, splitBV, unterlagen, vonMeta,
 } from "../_shared/meta.js";
 
@@ -51,6 +51,8 @@ Deno.serve(async (req) => {
       // Unterlagen/Zusagen für vorhandene Aufträge aus älteren Mails nachladen – legt keine neuen Aufträge an
       if (body?.ergaenzen) return json(await abruf(db, "ergaenzen", "", { abfrage: String(body.ergaenzen), nurBestehende: true }));
       if (body?.erinnerung) return json(await metaErinnerung(db, false));
+      // Jede Minute: hat sich im Postfach etwas getan? Nur dann laufen Abruf und Zuordnung
+      if (body?.schnell) return json(await schnell(db));
       // Fertige Aufträge mit Lexware-Rechnungen abgleichen (lexFertig: "probe" = nur auflisten, "anwenden" = eindeutige → erledigt)
       // Mailverkehr je Auftrag: {mailArchiv:"probe"} nur zählen, {mailArchiv:1} ablegen
       if (body?.mailArchiv) { try { return json(await mailArchiv(db, 100_000, body.mailArchiv === "probe")); } catch (e: any) { return json({ fehler: e.message || String(e) }); } }
@@ -85,6 +87,7 @@ Deno.serve(async (req) => {
       // Admin: Mailverkehr je Auftrag
       if (body?.mailsFuer) return json(await mailsFuer(db, String(body.mailsFuer)));
       if (body?.mailsOffen) return json(await mailsOffen(db));
+      if (body?.mailNeu) return json(await mailArchiv(db, 30_000)); // nach einer Antwort aus der App: gleich ablegen
       if (body?.mailText) return json(await mailText(db, String(body.mailText)));
       if (body?.mailZuordnen) return json(await mailZuordnen(db, body.mailZuordnen));
       if (body?.lexAbgleich) return json(await lexAbgleich(db, String(body.lexAbgleich)));
@@ -255,7 +258,7 @@ async function abgleichFehlt(db: any, fid: string, f: any): Promise<{ fehlt: str
   }
   const ziel = [...new Set(ids)].find((i) => orders[i]) || fid;
   if (!Object.keys(ours).length) return { fehlt: [], ziel };
-  const abn = await Promise.all([...new Set(ids)].map((i) => getDoc(db, "finanzen", i + "~abnahme")));
+  const abn = await Promise.all([...new Set(ids)].flatMap((i) => [getDoc(db, "finanzen", i + "~abnahme"), getDoc(db, "finanzen", i + "~nachtrag"), getDoc(db, "finanzen", i + "~nachtrag2")]));
   [f, ...abn].filter(Boolean).forEach((x: any) => (x.positionen || []).forEach((p: any) => { const k = metaKey(p.artikel), q = zahl(p.menge); if (k && q) meta[k] = rund((meta[k] || 0) + q); }));
   const name = (k: string) => k === "km" ? "Kilometer" : k === "stunden" ? "Montagestunden" : lp.find((p) => p.k === k)?.label || k;
   const fz = (x: number) => String(x).replace(".", ",");
@@ -755,9 +758,20 @@ async function abruf(db: any, quelle: string, nachholen = "", opt: { abfrage?: s
               z.abrechnungen++; log.push(`💶 Abrechnung ${a.nr} (für ${mit.map((r) => orders[r].nr || r).join(", ")}): ${a.summe.toFixed(2)} €`);
               st.msgs[m.id] = 1; continue;
             }
+            // Rechnung schon in Arbeit oder Nachtrag: nicht überschreiben, sondern als Korrektur zum Annehmen vorlegen
+            const nachtrag = /nachtrag/i.test(a.bemerkung || "");
+            if (ex && ex.mailId !== m.id && (ex.datum || 0) < d && (nachtrag || !["offen", undefined, ""].includes(ex.rechnungStatus))) {
+              if ((ex.korrektur?.am || 0) < d) {
+                const k = { mailId: m.id, threadId: m.threadId, am: d, von: m.sender, betreff: m.subject, text: a.bemerkung || "", art: nachtrag ? "nachtrag" : "neu", alt: ex.summe, summe: nachtrag ? rund(ex.summe + a.summe) : a.summe,
+                  positionen: nachtrag ? [...(ex.positionen || []), ...a.positionen] : a.positionen, zusatz: nachtrag ? a.positionen : null, status: "neu" };
+                await updDoc(db, "finanzen", id, { korrektur: k }); ex.korrektur = k; await pushKorrektur(db, id, ex);
+              }
+              z.abrechnungen++; log.push(`💶 ${nachtrag ? "Nachtrag" : "Neue Abrechnung"} ${a.nr}: ${a.summe.toFixed(2)} € – wartet auf „Annehmen“`);
+              st.msgs[m.id] = 1; continue;
+            }
             if (!ex || (ex.datum || 0) <= d) {
               // Beanstandete Abrechnung wird durch die neue (korrigierte) ersetzt – alter Betrag bleibt zum Vergleich
-              const korr = ex?.beanstandet && (ex.datum || 0) < d ? { korrigiertAus: { summe: ex.summe, datum: ex.datum, beanstandet: ex.beanstandet } } : {};
+              const korr = ex && (ex.datum || 0) < d && (ex.beanstandet || Math.abs((ex.summe || 0) - a.summe) > 0.01) ? { korrigiertAus: { summe: ex.summe, datum: ex.datum, beanstandet: ex.beanstandet || null, positionen: ex.positionen || [] } } : {};
               const doc = { ...korr, ...(ex?.lexId ? { lexId: ex.lexId, lexAm: ex.lexAm } : {}), nr: a.nr, kunde: kundeAusAbrechnung(a), bauvorhaben: a.bv, summe: a.summe, positionen: a.positionen, bemerkung: a.bemerkung, datum: d, mailId: m.id, rechnungStatus: ex?.rechnungStatus || "offen", rechnungsNr: ex?.rechnungsNr || "", quelle: "mail" };
               await setDoc(db, "finanzen", id, doc); fin[id] = doc;
               if (!ex || (korr as any).korrigiertAus) await pushAbrechnung(db, id, doc);
@@ -903,7 +917,7 @@ async function anhaenge(db: any, m: any, auftragId: string, log: string[], z: an
 }
 
 // ---------- Claude liest das Deckblatt ----------
-async function claudeLiest(blocks: any[]) {
+async function claudeLiest(blocks: any[], prompt = DECK_PROMPT) {
   if (!Deno.env.get("ANTHROPIC_API_KEY") || !blocks.length) return null;
   const client = new Anthropic();
   const res = await client.beta.messages.create({
@@ -913,7 +927,7 @@ async function claudeLiest(blocks: any[]) {
     fallbacks: "default",
     output_config: { effort: "high" },
     system: "Du hilfst der Montage-App von JD Brüder. Antworte ausschließlich mit einem einzigen gültigen JSON-Objekt, ohne Erklärung und ohne Markdown. Felder, die du nicht sicher erkennst, lässt du leer statt zu raten.",
-    messages: [{ role: "user", content: [...blocks, { type: "text", text: DECK_PROMPT }] }],
+    messages: [{ role: "user", content: [...blocks, { type: "text", text: prompt }] }],
   } as any);
   const text = (res.content as any[]).filter((b) => b.type === "text").map((b) => b.text).join("");
   const mm = text.match(/\{[\s\S]*\}/);
@@ -1230,20 +1244,34 @@ function auftragZuMail(m: any, orders: Record<string, any>, bauleiter: Record<st
   for (const k of String(m.subject || "").match(/(?:R\s?-?\s?)?\d{4,6}(?:\/\d{1,2})?/g) || []) {
     const t = findeAuftrag(orders, k.replace(/^R\s*-?\s*/i, "R-")); if (t) return { id: t, grund: "Betreff " + k };
   }
+  // Vorgangsnummer von meta (z. B. „Montage in Saarbrücken_123538“, „Aufmaß zu 114039“)
+  for (const k of String(m.subject || "").match(/\d{5,7}/g) || []) {
+    const l = Object.entries(orders).filter(([, o]: any) => String(o.vorgang || "").trim() === k && !o.storniert);
+    const f = l.length > 1 ? l.filter(([, o]: any) => !o.abgerechnet && !o.abschluss) : l;
+    if (f.length === 1) return { id: f[0][0], grund: "Vorgang " + k };
+  }
   for (const a of [...adresse(m.sender), ...adresse(m.to)]) { const l = bauleiter[a] || []; if (l.length === 1) return { id: l[0], grund: "Bauleiter " + a }; }
   // Name des Bauvorhabens im Betreff (eindeutig unter den offenen Aufträgen)
   const betr = String(m.subject || "").toLowerCase();
   const treffer = Object.entries(orders).filter(([, o]: any) => !o.storniert && !o.abgerechnet && String(o.bauvorhaben || "").length >= 8 && betr.includes(String(o.bauvorhaben).toLowerCase().split(",")[0].trim()));
   if (treffer.length === 1) return { id: treffer[0][0], grund: "Bauvorhaben" };
+  // Ort im Betreff, wenn es dort genau einen offenen Auftrag gibt (z. B. „Mönchengladbach“)
+  const ort = (o: any) => String(o.plzOrt || "").replace(/^\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+/, "").split(/[,(]/)[0].trim().toLowerCase();
+  const wort = (t: string) => new RegExp(`(^|[^a-zäöüß])${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-zäöüß]|$)`).test(betr);
+  const orte = Object.entries(orders).filter(([, o]: any) => !o.storniert && !o.abgerechnet && !o.abschluss && ort(o).length >= 5 && wort(ort(o)));
+  if (orte.length === 1) return { id: orte[0][0], grund: "Ort" };
   return { id: "", grund: "" };
 }
-async function mailAnzahlSetzen(db: any, ids: Set<string>) {
+async function mailAnzahlSetzen(db: any, ids: Set<string>, altBis = 0) {
   for (const id of ids) {
     if (!id) continue;
-    const { data, error } = await db.from("docs").select("datum:data->datum").eq("col", "mails").eq("data->>auftragId", id);
+    const { data, error } = await db.from("docs").select("id,datum:data->datum,aus:data->aus,von:data->>von,betreff:data->>betreff").eq("col", "mails").eq("data->>auftragId", id);
     if (error) throw error;
     const letzte = Math.max(0, ...(data || []).map((r: any) => Number(r.datum) || 0));
-    await updDoc(db, "auftraege", id, { mailAnzahl: (data || []).length, mailLetzte: letzte || null });
+    // neueste eingegangene Mail: daraus macht die App „Neue Nachricht zu Auftrag …“ (alt = war schon vor der Umstellung da)
+    const ein = (data || []).filter((r: any) => !r.aus && !/jd\.brueder\.meta@/i.test(r.von || "")).sort((a: any, b: any) => b.datum - a.datum)[0];
+    const mailEin = ein ? { id: ein.id, am: ein.datum, von: ein.von, betreff: ein.betreff, alt: ein.datum < altBis } : null;
+    await updDoc(db, "auftraege", id, { mailAnzahl: (data || []).length, mailLetzte: letzte || null, mailEin });
   }
 }
 async function mailOffenZaehlen(db: any) {
@@ -1281,6 +1309,56 @@ async function mailLabels(db: any, st: any, orders: Record<string, any>, ende: n
   }
   return n;
 }
+/** Korrektur von meta → Chefs: antippen und annehmen */
+async function pushKorrektur(db: any, fid: string, f: any) {
+  const eur = (x: any) => Number(x || 0).toLocaleString("de-DE", { style: "currency", currency: "EUR" }), k = f.korrektur;
+  await pushSenden(db, await chefIds(db), { titel: `Korrektur von meta: ${f.nr}`, text: `${k.summe != null ? `Neu ${eur(k.summe)} statt ${eur(k.alt)}` : `meta hat die Abrechnung geändert`} – in der neuen Ansicht annehmen`, url: APP_URL + "vorschau/#a-" + encodeURIComponent(f.auftragId || fid) }).catch((e) => console.error(e));
+}
+const KORREKTUR_PROMPT = `Das Bild zeigt Positionen einer Montageabrechnung von meta Trennwandanlagen (Spalten meist: Artikel, Menge, EP, GP). Lies jede Zeile ab.
+Antworte NUR mit einem JSON-Objekt: {"positionen":[{"artikel":"","menge":0,"ep":0,"gp":0}],"summe":0}. Zahlen mit Punkt. Summenzeilen gehören nicht in "positionen". "summe" nur, wenn sie im Bild steht, sonst 0. Ist es kein Bild einer Abrechnung, "positionen":[].`;
+/** Antwort von meta auf eine Abrechnung („= 2868.20“ mit Bild) als Korrektur an der Abrechnung vormerken */
+async function korrekturVormerken(db: any, auftragId: string, m: any, melden: boolean) {
+  const k = korrekturLesen(m); if (!k) return false;
+  const am = Date.parse(m.date) || Date.now();
+  const kand: [string, any][] = [];
+  for (const fid of [auftragId, auftragId + "~fuer"]) { const f = await getDoc(db, "finanzen", fid); if (f && (f.datum || 0) <= am) kand.push([fid, f]); }
+  if (!kand.length) return false;
+  // dieselbe Abrechnung wie im Verlauf, sonst die jüngste davor
+  const ver = [] as any[]; for (const x of kand) { const d = await getDoc(db, "mails", mailDocId(x[1].mailId || "")); if (d?.threadId === m.threadId) ver.push(x); }
+  const [fid, f] = (ver.length ? ver : kand).sort((a: any, b: any) => (b[1].datum || 0) - (a[1].datum || 0))[0];
+  if ((f.korrektur?.am || 0) >= am) return false;
+  // Positionen aus dem Bild lesen
+  let bild: any[] = [], bildSumme = 0;
+  const bilder = (m.attachments || []).filter((a: any) => /^image\/(png|jpe?g|webp|gif)$/i.test(a.mimeType || "") && !/^image0\d\d/i.test(a.filename || "")).slice(0, 4);
+  if (bilder.length) {
+    try {
+      const bl: any[] = []; for (const a of bilder) bl.push(block(a.mimeType.toLowerCase().replace("jpg", "jpeg"), (await laden(m, a)).b64));
+      const r = await claudeLiest(bl, KORREKTUR_PROMPT);
+      bild = (r?.positionen || []).filter((p: any) => p?.artikel && isFinite(+p.gp)).map((p: any) => ({ artikel: String(p.artikel), menge: +p.menge || 0, ep: +p.ep || 0, gp: +p.gp || 0 })); bildSumme = +r?.summe || 0;
+    } catch (e) { console.error("Korrektur-Bild", e); }
+  }
+  const summe = k.summe ?? (k.plus != null ? rund((f.summe || 0) + k.plus) : bildSumme || null);
+  const p = korrekturPositionen(f.positionen || [], f.summe || 0, bild, summe);
+  const kor = { mailId: m.id, threadId: m.threadId, am, von: m.sender, betreff: m.subject || "", text: k.text, art: p.art || "mail", alt: f.summe ?? null, summe, positionen: p.positionen, zusatz: bild, status: "neu" };
+  await updDoc(db, "finanzen", fid, { korrektur: kor });
+  if (melden) await pushKorrektur(db, fid, { ...f, korrektur: kor });
+  return true;
+}
+/** Läuft jede Minute: nur wenn sich das Postfach seit dem letzten Mal verändert hat, Mails abholen und zuordnen */
+async function schnell(db: any) {
+  const hid = String((await gmail("profile")).historyId || ""), alt = (await getDoc(db, "mails", "schnell")) || {};
+  if (hid && alt.historyId === hid) return { neu: false };
+  if (alt.lauf && Date.now() - alt.lauf < 4 * 60_000) return { laeuft: true };
+  await setDoc(db, "mails", "schnell", { ...alt, lauf: Date.now() });
+  const r: any = { neu: true };
+  try {
+    const a: any = await abruf(db, "zeitplan"); r.abruf = { neu: a.neu, weitere: a.weitere, uebersprungen: a.uebersprungen };
+    const ar: any = await mailArchiv(db, 40_000); r.archiv = { neu: ar.neu, rest: ar.rest };
+    const fertig = !a.uebersprungen && !a.weitere && !ar.rest;
+    await setDoc(db, "mails", "schnell", { historyId: fertig ? hid : alt.historyId || "", lauf: null, am: Date.now() });
+  } catch (e: any) { await setDoc(db, "mails", "schnell", { historyId: hid, lauf: null, am: Date.now(), fehler: e.message || String(e) }); throw e; } // der 15-Minuten-Lauf holt es nach
+  return r;
+}
 async function mailArchiv(db: any, budget = 45_000, probe = false) {
   const ende = Date.now() + budget;
   const st = (await getDoc(db, "mails", "archiv")) || { threads: {} };
@@ -1301,7 +1379,7 @@ async function mailArchiv(db: any, budget = 45_000, probe = false) {
     if (!l.nextPageToken) break; pageToken = l.nextPageToken;
   }
   const erg: any = { threads: zu.length, neu: 0, zugeordnet: 0, offen: 0, beispiele: [] as any[] };
-  const geaendert = new Set<string>();
+  const geaendert = new Set<string>(), neueMails: any[] = [];
   let gelesen = 0;
   for (const t of zu) {
     if (Date.now() > ende || gelesen >= 60) { erg.rest = true; break; } // Gmail-Kontingent schonen: Rest beim nächsten Lauf
@@ -1331,6 +1409,13 @@ async function mailArchiv(db: any, budget = 45_000, probe = false) {
       erg.neu++; if (z.id) { erg.zugeordnet++; geaendert.add(z.id); } else if (system) erg.ignoriert = (erg.ignoriert || 0) + 1; else erg.offen++;
       if (erg.beispiele.length < 15) erg.beispiele.push({ betreff: doc.betreff.slice(0, 70), auftrag: z.id ? (orders[z.id]?.nr || z.id) : "–", grund: z.grund });
       if (!probe) await setDoc(db, "mails", did, doc);
+      if (!probe && z.id && !doc.aus) {
+        const frisch = doc.datum > Date.now() - 864e5; let korr = false;
+        try { korr = await korrekturVormerken(db, z.id, m, frisch); } catch (e) { console.error("Korrektur", e); }
+        if (korr) erg.korrekturen = (erg.korrekturen || 0) + 1;
+        // automatische Mails von meta (Abrechnung, Zusage) haben eigene Meldungen
+        else if (frisch && !/jd\.brueder\.meta@/i.test(m.sender) && !/^\s*(Montageabrechnung|Bestätigung Ihrer Montagezusage|Widerruf)/i.test(doc.betreff)) neueMails.push(doc);
+      }
     }
     // Verlauf nachträglich zugeordnet (z. B. Antwort mit Nummer): ältere offene Mails im selben Verlauf mitnehmen
     if (verlauf && !probe) for (const [id, d] of vorhanden) if (d && !d.auftragId && d.zuordnung !== "ignoriert") { await updDoc(db, "mails", id as string, { auftragId: verlauf, zuordnung: "auto", grund: "Verlauf" }); geaendert.add(verlauf); }
@@ -1343,14 +1428,34 @@ async function mailArchiv(db: any, budget = 45_000, probe = false) {
       if (mailIstSystem(m)) { await updDoc(db, "mails", r.id, { zuordnung: "ignoriert", grund: "App-/Google-Mail" }); continue; }
       const z = auftragZuMail(m, orders, bauleiter); if (!z.id) continue;
       await updDoc(db, "mails", r.id, { auftragId: z.id, zuordnung: "auto", grund: z.grund }); geaendert.add(z.id); erg.nachgeordnet = (erg.nachgeordnet || 0) + 1; } }
+  for (const d of neueMails.slice(-5)) {
+    const name = String(d.von || "").replace(/<.*>/, "").replace(/"/g, "").trim() || d.von, o = orders[d.auftragId] || {};
+    await pushSenden(db, await chefIds(db), { titel: `Neue Mail zu ${o.nr || d.auftragId}`, text: `${name}: ${cleanSubject(d.betreff)}`.slice(0, 160), url: APP_URL + "#a-" + encodeURIComponent(d.auftragId) }).catch((e) => console.error(e));
+  }
+  // einmalig: offene Abrechnungen der letzten 30 Tage auf schon eingegangene Korrekturen prüfen (ohne Meldung)
+  if (!st.korrektur && !erg.rest) {
+    const { data } = await db.from("docs").select("id,data").eq("col", "mails").like("id", "m_%").neq("data->>auftragId", "").ilike("data->>betreff", "%abrechnung%");
+    const l = (data || []).filter((r: any) => !r.data?.aus && (r.data?.datum || 0) > Date.now() - 30 * 864e5).sort((a: any, b: any) => a.data.datum - b.data.datum);
+    for (const r of l) {
+      const d = r.data, f = await getDoc(db, "finanzen", d.auftragId); if (!f || !["offen", "freigegeben", undefined, ""].includes(f.rechnungStatus)) continue;
+      if (!korrekturLesen({ subject: d.betreff, sender: d.von, plaintextBody: d.text, attachments: (d.anh || []).map((a: any) => ({ filename: a.name, mimeType: a.mime })) })) continue;
+      try { if (await korrekturVormerken(db, d.auftragId, message(await gmail(`messages/${encodeURIComponent(d.msgId)}?format=full`)), false)) erg.korrekturen = (erg.korrekturen || 0) + 1; } catch (e) { console.error("Korrektur", e); }
+    }
+    st.korrektur = true;
+  }
+  let altBis = 0;
+  if (!st.eingang) { // einmalig: neueste eingegangene Mail an jedem Auftrag merken; was älter als 3 Tage ist, gilt als gelesen
+    const { data } = await db.from("docs").select("aid:data->>auftragId").eq("col", "mails").like("id", "m_%").neq("data->>auftragId", "");
+    (data || []).forEach((r: any) => geaendert.add(r.aid)); st.eingang = true; altBis = Date.now() - 3 * 864e5;
+  }
   if (!st.gezaehlt) { // einmalig: alle Aufträge mit Mails zählen
     const { data } = await db.from("docs").select("aid:data->>auftragId").eq("col", "mails").like("id", "m_%").neq("data->>auftragId", "");
     (data || []).forEach((r: any) => geaendert.add(r.aid)); st.gezaehlt = true;
   }
-  await mailAnzahlSetzen(db, geaendert);
+  await mailAnzahlSetzen(db, geaendert, altBis);
   if (await mailGmailDarfLabels()) { try { erg.labels = await mailLabels(db, st, orders, ende + 20_000); } catch (e: any) { erg.labelFehler = e.message; } }
   else erg.labels = "Gmail erlaubt noch keine Ordner – einmal neu verbinden (connect-gmail.mjs)";
-  await setDoc(db, "mails", "archiv", { threads: st.threads, labels: st.labels || {}, gezaehlt: !!st.gezaehlt, am: Date.now() });
+  await setDoc(db, "mails", "archiv", { threads: st.threads, labels: st.labels || {}, gezaehlt: !!st.gezaehlt, korrektur: !!st.korrektur, eingang: !!st.eingang, am: Date.now() });
   erg.offenGesamt = await mailOffenZaehlen(db);
   return erg;
 }

@@ -166,6 +166,7 @@ export function rechnungsZeile(f, o) {
   const nr = String(o?.nr || f?.nr || "").trim(), mit = (t) => ort ? `${t}, ${ort}` : t;
   if (/^R[\s-]?\d/i.test(nr)) return mit(`Reklamation ${nr}`);
   if (f?.art === "abnahme") return mit(`Sichtabnahme zu Auftrag ${nr}`);
+  if (f?.art === "nachtrag") return mit(`Nachtrag zu Auftrag ${f.nr || nr}`);
   const nrs = f?.art === "andere" && (f.fuer || []).length ? f.fuer.join(", ") : nr;
   return mit(`Über die erfolgte Montage von Auftrag ${nrs}`);
 }
@@ -213,6 +214,36 @@ export function istAbnahmeVerguetung(a) {
   const pos = (a?.positionen || []).filter((p) => p && p.artikel);
   if (/^\s*(sicht)?abnahme/i.test(String(a?.bemerkung || ""))) return true;
   return pos.length > 0 && pos.every((p) => /abnahme/i.test(p.artikel));
+}
+
+/** Korrektur einer Montageabrechnung per Antwort: meta schreibt im Verlauf „Montageabrechnung für Auftrag …“ von Hand zurück,
+ *  z. B. „Sorry, zzgl. [Bild] = 2868.20“, „1195.81“, „schon geändert +136 Euro“ oder „km sind geändert“ (nur Bild).
+ *  Liefert { summe, plus, text } (summe = neuer Gesamtbetrag, plus = Aufschlag) oder null. */
+export function korrekturLesen(m) {
+  if (!/abrechnung/i.test(m.subject || "") || !/@meta\.de/i.test(m.sender || "")) return null;
+  const roh = String(m.plaintextBody || "").replace(/\r/g, "");
+  // Die automatische Abrechnung selbst ist keine Antwort
+  if (/^\s*Sehr geehrte[\s\S]{0,400}folgenden Positionen in unser System/i.test(roh)) return null;
+  const ende = roh.search(/^\s*(>|-{3,}|Am .{5,90}|Von:|\*Von:|From:|meta Trennwandanlagen <)/m);
+  const own = (ende >= 0 ? roh.slice(0, ende) : roh).slice(0, 1500);
+  const bild = /\[image:/i.test(own) || (m.attachments || []).some((a) => /^image\//i.test(a.mimeType || "") && !/^image0\d\d/i.test(a.filename || ""));
+  let summe = null, plus = null;
+  for (const x of own.matchAll(/^[ \t*_=]*(\d{1,3}(?:\.\d{3})+,\d{2}|\d{1,6}[.,]\d{2})[ \t*_]*(?:€|EUR|Euro)?[ \t*_]*$/gim)) summe = num(x[1]);
+  const p = own.match(/\+\s*(\d{1,5}(?:[.,]\d{1,2})?)\s*(?:€|EUR|Euro)/i);
+  if (summe == null && p) plus = num(p[1]);
+  const text = own.replace(/\[image:[^\]]*\]/gi, " ").replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim().slice(0, 400);
+  if (summe == null && plus == null && !(bild && /ge.nder|korrigier|zzgl|zuz.glich|erg.nz|nachgetragen/i.test(own))) return null;
+  return { summe, plus, text };
+}
+/** Positionen aus dem Bild einer Korrektur mit der alten Abrechnung zusammenführen: ergibt das Bild allein die neue Summe,
+ *  ersetzt es die alte Aufstellung; ergibt es mit der alten zusammen die neue Summe, kommt es dazu. */
+export function korrekturPositionen(alt, altSumme, bild, summe) {
+  const r = (x) => Math.round(x * 100) / 100, s = r((bild || []).reduce((a, p) => a + (+p.gp || 0), 0)), gleich = (a, b) => Math.abs(a - b) < 0.02;
+  if (!(bild || []).length) return { art: "", positionen: null, summe };
+  if (summe == null) return { art: "", positionen: null, summe: null };
+  if (gleich(s, summe)) return { art: "komplett", positionen: bild, summe };
+  if (gleich(r(altSumme + s), summe)) return { art: "dazu", positionen: [...(alt || []), ...bild], summe };
+  return { art: "", positionen: null, summe };
 }
 
 /** Abrechnung einer Reklamation: meta antwortet im Verlauf „R 47006“ mit „Hier die Aufstellung/Abrechnung“

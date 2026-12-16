@@ -33,7 +33,16 @@ const tools: Record<string, (a: any) => Promise<unknown>> = {
   },
   async send_message(a) {
     if (!a.to || !(Array.isArray(a.to) ? a.to.length : a.to)) throw Object.assign(new Error("Empfänger fehlt"), { code: "bad_request" });
-    const d = await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime(a) }) });
+    // Antwort im selben Verlauf: Kennung der ursprünglichen Mail mitschicken (geht das nicht, als normale Mail senden)
+    let antwortAuf: any = null, threadId = "";
+    if (a.replyToMessageId) {
+      try {
+        const o = await gmail(`messages/${encodeURIComponent(a.replyToMessageId)}?format=metadata&metadataHeaders=Message-ID&metadataHeaders=References`);
+        const sauber = (s: string) => s.replace(/[\r\n]+/g, " ").trim();
+        antwortAuf = { messageId: sauber(header(o.payload, "Message-ID")), references: sauber(header(o.payload, "References")) }; threadId = o.threadId || "";
+      } catch (e) { console.error(e); }
+    }
+    const d = await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ ...a, antwortAuf }), ...(threadId ? { threadId } : {}) }) });
     return { payload: { id: d.id, threadId: d.threadId } };
   },
 };
