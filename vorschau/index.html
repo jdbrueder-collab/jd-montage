@@ -597,8 +597,10 @@ details.kontr>summary::-webkit-details-marker{display:none}
 /* Chef-Übersicht: Ampel für Rechnung & Geldeingang, Bereiche unter „Alle“ */
 .kal-o.g-gelb.g-gelb::before{background:#f2c200}.kal-o.g-orange.g-orange::before{background:#f08c00}.kal-o.g-rot.g-rot::before{background:var(--bad)}.kal-o.g-gruen.g-gruen::before{background:var(--ok)}
 .kal-o.g-gelb,.kal-o.g-orange,.kal-o.g-rot{opacity:1}
-.kal-o.fremd.fremd{opacity:.42;filter:grayscale(1);cursor:default}.kal-o.fremd.fremd::before{background:#c3c8d0}
+.kal-o.fremd.fremd{opacity:1}.kal-o.fremd .li-nr,.kal-o.fremd .kal-bv{color:var(--mute)}.kal-o.fremd.fremd::before{background:#c3c8d0}
 .kal-o.meins.meins{opacity:1;background:#eef5ff;box-shadow:0 0 0 2px var(--brand2) inset}
+.frs{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.frs-t{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.frs-t:last-child{margin-bottom:0}.frs-t .ic{flex:none;width:22px;height:22px;margin-top:1px}.frs-t b{display:block;font-size:15px}.frs-t span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.frs-m{display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:12.5px;font-weight:650;color:#85692f}.frs-m .ic{width:15px;height:15px}.frs-m.an{color:var(--mute)}
 .li-du{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;color:var(--brand2);background:#fff;border-radius:6px;padding:1px 7px}
 .kal-o.g-rot{background:#fff7f6}.kal-o.g-gelb{background:#fffdf2}.kal-o.g-orange{background:#fff8f0}
 .kal-st.gelb{background:#fff1b8;color:#7a5900}.kal-st.orange{background:#ffe2c2;color:#9a4700}.kal-st.rot{background:var(--badbg);color:var(--bad)}
@@ -1203,7 +1205,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="4298875b0d30";</script>
+<script>window.JD_BUILD="4fdb98da6030";</script>
 </head>
 <body>
 <header class="top">
@@ -1667,7 +1669,7 @@ const RO=new Map(Object.entries({
 "Erfassung nach § 16 ArbZG · Beginn, Ende und Pausen je Tag · jede Änderung wird mit Grund protokolliert · Aufbewahrung mind. 2 Jahre · Feiertage Rheinland-Pfalz.":"Evidență conform § 16 ArbZG · început, sfârșit și pauze pe zi · orice modificare se înregistrează cu motiv · păstrare min. 2 ani · sărbători legale Renania-Palatinat.",
 "Gesetzliche Pause fehlt":"Lipsește pauza legală","Ja, abziehen":"Da, scade","Erst den offenen Tag abschließen (Ende nachtragen)":"Mai întâi închide ziua deschisă (adaugă ora de sfârșit)",
 // Aufträge, Einsatz
-"Du bist eingeteilt":"Ești programat","Termin noch nicht bestätigt":"Programare încă neconfirmată","Bin unterwegs":"Sunt pe drum","Bin vor Ort":"Sunt la fața locului","Komme später":"Întârzii","Bitte zurückrufen":"Te rog sună înapoi","Zur Baustelle":"Spre șantier","Mehr zur Baustelle":"Mai multe despre șantier","Auftrag zuteilen":"Repartizează comanda",
+"Du bist eingeteilt":"Ești programat","Freischaltung anfragen":"Cere acces","Gerade in Arbeit":"În lucru acum","Weiter ›":"Continuă ›","Freischaltung angefragt":"Acces cerut","Noch nicht für dich freigeschaltet":"Încă nu ai acces","Nicht für dich freigeschaltet":"Nu ai acces","Dieser Auftrag ist schon erledigt.":"Această comandă este deja finalizată.","Freischaltung abgelehnt":"Cererea a fost respinsă","Um Freischaltung bitten":"Cere accesul","Noch einmal fragen":"Întreabă din nou","Du bekommst Bescheid, sobald du freigeschaltet bist.":"Vei fi anunțat când primești acces.","Nach der Freischaltung siehst du Unterlagen, Navi und Telefonnummern und kannst die Baustelle beginnen.":"După ce primești acces, vezi documentele, navigația și numerele de telefon și poți începe lucrarea.","Anfrage ist raus – JD Brüder schaltet dich frei":"Cererea a fost trimisă – JD Brüder îți dă accesul","Freigeschaltet ✓ Du kannst die Baustelle beginnen.":"Ai acces ✓ Poți începe lucrarea.","Freischaltung abgelehnt. Bei Fragen bitte melden.":"Cererea a fost respinsă. Pentru întrebări, te rog să ne contactezi.","Blau: deine Aufträge. Grau: noch nicht freigeschaltet – antippen und um Freischaltung bitten.":"Albastru: comenzile tale. Gri: fără acces încă – atinge și cere accesul.","Termin noch nicht bestätigt":"Programare încă neconfirmată","Bin unterwegs":"Sunt pe drum","Bin vor Ort":"Sunt la fața locului","Komme später":"Întârzii","Bitte zurückrufen":"Te rog sună înapoi","Zur Baustelle":"Spre șantier","Mehr zur Baustelle":"Mai multe despre șantier","Auftrag zuteilen":"Repartizează comanda",
 "Alles, was noch nicht erledigt ist – von neu bis montiert. Tipp auf eine Überschrift, um nur diesen Bereich zu sehen.":"Tot ce nu e încă gata – de la nou până la montat. Atinge un titlu ca să vezi doar acea secțiune.",
 "Blau umrandet: deine Aufträge (du bist eingeteilt) – nur dort kannst du Einsatz, Bericht und Unterlagen öffnen. Graue Karten: nicht für dich freigegeben.":"Chenar albastru: comenzile tale (ești programat) – doar acolo poți deschide lucrarea, raportul și documentele. Carduri gri: nu sunt pentru tine.",
 "NEU":"NOU","Terminiert":"Programat","Termi­niert":"Programat","Montagebereit":"Gata de montaj","Montage­bereit":"Gata de montaj","Montagebereit – Termin folgt":"Gata de montaj – urmează programarea","Montiert":"Montat","Montiert – warten auf Montageabrechnung":"Montat – se așteaptă decontul de montaj","✓ Abholbereit":"✓ Gata de ridicat","✓ abholbereit":"✓ gata de ridicat","📥 Neu – Ware noch nicht fertig":"🆕 Nou – marfa nu e încă gata","Bericht offen":"Raport deschis","Bericht bestätigt":"Raport confirmat","Montage vorbei – Bericht noch offen":"Montaj terminat – raportul e încă deschis","Nicht für dich freigegeben":"Nu este pentru tine",
@@ -2112,7 +2114,8 @@ function gelesen(){
 }
 function alsGelesen(id){ const g=gelesen(); if(!ungelesen(id)) return; g[id]=Date.now(); try{ localStorage.setItem("jdGelesen",JSON.stringify(g)); }catch(e){} }
 const nachrichtenVon=id=>Object.values(S.nachrichten||{}).filter(n=>n.auftragId===id&&(!n.nur||n.nur===myId()||n.von===myId()||can.planen())).sort((a,b)=>a.am-b.am);
-function ungelesen(id){ const g=gelesen(), ab=Math.max(g[id]||0,g.seit||0); return nachrichtenVon(id).filter(n=>n.von!==myId()&&n.am>ab).length; }
+const FRS_TEXT="Bitte um Freischaltung für diesen Auftrag.";
+function ungelesen(id){ const g=gelesen(), ab=Math.max(g[id]||0,g.seit||0); return nachrichtenVon(id).filter(n=>n.von!==myId()&&n.am>ab&&n.text!==FRS_TEXT).length; } // Freischalt-Anfragen stehen unter „Wartet“
 const binBeteiligt=o=>can.planen()||(o.monteure||[]).includes(myId());
 // Termin: hat der Eingeteilte ihn bestätigt? (gilt nur für genau dieses Datum)
 const terminKey=o=>o.termin?String(o.termin):"";
@@ -2387,6 +2390,44 @@ function sichtbar(o){
 const inListe=o=>can.sub()||sichtbar(o);
 // Freigegeben = vom Chef eingeteilt (oder schon selbst daran gearbeitet) – nur dort darf man Einsatz und Bericht machen
 const freiFuerMich=o=>{ if(can.planen()) return true; const u=myId(); return (o.monteure||[]).includes(u)||o.berichtSchreiber===u||!!o.berichtFehlt?.[u]||!!o.nachgetragen?.[u]||!!o.subAnteil?.[u]||o.einsatz?.von===u||(o.zeiten||[]).some(z=>z.by===u); };
+/* ---------- Freischaltung: wer nicht eingeteilt ist, kann beim Chef um den Auftrag bitten ---------- */
+const frsStand=(o,u=myId())=>(o.monteure||[]).includes(u)?null:o.freigabe?.[u]||null;
+const frsMoeglich=o=>!o.storniert&&!istFertig(o)&&!abgerechnet(o)&&["offen","abholbereit","arbeit"].includes(phase(o));
+const frsAnfragen=o=>frsMoeglich(o)?Object.entries(o.freigabe||{}).filter(([u,x])=>x?.status==="angefragt"&&!(o.monteure||[]).includes(u)&&S.roles[u]).map(([u,x])=>({u,...x})).sort((a,b)=>a.am-b.am):[];
+// Wer eingeteilt wird, dessen Anfrage ist damit erledigt
+const frsErledigt=(o,mon)=>{ const x={}; Object.entries(o.freigabe||{}).forEach(([u,v])=>{ if(v?.status==="angefragt"&&mon.includes(u)) x[u]={...v,status:"frei",durch:myId(),durchAm:Date.now()}; }); return Object.keys(x).length?{freigabe:{...o.freigabe,...x}}:{}; };
+async function frsBitten(id){
+  const o=S.orders[id]; if(!o||freiFuerMich(o)||!frsMoeglich(o)||frsStand(o)?.status==="angefragt") return;
+  const freigabe={...(o.freigabe||{}),[myId()]:{status:"angefragt",am:Date.now()}};
+  await upd(orderPath(id),{freigabe}); S.orders[id]={...S.orders[id],freigabe}; render();
+  toast("Anfrage ist raus – JD Brüder schaltet dich frei",3500);
+  // Nachricht aufs Handy des Chefs; sind schon andere eingeteilt, sehen sie die Anfrage nicht
+  nachrichtSenden(id,FRS_TEXT,(o.monteure||[]).length?S.settings.ownerId:undefined);
+}
+async function frsFreischalten(id,u){
+  const o=S.orders[id]; if(!o||!can.planen()) return; await loadProfiles([u]);
+  if(!(o.terminStatus==="fest"&&o.termin)&&!terminiert(o)) return terminDialog(id,u); // ohne Termin kann niemand losfahren: Datum gleich mit festlegen
+  if(!await confirmBox(`${nameOf(u)} freischalten?`,`<b>${esc(o.nr)}</b> · ${esc(o.bauvorhaben||"")}${o.termin?`<br>Termin: ${esc(langDatum(o.termin))}`:""}<br><br>${esc(nameOf(u))} sieht danach Unterlagen, Navi und Telefonnummern und kann die Baustelle beginnen.`,"Freischalten","ok")) return;
+  const mon=[...new Set([...(S.orders[id].monteure||[]),u])], patch={monteure:mon,...frsErledigt(S.orders[id],mon)};
+  await upd(orderPath(id),patch); S.orders[id]={...S.orders[id],...patch}; render(); toast(`${nameOf(u)} ist freigeschaltet ✓`,3000);
+  nachrichtSenden(id,"Freigeschaltet ✓ Du kannst die Baustelle beginnen.",u);
+  if(S.roles[u]==="sub") setTimeout(()=>subModusFragen(id,[u]),400);
+}
+async function frsAblehnen(id,u){
+  const o=S.orders[id]; if(!o||!can.planen()) return;
+  if(!await confirmBox("Anfrage ablehnen?",`${esc(nameOf(u))} bekommt Bescheid und kann später noch einmal fragen.`,"Ablehnen","bad")) return;
+  const alt=S.orders[id].freigabe||{}, freigabe={...alt,[u]:{...alt[u],status:"abgelehnt",durch:myId(),durchAm:Date.now()}};
+  await upd(orderPath(id),{freigabe}); S.orders[id]={...S.orders[id],freigabe}; render();
+  nachrichtSenden(id,"Freischaltung abgelehnt. Bei Fragen bitte melden.",u);
+}
+// Im Auftrag: Karte für den Chef (entscheiden) bzw. für den, der fragt
+const frsKarteChef=o=>!can.planen()?"":frsAnfragen(o).map(x=>`<div class="frs"><div class="frs-t">${ic("lock")}<div><b>${esc(nameOf(x.u))} bittet um Freischaltung</b><span>${fmtDT(x.am)}</span></div></div>
+   <div class="grid2"><button type="button" class="btn" data-frs-nein="${esc(x.u)}" data-frs-id="${esc(o.id)}">Ablehnen</button><button type="button" class="btn pri" data-frs-ja="${esc(x.u)}" data-frs-id="${esc(o.id)}">Freischalten</button></div></div>`).join("");
+const frsKarteIch=o=>{ const x=frsStand(o);
+  if(!frsMoeglich(o)) return `<div class="frs"><div class="frs-t">${ic("lock")}<div><b>Nicht für dich freigeschaltet</b><span>Dieser Auftrag ist schon erledigt.</span></div></div></div>`;
+  if(x?.status==="angefragt") return `<div class="frs"><div class="frs-t">${ic("clock")}<div><b>Freischaltung angefragt</b><span>${fmtDT(x.am)}</span><span>Du bekommst Bescheid, sobald du freigeschaltet bist.</span></div></div></div>`;
+  return `<div class="frs"><div class="frs-t">${ic("lock")}<div><b>${x?.status==="abgelehnt"?"Freischaltung abgelehnt":"Noch nicht für dich freigeschaltet"}</b><span>Nach der Freischaltung siehst du Unterlagen, Navi und Telefonnummern und kannst die Baustelle beginnen.</span></div></div>
+   <button type="button" class="btn pri block" data-frs-bitte="${esc(o.id)}">${x?.status==="abgelehnt"?"Noch einmal fragen":"Um Freischaltung bitten"}</button></div>`; };
 /* ---------- Kalender für „Terminiert“: Woche (Tage mit Aufträgen) oder Monat (Übersicht) ---------- */
 const tagKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const montagVon=d=>{ const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()); m.setDate(m.getDate()-((m.getDay()+6)%7)); return m; };
@@ -2447,12 +2488,12 @@ function liKarte(o, imKal){
   const fremd=!freiFuerMich(o), meins=!can.planen()&&!fremd;
   const cls=(gs?"g-"+gs+" ":"")+(fremd?"fremd ":meins?"meins ":"")+(o.storniert?"storno":fertig?"fertig":running(o)?"laeuft":ueberfaellig(o)?"ueber":ampelKarte(o)?"am-"+ampelKarte(o):"");
   const p=statusPills(o, imKal), av=avatare(o);
-  return `<${fremd?"div":"a"} class="kal-o ${imKal?"":"li"} ${cls}" ${fremd?`data-fremd="1" title="Nicht für dich freigegeben"`:`href="#a-${esc(o.id)}"`}>
+  return `<a class="kal-o ${imKal?"":"li"} ${cls}" href="#a-${esc(o.id)}">
     <div class="row between" style="flex-wrap:nowrap;gap:4px"><b class="li-nr">${esc(o.nr)}</b><span class="small">${landOf(o)==="lu"?"🇱🇺":""}${o.kabinen&&o.kabinen!=="0"?` <span class="mute">${esc(o.kabinen)} Kab.</span>`:""}</span></div>
     <div class="kal-bv">${esc(o.bauvorhaben||"Bauvorhaben unbekannt")}</div>
     ${o.plzOrt?`<div class="small mute kal-ort">${istReklaAuftrag(o)?"🛠 Reklamation · ":""}${esc(o.plzOrt)}${serieVon(o)?` · ${esc(serieVon(o).name)}`:""}</div>`:""}
     ${meins?`<div class="li-du">👷 Du bist eingeteilt</div>`:""}
-    ${p.length||av?`<div class="li-fuss">${av}${p.map(([c,t])=>c==="msg"?`<span class="msg-b" title="${t} neue Nachricht${t>1?"en":""}">💬${badge(t)}</span>`:`<span class="kal-st ${c}">${t}</span>`).join("")}</div>`:""}</${fremd?"div":"a"}>`;
+    ${p.length||av?`<div class="li-fuss">${av}${p.map(([c,t])=>c==="msg"?`<span class="msg-b" title="${t} neue Nachricht${t>1?"en":""}">💬${badge(t)}</span>`:`<span class="kal-st ${c}">${t}</span>`).join("")}</div>`:""}${fremd&&frsMoeglich(o)?`<div class="frs-m ${frsStand(o)?.status==="angefragt"?"an":""}">${frsStand(o)?.status==="angefragt"?`${ic("clock")}<span>Freischaltung angefragt</span>`:`${ic("lock")}<span>Freischaltung anfragen</span>`}</div>`:""}</a>`;
 }
 // Liste in Wochen-Kästen (wie die Tage im Kalender)
 // „Montiert“ und „Rechnung“: nach dem nächsten Schritt geordnet – oben, was zu tun ist
@@ -2835,12 +2876,14 @@ function wartetListen(){
   const vorApp=o=>!o.abschluss?.by&&abgerechnet(o); // eingelesene Aufträge aus der Zeit vor der App, schon abgerechnet
   const post=[...mailAuftraege().map(o=>[o,"Mail von "+(String(o.mailEin.von||"").replace(/<.*>/,"").replace(/"/g,"").replace(/^\s*(Herr|Frau)\s+/,"").trim().split(/[\s@]/)[0]||"…"),"warn",`data-mailsauf="${esc(o.id)}"`]),...l.filter(o=>ungelesen(o.id)>0).map(o=>[o,"Nachricht vom Team","warn"])];
   const planen=l.filter(o=>["ueber","ohneTeam","unbest"].some(k=>SPEZIAL[k].f(o))).map(o=>[o,ueberfaellig(o)?"Termin vorbei":!(o.monteure||[]).length?"Team fehlt":"nicht bestätigt",ueberfaellig(o)?"bad":"warn"]);
-  return {post,planen,korr:korr.sort(zeit),frei:frei.sort(zeit),senden:senden.sort(zeit),meta:meta.sort(zeit),abn:ohne.filter(o=>!vorApp(o)).map(abn).sort(zeit),abnAlt:ohne.filter(vorApp).map(abn).sort(zeit).reverse()};
+  const frs=l.flatMap(o=>frsAnfragen(o).map(x=>[o,nameOf(x.u),"ok",`data-frs-ja="${esc(x.u)}" data-frs-id="${esc(o.id)}"`]));
+  return {frs,post,planen,korr:korr.sort(zeit),frei:frei.sort(zeit),senden:senden.sort(zeit),meta:meta.sort(zeit),abn:ohne.filter(o=>!vorApp(o)).map(abn).sort(zeit),abnAlt:ohne.filter(vorApp).map(abn).sort(zeit).reverse()};
 }
-const wartetZahl=()=>{ if(!S.loaded||!can.planen()) return 0; const w=wartetListen(); return new Set([...w.korr,...w.post,...w.frei,...w.senden].map(x=>x[0].id)).size; };
+const wartetZahl=()=>{ if(!S.loaded||!can.planen()) return 0; const w=wartetListen(); return new Set([...w.frs,...w.korr,...w.post,...w.frei,...w.senden].map(x=>x[0].id)).size; };
 function viewWartet(){
   const w=wartetListen(), alt=w.abnAlt;
   return `<div class="s-kopf"><h2 style="margin:0;font-size:17px">Wartet</h2><div class="s-sub">Was noch offen ist</div></div>
+   ${w.frs.length?wtGruppe("frs","Freischaltung angefragt","antippen und freischalten",w.frs,true):""}
    ${w.korr.length?wtGruppe("korr","Korrekturen von meta","neue Zahlen ansehen und annehmen",w.korr,true):""}
    ${w.post.length?wtGruppe("post","Neue Nachrichten","Mails und Nachrichten zu Aufträgen",w.post,true):""}
    ${wtGruppe("frei","Warten auf deine Freigabe",can.finanzen()?"Berichte und Abrechnungen":"Berichte und Änderungen",w.frei,true)}
@@ -2904,7 +2947,7 @@ function viewListe(){
   if(spez && !suche) h+=`<div class="spez-kopf"><b>${esc(SPEZIAL[S.filter].t)}</b><span class="mute">${list.length}</span><button class="btn sm ghost" data-f="zurueck" aria-label="Schließen">✕</button></div>`;
   if(S.filter==="storniert" && !suche) h+=`<div class="spez-kopf"><b>Von meta storniert</b><span class="mute">${list.length}</span><button class="btn sm ghost" data-f="zurueck" aria-label="Schließen">✕</button></div>`;
   if(suche) h+=`<div class="small mute" style="margin:10px 2px 0">Suche in allen Bereichen · ${list.length} Treffer</div>`;
-  if(!chef && !suche && !spez && S.filter!=="erledigt" && S.filter!=="storniert") h+=`<div class="small mute" style="margin:10px 2px 0">Blau: deine Aufträge. Grau: nicht für dich freigegeben – nur Nummer und Bauvorhaben.</div>`;
+  if(!chef && !suche && !spez && S.filter!=="erledigt" && S.filter!=="storniert") h+=`<div class="small mute" style="margin:10px 2px 0">Blau: deine Aufträge. Grau: noch nicht freigeschaltet – antippen und um Freischaltung bitten.</div>`;
   if(S.filter==="rechnung" && !suche && !spez && can.finanzen()) h+=geldLegende(list);
   if(!Object.keys(S.orders).length){
     h+=`<div class="empty">Noch keine Aufträge.<br>${can.mails()?"Tippe oben auf „Mails abrufen“, um die Aufträge von meta zu holen.":"Sobald der Chef die Mails abruft, erscheinen sie hier."}</div>`;
@@ -3281,7 +3324,7 @@ function viewDetail(id){
   const o=S.orders[id];
   if(!o||!inListe(o)) return `<button class="back" data-back>‹ Zurück</button><div class="empty">Auftrag nicht gefunden.</div>`;
   const fremd=!freiFuerMich(o); // nicht eingeteilt: nur Nummer und Bauvorhaben – keine Unterlagen, keine Baustelle, kein Bericht
-  if(fremd) return `<button class="back" data-back>‹ Zurück</button><div class="card a-kopf"><div class="big">${esc(o.nr)}</div><div style="font-weight:650">${esc(o.bauvorhaben||"")}</div><div class="mute small">${esc(o.plzOrt||"")}</div></div><div class="banner info small">👀 Du bist für diesen Auftrag nicht eingeteilt. Unterlagen, Einsatz und Bericht gibt es erst, wenn JD Brüder dich einteilt.</div>`;
+  if(fremd) return `<button class="back" data-back>‹ Zurück</button><div class="card a-kopf"><div class="big">${esc(o.nr)}</div><div style="font-weight:650">${esc(o.bauvorhaben||"")}</div><div class="mute small">${esc(o.plzOrt||"")}</div></div>${frsKarteIch(o)}`;
   if(S.fotoFor!==id) subscribeFotos(id);
   const f=S.fin[id];
   const fotos=Object.values(S.fotos).filter(fotoMeins).sort((a,b)=>(a.am||0)-(b.am||0));
@@ -3325,7 +3368,7 @@ function viewDetail(id){
      </div>`}
      ${!kompakt&&!nurAnsehen&&((addr&&unsicher(o,"adresse"))||(o.bauleiterTel&&unsicher(o,"bauleiterTel")))?`<div class="small" style="margin-top:8px;color:var(--warn)">⚠️ ${[addr&&unsicher(o,"adresse")?"Adresse":"",o.bauleiterTel&&unsicher(o,"bauleiterTel")?"Telefonnummer":""].filter(Boolean).join(" und ")} beim Auslesen unsicher – <a href="#" data-dok="1">bitte im Dokument prüfen</a>.</div>`:""}</div>`;
 
-  h+=vor;
+  h+=vor+frsKarteChef(o);
   if(nurAnsehen && can.planen() && !o.storniert) h+=`<div class="card" style="border-left:5px solid var(--bad)"><b><span class="dot r"></span> Noch nicht produziert, noch kein Termin</b><div class="small mute" style="margin:2px 0 10px">Du kannst schon jetzt terminieren – der Auftrag steht dann <b>gelb-rot</b> unter „Terminiert“, bis die Produktion bestätigt ist. Oder erst „Fertig produziert“ melden, dann ist er <b>gelb</b>.</div>
     <div class="grid2"><button class="btn pri" data-termin-neu="${esc(id)}">📅 Terminieren</button><button class="btn" data-fertigprod="${esc(id)}">🏭 Fertig produziert</button></div></div>`;
   if(!nurAnsehen && can.planen() && !kompakt && !imEinsatz && ampelKarte(o)==="rg") h+=`<div class="card" style="border-left:5px solid;border-image:linear-gradient(var(--bad) 50%,#f5b301 50%) 1"><b><span class="dot rg"></span> Terminiert – Produktion noch nicht bestätigt</b><div class="small mute" style="margin:2px 0 10px">Sobald die Ware fertig ist, hier bestätigen (oder meta meldet „Abholbereit“). Dann wird der Auftrag grün.</div>
@@ -3490,23 +3533,23 @@ function viewDetail(id){
   return h;
 }
 // Terminieren aus „Nicht verplant“ / „Abholbereit“: Datum + zuteilen (danach wandert der Auftrag nach „Terminiert“)
-async function terminDialog(id){
+async function terminDialog(id,fuer){
   const o=S.orders[id];
   const cands=[...new Set([S.settings.ownerId, ...Object.keys(S.roles).filter(k=>S.roles[k]!=="hersteller")].filter(Boolean))];
   await loadProfiles(cands);
-  modal(`<h2>Auftrag ${esc(o.nr)} terminieren</h2>
+  modal(`<h2>${fuer?`${esc(nameOf(fuer))} freischalten`:`Auftrag ${esc(o.nr)} terminieren`}</h2>${fuer?`<div class="mute small">${esc(o.nr)} · ${esc(o.bauvorhaben||"")}. Der Auftrag hat noch keinen Termin – mit dem Datum kann die Baustelle beginnen.</div>`:""}
    <label class="f">Datum der Montage *</label><input type="date" class="i" id="td" value="${o.termin?new Date(o.termin).toISOString().slice(0,10):o.terminAnfrage?.antwort?.tag?new Date(o.terminAnfrage.antwort.tag-new Date(o.terminAnfrage.antwort.tag).getTimezoneOffset()*60000).toISOString().slice(0,10):""}">
    ${SERIEN().length&&!istReklaAuftrag(o)?`<label class="f">Serie (Anlagentyp) *</label><select class="i" id="tser"><option value="">– bitte wählen –</option>${SERIEN().map(x=>`<option value="${esc(x.id)}" ${serieId(o)===x.id?"selected":""}>${esc(x.name)}${x.typen?` (${esc(x.typen)})`:""}</option>`).join("")}</select>
    ${!o.serie&&serieErkannt(o)?`<div class="small mute" style="margin-top:4px">✨ Aus den Unterlagen erkannt – bitte prüfen.</div>`:""}`:""}
    <label class="f">Auftrag zuteilen</label>
-   ${cands.length?cands.map(c=>`<label class="person" style="cursor:pointer"><input type="checkbox" value="${esc(c)}" ${(o.monteure||[]).includes(c)?"checked":""} style="width:20px;height:20px"><span class="av">${esc(initials(c))}</span><b>${esc(nameOf(c))}</b></label>`).join(""):`<div class="small mute">Noch keine Leute angelegt – unter „Mehr“ → Team.</div>`}
-   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Terminieren</button></div>
-   ${!o.storniert?`<button class="btn sm ghost block" id="st" style="margin-top:12px;color:var(--bad)">❌ Auftrag als storniert markieren</button>`:""}`,(m,close)=>{
+   ${cands.length?cands.map(c=>`<label class="person" style="cursor:pointer"><input type="checkbox" value="${esc(c)}" ${(o.monteure||[]).includes(c)||c===fuer?"checked":""} style="width:20px;height:20px"><span class="av">${esc(initials(c))}</span><b>${esc(nameOf(c))}</b></label>`).join(""):`<div class="small mute">Noch keine Leute angelegt – unter „Mehr“ → Team.</div>`}
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">${fuer?"Freischalten":"Terminieren"}</button></div>
+   ${!o.storniert&&!fuer?`<button class="btn sm ghost block" id="st" style="margin-top:12px;color:var(--bad)">❌ Auftrag als storniert markieren</button>`:""}`,(m,close)=>{
     m.querySelector("#ok").onclick=async()=>{
       const d=m.querySelector("#td").value; if(!d) return toast("Bitte ein Datum wählen");
       const ts=m.querySelector("#tser"); if(ts&&!ts.value) return toast("Bitte die Serie wählen – danach richten sich die Preise");
       const mon=[...m.querySelectorAll("input[type=checkbox]:checked")].map(i=>i.value);
-      await upd(orderPath(id),{termin:new Date(d+"T08:00:00").getTime(),terminStatus:"fest",monteure:mon,...(ts?{serie:ts.value}:{})});
+      await upd(orderPath(id),{termin:new Date(d+"T08:00:00").getTime(),terminStatus:"fest",monteure:mon,...frsErledigt(S.orders[id]||o,mon),...(ts?{serie:ts.value}:{})});
       S.sync?.run({termin:id}).catch(()=>{}); // Eingeteilte bekommen eine Nachricht
       close(); toast(`${istProduziert(o)?"🟢":"🟡🔴"} Terminiert für ${new Date(d).toLocaleDateString("de-DE")}${istProduziert(o)?"":" – Produktion noch offen"}`,3500);
       const neu=mon.filter(u=>!(o.monteure||[]).includes(u)); if(neu.some(u=>S.roles[u]==="sub")) setTimeout(()=>subModusFragen(id,neu),300);
@@ -5155,7 +5198,8 @@ function hinSpringen(sel){
 }
 document.addEventListener("click",ev=>{
   const zu=ev.target.closest?.("[data-zu]"); if(zu && !zu.closest(".modal")){ ev.preventDefault(); hinSpringen(zu.dataset.zu); return; }
-  const fr=ev.target.closest?.("[data-fremd]"); if(fr){ toast("Nicht für dich freigegeben – Unterlagen und Bericht erst, wenn JD Brüder dich einteilt",3000); return; }
+  const fr=ev.target.closest?.("[data-frs-bitte],[data-frs-ja],[data-frs-nein]"); if(fr){ const d=fr.dataset; if(fr.disabled) return; fr.disabled=true; setTimeout(()=>fr.disabled=false,1500);
+    (d.frsBitte?frsBitten(d.frsBitte):d.frsJa?frsFreischalten(d.frsId,d.frsJa):frsAblehnen(d.frsId,d.frsNein)).catch(()=>{}); return; }
   const te=ev.target.closest?.("#teamEinteilen"); if(te){ const r=route(); if(r.v==="detail") pickPerson(r.id); }
 });
 // Chef fährt los: vorher fragen, wer eingeteilt ist – nur Eingeteilte können Einsatz und Bericht machen. Ergebnis: Liste oder null (abgebrochen)
@@ -6018,6 +6062,8 @@ async function renderVordruck(o){
   T(a,k1,v.uebern,165,1930,22,34,false,"center");
   // Seite 2: Sichtabnahme
   const [c2,b,k2]=mk(bg2);
+  // Überschrift des Vordrucks („SICHTABNAHME“) heißt bei uns „ZUSTANDSFESTSTELLUNG“ – gleiche Schrift, Farbe und Grundlinie
+  b.fillStyle="#fff"; b.fillRect(110*k2,140*k2,400*k2,62*k2); b.fillStyle="#7a7a7a"; b.textAlign="left"; b.textBaseline="alphabetic"; b.font=font(49*k2); b.fillText("ZUSTANDSFESTSTELLUNG",120*k2,188*k2);
   T(b,k2,v.monteurAbn,134,330,23,450); T(b,k2,o.nr,682,331,25,315,true); T(b,k2,v.fertigAm||v.datum,1080,330,23,205);
   T(b,k2,adresseOf(o),134,476,23,1150);
   X(b,k2,...({wc:[137,604],schraenke:[570,604],sonst:[870,604]}[v.leistung]||[137,604]));
@@ -7645,7 +7691,7 @@ async function pickPerson(id){
   await loadProfiles(cands);
   modal(`<h2>Monteure einteilen</h2>${cands.length?cands.map(c=>`<label class="person" style="cursor:pointer"><input type="checkbox" value="${esc(c)}" ${(o.monteure||[]).includes(c)?"checked":""} style="width:20px;height:20px"><span class="av">${esc(initials(c))}</span><b>${esc(nameOf(c))}</b></label>`).join(""):`<div class="mute">Noch keine Leute angelegt – unter Einstellungen → Team hinzufügen.</div>`}
   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Übernehmen</button></div>`,(m,close)=>{
-    m.querySelector("#ok").onclick=async()=>{ const sel=[...m.querySelectorAll("input:checked")].map(i=>i.value); await upd(orderPath(id),{monteure:sel}); if(o.termin&&o.terminStatus==="fest") S.sync?.run({termin:id}).catch(()=>{}); close();
+    m.querySelector("#ok").onclick=async()=>{ const sel=[...m.querySelectorAll("input:checked")].map(i=>i.value); await upd(orderPath(id),{monteure:sel,...frsErledigt(S.orders[id]||o,sel)}); if(o.termin&&o.terminStatus==="fest") S.sync?.run({termin:id}).catch(()=>{}); close();
       const neu=sel.filter(u=>!(o.monteure||[]).includes(u)); if(neu.some(u=>S.roles[u]==="sub")){ S.orders[id]={...S.orders[id],monteure:sel}; setTimeout(()=>subModusFragen(id,neu),300); } };
   });
 }
