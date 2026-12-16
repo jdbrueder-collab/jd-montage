@@ -349,9 +349,11 @@ details.bau-mehr[open]>summary{margin-bottom:8px}
 .dok-k{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .dok-k:last-child{border-bottom:0}
 .anruf-k{display:flex;flex-direction:column;gap:4px;padding:12px 14px;margin-top:8px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit}
-.anruf-k:active{background:var(--line)}
 .anruf-n{display:flex;flex-direction:column;gap:2px}
-.anruf-t{font-size:17px;font-weight:650;color:var(--ok,#1a7f37)}
+.anruf-t{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px;margin-top:4px;border:1px solid var(--line);border-radius:10px;background:var(--greybg);font-size:17px;color:var(--ok,#1a7f37);text-decoration:none}
+.anruf-t:active{background:var(--line)}.anruf-t b{display:block;font-weight:650}.anruf-t .tel-a{font-size:12px;color:var(--mute)}
+.dok-k .tel-n{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-height:40px;width:100%}.dok-k .tel-n.fax{min-height:0;color:var(--mute)}
+.tel-n .tel-a{font-size:12px;color:var(--mute)}
 .dok-k .r{font-size:12px;color:var(--mute);min-width:100%}
 .dok-a{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13.5px;padding:7px 9px;background:var(--greybg);border-radius:9px;margin-bottom:6px}
 .dok-a b{grid-column:1/-1;font-size:14px}
@@ -782,7 +784,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="b89aba030e0f";</script>
+<script>window.JD_BUILD="a579af382bda";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -1198,7 +1200,7 @@ const RO=new Map(Object.entries({
 "Deine Anfrage ist bei JD Brüder. Du bekommst deinen Code persönlich – dann hier eingeben.":"Cererea ta a ajuns la JD Brüder. Primești codul personal – apoi îl introduci aici.",
 "✓ Anfrage gesendet. JD Brüder gibt dir deinen Code persönlich – dann hier eingeben. Du kannst die Seite so lange schließen.":"✓ Cerere trimisă. JD Brüder îți dă codul personal – apoi îl introduci aici. Poți închide pagina între timp.",
 "ist noch nicht freigeschaltet.":"nu este încă activat.","Frag deinen Zugang an. JD Brüder legt fest, was du in der App siehst, und gibt dir deinen Code persönlich.":"Cere acces. JD Brüder stabilește ce vezi în aplicație și îți dă codul personal.",
-"Ich bin":"Eu sunt","Mitarbeiter von JD Brüder":"Angajat JD Brüder","Subunternehmer":"Subcontractor","Dein Name *":"Numele tău *","Firma":"Firma","Telefon":"Telefon","Zugang anfragen":"Cere acces","Ich habe schon einen Code":"Am deja un cod",
+"Ich bin":"Eu sunt","Mitarbeiter von JD Brüder":"Angajat JD Brüder","Subunternehmer":"Subcontractor","Dein Name *":"Numele tău *","Firma":"Firma","Telefon":"Telefon","Festnetz":"Fix","Büro":"Birou","Zugang anfragen":"Cere acces","Ich habe schon einen Code":"Am deja un cod",
 "Bitte eine gültige E-Mail-Adresse eingeben.":"Te rog introdu o adresă de e-mail validă.","Bitte den 6-stelligen Code eingeben.":"Te rog introdu codul din 6 cifre.","Bitte deinen Namen eintragen.":"Te rog scrie numele tău.","Bitte kurz warten und dann nochmal versuchen.":"Te rog așteaptă puțin și încearcă din nou.",
 "🎬 Video: So funktioniert die App":"🎬 Video: Cum funcționează aplicația","📲 App auf den Startbildschirm holen":"📲 Pune aplicația pe ecranul principal",
 "Dann öffnest du die Montage-App mit einem Tipp wie jede andere App – ohne Link suchen.":"Apoi deschizi aplicația cu o atingere, ca pe oricare alta – fără să cauți linkul.",
@@ -1446,6 +1448,53 @@ function vorleistungZeilen(o){
 }
 // Angaben, die beim Auslesen unsicher waren oder fehlen → „bitte im Dokument nachsehen“
 const unsicher=(o,k)=>(o.deckUnsicher||[]).includes(k);
+// Rufnummern trennen: in einem Feld stehen oft Festnetz, Handy und Fax zusammen („… / Mobil …“, „… (Fax …)“).
+// Liefert je Nummer {n: zum Wählen, t: Anzeige, art: Mobil|Festnetz|Büro|Fax|"", info: z. B. Name in Klammern}
+const telNorm=t=>String(t||"").replace(/\(\s*0\s*\)/g,"").replace(/[^\d+]/g,"").replace(/^00/,"+");
+function telArt(n){
+  const d=n.replace(/^\+49/,"0");
+  if(/^0/.test(d)) return /^01[567]/.test(d)?"Mobil":"Festnetz";
+  if(/^\+352/.test(d)) return /^\+3526\d{8}$/.test(d)?"Mobil":"Festnetz";
+  if(/^\+(33[67]|324\d{8}$|436|316|417)/.test(d)) return "Mobil";
+  return /^\+/.test(d)?"Festnetz":"";
+}
+function rufnummern(text){
+  const s=String(text||"").replace(/\u00a0/g," "), stk=[], rx=/(?:\+|\(?\d)[\d \t\-–.()\/]*\d/g; let m;
+  const dazu=(a,b)=>{ if(telNorm(s.slice(a,b)).replace("+","").length>=5) stk.push({a,b}); };
+  while((m=rx.exec(s))){
+    const st=m.index, r=m[0]; let von=0;
+    // „/“, Klammer, Strich oder Leerzeichen trennen nur, wenn danach wirklich eine neue Nummer beginnt – „02684 / 12345“ bleibt zusammen
+    const tr=/\s*\/\s*|\s+[-–]\s+|\s*\((?!\s*0\s*\))|\s+/g; let x;
+    while((x=tr.exec(r))){
+      const li=telNorm(r.slice(von,x.index)), re=telNorm(r.slice(tr.lastIndex)), ld=li.replace(/^\+49/,"0").replace(/\D/g,"").length;
+      if(!re||!li) continue;
+      const strich=/\//.test(x[0]), vorwahl=/^(0|\+49)/.test(li)?ld<=6:/^\+/.test(li)?ld<=4:ld<=3;
+      const neu=/^0\d/.test(re)&&re.length>=7&&ld>=7 || strich&&!vorwahl&&re.length>=5;
+      if(neu){ dazu(st+von,st+x.index); von=tr.lastIndex; }
+      else if(strich&&!vorwahl){ dazu(st+von,st+x.index); von=r.length; break; } // „…-0 / -12“: zweite Durchwahl nicht mitwählen
+    }
+    if(von<r.length) dazu(st+von,st+r.length);
+  }
+  const out=[], schon=new Set(); let land="";
+  stk.forEach((p,i)=>{
+    const vor=s.slice(i?stk[i-1].b:0,p.a), nach=s.slice(p.b,i+1<stk.length?stk[i+1].a:s.length);
+    const l1=i?vor.replace(/^\s*\([^()]*\)/,""):vor, l2=(nach.match(/^\s*\(([^()]*)\)/)||[])[1]||"";
+    const lab=(l2+" "+l1).trim(); let n=telNorm(s.slice(p.a,p.b));
+    if(/^\+352/.test(n)) land="+352"; else if(/^[+0]/.test(n)) land=""; else if(land) n=land+n; // „+352 26… / 621…“
+    const ohne0=/^1[567]\d{8,9}$/.test(n)&&/mobil|handy/i.test(lab); if(ohne0) n="0"+n; // Handynummer ohne führende 0
+    const art=/fax/i.test(lab)?"Fax":/mobil|handy|\bM\b/i.test(lab)?"Mobil":/büro|buero|zentrale/i.test(lab)?"Büro":telArt(n);
+    const info=lab.replace(/\b(tele)?fax\b|mobil(telefon|e)?|handy|büro|buero|festnetz|telefon|\b(tel|fon|[TMF])\b|\b(oder|bzw|und|od)\b/gi," ").replace(/[\/,;|:()]+/g," ").replace(/\s+/g," ").replace(/^[\s.\-–]+|[\s\-–]+$/g,"").replace(/\s+\.$|^\.+$/,"");
+    const k=n.replace(/^\+49/,"0"); if(schon.has(k)) return; schon.add(k);
+    let t=s.slice(p.a,p.b).trim(); if((t.match(/\(/g)||[]).length!==(t.match(/\)/g)||[]).length) t=t.replace(/^\(/,"");
+    if(ohne0) t="0"+t; else if(land&&!/^[+0(]/.test(t)) t=land+" "+t;
+    out.push({n,t,art,info});
+  });
+  return out;
+}
+// Antippbare Nummern, jede für sich; Fax nur als Text
+const telLinks=t=>{ const l=rufnummern(t); if(!l.length) return t?`<span>${esc(t)}</span>`:"";
+  return l.map(x=>{ const i=`${x.art==="Fax"?"":"📞 "}${x.art?`<span class="tel-a">${x.art}</span> `:""}${esc(x.t)}${x.info?` <span class="small mute">(${esc(x.info)})</span>`:""}`;
+    return x.art==="Fax"?`<span class="tel-n fax">${i}</span>`:`<a class="tel-n" href="tel:${esc(x.n)}">${i}</a>`; }).join(""); };
 // Ganz oben in „Baustelle“: Adresse und alle Ansprechpartner
 function kontakteVon(o){
   const gleich=(a,b)=>!!a&&!!b&&String(a).toLowerCase().replace(/\W/g,"").includes(String(b).toLowerCase().replace(/^(herrn?|frau)\s+/,"").replace(/\W/g,""));
@@ -1458,7 +1507,7 @@ function kontakteVon(o){
   return ko;
 }
 function adresseKontakte(o){
-  const addr=adresseOf(o), tel=t=>t?`<a href="tel:${esc(String(t).replace(/[^\d+]/g,""))}">📞 ${esc(t)}</a>`:"";
+  const addr=adresseOf(o);
   const gleich=(a,b)=>!!a&&!!b&&String(a).toLowerCase().replace(/\W/g,"").includes(String(b).toLowerCase().replace(/^(herrn?|frau)\s+/,"").replace(/\W/g,""));
   let ko=(o.dokInfo?.kontakte||[]).filter(k=>k.name||k.tel||k.mail||k.firma).map(k=>({...k}));
   if(o.bauleiterName||o.bauleiterTel||o.bauleiterMail){
@@ -1468,14 +1517,14 @@ function adresseKontakte(o){
   }
   return `<div class="bau-top">
    <div class="dok-k"><span class="r">Adresse</span>${addr?`<b>${esc(addr)}</b>${unsicher(o,"adresse")?" "+DOK_HINWEIS:""}<a href="${esc(navUrl(addr))}" target="_blank" rel="noopener">🧭 Navi</a>`:(o.deckblattGelesenAm?DOK_HINWEIS:`<span class="mute">noch keine Adresse</span>`)}</div>
-   ${ko.length?ko.map(k=>`<div class="dok-k"><span class="r">${esc(k.rolle||"Kontakt")}${k.firma?" · "+esc(k.firma):""}</span>${k.name?`<b>${esc(k.name)}</b>`:""}${k.eigen&&unsicher(o,"bauleiterName")?" "+DOK_HINWEIS:""}${tel(k.tel)}${k.eigen&&k.tel&&unsicher(o,"bauleiterTel")?" "+DOK_HINWEIS:""}${k.mail?`<a href="mailto:${esc(k.mail)}">✉︎ ${esc(k.mail)}</a>`:""}</div>`).join("")
+   ${ko.length?ko.map(k=>`<div class="dok-k"><span class="r">${esc(k.rolle||"Kontakt")}${k.firma?" · "+esc(k.firma):""}</span>${k.name?`<b>${esc(k.name)}</b>`:""}${k.eigen&&unsicher(o,"bauleiterName")?" "+DOK_HINWEIS:""}${telLinks(k.tel)}${k.eigen&&k.tel&&unsicher(o,"bauleiterTel")?" "+DOK_HINWEIS:""}${k.mail?`<a href="mailto:${esc(k.mail)}">✉︎ ${esc(k.mail)}</a>`:""}</div>`).join("")
      :`<div class="dok-k"><span class="r">Ansprechpartner</span>${o.deckblattGelesenAm?DOK_HINWEIS:`<span class="mute">noch keiner bekannt</span>`}</div>`}
   </div>`;
 }
 // „Anrufen“: erst alle Namen mit ihren Nummern zeigen, dann wählt man, wen man anruft
 function anrufListe(o){
   const l=[], schon=new Set();
-  const dazu=(name,info,t)=>{ const tt=String(t||"").trim(), n=tt.replace(/[^\d+]/g,""); if(n.length<4||schon.has(n)) return; schon.add(n); l.push({name,info,t:tt,n}); };
+  const dazu=(name,info,t)=>{ const nrn=rufnummern(t).filter(x=>{ const k=x.n.replace(/^\+49/,"0"); if(x.art==="Fax"||schon.has(k)) return false; schon.add(k); return true; }); if(nrn.length) l.push({name,info,nrn}); };
   kontakteVon(o).forEach(k=>dazu(k.name||k.firma||k.rolle||"Kontakt",[k.rolle||"Kontakt",k.name?k.firma:""].filter(Boolean).join(" · "),k.tel));
   [...new Set(o.monteure||[])].filter(u=>u!==myId()).forEach(u=>{ const i=S.rolesInfo?.[u]||{}, p=S.profiles?.[u]||{};
     dazu(i.name||p.name||nameOf(u),[S.roles?.[u]==="sub"?"Subunternehmer":"Kollege",i.firma&&i.name?i.firma:""].filter(Boolean).join(" · "),i.tel||p.tel); });
@@ -1483,8 +1532,8 @@ function anrufListe(o){
 }
 function anrufWahl(id){
   const o=S.orders[id]; const l=o?anrufListe(o):[]; if(!l.length){ toast("Keine Telefonnummer im Auftrag"); return; }
-  modal(`<h2>📞 Wen anrufen?</h2>${l.map(k=>`<a class="anruf-k" href="tel:${esc(k.n)}"><span class="anruf-n"><b>${esc(k.name)}</b>${k.info?`<span class="small mute">${esc(k.info)}</span>`:""}</span><span class="anruf-t">📞 ${esc(k.t)}</span></a>`).join("")}<button class="btn ghost block" data-close style="margin-top:10px">Abbrechen</button>`,
-    (m,close)=>m.querySelectorAll(".anruf-k").forEach(a=>a.addEventListener("click",()=>setTimeout(close,300))));
+  modal(`<h2>📞 Wen anrufen?</h2>${l.map(k=>`<div class="anruf-k"><span class="anruf-n"><b>${esc(k.name)}</b>${k.info?`<span class="small mute">${esc(k.info)}</span>`:""}</span>${k.nrn.map(x=>`<a class="anruf-t" href="tel:${esc(x.n)}">📞 <span>${x.art?`<span class="tel-a">${x.art}</span>`:""}${x.info?` <span class="tel-a">· ${esc(x.info)}</span>`:""}<b>${esc(x.t)}</b></span></a>`).join("")}</div>`).join("")}<button class="btn ghost block" data-close style="margin-top:10px">Abbrechen</button>`,
+    (m,close)=>m.querySelectorAll(".anruf-t").forEach(a=>a.addEventListener("click",()=>setTimeout(close,300))));
 }
 document.addEventListener("click",e=>{ const b=e.target.closest?.("[data-submodus]"); if(!b||!can.planen()) return; const id=route().id; const o=S.orders[id]; if(!o||subModusVon(o)===b.dataset.submodus) return; subModusSetzen(id,b.dataset.submodus); });
 document.addEventListener("click",e=>{ const b=e.target.closest?.("[data-anruf]"); if(!b) return; e.preventDefault(); anrufWahl(b.dataset.anruf); });
@@ -1504,7 +1553,6 @@ const achtungTeil=o=>{ const l=achtungListe(o); return l.length?`<div class="ach
 // Was Claude aus allen Unterlagen gelesen hat – für die Monteure übersichtlich, ohne die PDFs durchsuchen zu müssen
 function dokInfoTeil(o){
   const d=o.dokInfo; if(!d) return "";
-  const tel=t=>t?`<a href="tel:${esc(String(t).replace(/[^\d+]/g,""))}">📞 ${esc(t)}</a>`:"";
   const ko=(d.kontakte||[]).filter(k=>k.name||k.tel||k.mail||k.firma);
   const an=(d.anlagen||[]).filter(a=>a.raum||a.kabinen||a.modell);
   const hi=(d.hinweise||[]).filter(h=>h.text);
@@ -4181,14 +4229,14 @@ function zeitLeiste(o){
   </div>`;
 }
 function nmbTeil(o){
-  const n=o.einsatz?.nmb||{}; const tel=(o.bauleiterTel||"").replace(/[^\d+]/g,"");
+  const n=o.einsatz?.nmb||{}; const nrn=rufnummern(o.bauleiterTel).filter(x=>x.art!=="Fax");
   const ok=n.freigabeMail&&n.freigabeTel;
   return `<div class="banner warn"><b>Baustelle nicht montagebereit.</b> Weiter geht es erst, wenn der Kunde per E-Mail <u>und</u> telefonisch freigegeben hat.</div>
    <div class="q" style="font-size:16px">1. Schreiben an den Kunden</div>
    ${n.schreibenAm?`<div class="small" style="margin-bottom:6px">✓ Gesendet am ${fmtDT(n.schreibenAm)} an ${esc(n.an||"")}</div>`:`<div class="small mute" style="margin-bottom:6px">Das Schreiben wird automatisch mit den Auftragsdaten ausgefüllt. Du siehst es vor dem Versand.</div>`}
    <button class="btn ${n.schreibenAm?"ghost":"pri"} block" id="nmbBrief">📄 ${n.schreibenAm?"Schreiben ansehen / erneut senden":"Schreiben ansehen &amp; senden"}</button>
    ${n.schreibenAm?`<div class="q" style="font-size:16px;margin-top:16px">2. Kunden kontaktieren</div>
-     ${tel?`<a class="btn ok block" href="tel:${esc(tel)}" id="nmbTel">📞 Kunden kontaktieren</a>`:`<div class="btn block" style="opacity:.6">📞 Keine Telefonnummer im Auftrag</div>`}
+     ${nrn.length?nrn.map((x,i)=>`<a class="btn ok block" href="tel:${esc(x.n)}" data-nmbtel ${i?`style="margin-top:8px"`:""}>📞 ${nrn.length>1?`${x.art?`<span>${x.art}</span> `:""}${esc(x.t)}`:"Kunden kontaktieren"}</a>`).join(""):`<div class="btn block" style="opacity:.6">📞 Keine Telefonnummer im Auftrag</div>`}
      ${o.bauleiterName||o.bauleiterTel?`<div class="small mute" style="margin-top:4px">${esc(o.bauleiterName||"")}${o.bauleiterTel?" · "+esc(o.bauleiterTel):""}${n.kontaktiertAm?` · zuletzt angerufen ${fmtDT(n.kontaktiertAm)}`:""}</div>`:""}`:""}
    <div class="q" style="font-size:16px;margin-top:16px">${n.schreibenAm?"3":"2"}. Freigabe</div>
    <label class="row" style="flex-wrap:nowrap;gap:10px;padding:8px 0;cursor:pointer"><input type="checkbox" data-nmb="freigabeMail" ${n.freigabeMail?"checked":""} style="width:24px;height:24px"><span>Freigabe liegt <b>per E-Mail</b> vor</span></label>
@@ -4386,7 +4434,7 @@ function bindEinsatz(o){
   $("#bereitWeiter") && ($("#bereitWeiter").onclick=()=>{ delete S.bereitWahl[id]; upd(P,{einsatz:{bereit:"ja"}}); });
   $("#bereitNein") && ($("#bereitNein").onclick=async()=>{ if(!await confirmBox("Baustelle nicht montagebereit?","Dann wird zuerst ein Schreiben an den Kunden vorbereitet. Weiter geht es erst mit Freigabe per E-Mail und Telefon.","Ja, nicht montagebereit","warn")) return; delete S.bereitWahl[id]; upd(P,{einsatz:{bereit:"nein",nmb:{am:Date.now()}}}); });
   $("#nmbBrief") && ($("#nmbBrief").onclick=()=>nmbDialog(id));
-  $("#nmbTel") && ($("#nmbTel").onclick=()=>{ upd(P,{einsatz:{nmb:{kontaktiertAm:Date.now()}}}); });
+  document.querySelectorAll("[data-nmbtel]").forEach(a=>a.onclick=()=>{ upd(P,{einsatz:{nmb:{kontaktiertAm:Date.now()}}}); });
   document.querySelectorAll("[data-nmb]").forEach(c=>c.onchange=()=>upd(P,{einsatz:{nmb:{[c.dataset.nmb]:c.checked,[c.dataset.nmb+"Am"]:c.checked?Date.now():null}}}));
   $("#nmbWeiter") && ($("#nmbWeiter").onclick=()=>{ const n=e.nmb||{}; if(!(n.freigabeMail&&n.freigabeTel)) return toast("Bitte erst beide Freigaben abhaken"); upd(P,{einsatz:{nmb:{weiter:true}}}); });
   $("#nmbLeer") && ($("#nmbLeer").onclick=()=>leerfahrtDialog(id));
