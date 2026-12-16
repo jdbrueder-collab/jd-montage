@@ -1149,6 +1149,11 @@ details.erf-sum{border:0;border-radius:0;border-bottom:1px solid var(--line);pad
 .mf-a{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.mf-bild{flex:1 0 100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;font:inherit;font-size:12px;color:var(--mute);cursor:pointer}.mf-bild img{display:block;max-width:100%;margin:0 auto}
 .mf-r{min-height:110px;width:100%}.mf-m{margin-top:14px;border-top:1px solid var(--line)}
 .ko-s{display:flex;gap:8px;margin:16px 0}.ko-s>div{flex:1 1 0;min-width:0;background:var(--pill);border-radius:12px;padding:10px 11px}.ko-s small{display:block;font-size:12px;color:var(--mute)}.ko-s b{font-size:14.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}.ko-s b.neu{color:var(--ok)}
+.modal{overflow-x:hidden}
+.ko-h{margin:18px 0 6px;font-size:15px}
+.ko-v td{vertical-align:top}.ko-v small{display:block;font-size:11.5px;font-weight:500;color:var(--mute)}.ko-v .plus{color:var(--ok);font-weight:700}.ko-v .minus{color:var(--bad);font-weight:700}
+.ko-g summary{cursor:pointer;min-height:42px;display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}.ko-g div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}.ko-g b{font-weight:600;white-space:nowrap}
+#koBild .mf-bild{display:block;width:100%;margin-bottom:8px}
 .ko-t{white-space:pre-wrap;font-size:14px;line-height:1.45;margin:4px 0}
 /* iOS 15 kennt overflow:clip nicht – dort verhindert das hier das seitliche Verrutschen */
 @supports not (overflow:clip){html{overflow-x:hidden}}
@@ -1178,7 +1183,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="1391d883b455";</script>
+<script>window.JD_BUILD="8a09575f1699";</script>
 </head>
 <body><div class="vorschau-band"><span>Ist jetzt die normale App</span><a href="../" onclick="this.href='../'+location.hash">Zur App</a></div>
 <header class="top">
@@ -2554,20 +2559,41 @@ const mailNeuZeile=o=>`<button type="button" class="mn" data-mailsauf="${esc(o.i
 const korrNeu=f=>!!f&&f.korrektur?.status==="neu";
 const korrFin=o=>can.finanzen()?[o.id,o.id+"~fuer"].find(k=>korrNeu(S.fin[k]))||"":"";
 const korrText=k=>k.summe!=null?`${fmtEUR(k.summe)} statt ${fmtEUR(k.alt)}`:"meta hat die Abrechnung geändert";
-const korrBanner=fid=>`<button type="button" class="mn korr" data-korr="${esc(fid)}">${ic("receipt")}<span><b>Korrektur von meta</b><small>${korrText(S.fin[fid].korrektur)}</small></span></button>`;
+const korrBanner=(fid,mitNr)=>`<button type="button" class="mn korr" data-korr="${esc(fid)}">${ic("receipt")}<span><b>Korrektur von meta${mitNr?` zu ${esc(S.fin[fid].nr)}`:""}</b><small>${korrText(S.fin[fid].korrektur)}</small></span></button>`;
 // „1.250,50“, „1250,50“, „1250.50“ und „1.250“ richtig lesen
 const euroZahl=t=>{ t=String(t||"").replace(/[^\d.,]/g,""); if(t.includes(",")) t=t.replace(/\./g,"").replace(",","."); else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,""); return Math.round(Number(t)*100)/100||0; };
+// Was hat meta geändert? Gleiche Positionen auch dann zusammenbringen, wenn sie in der Mail anders abgekürzt sind
+function korrVergleich(alt,neu){
+  const m=new Map(), dazu=(l,i)=>(l||[]).forEach(p=>{ const mk=metaKey(p.artikel), name=String(p.artikel||"").trim(), key=mk||(mk===null?"lux":name.toLowerCase().replace(/^d-/,"").replace(/[\s_]+/g,"")); const z=m.get(key)||{name:mk?posLabel(mk):mk===null?"Zuschlag 20 % Luxemburg":name,q:[0,0],g:[0,0]}; z.q[i]=r2(z.q[i]+nn(p.menge)); z.g[i]=r2(z.g[i]+(Number(p.gp)||0)); m.set(key,z); });
+  dazu(alt,0); dazu(neu,1); const l=[...m.values()], anders=z=>Math.abs(z.g[0]-z.g[1])>.005||Math.abs(z.q[0]-z.q[1])>.005;
+  return {anders:l.filter(anders),gleich:l.filter(z=>!anders(z))};
+}
+function korrTabelle(f,k,fid){
+  if(k.art==="nachtrag"||!(k.positionen||[]).length||!(f.positionen||[]).length) return "";
+  const v=korrVergleich(f.positionen,k.positionen), w=(z,i)=>z.g[i]||z.q[i]?`${fmtEUR(z.g[i])}<small>${fmtZahl(z.q[i])} ×</small>`:"–";
+  let h=`<h3 class="ko-h">Das hat meta geändert</h3><table class="pos ko-v"><thead><tr><th>Position</th><th>Bisher</th><th>Neu</th></tr></thead><tbody>${v.anders.map(z=>`<tr><td>${esc(z.name)}</td><td>${w(z,0)}</td><td class="${z.g[1]>=z.g[0]?"plus":"minus"}">${w(z,1)}</td></tr>`).join("")}</tbody></table>${v.gleich.length?`<details class="ko-g"><summary>${v.gleich.length} Positionen sind gleich geblieben</summary>${v.gleich.map(z=>`<div><span>${esc(z.name)}</span><b>${fmtEUR(z.g[1])}</b></div>`).join("")}</details>`:""}`;
+  const o=S.orders[f.auftragId||fid.replace(/~.*/,"")], g=o&&abrGruppe(o);
+  if(g&&g.fid===fid){ const a=abgleich({...g,f:{...f,positionen:k.positionen}}); if(!a.keinBericht) h+=a.fehlt.length?`<div class="banner warn small" style="margin-top:12px"><b>Laut eurem Montagebericht fehlt noch:</b><br>${a.fehlt.map(z=>esc(fehltText(z))).join("<br>")}</div>`:`<div class="banner ok small" style="margin-top:12px">Die neue Abrechnung passt zu eurem Montagebericht.</div>`; }
+  return h;
+}
 function korrekturDialog(fid){
   const f=S.fin[fid], k=f?.korrektur; if(!k) return; const id=f.auftragId||fid, o=S.orders[id]||{nr:f.nr,id};
   const rg=["erstellt","versendet","bezahlt"].includes(f.rechnungStatus)||!!f.lexId, pos=(k.zusatz||[]).length?k.zusatz:k.positionen||[];
   modalZurueck(`<h2 style="margin-top:0">Korrektur von meta</h2><div class="small mute">${esc(f.art==="andere"?(f.fuer||[]).join(", "):o.nr||f.nr)} · ${esc(o.bauvorhaben||f.bauvorhaben||"")}</div>
    <div class="ko-s"><div><small>Bisher</small><b>${fmtEUR(f.summe)}</b></div><div><small>Neu</small>${k.summe!=null?`<b class="neu">${fmtEUR(k.summe)}</b>`:`<input class="i" id="koSumme" inputmode="decimal" placeholder="Summe aus der Mail">`}</div>${k.summe!=null?`<div><small>Unterschied</small><b>${k.summe>=f.summe?"+ ":"− "}${fmtEUR(Math.abs(k.summe-f.summe))}</b></div>`:""}</div>
    ${k.text?`<div class="ko-t">${esc(k.text)}</div><div class="small mute">${mailName(k.von)} · ${mailZeit(k.am)}</div>`:`<div class="small mute">Mail vom ${mailZeit(k.am)}</div>`}
-   ${pos.length?`<table class="pos" style="margin-top:12px"><thead><tr><th>${k.art==="dazu"||k.art==="nachtrag"?"Kommt dazu":"Laut Mail"}</th><th>Menge</th><th>Summe</th></tr></thead><tbody>${pos.map(p=>`<tr><td>${esc(p.artikel)}</td><td>${esc(p.menge)}</td><td>${Number(p.gp).toFixed(2).replace(".",",")}</td></tr>`).join("")}</tbody></table>`:""}
+   <div id="koBild"></div>
+   ${korrTabelle(f,k,fid)||(pos.length?`<table class="pos" style="margin-top:12px"><thead><tr><th>${k.art==="dazu"||k.art==="nachtrag"?"Kommt dazu":"Laut Mail"}</th><th>Menge</th><th>Summe</th></tr></thead><tbody>${pos.map(p=>`<tr><td>${esc(p.artikel)}</td><td>${esc(p.menge)}</td><td>${Number(p.gp).toFixed(2).replace(".",",")}</td></tr>`).join("")}</tbody></table>`:"")}
    ${rg?`<div class="banner warn small" style="margin-top:12px">Zur alten Summe gibt es schon eine Rechnung${f.rechnungsNr?` (${esc(f.rechnungsNr)})`:""}. Beim Annehmen legt die App den Unterschied als Nachtrag an, den du extra berechnen kannst.</div>`:""}
    <button type="button" class="btn ok block" id="koJa" style="margin-top:16px">Korrektur annehmen</button>
-   <button type="button" class="btn block" id="koMail" style="margin-top:8px">Mail mit Bild ansehen</button>
+   <div class="grid2" style="margin-top:8px"><button type="button" class="btn" id="koMail">Mail ansehen</button><button type="button" class="btn" id="koBer" ${o.abschluss?.by||o.bericht?"":"disabled"}>Montagebericht</button></div>
    <button type="button" class="btn ghost block" id="koNein" style="margin-top:8px">Stimmt noch nicht</button>`,(m,close)=>{
+    // Bild von meta gleich mit anzeigen, antippen macht es groß
+    if(k.mailId&&k.threadId&&S.mcp&&S.isOwner){ const b=m.querySelector("#koBild"); b.innerHTML=`<h3 class="ko-h">Bild von meta</h3><span class="small mute">wird geladen …</span>`;
+      mailAnhaenge({threadId:k.threadId,msgId:k.mailId}).then(async l=>{ l=l.filter(a=>/^image\//i.test(a.mimeType||"")); if(!b.isConnected) return; if(!l.length){ b.innerHTML=""; return; } const bl=await Promise.all(l.slice(0,6).map(a=>mailAnhangBlob(a).catch(()=>null))); if(!b.isConnected) return; b.querySelector("span")?.remove();
+        bl.filter(Boolean).forEach(x=>{ const u=URL.createObjectURL(x), t=document.createElement("button"); t.type="button"; t.className="mf-bild"; t.innerHTML=`<img src="${u}" alt="Korrektur von meta">`; t.onclick=()=>dokViewer(u,"bild","Korrektur von meta",{datei:{blob:x,name:"Korrektur_"+String(f.nr).replace(/\W+/g,"-")+".png"}}); b.append(t); }); if(!b.querySelector("img")) b.innerHTML=""; })
+      .catch(()=>{ if(b.isConnected) b.innerHTML=`<div class="small mute">Das Bild konnte nicht geladen werden. Tipp auf „Mail ansehen“.</div>`; }); }
+    m.querySelector("#koBer").onclick=()=>{ close(); setTimeout(()=>berichtAnsicht(id),80); };
     m.querySelector("#koMail").onclick=()=>{ close(); setTimeout(()=>mailsDialog(id,k.mailId?"m_"+k.mailId:""),80); };
     m.querySelector("#koNein").onclick=async()=>{ const n={status:"abgelehnt",entschiedenAm:Date.now(),entschiedenVon:myId()}; await upd("finanzen/"+fid,{korrektur:n}); S.fin[fid]={...S.fin[fid],korrektur:{...k,...n}}; close(); render();
       if(!rg) setTimeout(()=>beanstandenDialog(fid,""),80); else toast("Nicht übernommen – antworte meta am besten direkt auf die Mail",4000); };
@@ -2670,6 +2696,7 @@ function viewJetzt(){
   const naechster=lauf.length?null:alle.filter(o=>!istTest(o)&&!istFertig(o)&&phase(o)==="arbeit"&&o.termin&&terminTag(o)>=tagHeute()).sort((a,b)=>terminTag(a).localeCompare(terminTag(b)))[0];
   let h=`<div class="s-kopf jz-k"><h2 style="margin:0;font-size:17px">KW ${w.kw}</h2><a class="btn" href="#kalender">${ic("calendar")}Kalender</a><div class="s-sub">${dm(mo)} bis ${dm(so)}</div></div>${fahrtLeiste()}`;
   h+=lauf.length?lauf.map(o=>jetztKarte(o,true)).join(""):naechster?jetztKarte(naechster,false):`<div class="jz"><div class="jz-leer">Gerade läuft kein Auftrag und es steht kein Termin an.</div></div>`;
+  const kr=can.finanzen()?Object.keys(S.fin).filter(x=>korrNeu(S.fin[x])&&S.orders[S.fin[x].auftragId||x.replace(/~.*/,"")]).sort((a,b)=>S.fin[b].korrektur.am-S.fin[a].korrektur.am):[]; if(kr.length) h+=`<div class="mns">${kr.slice(0,4).map(x=>korrBanner(x,true)).join("")}</div>`;
   const nm=mailAuftraege(); if(nm.length) h+=`<div class="mns">${nm.slice(0,3).map(mailNeuZeile).join("")}${nm.length>3?`<a class="small mute" href="#wartet">${nm.length-3} weitere unter „Wartet“</a>`:""}</div>`;
   const inW=o=>{ const p=planWeek(o); return +p.kw===w.kw&&+p.jahr===w.jahr; };
   const woche=alle.filter(o=>!istTest(o)&&inW(o)), mit=woche.filter(o=>o.termin).sort((a,b)=>terminTag(a).localeCompare(terminTag(b))||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true})), ohne=woche.filter(o=>!o.termin&&!istFertig(o)&&["offen","abholbereit","arbeit"].includes(phase(o)));
@@ -3884,7 +3911,8 @@ function finanzCard(o,f){
 
 /* ---------- Buchhaltung: Montageberichte ↔ Montageabrechnungen von meta ---------- */
 // meta-Artikel → Position im Montagebericht (Reihenfolge zählt: Zulagen vor den Grundpositionen). null = nicht vergleichen (Zuschläge)
-const META_ART=[[/^D-KM$/i,"km"],[/LUX/i,null],[/Vorderfront.*ohne\s*Fu/i,"vorderfront_ohne_fussluft"],[/Vorderfront\s*h.ngend|h.ngende\s*Kab/i,"haengende_kabine"],[/Aufsatz.*Vorderfront/i,"aufsatz_vorderfront"],[/Aufsatz.*Trennwand/i,"aufsatz_trennwand"],[/Vorderfront/i,"vorderfront"],
+const META_ART=[[/^AP$/i,"auftragspauschale"],[/^Stunden?$/i,"stunden"],[/^Z_VF_oF$/i,"vorderfront_ohne_fussluft"],[/^Z_TW_oF$/i,"trennwand_ohne_fussluft"],[/^Z_SF$/i,"schattenfuge"],[/^VF_\d+$/i,"vorderfront"],[/^TW_\d+$/i,"trennwand"],[/^SH-Zulage$/i,"sh_zulage"],[/^PASS$/i,"passschnitt"],[/^FV$/i,"fliesenversprung_schliessen"],[/^([1-5])\.\s*OG$/i,m=>`vertragen_${m[1]}og`],
+ [/^D-KM$/i,"km"],[/LUX/i,null],[/Vorderfront.*ohne\s*Fu/i,"vorderfront_ohne_fussluft"],[/Vorderfront\s*h.ngend|h.ngende\s*Kab/i,"haengende_kabine"],[/Aufsatz.*Vorderfront/i,"aufsatz_vorderfront"],[/Aufsatz.*Trennwand/i,"aufsatz_trennwand"],[/Vorderfront/i,"vorderfront"],
  [/Trennwand.*geteilt.*ohne\s*Fu/i,"trennwand_geteilt_ohne_fussluft"],[/Trennwand.*geteilt/i,"trennwand_geteilt"],[/Trennwand.*(zw\.|zwischen).*(o\.\s*FL|ohne)/i,"trennwand_zwischen_mauerwerk_o_fl"],[/Trennwand.*(zw\.|zwischen)/i,"trennwand_zwischen_mauerwerk"],[/Trennwand.*ohne\s*Fu/i,"trennwand_ohne_fussluft"],[/Trennwand.*40/i,"trennwand_40_mm"],[/Trennwand/i,"trennwand"],
  [/Seitenwand.*ohne\s*Fu/i,"seitenwand_ohne_fussluft"],[/Seitenwand/i,"seitenwand"],[/Auftragspauschale/i,"auftragspauschale"],[/Montagestunde/i,"stunden"],[/Passschnitt/i,"passschnitt"],[/Aussparung/i,"aussparung"],[/Feinsteinzeug|FSZ/i,"bohrung_fsz"],[/^Abnahme/i,"abnahme"],[/Schamwand/i,"schamwand"],[/Aussteifung/i,"aussteifung_boden_decke"],[/Schattenfuge/i,"schattenfuge"],[/Sonderh/i,"sh_zulage"],[/BLENDE/i,"blende"],
  [/^D-([1-5])\.?\s*OG/i,m=>`vertragen_${m[1]}og`],[/^D-.[NB]$|bernachtung/i,"hotel_uebernachtung"],[/REKLPAU|R-PAUSCH/i,"reklapauschale_bei_fremdverschulden"],[/^D-UZV|Unterbankzentral/i,"unterbankzentralverriegelung"],[/^D-SPW|Spritzwand/i,"spritzwand"],[/^D-GA0?[12]\b/i,"sitzbank_ga01_ga02"],[/^D-GA0?7/i,"sitzbank_ga07"],[/^D-GA0?9/i,"sitzbank_ga09"],
