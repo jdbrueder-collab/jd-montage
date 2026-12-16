@@ -837,6 +837,18 @@ td.korrigiert small{display:block;font-size:11.5px;font-weight:500;color:#5c4700
 .ko-g summary{cursor:pointer;min-height:42px;display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}.ko-g div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}.ko-g b{font-weight:600;white-space:nowrap}
 #koBild .mf-bild{display:block;width:100%;margin-bottom:8px}
 .ko-t{white-space:pre-wrap;font-size:14px;line-height:1.45;margin:4px 0}
+/* ---------- Feste Leiste unten mit allen Bereichen ---------- */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;background:rgba(255,255,255,.97);-webkit-backdrop-filter:saturate(180%) blur(12px);backdrop-filter:saturate(180%) blur(12px);border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom);transition:transform .28s ease}
+nav.tabs:empty{display:none}
+nav.tabs a{flex:1 1 0;max-width:120px;min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 0;text-decoration:none;color:var(--mute);font-size:10.5px;font-weight:600;-webkit-tap-highlight-color:transparent}
+nav.tabs .tb-i{position:relative;display:flex;justify-content:center;width:44px;padding:3px 0;border-radius:99px}
+nav.tabs .ic{width:21px;height:21px;margin:0}
+nav.tabs .tb-l{max-width:100%;overflow:hidden;white-space:nowrap;letter-spacing:-.01em}
+nav.tabs a.on{color:var(--brand);font-weight:700}
+nav.tabs a.on .tb-i{background:var(--infobg)}
+nav.tabs .badge{position:absolute;top:-4px;left:25px;box-shadow:0 0 0 2px #fff}
+body.nav-aus nav.tabs{display:none}
+body.nav-weg nav.tabs{transform:translateY(110%);pointer-events:none}
 </style>
 </head>
 <body>
@@ -846,7 +858,7 @@ td.korrigiert small{display:block;font-size:11.5px;font-weight:500;color:#5c4700
   <button id="aktualisieren" class="kopf-btn" title="Aktualisieren – neuesten Stand laden" aria-label="Aktualisieren"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
 </header>
 <main id="app"><div class="empty"><span class="spin"></span><br><br>App wird geladen …</div></main>
-<nav class="bottom" id="nav"></nav>
+<nav class="tabs" id="nav" aria-label="Bereiche"></nav>
 <div id="modalRoot"></div>
 
 <script>
@@ -1895,20 +1907,17 @@ function renderNav(){
   if(can.zeit()) items.push(["zeit","⏱️","Zeit",azOffenAlt().length+(can.planen()?urlaubOffen().length:0)+(can.mitarbeiter()&&S.loaded?mitarbeiterOffen():0)]);
   items.push(["rekla","⚠️","Reklam.",meineR]);
   if(can.sub()) items.push(["meine","💶","Abrechnung"]);
-  if(can.finanzen()) items.push(["buch","📒","Buchhaltung",buchOffen()]);
+  if(can.finanzen()) items.push(["buch","🧾","Buchhaltung",buchOffen()]);
   if(can.finanzen()) items.push(["geld","💶","Abrechnung", Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length]);
   items.push(["setup","⚙️","Setup",S.isOwner?Object.keys(S.anfragen).length+Object.values(S.zugang||{}).filter(z=>!z.code).length:0]); // Setup: Konto, Benachrichtigungen, Abmelden (Chef: alle Einstellungen)
   if(can.mitarbeiter()){ const z=items.findIndex(x=>x[0]==="zeit"); if(z>=0){ const zz=items.splice(z,1)[0]; const rest=items.filter(x=>x[0]!=="rekla"); items.splice(0,items.length,zz,...rest); } } // Mitarbeiter: Zeit zuerst, dann Aufträge (wie beim Chef), ohne Reklamationen
   { const oE=r==="detail"?S.orders[route().id]:null;
     const imEinsatz=!!oE && !istFertig(oE) && phase(oE)==="arbeit" && !!(oE.einsatz?.abfahrtAm||(oE.zeiten||[]).length) && can.einsatz();
     document.body.classList.toggle("nav-aus",imEinsatz); }
-  // Menü-Knopf unten rechts: zeigt das aktuelle Symbol und die Summe offener Punkte; antippen klappt alle Bereiche auf
-  const akt=items.find(([h])=>r===h||(r==="detail"&&h==="auftraege"))||items[0], summe=items.reduce((a,x)=>a+(x[3]||0),0);
-  $("#nav").innerHTML=iconize(`<div class="dock-schleier" data-dock-zu></div>
-   <div class="dock-menu" role="menu">${items.map(([h,ic,l,n])=>`<a href="#${h}" role="menuitem" class="${akt[0]===h?"on":""}"><span class="dm-ic">${ic}</span><span class="dm-l">${l==="Reklam."?"Reklamationen":esc(l)}</span>${n?badge(n):""}</a>`).join("")}</div>
-   <button type="button" class="dock-fab" id="dockFab" aria-label="Menü öffnen${summe?`, ${summe} offen`:""}"><span class="df-ic">${ic("menu")}</span>${summe?badge(summe):""}</button>`);
-  $("#dockFab").onclick=()=>document.body.classList.toggle("menu-auf");
-  $("#nav").querySelectorAll("[data-dock-zu], .dock-menu a").forEach(x=>x.addEventListener("click",()=>document.body.classList.remove("menu-auf")));
+  // Feste Leiste unten: alle Bereiche mit einem Tipp erreichbar
+  const akt=items.find(([h])=>r===h||(r==="detail"&&h==="auftraege"))||items[0], kurz={"Buchhaltung":"Buchhalt.","Abrechnung":items.length>5?"Abrechn.":"Abrechnung"};
+  $("#nav").innerHTML=iconize(items.map(([h,ic,l,n])=>`<a href="#${h}" class="${akt[0]===h?"on":""}" ${akt[0]===h?'aria-current="page"':""} aria-label="${l==="Reklam."?"Reklamationen":esc(l)}${n?`, ${n} offen`:""}"><span class="tb-i">${ic}${n?badge(n):""}</span><span class="tb-l">${esc(kurz[l]||l)}</span></a>`).join(""));
+  $("#nav").querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>{ if(x.getAttribute("href")===location.hash) render(true); })); // nochmal antippen: nach oben
 }
 
 function render(scrollTop){
@@ -2394,6 +2403,7 @@ const teamText=o=>[...new Set((o.monteure||[]).map(u=>u===myId()?"du":nameOf(u))
 function viewListe(){
   if(can.planen() && seite()==="kalender") return seitenUmschalter()+viewKalender();
   if(can.planen() && seite()==="eingang") return seitenUmschalter()+viewEingang();
+  if(!can.planen()&&["frs","korr"].includes(S.filter)) S.filter="alle"; // nur für den Chef
   const erlaubt=meinePhasen().map(([k])=>k), spez=SPEZIAL[S.filter];
   if(!spez && S.filter!=="storniert" && !erlaubt.includes(S.filter)) S.filter=erlaubt[0];
   let list=Object.values(S.orders).filter(inListe);
@@ -4654,9 +4664,6 @@ function hinSpringen(sel){
   z.classList.remove("blink"); void z.offsetWidth; z.classList.add("blink"); setTimeout(()=>z.classList.remove("blink"),1800);
   return true;
 }
-// Menüknopf beim Runterscrollen ausblenden (verdeckt sonst Knöpfe), beim Hochscrollen und unten am Ende wieder zeigen
-{ let yAlt=0; window.addEventListener("scroll",()=>{ const y=window.scrollY, unten=y+innerHeight>=document.documentElement.scrollHeight-40;
-    if(Math.abs(y-yAlt)<6 && !unten) return; if(y>yAlt && y>120 && !unten) document.body.classList.add("fab-weg"); else document.body.classList.remove("fab-weg"); yAlt=y; },{passive:true}); }
 document.addEventListener("click",ev=>{
   const zu=ev.target.closest?.("[data-zu]"); if(zu && !zu.closest(".modal")){ ev.preventDefault(); hinSpringen(zu.dataset.zu); return; }
   const fr=ev.target.closest?.("[data-frs-bitte],[data-frs-ja],[data-frs-nein]"); if(fr){ const d=fr.dataset; if(fr.disabled) return; fr.disabled=true; setTimeout(()=>fr.disabled=false,1500);
@@ -7687,12 +7694,8 @@ async function versionPruefen(){
     if(v && v!==window.JD_BUILD){ $("#aktualisieren")?.classList.add("neu"); if(!S.versionGemeldet){ S.versionGemeldet=true; toast("Neue Version da – oben rechts auf ↻ tippen",4500); } } }catch(e){}
 }
 $("#aktualisieren").onclick=jetztAktualisieren;
-// Fußleiste („Insel“): beim Runterscrollen und beim Tippen in Felder ausblenden, beim Hochscrollen wieder zeigen
-{ let letzt=window.scrollY;
-  const setze=weg=>document.body.classList.toggle("nav-weg",weg);
-  window.addEventListener("scroll",()=>{ const y=window.scrollY, d=y-letzt;
-    if(Math.abs(d)>6){ setze(d>0 && y>80); letzt=y; }
-    if(y<40 || window.innerHeight+y>=document.body.scrollHeight-4) setze(false); },{passive:true});
+// Leiste unten: bleibt beim Scrollen stehen, nur beim Tippen in Felder macht sie der Tastatur Platz
+{ const setze=weg=>document.body.classList.toggle("nav-weg",weg);
   document.addEventListener("focusin",e=>{ if(e.target.matches?.("input,textarea,select")) setze(true); });
   document.addEventListener("focusout",()=>setTimeout(()=>{ if(!document.activeElement?.matches?.("input,textarea,select")) setze(false); },120));
   window.addEventListener("hashchange",()=>{ setze(false); document.body.classList.remove("menu-auf","tun-auf"); }); }
