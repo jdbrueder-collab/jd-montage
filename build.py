@@ -9,7 +9,7 @@ VORSCHAU = "--vorschau" in sys.argv
 html = (here / ("vorschau/original.html" if VORSCHAU else "original-claude.html")).read_text(encoding="utf-8")
 
 HEAD = """<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#111214">
+<meta name="theme-color" content="#1d3a5f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JD Montage">
 <link rel="apple-touch-icon" href="icon-192.png">
