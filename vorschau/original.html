@@ -890,6 +890,137 @@ details.bau-mehr>summary{border:0;padding:12px 0;color:var(--ink)}
   body:not(.nav-aus) main{margin-left:max(212px,calc(50% - 380px));padding-left:40px!important}
   main{padding-bottom:60px!important}
 }
+/* ===================================================================
+   Schwarzer Seitenkopf mit Gold (wie jd-brueder.de)
+   =================================================================== */
+:root{--schwarz:#111214;--gold2:#cdb077}
+header.top,html[data-geraet=ios] header.top{background:var(--schwarz);color:#fff;border-bottom:0}
+header.top .logo{color:#fff}
+header.top .logo small{color:var(--gold2)}
+.kopf-btn,.kopf-btn.neu{color:#fff}
+.kopf-btn.neu::after{box-shadow:0 0 0 2px var(--schwarz)}
+main{padding-top:0!important}
+#app .s-kopf,#app>.back{margin:0 -20px;background:var(--schwarz);color:#fff}
+#app .s-kopf{flex-wrap:wrap;padding:10px 20px 20px;margin-bottom:18px}
+#app .s-kopf h2[style]{color:#fff;font-size:34px!important}
+#app .s-kopf .toolbar{flex:1 0 100%;margin:8px 0 0}
+#app .s-kopf .toolbar input{background:#fff;color:var(--ink)}
+#app .s-kopf .q-keys{color:var(--ink)}
+#app .s-kopf>.btn{background:rgba(255,255,255,.13);color:#fff;border:0}
+#app .s-kopf>.btn.s-neu{background:var(--gold);color:var(--schwarz)}
+#app .s-kopf>.btn.s-fi.on{background:#fff;color:var(--ink)}
+#app .s-kopf+.reiter{margin-top:-10px}
+#app>.back{display:block;width:calc(100% + 40px);padding:10px 20px 4px;border:0;text-align:left;color:var(--gold2);text-decoration:none}
+/* Auftrag: Kopf */
+#app .card.a-kopf{background:var(--schwarz);color:#fff;margin:0 -20px 16px;padding:8px 20px 24px;border:0}
+.a-kopf .big{font-size:36px}
+.a-kopf .mute{color:#a9acb3}
+.a-kopf a:not(.btn){color:var(--gold2)}
+.a-kopf [style*="--warn"]{color:#f0c36a!important}
+#app .a-kopf .btn{background:rgba(255,255,255,.13);color:#fff;border:0}
+#app .a-kopf .btn.pri{background:var(--gold);color:var(--schwarz)}
+.a-kopf .ek-t{font-size:19px}.a-kopf .ek-t b{display:block;font-size:34px;font-weight:800;letter-spacing:-.032em;line-height:1.1}.a-kopf .ek-t span{color:#fff;font-weight:650}
+#app .a-kopf+.card{border-top:0}
+#app>.back,#app .s-kopf,#app .card.a-kopf{box-shadow:0 -1px 0 var(--schwarz)} /* keine Haarlinie zwischen den schwarzen Flächen */
+#app .card.a-kopf details.mini-f{background:none;border:0;color:#fff}#app .card.a-kopf details.mini-f>summary{color:#fff;background:none}#app .card.a-kopf details.mini-f>summary *{color:inherit}
+#app .mb-k+.card{border-top:0}
+.a-kopf details>:not(summary){background:#fff;color:var(--ink);border-radius:12px;padding:12px}
+.a-kopf details .mute{color:var(--mute)}
+#app .a-kopf details .btn,#app .a-kopf details .seg button{color:var(--ink)}
+@media(min-width:800px){#app .s-kopf,#app .card.a-kopf{border-radius:0 0 18px 18px}}
+
+/* ===================================================================
+   Montagebericht: schwarzer Kopf, große Zahlen, nummerierte Abschnitte
+   =================================================================== */
+.mb-k{background:var(--schwarz);color:#fff;border-radius:20px;padding:20px;margin:18px 0 8px}
+.modal .mb-k{margin:0 0 4px}
+.mb-k .mb-art{color:var(--gold2);font-size:15px;font-weight:650}
+.mb-k h2,.modal .mb-k h2{margin:2px 0 0;font-size:32px;font-weight:800;letter-spacing:-.032em;line-height:1.12;color:#fff;overflow-wrap:anywhere}
+.mb-k .mb-info{color:#b4b7bd;font-size:14px;margin-top:4px}
+.mb-st{display:inline-block;margin-top:14px;border-radius:8px;padding:5px 11px;font-size:14px;font-weight:700;background:rgba(255,255,255,.14);color:#fff}
+.mb-st.ok{background:#2c9a5b;color:#fff}.mb-st.warn{background:var(--gold);color:var(--schwarz)}
+.mb-z{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:14px 10px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
+.mb-z b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere}
+.mb-z b.lang{font-size:16px;letter-spacing:-.01em;line-height:1.25}
+.mb-z span{display:block;font-size:13px;color:#b4b7bd;margin-top:3px}
+/* Fortschritt: ein Feld je Abschnitt, antippen springt hin */
+.mb-sch{display:grid;grid-template-columns:1.35fr repeat(4,minmax(0,1fr));gap:6px;margin-top:18px}
+.mb-sch button{border:0;background:none;color:#b4b7bd;font:inherit;font-size:12px;font-weight:600;line-height:1.2;padding:0 0 4px;text-align:left;cursor:pointer;min-height:44px}
+.mb-sch button::before{content:"";display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin-bottom:7px}
+.mb-sch button.ok{color:#fff}.mb-sch button.ok::before{background:var(--gold)}
+/* Abschnitte */
+.mb-h{display:flex;align-items:center;gap:12px;margin:0 0 14px!important;font-size:21px!important;font-weight:800!important;letter-spacing:-.025em!important}
+.mb-h i{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;font-weight:800;letter-spacing:0;border:2px solid var(--ink);color:var(--ink)}
+.mb-h i .ic{width:17px;height:17px;stroke-width:3}
+.mb-h i.ok{background:var(--gold);border-color:var(--gold);color:var(--schwarz)}
+.mb-h span{margin-left:auto;font-size:14px;font-weight:600;letter-spacing:0;color:var(--mute);text-align:right}
+#app .mb-a{padding:28px 0 24px}
+/* Mengen: große Tasten statt kleiner Felder */
+.pl-liste .pl-z,#preisliste .pl-z:not(.pl-etage){grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 2px;background:none}
+.pl-l{font-size:16px;font-weight:650;padding-left:0}.pl-l span{font-size:13.5px;margin-top:2px}
+.pl-st{display:flex;align-items:center;background:var(--pill);border-radius:14px;padding:3px}
+.pl-st button{width:42px;height:42px;border:0;border-radius:11px;background:#fff;color:var(--ink);font-size:22px;font-weight:600;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.pl-st button:active{background:var(--ink);color:#fff}
+.pl-st .pl-q,.pl-st .pl-q:focus{width:54px;min-height:42px!important;border:0;background:none;text-align:center;font-size:19px;font-weight:800;padding:0 2px!important}
+.pl-z.voll .pl-st{background:var(--schwarz)}
+.pl-z.voll .pl-st .pl-q{color:#fff}
+.pl-liste .pl-gp,#preisliste .pl-z:not(.pl-etage) .pl-gp{grid-column:2;text-align:center;font-size:14px;color:var(--ok)}
+.pl-gp:empty{display:none}
+.pl-fenster{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;padding:0 8px 0 0}
+.pl-summe{border:0;background:var(--pill);border-radius:14px;padding:16px;margin-top:14px;align-items:center}
+.pl-summe span{font-size:26px;letter-spacing:-.03em}
+/* Positionen im fertigen Bericht */
+.mb-p{display:flex;gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:550}
+.mb-p:last-child{border-bottom:0}
+.mb-p b{flex:none;min-width:52px;font-size:24px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mb-p small{display:block;font-size:13.5px;font-weight:500;color:var(--mute)}
+.mb-s{padding:22px 0 6px}
+.mb-s h3{font-size:20px;font-weight:800;letter-spacing:-.025em;margin:0 0 8px}
+.mb-s h3 .mute{font-size:15px;font-weight:600;letter-spacing:0}
+.mb-s p{margin:0 0 8px;font-size:15.5px;line-height:1.5;overflow-wrap:anywhere}
+.mb-s .label{font-size:14px;font-weight:650;margin:14px 0 6px}
+.mb-s .thumbs{grid-template-columns:repeat(3,1fr);gap:8px}
+.mb-ja{display:flex;gap:10px;align-items:center;font-size:15.5px;font-weight:600}
+.mb-ja i{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;background:var(--warnbg);color:var(--warn)}
+.mb-ja i.ok{background:var(--okbg);color:var(--ok)}
+.modal table.pos,.modal table.abr,.mb-s table.pos{font-size:15px}
+table.pos td,table.pos th,table.abr td,table.abr th{padding:11px 5px}
+table.pos td:last-child b{font-size:17px}
+/* Knöpfe am Ende: der wichtigste bleibt sichtbar, der Rest als Liste */
+.mb-akt{margin-top:18px;border-top:1px solid var(--line)}
+.mb-akt .btn{display:flex;width:100%;justify-content:flex-start;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;min-height:56px;padding:0;font-size:16px;font-weight:600;gap:12px}
+.mb-akt .btn .ic{width:21px;height:21px}
+.mb-akt .btn::after{content:"›";margin-left:auto;font-size:22px;color:#9a9da3}
+.mb-haupt{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));z-index:3;background:#fff;margin:14px -20px 0;padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.mb-haupt .btn{min-height:56px;font-size:17px;border-radius:14px}
+/* Mengen kontrollieren */
+.kt-z{grid-template-columns:minmax(0,1fr) 92px;padding:13px 0}
+.kt-l b{font-size:16px}
+.kt-q{min-height:50px;font-size:20px!important;font-weight:800;border-radius:14px!important;background:var(--pill)}
+details.kontr{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0 0}
+details.kontr>summary{font-size:18px;display:flex;align-items:center;justify-content:flex-start;gap:10px}details.kontr>summary .small{margin-left:auto}
+/* Stand des Berichts im fertigen Auftrag */
+.ab-z,button.ab-btn{padding:14px 0;gap:14px;align-items:center;font-size:16px}
+.ab-i{width:32px;height:32px;font-size:16px;margin:0}
+.ab-z.ok .ab-i{background:var(--ok);color:#fff}
+.ab-z.warn .ab-i{background:var(--gold);color:var(--schwarz)}
+.ab-z.bad .ab-i{background:var(--bad);color:#fff}
+.ab-z.info .ab-i{background:var(--schwarz);color:#fff}
+#app .ab-senden{background:var(--schwarz);color:#fff;border-radius:18px;padding:20px;margin-top:18px}
+.ab-senden>b{font-size:20px;letter-spacing:-.02em}
+#app .ab-senden .btn.ok{background:var(--gold);color:var(--schwarz);min-height:56px!important;font-size:17px;margin-top:14px!important}
+/* Während der Arbeit erfassen */
+.erf-b,.erf-b.rk{border:0;background:var(--pill);border-radius:16px;padding:16px 14px;min-height:96px;gap:4px}
+.erf-b b{font-size:16px}.erf-b small{font-size:13px}
+.erf-b.rk{background:var(--badbg)}.erf-b.rk span{color:var(--bad)}
+.erf-b.voll{min-height:68px}
+details.erf-sum{border:0;border-radius:0;border-bottom:1px solid var(--line);padding:0}
+.erf-h{font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink)}
+/* Offene Angaben */
+.miss li,.miss li.zu{font-size:15px;padding:12px 0;margin:0;border-bottom:1px solid var(--line);border-radius:0;display:flex;justify-content:space-between;gap:10px}
+/* Bericht abschicken: das Blatt wie auf dem Tisch */
+.mb-blatt{background:#dfe0e3;border-radius:16px;padding:18px 18px 10px;margin:12px 0 8px}
+.mb-blatt img{border:0!important;border-radius:3px!important;box-shadow:0 6px 24px rgba(0,0,0,.22)}
 /* iOS 15 kennt overflow:clip nicht – dort verhindert das hier das seitliche Verrutschen */
 @supports not (overflow:clip){html{overflow-x:hidden}}
 </style>
@@ -1314,7 +1445,7 @@ const RO=new Map(Object.entries({
 "Dann öffnest du die Montage-App mit einem Tipp wie jede andere App – ohne Link suchen.":"Apoi deschizi aplicația cu o atingere, ca pe oricare alta – fără să cauți linkul.",
 "iPhone / iPad":"iPhone / iPad","Android-Handy":"Telefon Android","Computer (Chrome / Edge)":"Calculator (Chrome / Edge)","(dein Gerät)":"(telefonul tău)","Verstanden":"Am înțeles","📲 Jetzt installieren":"📲 Instalează acum",
 // Navigation, allgemein
-"Zeit":"Timp","Zeiterfassung":"Pontaj","Aufträge":"Comenzi","Fahrten":"Drumuri","Setup":"Setări","Mehr":"Mai mult","Filter":"Filtru","Alle Länder":"Toate țările","Bereit":"De montat","Neu – Ware noch nicht fertig":"Nou – marfa nu este gata","Blau: deine Aufträge. Grau: nicht für dich freigegeben – nur Nummer und Bauvorhaben.":"Albastru: comenzile tale. Gri: nu sunt pentru tine – doar număr și șantier.","Zu tun":"De făcut","Nachrichten":"Mesaje","Nachricht":"Mesaj","Abbrechen":"Anulează","Speichern":"Salvează","Schließen":"Închide","Zurück":"Înapoi","‹ Zurück":"‹ Înapoi","Senden":"Trimite","Bestätigen":"Confirmă","bestätigen":"confirmă","Hinzufügen":"Adaugă","Löschen":"Șterge","Ja":"Da","Nein":"Nu","ja":"da","nein":"nu","✓ Ja":"✓ Da","✕ Nein":"✕ Nu","Später":"Mai târziu","Vorschau":"Previzualizare","Alle":"Toate","Heute":"Azi","heute":"azi","Gesendet ✓":"Trimis ✓","Gespeichert ✓":"Salvat ✓","Gespeichert":"Salvat","Erledigt":"Gata","Noch offen":"Încă deschis","Ich":"Eu","und":"și","an":"la","Datum":"Data","Von":"De la","Bis":"Până la","vor":"","(erkannt)":"(recunoscut)","(nur intern)":"(doar intern)","(nur intern, nicht im Bericht)":"(doar intern, nu apare în raport)","Bauleistung":"Lucrare","Fertigstellung":"Finalizare","lfm":"ml","Übernehmen":"Preia","schreiben":"scrie","unterwegs / vor Ort":"pe drum / la fața locului","nicht angegeben · ändern":"necompletat · schimbă","● läuft":"● în curs","✓ Eingetragen":"✓ Completate","Subunternehmer hinzufügen":"Adaugă subcontractor",
+"Zeit":"Timp","Zeiterfassung":"Pontaj","Aufträge":"Comenzi","Fahrten":"Drumuri","Setup":"Setări","Mehr":"Mai mult","Filter":"Filtru","Alle Länder":"Toate țările","Alles ausgefüllt":"Totul completat","Positionen":"Poziții","Erfasst":"Înregistrat","Fahrt":"Drum","Nächte":"Nopți","Nacht":"Noapte","Während der Arbeit":"În timpul lucrului","Fahrt & Geschosse":"Drum și etaje","Menge antippen oder mit − und + einstellen.":"Atinge cantitatea sau folosește − și +.","Personen":"Persoane","Kilometer":"Kilometri","Stunden":"Ore","Bitte prüfen":"De verificat","Wird geprüft":"Se verifică","Bestätigt":"Confirmat","In Arbeit":"În lucru","Fertig, noch nicht gesendet":"Gata, încă netrimis","Tätigkeit":"Lucrare","Mehraufwand":"Lucru suplimentar","Vorleistung":"Lucrare anterioară","steht noch aus":"lipsește încă","auf Papier":"pe hârtie","liegt vor":"există","Reklamationsbericht":"Raport de reclamație","Eins mehr":"Plus unu","Eins weniger":"Minus unu","Nachher":"După","Bereit":"De montat","Neu – Ware noch nicht fertig":"Nou – marfa nu este gata","Blau: deine Aufträge. Grau: nicht für dich freigegeben – nur Nummer und Bauvorhaben.":"Albastru: comenzile tale. Gri: nu sunt pentru tine – doar număr și șantier.","Zu tun":"De făcut","Nachrichten":"Mesaje","Nachricht":"Mesaj","Abbrechen":"Anulează","Speichern":"Salvează","Schließen":"Închide","Zurück":"Înapoi","‹ Zurück":"‹ Înapoi","Senden":"Trimite","Bestätigen":"Confirmă","bestätigen":"confirmă","Hinzufügen":"Adaugă","Löschen":"Șterge","Ja":"Da","Nein":"Nu","ja":"da","nein":"nu","✓ Ja":"✓ Da","✕ Nein":"✕ Nu","Später":"Mai târziu","Vorschau":"Previzualizare","Alle":"Toate","Heute":"Azi","heute":"azi","Gesendet ✓":"Trimis ✓","Gespeichert ✓":"Salvat ✓","Gespeichert":"Salvat","Erledigt":"Gata","Noch offen":"Încă deschis","Ich":"Eu","und":"și","an":"la","Datum":"Data","Von":"De la","Bis":"Până la","vor":"","(erkannt)":"(recunoscut)","(nur intern)":"(doar intern)","(nur intern, nicht im Bericht)":"(doar intern, nu apare în raport)","Bauleistung":"Lucrare","Fertigstellung":"Finalizare","lfm":"ml","Übernehmen":"Preia","schreiben":"scrie","unterwegs / vor Ort":"pe drum / la fața locului","nicht angegeben · ändern":"necompletat · schimbă","● läuft":"● în curs","✓ Eingetragen":"✓ Completate","Subunternehmer hinzufügen":"Adaugă subcontractor",
 "Weiter geht es erst, wenn der Kunde per E-Mail":"Continui doar după ce clientul aprobă pe e-mail","telefonisch freigegeben hat.":"la telefon.","Freigabe liegt":"Aprobare primită","per E-Mail":"pe e-mail","Freigabe wurde":"Aprobare","telefonisch bestätigt":"confirmată la telefon",
 "Das Schreiben wird automatisch mit den Auftragsdaten ausgefüllt. Du siehst es vor dem Versand.":"Scrisoarea se completează automat cu datele comenzii. O vezi înainte de trimitere.",
 "Montage-Abrechnung (nur gefahrene km und Geschosse)":"Decont de montaj (doar km parcurși și etaje)","Monteur / Monteursnummer / Anteil %":"Montator / număr montator / cotă %",
@@ -1355,6 +1486,7 @@ const RO=new Map(Object.entries({
 }));
 // Texte mit Zahlen/Uhrzeiten
 const RO_RX=[
+ [/^Montagebericht (\S+)$/,"Raport de montaj $1"],[/^(\d+) von (\d+) fertig$/,"$1 din $2 gata"],[/^(\d+) eingetragen$/,"$1 completate"],[/^An meta gesendet · (.+)$/,"Trimis la meta · $1"],[/^abgeschlossen (.+)$/,"terminat $1"],
  [/^Abfahrt\s+(.*)$/,"Plecare $1"],[/^Mit dabei: (.+)$/,"Împreună cu: $1"],[/^heute · (.+)$/,"azi · $1"],[/^Fest: (.+)$/,(m,a)=>"Fix: "+(roText(a)||a)],
  [/^Arbeit seit (.+)$/,"Lucrezi de la $1"],[/^Pause seit (.+)$/,"Pauză de la $1"],[/^Feierabend seit (.+)$/,"Gata pe azi de la $1"],[/^heute · Pause (\d+) Min\.$/,"azi · pauză $1 min."],
  [/^Ausgestempelt ✓ – heute (.+) Std\.$/,"Depontat ✓ – azi $1 ore"],[/^Feierabend ✓ – heute (.+) Std\.$/,"Gata pe azi ✓ – azi $1 ore"],[/^🚗 (.+) km eingetragen ✓$/,"🚗 $1 km adăugați ✓"],[/^(.+) km von (.+) Uhr löschen\?$/,"Ștergi $1 km de la ora $2?"],
@@ -1810,7 +1942,7 @@ function zuTun(){
 
 /* ============ Boot ============ */
 async function boot(){
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content="#ffffff"); // Statusleiste passend zum weißen Kopf
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content="#111214"); // Statusleiste passend zum schwarzen Kopf
   // App wieder öffnen (auch nach Hintergrund/Neustart): letzte Seite + Bereich + Scrollstand wiederherstellen
   try{ const l=JSON.parse(localStorage.getItem("jdLetzte")||"null");
     if(l){ if(!location.hash && l.h && l.h!=="#") history.replaceState(null,"",location.pathname+location.search+l.h); if(l.f) S.filter=l.f; if(l.k) S.kal=l.k; S._scrollZiel=l.h===location.hash?l.y:0; } }catch(e){}
@@ -1923,13 +2055,13 @@ function renderNav(){
   let tabs, mehr=[];
   if(can.mitarbeiter()) tabs=[z,auf,fahr];
   else if(can.sub()) tabs=[auf,fahr,["rekla","alert","Reklam.",meineR],["meine","euro","Abrechnung",0]];
-  else { tabs=[auf,["kalender","calendar","Kalender",0],z,can.finanzen()?["buch","euro","Geld",buchOffen()+Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length]:null]; mehr=[fahr,rek]; }
+  else { tabs=[auf,["kalender","calendar","Kalender",0],z]; mehr=[can.finanzen()?["buch","euro","Geld",buchOffen()+Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length]:null,fahr,rek]; }
   mehr=mehr.filter(Boolean); S._mehr=mehr;
   tabs=[...tabs.filter(Boolean),["setup","menu","Mehr",mehrZahl+mehr.reduce((a,x)=>a+(x[3]||0),0)]];
   { const oE=r==="detail"?S.orders[route().id]:null;
     const imEinsatz=!!oE && !istFertig(oE) && phase(oE)==="arbeit" && !!(oE.einsatz?.abfahrtAm||(oE.zeiten||[]).length) && can.einsatz();
     document.body.classList.toggle("nav-aus",imEinsatz); }
-  const akt=r==="detail"?"auftraege":r==="geld"?"buch":tabs.some(([h])=>h===r)?r:"setup";
+  const akt=r==="detail"?"auftraege":tabs.some(([h])=>h===r)?r:"setup";
   $("#nav").innerHTML=tabs.map(([h,i,l,n])=>`<a href="#${h}" class="${akt===h?"on":""}" ${akt===h?'aria-current="page"':""}><span class="tb-i">${ic(i)}${n?badge(n):""}</span><span class="tb-l">${esc(l)}</span></a>`).join("");
   $("#nav").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{ if(a.getAttribute("href")===location.hash) render(true); })); // nochmal antippen: nach oben
 }
@@ -1946,7 +2078,7 @@ function render(scrollTop){
   if(S.loadErr) html+=`<div class="banner bad">${esc(S.loadErr)}</div>`;
   if(S.role==="pending"){ app.innerHTML=S.rolesLoaded?viewPending()+`<div style="margin-top:16px">${kontoKarte()}</div>`:`<div class="empty"><span class="spin"></span></div>`; bindPending(); bindKonto(); return; }
   if(S.role==="hersteller" && !S.isOwner){ zeichnen(app,iconize(html+viewMeta())); bindMeta(); bind({v:"meta"}); if(scrollTop) window.scrollTo(0,0); return; }
-  if((S._mehr||[]).some(([h])=>h===r.v)) html+=`<a class="back" href="#setup">‹ Mehr</a>`;
+  if((S._mehr||[]).some(([h])=>h===r.v||h==="buch"&&r.v==="geld")) html+=`<a class="back" href="#setup">‹ Mehr</a>`;
   if(r.v==="detail") html+=viewDetail(r.id);
   else if(r.v==="fahrten" && can.fahrten()) html+=viewFahrten();
   else if(r.v==="woche") html+=viewWoche();
@@ -1956,7 +2088,7 @@ function render(scrollTop){
   else if(r.v==="zeit" && can.zeit()) html+=viewZeit();
   else if(r.v==="meine" && can.sub()) html+=viewSubAbrechnung();
   else if(r.v==="kalender" && can.planen()) html+=viewKalender();
-  else if(r.v==="setup") html+=`<h2 style="margin:0 0 10px;font-size:20px">Mehr</h2>${(S._mehr||[]).length?`<div class="setup-h">Bereiche</div><div class="mehr-l">${S._mehr.map(([h,i,l,n])=>`<a href="#${h}">${ic(i)}<b>${esc(l)}</b>${n?badge(n):""}</a>`).join("")}</div>`:""}<div class="setup-grid">${kontoKarte()}${can.setup()?viewSetup():""}</div>`;
+  else if(r.v==="setup") html+=`${seitenKopf("Mehr")}${(S._mehr||[]).length?`<div class="setup-h">Bereiche</div><div class="mehr-l">${S._mehr.map(([h,i,l,n])=>`<a href="#${h}">${ic(i)}<b>${esc(l)}</b>${n?badge(n):""}</a>`).join("")}</div>`:""}<div class="setup-grid">${kontoKarte()}${can.setup()?viewSetup():""}</div>`;
   else html+=viewListe();
   zeichnen(app,iconize(html));
   if(S._scrollZiel && S.loaded){ const y=S._scrollZiel; S._scrollZiel=0; requestAnimationFrame(()=>window.scrollTo(0,y)); setTimeout(()=>window.scrollTo(0,y),120); }
@@ -2258,13 +2390,13 @@ function viewEingang(list){
 const filterAktiv=()=>(S.land||"alle")!=="alle"||!!S.nurMeine||S.filter==="storniert";
 function listenKopf(titel,proLand,storniert,suche=true){
   const auf=S.filterAuf||filterAktiv(), land=S.land||"alle";
-  return `<div class="s-kopf"><h2 style="margin:0;font-size:20px">${titel}</h2><button class="btn s-fi ${filterAktiv()?"on":""}" id="filterKnopf" aria-expanded="${auf}">${ic("settings")}Filter</button>${can.planen()&&suche?`<button class="btn pri s-neu" id="newOrder" title="Auftrag von Hand anlegen" aria-label="Auftrag von Hand anlegen">${ic("plus")}</button>`:""}</div>
-  ${suche?`<div class="toolbar">${suchFeld("Suchen: Nummer, Bauvorhaben, Ort")}</div>`:""}
+  return `<div class="s-kopf"><h2 style="margin:0;font-size:20px">${titel}</h2><button class="btn s-fi ${filterAktiv()?"on":""}" id="filterKnopf" aria-expanded="${auf}">${ic("settings")}Filter</button>${can.planen()&&suche?`<button class="btn pri s-neu" id="newOrder" title="Auftrag von Hand anlegen" aria-label="Auftrag von Hand anlegen">${ic("plus")}</button>`:""}${suche?`<div class="toolbar">${suchFeld("Suchen: Nummer, Bauvorhaben, Ort")}</div>`:""}</div>
   ${auf?`<div class="fzeile">${["alle","de","lu"].map(k=>`<button class="fp ${land===k?"on":""}" data-land="${k}">${k==="alle"?"Alle Länder":LAENDER[k][0]+" "+(k==="de"?"Deutschland":"Luxemburg")} <span class="n">${proLand[k]}</span></button>`).join("")}
     <button class="fp ${S.nurMeine?"on":""}" id="nurMeine">👷 Meine</button>
     ${suche&&(can.planen()||storniert)?`<button class="fp ${S.filter==="storniert"?"on":""}" data-f="storniert">Storniert <span class="n">${storniert||0}</span></button>`:""}</div>`:""}`;
 }
 // Kalender: alle terminierten Aufträge nach Woche oder Monat
+const seitenKopf=(titel,rechts="")=>`<div class="s-kopf"><h2 style="margin:0;font-size:20px">${titel}</h2>${rechts}</div>`;
 function viewKalender(){
   let list=Object.values(S.orders).filter(o=>inListe(o)&&phase(o)==="arbeit"&&!istTest(o));
   if(S.nurMeine) list=list.filter(o=>(o.monteure||[]).includes(myId()));
@@ -2291,7 +2423,7 @@ function viewListe(){
   const anzahl={}; list.forEach(o=>{ const p=phase(o); anzahl[p]=(anzahl[p]||0)+1; if(offen(o)) anzahl.alle=(anzahl.alle||0)+1; });
   const tests=chef&&!suche&&!spez&&S.filter==="alle"?list.filter(o=>istTest(o)&&!o.storniert&&["offen","abholbereit","arbeit"].includes(phase(o))):[];
   list=list.filter(imBereich);
-  let h=`${fahrtLeiste()}${listenKopf("Aufträge",proLand,anzahl.storniert)}`;
+  let h=`${listenKopf("Aufträge",proLand,anzahl.storniert)}${fahrtLeiste()}`;
   if(!suche) h+=`${tunDock(zuTun())}
   <div class="reiter" id="flt" role="tablist">${bereiche.map(([k,l])=>`<button data-f="${k}" role="tab" aria-selected="${S.filter===k}" class="${S.filter===k?"on":""}">${l==="Montagebereit"?"Bereit":l} <span class="n">${anzahl[k]||0}</span></button>`).join("")}</div>`;
   if(spez && !suche) h+=`<div class="spez-kopf"><b>${esc(SPEZIAL[S.filter].t)}</b><span class="mute">${list.length}</span><button class="btn sm ghost" data-f="zurueck" aria-label="Schließen">✕</button></div>`;
@@ -2337,7 +2469,7 @@ function viewMeta(){
   // offene zuerst, dann abholbereite; jeweils nach KW
   list.sort((a,b)=>(metaAbholbereit(a)-metaAbholbereit(b))||kw(a)-kw(b)||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true}));
   const offen=list.filter(o=>!metaAbholbereit(o)).length;
-  return `<h2 style="margin:4px 0 2px;font-size:20px">Auftragsliste für JD Brüder</h2>
+  return `${seitenKopf("Auftragsliste für JD Brüder")}
   <div class="small mute" style="margin-bottom:10px">${offen} offen · ${list.length-offen} abholbereit</div>
   ${list.length>8||q?`<div class="toolbar">${suchFeld("Auftragsnummer suchen …")}</div>`:""}
   <div style="margin-top:10px">${list.length?list.map(metaKarte).join(""):`<div class="empty">Keine Aufträge.</div>`}</div>
@@ -2508,7 +2640,7 @@ function anteilKarte(o){
   const d=S.lohn[lohnDocId(o.id,me)]||{}, P=S.preise&&(!istSubUid(me)||subPreiseAn())?preisFuer(me,S.preise,serieId(o)):null, pr=P?.preise||{};
   const c=calcLohn({...d,uid:me},P)||{lines:[],total:0};
   const inp=(attr,k,v)=>`<input class="i pl-q" ${attr}="${esc(k)}" inputmode="decimal" value="${esc(v??"")}" placeholder="0" ${zu?"disabled":""}>`;
-  const zeile=(label,einheit,ep,attr,k,v)=>`<div class="pl-z ${nn(v)?"voll":""}" data-ep="${ep}"><div class="pl-l">${esc(label)}<span>${esc(einheit||"")}${ep!==""?" · "+fmtEUR(ep):""}</span></div>${inp(attr,k,v)}<div class="pl-gp">${nn(v)&&ep!==""?fmtEUR(r2(nn(v)*ep)):""}</div></div>`;
+  const zeile=(label,einheit,ep,attr,k,v)=>`<div class="pl-z ${nn(v)?"voll":""}" data-ep="${ep}"><div class="pl-l">${esc(label)}<span>${esc(einheit||"")}${ep!==""?" · "+fmtEUR(ep):""}</span></div>${stepper(inp(attr,k,v),!zu)}<div class="pl-gp">${nn(v)&&ep!==""?fmtEUR(r2(nn(v)*ep)):""}</div></div>`;
   let h=`<div class="card"><div class="row between" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0">🤝 Mein Anteil</h3>${P?.name?`<span class="chip">${esc(P.name)}</span>`:""}</div>
     <div class="small mute" style="margin:4px 0 10px">Trag nur ein, was du selbst montiert hast. Das sieht nur du – JD Brüder zählt am Ende alles zusammen.</div>
     ${Object.keys(d.kuerzung||{}).length?`<div class="banner warn small">📉 <b>JD Brüder hat Mengen angepasst</b> – sie haben nicht gestimmt:<br>${Object.entries(d.kuerzung).map(([k,x])=>`${esc((S.lohnPos.find(p=>p.k===k)||{}).label||k)}: ${fmtZahl(nn(x.alt))} → <b>${fmtZahl(nn(x.neu))}</b>`).join("<br>")}</div>`:""}
@@ -2673,7 +2805,7 @@ function viewDetail(id){
   const o=S.orders[id];
   if(!o||!inListe(o)) return `<button class="back" data-back>‹ Zurück</button><div class="empty">Auftrag nicht gefunden.</div>`;
   const fremd=!freiFuerMich(o); // nicht eingeteilt: nur Nummer und Bauvorhaben – keine Unterlagen, keine Baustelle, kein Bericht
-  if(fremd) return `<button class="back" data-back>‹ Zurück</button><div class="card"><div class="big">${esc(o.nr)}</div><div style="font-weight:650">${esc(o.bauvorhaben||"")}</div><div class="mute small">${esc(o.plzOrt||"")}</div></div><div class="banner info small">👀 Du bist für diesen Auftrag nicht eingeteilt. Unterlagen, Einsatz und Bericht gibt es erst, wenn JD Brüder dich einteilt.</div>`;
+  if(fremd) return `<button class="back" data-back>‹ Zurück</button><div class="card a-kopf"><div class="big">${esc(o.nr)}</div><div style="font-weight:650">${esc(o.bauvorhaben||"")}</div><div class="mute small">${esc(o.plzOrt||"")}</div></div><div class="banner info small">👀 Du bist für diesen Auftrag nicht eingeteilt. Unterlagen, Einsatz und Bericht gibt es erst, wenn JD Brüder dich einteilt.</div>`;
   if(S.fotoFor!==id) subscribeFotos(id);
   const f=S.fin[id];
   const fotos=Object.values(S.fotos).filter(fotoMeins).sort((a,b)=>(a.am||0)-(b.am||0));
@@ -2694,17 +2826,17 @@ function viewDetail(id){
   const kompakt=!fremd && (phase(o)==="fertig"||phase(o)==="rechnung"||phase(o)==="erledigt") && !S.bearbeiten[id] && !(gem(o)&&can.sub()) && !o.storniert;
   // Klappbare Karte: zu, bis man draufdrückt (Zustand bleibt beim Neuzeichnen erhalten)
   const fold=(key,titel,info,inhalt,offen=false)=>`<details class="card fold" data-fold="${id}:${key}" ${(S.fold[id+":"+key]??offen)?"open":""}><summary><b>${titel}</b><span class="small mute">${info||""}</span></summary><div class="foldin">${inhalt}</div></details>`;
-  let h=`<button class="back" data-back>‹ Zurück</button>${kompakt||schritt(o)==="ankunft"&&S.fahrten[o.einsatz?.fahrtId]?.offen?"":fahrtLeiste()}`;
-  if(S.bearbeiten[id]) h+=`<div class="banner warn" style="display:flex;align-items:center;gap:10px"><span style="flex:1">✏️ Bericht bearbeiten${o.aenderung?.status==="frei"&&o.aenderung.grund?`<br><span class="small">Änderung: ${esc(o.aenderung.grund)}</span>`:""}</span><button class="btn sm ok" id="bearbFertig">✓ ${o.aenderung?.status==="frei"&&!can.planen()?"Änderung abgeben":"Fertig"}</button></div>`;
-  if(o.storniert) h+=`<div class="banner bad"><b>❌ Auftrag storniert</b>${o.storniert.am?" am "+fmtDT(o.storniert.am):""}${o.storniert.quelle==="mail"?" (laut Mail von meta)":o.storniert.von?" von "+esc(nameOf(o.storniert.von)):""}.${o.storniert.grund?`<div class="small" style="margin-top:4px;white-space:pre-wrap">${esc(o.storniert.grund)}</div>`:""}${can.planen()?`<div style="margin-top:8px"><button class="btn sm" id="stornoAuf">Storno aufheben</button></div>`:""}</div>`;
+  let h=`<button class="back" data-back>‹ Zurück</button>`, vor=`${kompakt||schritt(o)==="ankunft"&&S.fahrten[o.einsatz?.fahrtId]?.offen?"":fahrtLeiste()}`;
+  if(S.bearbeiten[id]) vor+=`<div class="banner warn" style="display:flex;align-items:center;gap:10px"><span style="flex:1">✏️ Bericht bearbeiten${o.aenderung?.status==="frei"&&o.aenderung.grund?`<br><span class="small">Änderung: ${esc(o.aenderung.grund)}</span>`:""}</span><button class="btn sm ok" id="bearbFertig">✓ ${o.aenderung?.status==="frei"&&!can.planen()?"Änderung abgeben":"Fertig"}</button></div>`;
+  if(o.storniert) vor+=`<div class="banner bad"><b>❌ Auftrag storniert</b>${o.storniert.am?" am "+fmtDT(o.storniert.am):""}${o.storniert.quelle==="mail"?" (laut Mail von meta)":o.storniert.von?" von "+esc(nameOf(o.storniert.von)):""}.${o.storniert.grund?`<div class="small" style="margin-top:4px;white-space:pre-wrap">${esc(o.storniert.grund)}</div>`:""}${can.planen()?`<div style="margin-top:8px"><button class="btn sm" id="stornoAuf">Storno aufheben</button></div>`:""}</div>`;
 
   // Kopf
-  if(imEinsatz) h+=`<div class="card ek"><div class="ek-t"><b>${esc(o.nr)}</b>${o.bauvorhaben?` <span>${esc(o.bauvorhaben)}</span>`:""}</div>
+  if(imEinsatz) h+=`<div class="card a-kopf ek"><div class="ek-t"><b>${esc(o.nr)}</b>${o.bauvorhaben?` <span>${esc(o.bauvorhaben)}</span>`:""}</div>
      <div class="kopf-akt">${addr?`<a class="btn" href="${esc(navUrl(addr))}" target="_blank" rel="noopener">🧭 Navi</a>`:""}${anrufListe(o).length?`<button class="btn" data-anruf="${esc(id)}">📞 Anrufen</button>`:""}${!can.sub()?`<button class="btn" id="subDazu">👷 Subunternehmer hinzufügen</button>`:""}</div>
      ${can.planen()&&(o.monteure||[]).length?`<details class="mini-f" style="margin-top:6px"><summary>📝 Bericht schreibt: ${schreiberVon(o)?esc(schreiberVon(o)===myId()?"Ich":nameOf(schreiberVon(o))):"jeder"}</summary>${berichtSchreiberHtml(o)}</details>`
        :schreiberVon(o)?`<div class="small mute" style="margin-top:6px">📝 Bericht schreibt: <b>${esc(schreiberVon(o)===myId()?"du":nameOf(schreiberVon(o)))}</b></div>`:""}
      ${(o.monteure||[]).filter(u=>u!==myId()).length?`<div class="small mute" style="margin-top:6px">🤝 Mit dabei: ${[...new Set((o.monteure||[]).filter(u=>u!==myId()).map(u=>{ const n=nameOf(u); return n==="Jemand"?"JD Brüder":n; }))].map(esc).join(", ")}</div>`:""}</div>`;
-  else h+=`<div class="card"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1;min-width:0"><div class="big">${esc(o.nr)}</div><div style="font-weight:650">${esc(o.bauvorhaben||"")}</div><div class="mute small">${esc(o.plzOrt||"")}</div></div>
+  else h+=`<div class="card a-kopf"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div style="flex:1;min-width:0"><div class="big">${esc(o.nr)}</div><div style="font-weight:650">${esc(o.bauvorhaben||"")}</div><div class="mute small">${esc(o.plzOrt||"")}</div></div>
      <div style="text-align:right;flex:none"><div class="chip ${w.kw===NOW.kw&&w.jahr===NOW.jahr?"gold":""}">KW ${esc(o.kw||"?")}${o.jahr?"/"+esc(o.jahr):""}</div>${o.kabinen&&o.kabinen!=="0"?`<div class="small mute" style="margin-top:4px">${esc(o.kabinen)} Kabinen</div>`:""}</div></div>
      <div class="chips" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:10px">${orderChips(o)}</div>
      ${kompakt||nurAnsehen?"":`<div class="kopf-akt">
@@ -2717,6 +2849,7 @@ function viewDetail(id){
      </div>`}
      ${!kompakt&&!nurAnsehen&&((addr&&unsicher(o,"adresse"))||(o.bauleiterTel&&unsicher(o,"bauleiterTel")))?`<div class="small" style="margin-top:8px;color:var(--warn)">⚠️ ${[addr&&unsicher(o,"adresse")?"Adresse":"",o.bauleiterTel&&unsicher(o,"bauleiterTel")?"Telefonnummer":""].filter(Boolean).join(" und ")} beim Auslesen unsicher – <a href="#" data-dok="1">bitte im Dokument prüfen</a>.</div>`:""}</div>`;
 
+  h+=vor;
   if(nurAnsehen && can.planen() && !o.storniert) h+=`<div class="card" style="border-left:5px solid var(--bad)"><b><span class="dot r"></span> Noch nicht produziert, noch kein Termin</b><div class="small mute" style="margin:2px 0 10px">Du kannst schon jetzt terminieren – der Auftrag steht dann <b>gelb-rot</b> unter „Terminiert“, bis die Produktion bestätigt ist. Oder erst „Fertig produziert“ melden, dann ist er <b>gelb</b>.</div>
     <div class="grid2"><button class="btn pri" data-termin-neu="${esc(id)}">📅 Terminieren</button><button class="btn" data-fertigprod="${esc(id)}">🏭 Fertig produziert</button></div></div>`;
   if(!nurAnsehen && can.planen() && !kompakt && !imEinsatz && ampelKarte(o)==="rg") h+=`<div class="card" style="border-left:5px solid;border-image:linear-gradient(var(--bad) 50%,#f5b301 50%) 1"><b><span class="dot rg"></span> Terminiert – Produktion noch nicht bestätigt</b><div class="small mute" style="margin:2px 0 10px">Sobald die Ware fertig ist, hier bestätigen (oder meta meldet „Abholbereit“). Dann wird der Auftrag grün.</div>
@@ -2976,7 +3109,7 @@ function pruefDialog(id,key){
     let h="", fuss="";
     if(key.startsWith("sub:")){ const u=key.slice(4), a=o.subAnteil?.[u]||{}, l=S.lohn[lohnDocId(id,u)];
       const fotos=Object.values(S.fotos).filter(f=>f.auftragId===id&&f.von===u&&f.kat!=="unterlagen"&&/^image/.test(f.typ||"image"));
-      h=`<h2>Montagebericht – ${esc(nameOf(u))}</h2><div class="small mute" style="margin-bottom:8px">${a.abgegebenAm?`abgegeben ${fmtDT(a.abgegebenAm)}`:"noch nicht abgegeben"}${a.bestaetigtAm?` · korrekt übernommen ${fmtDT(a.bestaetigtAm)}`:""}${spaetDazu(o,u)?" · nachträglich dazu – zählt nur für seine Abrechnung":""}</div>`;
+      h=mbKopf("Montagebericht "+esc(o.nr),esc(nameOf(u)),spaetDazu(o,u)?"nachträglich dazu – zählt nur für seine Abrechnung":"",a.bestaetigtAm?["ok",`Übernommen · ${fmtDT(a.bestaetigtAm)}`]:a.abgegebenAm?["warn",`Bitte prüfen · abgegeben ${fmtDT(a.abgegebenAm)}`]:["","Noch nicht abgegeben"]);
       if(!a.abgegebenAm){ h+=`<div class="banner warn small">${esc(nameOf(u))} hat seinen Bericht noch nicht abgegeben.${o.berichtFehlt?.[u]?` Angefordert am ${fmtDT(o.berichtFehlt[u].am)}.`:""}</div>${l?abrechnungTabelle({...l,uid:u},null):""}`;
         fuss=`<button class="btn pri block" data-bfehlt="${esc(u)}">📣 ${o.berichtFehlt?.[u]?"Nochmal erinnern":"Bericht anfordern"}</button>`; }
       else { S.fold[id+":kontr:"+u]=true;
@@ -2987,20 +3120,19 @@ function pruefDialog(id,key){
       const jd=Object.values(S.lohn).filter(l=>l.auftragId===id&&!istSubUid(l.uid)&&!o.subAnteil?.[l.uid]&&!spaetDazu(o,l.uid));
       if(!jd.some(l=>l.uid===myId())) jd.push({uid:myId(),mengen:{}});
       const b=o.bericht||{}, lab=k=>(S.lohnPos.find(p=>p.k===k)||{}).label||k, ein=k=>(S.lohnPos.find(p=>p.k===k)||{}).einheit||"";
-      h=`<h2>${(o.berichtVon||o.abschluss?.by)&&(o.berichtVon||o.abschluss?.by)!==myId()&&!istSubUid(o.berichtVon||o.abschluss?.by)&&!jd.some(l=>l.uid===myId()&&Object.values(l.mengen||{}).some(v=>nn(v)))?"Montagebericht JD Brüder":"Mein Montagebericht"}</h2>
-       <div class="ber-fakten" style="margin-bottom:8px">${[b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(b.istKm)+" km":"",b.geschosse?"🏢 "+esc(b.geschosse):"",naechteText(b)&&naechteText(b)!=="keine"?"🛏 "+esc(naechteText(b)):""].filter(Boolean).map(x=>`<span>${x}</span>`).join("")}</div>
+      h=mbKopf("Montagebericht "+esc(o.nr),`${(o.berichtVon||o.abschluss?.by)&&(o.berichtVon||o.abschluss?.by)!==myId()&&!istSubUid(o.berichtVon||o.abschluss?.by)&&!jd.some(l=>l.uid===myId()&&Object.values(l.mengen||{}).some(v=>nn(v)))?"JD Brüder":"Mein Bericht"}`,"",eigenerOk(o)?["ok","Korrekt"]:["warn","Bitte prüfen"],[b.personen?[esc(b.personen),"Personen"]:0,b.istKm?[esc(b.istKm),"Kilometer"]:0,naechteText(b)&&naechteText(b)!=="keine"?[esc(naechteText(b)),"Übernachtung"]:0,b.geschosse?[esc(b.geschosse),"Geschosse"]:0].filter(Boolean))+`
        ${jd.map(l=>{ const keys=S.lohnPos.map(p=>p.k).filter(k=>k!==PAUSCHALE).filter(k=>nn(l.mengen?.[k])||(l.uid===myId()&&(S.eigenNeu?.[id]||[]).includes(k)));
-         return `<div class="small" style="font-weight:700;margin:10px 0 2px">${esc(l.uid===myId()?"Ich":nameOf(l.uid))}</div>${keys.map(k=>`<div class="kt-z"><div class="kt-l"><b>${esc(lab(k))}</b><span class="small mute">${esc(ein(k))}</span></div><input class="i kt-q" inputmode="decimal" data-eq="${esc(l.uid)}|${esc(k)}" value="${esc(String(l.mengen?.[k]??"").replace(".",","))}" placeholder="0"></div>`).join("")||`<div class="small mute">nichts eingetragen</div>`}`; }).join("")}
+         return `<div style="font-size:20px;font-weight:800;letter-spacing:-.025em;margin:22px 0 2px">${esc(l.uid===myId()?"Ich":nameOf(l.uid))}</div>${keys.map(k=>`<div class="kt-z"><div class="kt-l"><b>${esc(lab(k))}</b><span class="small mute">${esc(ein(k))}</span></div><input class="i kt-q" inputmode="decimal" data-eq="${esc(l.uid)}|${esc(k)}" value="${esc(String(l.mengen?.[k]??"").replace(".",","))}" placeholder="0"></div>`).join("")||`<div class="small mute">nichts eingetragen</div>`}`; }).join("")}
        ${o.berichtStatus!=="gesendet"?`<select class="i" id="eigNeu" style="margin-top:10px"><option value="">＋ Position dazu …</option>${posListe(o).map(x=>`<option value="${esc(x.k)}">${esc(x.label)}</option>`).join("")}</select>
        ${can.planen()?`<button class="btn ghost block sm" id="eigBearb" style="margin-top:8px">✏️ Ganzen Bericht bearbeiten (Geschosse, km, Fotos …)</button>`:""}`:""}`;
       fuss=o.berichtStatus==="gesendet"?"":eigenerOk(o)&&o.eigenOk?`<div class="banner ok small" style="margin:0">✓ Als korrekt markiert</div>`:`<button class="btn ok block" id="pdOk" style="min-height:52px">✓ Bericht korrekt – kann übernommen werden</button>`;
     } else if(key==="gesamt"){
       const tot=summeMengen(o), lab=k=>(S.lohnPos.find(p=>p.k===k)||{}).label||k;
-      h=`<h2>Montagebericht zusammengefügt</h2><div class="small mute" style="margin-bottom:8px">Das geht an meta – deine Positionen und die kontrollierten Berichte zusammen.</div>
+      h=mbKopf("Montagebericht "+esc(o.nr),"Alles zusammen","Das geht an meta: deine Positionen und die kontrollierten Berichte.",o.berichtStatus==="gesendet"?["ok","An meta gesendet"]:null)+`
        ${gesamtKarte(o).replace(/^<div class="card">/,"<div>").replace(/<h3>[\s\S]*?<\/h3>/,"")||`<table class="pos"><tbody>${Object.entries(tot).map(([k,v])=>`<tr><td>${esc(lab(k))}</td><td><b>${fmtZahl(v)}</b></td></tr>`).join("")}</tbody></table>`}`;
       fuss=`<button class="btn block" id="pdPdf">📄 Bericht-PDF ansehen</button>`;
     } else if(key==="einzel"){ close(); return berichtAnsicht(id,{bestaetigen:true}); }
-    m.querySelector(".pd-in").innerHTML=iconize(h.replace(/^<h2>/,'<h2 style="margin-top:0">')+`<div style="display:grid;gap:8px;margin-top:14px">${fuss}<button class="btn block" data-close>Schließen</button></div>`);
+    m.querySelector(".pd-in").innerHTML=iconize(h.replace(/^<h2>/,'<h2 style="margin-top:0">')+(fuss?`<div class="mb-haupt">${fuss}</div>`:`<div class="mb-haupt"><button class="btn block" data-close>Schließen</button></div>`));
     m.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);
     m.querySelectorAll("[data-z]").forEach(t=>t.onclick=()=>lightbox(t.dataset.z));
     bindKontrolle(m,id,()=>{ render(); zeichne(m,close); });
@@ -3127,43 +3259,42 @@ async function subAenderungFragen(id,liste){ const o=S.orders[id];
 function berichtAnsicht(id,opt={}){
   const o=S.orders[id]; const b=o.bericht||{}; const az=arbeitszeitMin(o), rek=istReklaAuftrag(o);
   const titel=o.berichtTyp==="leerfahrt"?"Leerfahrt":rek?"Reklamationsbericht":"Montagebericht";
-  const pos=Object.entries(summeMengen(o,can.planen()?null:myId())).filter(([k])=>k!=="stunden").map(([k,v])=>`${String(v).replace(".",",")}× ${esc((S.lohnPos.find(p=>p.k===k)||{}).label||k)}`);
-  const z=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:"";
-  const gruppe=(t,l)=>l.length?`<label class="f">${t} <span class="mute">(${l.length})</span></label><div class="thumbs">${l.map(u=>`<div class="t" data-z="${esc(u)}"><img loading="lazy" src="${esc(u)}" alt=""></div>`).join("")}</div>`:"";
+  const gruppe=(t,l)=>l.length?`<div class="label">${t} <span class="mute">${l.length}</span></div><div class="thumbs">${l.map(u=>`<div class="t" data-z="${esc(u)}"><img loading="lazy" src="${esc(u)}" alt=""></div>`).join("")}</div>`:"";
   const fk=k=>Object.values(S.fotos).filter(f=>f.kat===k&&!/pdf/i.test(f.typ||"")&&fotoMeins(f)).sort((a,c)=>(a.am||0)-(c.am||0)).map(f=>"/_blob/"+f.assetId);
   const rk=Object.values(S.reklas).filter(r=>r.auftragId===id&&istMeins(r));
   const darfBearb=can.einsatz() && !berichtGesperrt(o) && (can.planen() || !berichtAbgegeben(o));
-  modalZurueck(`<h2>${titel} ${esc(o.nr)}</h2><div class="small mute" style="margin-bottom:10px">${esc(o.bauvorhaben||"")}${o.abschluss?` · abgeschlossen ${fmtDT(o.abschluss.am)}`:""}${o.berichtGesendetAm?` · an meta ${fmtDT(o.berichtGesendetAm)}`:""}</div>
-   ${(()=>{ const nt=naechteText(b); const fa=[rek&&az?"⏱ "+fmtHMin(az)+" Std.":"",b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(b.istKm)+" km":"",nt&&nt!=="keine"?"🛏 "+esc(nt):"",b.geschosse?"🏢 "+esc(b.geschosse):""].filter(Boolean);
-     return fa.length?`<div class="ber-fakten">${fa.map(x=>`<span>${x}</span>`).join("")}</div>`:""; })()}
-   <dl class="kv">
-    ${z("Tätigkeit",esc(b.taetigkeit||"").replace(/\n/g,"<br>"))}
-    ${(()=>{ const ls=can.planen()?Object.values(S.lohn).filter(l=>l.auftragId===id&&Object.entries(l.mengen||{}).some(([k,v])=>k!=="stunden"&&nn(v))):[];
-      if(ls.length<2) return z("Positionen",pos.join(", "));
-      const t=m=>Object.entries(m||{}).filter(([k,v])=>k!=="stunden"&&nn(v)).map(([k,v])=>`${String(v).replace(".",",")}× ${esc((S.lohnPos.find(p=>p.k===k)||{}).label||k)}`).join(", ");
-      return z("Positionen",ls.map(l=>`<b>${esc(l.uid===myId()?"Ich":nameOf(l.uid))}:</b> ${t(l.mengen)}`).join("<br>")+`<br><b>Zusammen:</b> ${pos.join(", ")}`); })()}
-    ${z("Mehraufwand",sonderFertig(b).map(x=>esc(sonderZeile(x))).join("<br>"))}
-    ${z("Vorleistung",vorleistungZeilen(o).map(esc).join("<br>"))}
-    ${z("Reklamationen",rk.map(r=>`${r.offen?"● ":"✓ "}${esc(URSACHEN[r.ursache]||r.ursache||"")}: ${esc(r.text||"")}${r.verursacher?` <i class="mute">(Verursacher: ${esc(verursacherText(r))})</i>`:""}`).join("<br>"))}
-    ${z("Sichtabnahme",o.unterschrift?`unterschrieben von ${esc(o.unterschrift.name||"")} am ${fmtDT(o.unterschrift.am)}`:o.abnahmePapier?"auf Papier":"steht noch aus")}
-   </dl>
-   ${gruppe("Vorher",fk("vorher"))}${(()=>{ const gr={}; Object.values(S.fotos).filter(f=>f.kat==="montage").sort((a,c)=>(a.am||0)-(c.am||0)).forEach(f=>{ const k=f.position||"ohne Position"; (gr[k]=gr[k]||[]).push("/_blob/"+f.assetId); }); return Object.entries(gr).map(([k,l])=>gruppe("Fertigstellung · "+esc(k),l)).join(""); })()}${gruppe("Nachher",fk("nachher"))}${(o.nachweise||[]).map(x=>gruppe(`Nachweis · ${esc(x.label)} · ${esc(String(x.menge).replace(".",","))}`,fk("nachweis:"+x.id))).join("")}${sonderFertig(b).map(x=>gruppe(`Mehraufwand · ${esc(x.arbeit)}`,fk("sonder:"+x.id))).join("")}${gruppe("Sichtabnahme",[...fk("abnahme"),...(o.unterschrift?.assetId?["/_blob/"+o.unterschrift.assetId]:[])])}${gruppe("Reklamationen",rk.flatMap(r=>(r.fotos||[]).map(a=>"/_blob/"+a)))}
-   <div style="display:grid;gap:8px;margin-top:14px">
-    ${opt.bestaetigen&&can.planen()&&o.berichtStatus==="pruefung"?`<button class="btn ok block" id="einzelOk" style="min-height:52px">✓ Korrekt &amp; übernehmen</button>`:""}
-    <button class="btn block" id="pdfAns">📄 Bericht-PDF ansehen</button>
-    <button class="btn block" id="fotosHandy">📲 Fotos aufs Handy</button>
-    ${darfBearb?`<button class="btn ghost block" id="bearb">✏️ Bericht bearbeiten</button>`
-      :can.planen()&&can.einsatz()?`<button class="btn ghost block" id="oeffnen">✏️ Nachträglich ändern</button>`
-      :o.aenderung?.status==="angefragt"?`<div class="small mute" style="text-align:center">✏️ Änderung angefragt – wartet auf Freigabe</div>`
-      :(o.abschluss?.by===myId()||o.berichtVonSub===myId()||o.berichtVon===myId())?`<button class="btn ghost block" id="anfrage">✏️ Änderung anfragen</button>`:""}
-    <button class="btn block" data-close>Schließen</button></div>`,(m,close)=>{
+  const nt=naechteText(b), nN=uebernachtet(b)==="ja"?(b.naechte||[]).length||naechteAnzahl(b):0;
+  const zahlen=[rek&&az?[fmtHMin(az),"Stunden"]:0,b.personen?[esc(b.personen),"Personen"]:0,b.istKm?[esc(b.istKm),"Kilometer"]:0,nN?[nN,nN===1?"Nacht":"Nächte"]:nt&&nt!=="keine"?[esc(nt),"Übernachtung"]:0,b.geschosse?[esc(b.geschosse),"Geschosse"]:0].filter(Boolean);
+  const stempel=o.berichtStatus==="gesendet"?["ok","An meta gesendet"+(o.berichtGesendetAm?" · "+fmtDT(o.berichtGesendetAm):"")]:o.bestaetigtAm||o.subGeprueftAm?["ok","Bestätigt"]:o.berichtStatus==="pruefung"?["warn",can.planen()?"Bitte prüfen":"Wird geprüft"]:o.berichtStatus?["warn","Fertig, noch nicht gesendet"]:["","In Arbeit"];
+  const teil=(t,inhalt,n)=>inhalt?`<section class="mb-s"><h3>${t}${n?` <span class="mute">${n}</span>`:""}</h3>${inhalt}</section>`:"";
+  const absatz=l=>l.filter(Boolean).map(x=>`<p>${x}</p>`).join("");
+  const posZ=Object.entries(summeMengen(o,can.planen()?null:myId())).filter(([k,v])=>k!=="stunden"&&nn(v));
+  const mehrere=can.planen()&&posZ.length?gesamtKarte(o).replace(/^<div class="card">/,"<div>").replace(/<h3>[\s\S]*?<\/h3>/,""):"";
+  const abn=!!o.unterschrift||!!o.abnahmePapier||!!abnahmeOk(o);
+  const fotoTeil=`${gruppe("Vorher",fk("vorher"))}${(()=>{ const gr={}; Object.values(S.fotos).filter(f=>f.kat==="montage").sort((a,c)=>(a.am||0)-(c.am||0)).forEach(f=>{ const k=f.position||"ohne Position"; (gr[k]=gr[k]||[]).push("/_blob/"+f.assetId); }); return Object.entries(gr).map(([k,l])=>gruppe("Fertigstellung · "+esc(k),l)).join(""); })()}${gruppe("Nachher",fk("nachher"))}${(o.nachweise||[]).map(x=>gruppe(`Nachweis · ${esc(x.label)} · ${esc(String(x.menge).replace(".",","))}`,fk("nachweis:"+x.id))).join("")}${sonderFertig(b).map(x=>gruppe(`Mehraufwand · ${esc(x.arbeit)}`,fk("sonder:"+x.id))).join("")}${gruppe("Sichtabnahme",[...fk("abnahme"),...(o.unterschrift?.assetId?["/_blob/"+o.unterschrift.assetId]:[])])}${gruppe("Reklamationen",rk.flatMap(r=>(r.fotos||[]).map(a=>"/_blob/"+a)))}`;
+  modalZurueck(`${mbKopf(titel,esc(o.nr),[esc(o.bauvorhaben||""),o.abschluss?`abgeschlossen ${fmtDT(o.abschluss.am)}`:""].filter(Boolean).join("<br>"),stempel,zahlen)}
+   ${teil("Positionen",mehrere||posZ.map(([k,v])=>{ const p=S.lohnPos.find(x=>x.k===k)||{}; return `<div class="mb-p"><b>${String(v).replace(".",",")}</b><span>${esc(p.label||k)}${p.einheit?`<small>${esc(p.einheit)}</small>`:""}</span></div>`; }).join(""),mehrere?0:posZ.length)}
+   ${teil("Tätigkeit",b.taetigkeit?`<p>${esc(b.taetigkeit).replace(/\n/g,"<br>")}</p>`:"")}
+   ${teil("Mehraufwand",absatz(sonderFertig(b).map(x=>esc(sonderZeile(x)))))}
+   ${teil("Vorleistung",absatz(vorleistungZeilen(o).map(esc)))}
+   ${teil("Reklamationen",absatz(rk.map(r=>`${r.offen?"● ":"✓ "}${esc(URSACHEN[r.ursache]||r.ursache||"")}: ${esc(r.text||"")}${r.verursacher?` <span class="mute">(Verursacher: ${esc(verursacherText(r))})</span>`:""}`)))}
+   ${teil("Sichtabnahme",`<div class="mb-ja"><i class="${abn?"ok":""}">${ic(abn?"check":"clock")}</i><span>${o.unterschrift?`unterschrieben von ${esc(o.unterschrift.name||"")} am ${fmtDT(o.unterschrift.am)}`:o.abnahmePapier?"auf Papier":abn?"liegt vor":"steht noch aus"}</span></div>`)}
+   ${teil("Fotos",fotoTeil)}
+   <div class="mb-akt">
+    <button class="btn" id="pdfAns">📄 Bericht-PDF ansehen</button>
+    <button class="btn" id="fotosHandy">📲 Fotos aufs Handy</button>
+    ${darfBearb?`<button class="btn" id="bearb">✏️ Bericht bearbeiten</button>`
+      :can.planen()&&can.einsatz()?`<button class="btn" id="oeffnen">✏️ Nachträglich ändern</button>`
+      :o.aenderung?.status==="angefragt"?`<div class="small mute" style="padding:16px 0">✏️ Änderung angefragt – wartet auf Freigabe</div>`
+      :(o.abschluss?.by===myId()||o.berichtVonSub===myId()||o.berichtVon===myId())?`<button class="btn" id="anfrage">✏️ Änderung anfragen</button>`:""}</div>
+   <div class="mb-haupt">${opt.bestaetigen&&can.planen()&&o.berichtStatus==="pruefung"?`<button class="btn ok block" id="einzelOk">✓ Korrekt &amp; übernehmen</button>`:`<button class="btn block" data-close>Schließen</button>`}</div>`,(m,close)=>{
     m.querySelectorAll("[data-z]").forEach(t=>t.onclick=()=>lightbox(t.dataset.z));
     m.querySelector("#fotosHandy").onclick=()=>fotosAufsHandy(id);
     m.querySelector("#einzelOk") && (m.querySelector("#einzelOk").onclick=async()=>{ const jetzt=Date.now(), bp={berichtStatus:"bereit",bestaetigtAm:jetzt,bestaetigtVon:myId(),subGeprueftAm:jetzt,subGeprueftVon:myId()};
       await upd(orderPath(id),bp); S.orders[id]={...S.orders[id],...bp}; S.sync?.run({subFreigabe:id}).catch(()=>{});
       toast("✓ Korrekt übernommen",2600); close(); render(); scrollTo({top:0,behavior:"smooth"}); });
     m.querySelector("#pdfAns").onclick=async()=>{ const bt=m.querySelector("#pdfAns"); bt.disabled=true; bt.innerHTML=`<span class="spin"></span> wird erstellt …`;
-      try{ const cs=await renderVordruck(o); vorschauZeigen(o.unterschrift?cs:cs.slice(0,1),`${titel} ${o.nr}`); }catch(e){ toast("Vorschau nicht möglich"); } bt.disabled=false; bt.textContent="📄 Bericht-PDF ansehen"; };
+      try{ const cs=await renderVordruck(o); vorschauZeigen(o.unterschrift?cs:cs.slice(0,1),`${titel} ${o.nr}`); }catch(e){ toast("Vorschau nicht möglich"); } bt.disabled=false; bt.innerHTML=iconize("📄 Bericht-PDF ansehen"); };
     m.querySelector("#bearb") && (m.querySelector("#bearb").onclick=()=>{ S.bearbeiten[id]=true; close(); render(); scrollTo(0,0); });
     m.querySelector("#oeffnen") && (m.querySelector("#oeffnen").onclick=()=>{ close(); chefBerichtOeffnen(id); });
     m.querySelector("#anfrage") && (m.querySelector("#anfrage").onclick=()=>{ close(); aenderungAnfragen(id,"bericht"); });
@@ -3373,7 +3504,7 @@ const buchOffen=()=>can.finanzen()&&S.loaded?buchAuftraege().filter(o=>buchStand
 const BUCH_FILTER=[["zutun","Zu tun",k=>["abweichung","passt","pruefen"].includes(k)],["abweichung","⚠️ Nicht korrekt",k=>k==="abweichung"],["wartet","⏳ Wartet",k=>k==="wartet"],["bericht","📝 Nicht abgeschickt",k=>k==="bericht"],["zurueck","↩︎ Bei meta",k=>k==="zurueck"],["rechnung","💶 Rechnung",k=>["rechnung","bezahlt","ohnePos"].includes(k)],["alle","Alle",()=>true]];
 // „Geld“: Berichte (meta-Abrechnung ↔ Bericht) · Rechnungen (Lexware) · Auswertung (Abrechnungen, Gewinn, Subs)
 function geldKopf(akt){ const rg=rgOffenZahl(), n={berichte:buchOffen(),rechnungen:rg,geld:Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length};
-  return `<div class="s-kopf"><h2 style="margin:0;font-size:20px">Geld</h2></div><div class="reiter" role="tablist">${[["berichte","Berichte"],["rechnungen","Rechnungen"],["geld","Auswertung"]].map(([k,l])=>`<button data-gv="${k}" role="tab" aria-selected="${akt===k}" class="${akt===k?"on":""}">${l}${n[k]?` <span class="n offen">${n[k]}</span>`:""}</button>`).join("")}</div>`; }
+  return `${seitenKopf("Geld")}<div class="reiter" role="tablist">${[["berichte","Berichte"],["rechnungen","Rechnungen"],["geld","Auswertung"]].map(([k,l])=>`<button data-gv="${k}" role="tab" aria-selected="${akt===k}" class="${akt===k?"on":""}">${l}${n[k]?` <span class="n offen">${n[k]}</span>`:""}</button>`).join("")}</div>`; }
 function viewBuch(){
   const alle=buchAuftraege().map(o=>({o,s:buchStand(o)})), f=BUCH_FILTER.find(x=>x[0]===S.buchFilter)||BUCH_FILTER[0];
   const n=k=>alle.filter(r=>k(r.s.k)).length, zeig=alle.filter(r=>f[2](r.s.k));
@@ -4185,7 +4316,7 @@ function erfassenTeil(o,fk,imBericht=false){
   const soOhne=so.filter(x=>!anz("sonder:"+x.id)).length;
   const teile=[nw.length+so.length?`✂️ ${nw.length+so.length}`:"",rk.length?`⚠️ ${rk.length}`:"",mf.length?`📷 ${mf.length}`:"",soOhne?`<b style="color:var(--warn)">📷 ${soOhne} Foto fehlt</b>`:""].filter(Boolean);
   return `<div class="erf" id="nachweise">
-   <div class="erf-t">📸 ${imBericht?"Erfasst während der Arbeit":"Während der Arbeit erfassen"}</div>
+   ${imBericht?"":`<div class="erf-t">📸 Während der Arbeit erfassen</div>`}
    <div class="erf-g">
     <button class="erf-b" id="erfNw"><span>✂️</span><b>Nachweis / Mehraufwand</b><small>Passschnitt, Bohrung, Zeit …</small></button>
     <button class="erf-b rk" id="erfRk"><span>⚠️</span><b>Reklamation</b><small>kaputt, fehlt, falsch</small></button>
@@ -4364,9 +4495,9 @@ const istReklaAuftrag=o=>/^R[\s-]?\d/i.test(String(o?.nr||"").trim());
 function reklaBerichtCard(o,fk){
   const b=o.bericht||{}, e=o.einsatz||{}, az=arbeitszeitMin(o), gest=totalMs(o)?Math.round(totalMs(o)/60000):null;
   const vl=vorleistungZeilen(o);
-  return `${vl.length?`<div class="banner warn small">${vl.map(esc).join("<br>")}</div>`:""}
+  return `${mbKopf("Reklamationsbericht",esc(o.nr),esc(o.bauvorhaben||""))}${vl.length?`<div class="banner warn small">${vl.map(esc).join("<br>")}</div>`:""}
    <div id="bz-ueb">${uebernachtungFold(o)}</div>
-   <div class="card" id="berichtCard"><h3>🛠 Reklamationsbericht</h3>
+   <div class="card" id="berichtCard">
    <div class="small mute" style="margin-bottom:6px">Bei Reklamationen zählen nur Arbeitszeit, Personen, Fahrt und Übernachtung – dazu, was gemacht wurde.</div>
    <div class="grid3">
      <div><label class="f">Arbeitszeit</label><input class="i" id="rkAz" value="${az!=null?fmtHMin(az):""}" placeholder="z. B. 3:30">${gest!=null?`<div class="small mute">gestoppt: ${fmtHMin(gest)} Std.</div>`:""}</div>
@@ -4391,25 +4522,44 @@ function reklaBerichtCard(o,fk){
    <label class="f">Fotos</label>${thumbs(fk("nachher"),"nachher",true)}
   </div>`;
 }
+// Kopf des Berichts (schwarz): Art, Nummer, Zusatz, Stempel und große Zahlen
+const mbKopf=(art,titel,info="",stempel=null,zahlen=[])=>`<div class="mb-k"><div class="mb-art">${art}</div><h2>${titel}</h2>${info?`<div class="mb-info">${info}</div>`:""}${stempel?`<div class="mb-st ${stempel[0]}">${stempel[1]}</div>`:""}${zahlen.length?`<div class="mb-z">${zahlen.map(([w,l])=>`<div><b class="${String(w).length>9?"lang":""}">${w}</b><span>${l}</span></div>`).join("")}</div>`:""}</div>`;
+const mbH=(nr,ok,titel,info="")=>`<h3 class="mb-h"><i class="${ok?"ok":""}">${ok?ic("check"):nr}</i>${titel}${info?`<span>${info}</span>`:""}</h3>`;
+// Menge mit − und ＋ (Feld zum Tippen bleibt)
+const stepper=(feld,an=true)=>an?`<div class="pl-st"><button type="button" data-pm="-1" aria-label="Eins weniger">−</button>${feld}<button type="button" data-pm="1" aria-label="Eins mehr">+</button></div>`:feld;
+{ const offen=new Map(); let t=0; // Position → Feld; gespeichert wird erst, wenn man kurz fertig ist mit Tippen (alle zusammen)
+  const key=i=>location.hash+"|"+(i.dataset.lq||"f:"+i.dataset.lf);
+  const sichern=()=>{ clearTimeout(t); const l=[...offen.values()]; offen.clear(); l.forEach(i=>i.dispatchEvent(new Event("change",{bubbles:true}))); };
+  document.addEventListener("click",e=>{ const b=e.target.closest?.("[data-pm]"), i=b?.closest(".pl-st")?.querySelector("input");
+    if(!i||i.disabled){ if(offen.size) sichern(); return; } e.preventDefault();
+    const alt=offen.get(key(i)); if(alt&&alt!==i) i.value=alt.value; // Seite wurde inzwischen neu gezeichnet
+    const v=Math.max(0,r2(nn(i.value)+Number(b.dataset.pm))); i.value=v?String(v).replace(".",","):""; i.dispatchEvent(new Event("input",{bubbles:true}));
+    offen.set(key(i),i); clearTimeout(t); t=setTimeout(sichern,700); },true);
+  document.addEventListener("change",e=>{ if(e.isTrusted&&e.target.matches?.(".pl-st input")) offen.delete(key(e.target)); },true); // von Hand getippt: gilt
+  window.addEventListener("pagehide",sichern); window.addEventListener("hashchange",sichern); document.addEventListener("visibilitychange",()=>{ if(document.hidden) sichern(); }); }
 function berichtCard(o,fk){
   if(istReklaAuftrag(o)) return reklaBerichtCard(o,fk);
   // Montagebericht = nur noch die Preisliste; daraus entsteht der Bericht an meta (km, Personen, Übernachtung kommen aus dem Einsatz)
   const vl=vorleistungZeilen(o);
   const b=o.bericht||{}, e=o.einsatz||{}, nN=fk("nachher").length;
-  return `${vl.length?`<div class="banner warn small">${vl.map(esc).join("<br>")}<div style="margin-top:4px">Wird im Montagebericht und in der Abrechnung mit aufgeführt.</div></div>`:""}
-   <div id="bz-pos">${S.lohnPos.length?lohnCard(o,{montagebericht:true}):""}</div>
-   <div class="card" id="bz-erfassen">${erfassenTeil(o,fk,true)}</div>
-   <div class="card" id="bz-basis"><h3>Kilometer &amp; Geschosse</h3>
+  const f=fehlendeAngaben(o,fk), ok=z=>!f.some(x=>x.z===z), nP=Object.entries(summeMengen(o,can.planen()?null:myId())).filter(([k,v])=>k!=="stunden"&&nn(v)).length;
+  const teile=[["#bz-pos","Positionen",nP>0&&ok("#bz-pos")],["#bz-erfassen","Erfasst",ok("#bz-erfassen")],["#bz-basis","Fahrt",ok("#bz-basis")],["#bz-fotos","Fotos",ok("#bz-fotos")],["#bz-ueb","Nächte",ok("#bz-ueb")]], fertig=teile.filter(x=>x[2]).length;
+  return `<div class="mb-k"><div class="mb-art">Montagebericht ${esc(o.nr)}</div><h2>${fertig===teile.length?"Alles ausgefüllt":`${fertig} von ${teile.length} fertig`}</h2>
+     <div class="mb-sch">${teile.map(([z,l,k])=>`<button type="button" class="${k?"ok":""}" data-zu="${z}">${l}</button>`).join("")}</div></div>
+   ${vl.length?`<div class="banner warn small">${vl.map(esc).join("<br>")}<div style="margin-top:4px">Wird im Montagebericht und in der Abrechnung mit aufgeführt.</div></div>`:""}
+   <div id="bz-pos">${S.lohnPos.length?lohnCard(o,{montagebericht:true,ok:teile[0][2]}):""}</div>
+   <div class="card mb-a" id="bz-erfassen">${mbH(2,teile[1][2],"Während der Arbeit")}${erfassenTeil(o,fk,true)}</div>
+   <div class="card mb-a" id="bz-basis">${mbH(3,teile[2][2],"Fahrt &amp; Geschosse",b.istKm?esc(b.istKm)+" km":"")}
      <div><label class="f" style="margin-top:0">Gefahrene km <span class="mute" style="font-weight:500">(hin + zurück)</span></label><input class="i" data-b="istKm" inputmode="decimal" value="${esc(b.istKm??"")}"></div>
      <div class="small mute" style="margin:4px 0 6px">Kommt aus dem Einsatz – nur ändern, wenn etwas nicht stimmt.</div>
      <label class="f">Gefahren mit</label><div class="seg" id="bzFz">${Object.entries(FAHRZEUGE).map(([k,l])=>`<button data-bfz="${k}" class="${o.einsatz?.fahrzeug===k?"on":""}">🚐 ${esc(l)}</button>`).join("")}</div>
      ${o.einsatz?.fahrzeug&&!FAHRZEUGE[o.einsatz.fahrzeug]?`<div class="small mute" style="margin-top:4px">Bisher: ${esc(fahrzeugText(o.einsatz))}</div>`:""}
      ${geschTeil(o)}</div>
-   <div class="card" id="bz-fotos"><h3>Fotos</h3>
+   <div class="card mb-a" id="bz-fotos">${mbH(4,teile[3][2],"Fotos",nN+fk("vorher").length?`${nN+fk("vorher").length}`:"")}
      <label class="f" style="margin-top:0">Nach der Montage</label>${kameraKnopf("nachher",nN?"Weiteres Foto nach der Montage":"Foto nach der Montage machen",!nN)}${thumbs(fk("nachher"),"nachher",true)}
      <label class="f">Vorher</label>${thumbs(fk("vorher"),"vorher",true)}
      <button class="btn sm ghost" data-fotos-handy="${esc(o.id)}" style="margin-top:10px">📲 Alle Fotos aufs Handy</button></div>
-   <div id="bz-ueb">${uebernachtungFold(o)}</div>`;
+   <div class="card mb-a" id="bz-ueb">${mbH(5,teile[4][2],"Übernachtung")}${uebernachtungTeil(o,false)}</div>`;
 }
 function uebernachtungFold(o){
   const b=o.bericht||{}, u=uebernachtet(b), n=b.naechte||[];
@@ -4418,7 +4568,7 @@ function uebernachtungFold(o){
 }
 function uebernachtungTeil(o,schritt){
   const b=o.bericht||{}, u=uebernachtet(b), n=b.naechte||[], alt=u==="ja"&&!n.length?naechteAnzahl(b):0;
-  return `${schritt?`<div class="grid2"><button class="btn ${u==="nein"?"on":""}" data-ueb="nein" style="min-height:52px">✕ Nein</button><button class="btn ${u==="ja"?"ok":""}" data-ueb="ja" style="min-height:52px">🛏 Ja, übernachtet</button></div>`:`<label class="f" style="margin-top:14px">Habt ihr übernachtet?</label>
+  return `${schritt?`<div class="grid2"><button class="btn ${u==="nein"?"on":""}" data-ueb="nein" style="min-height:52px">✕ Nein</button><button class="btn ${u==="ja"?"ok":""}" data-ueb="ja" style="min-height:52px">🛏 Ja, übernachtet</button></div>`:`<label class="f" style="margin-top:0">Habt ihr übernachtet?</label>
    <div class="seg" id="uebSeg"><button data-ueb="nein" class="${u==="nein"?"on":""}">Nein</button><button data-ueb="ja" class="${u==="ja"?"on":""}">🛏 Ja, übernachtet</button></div>`}
    ${u==="ja"?`<div style="margin-top:8px;background:var(--greybg);border-radius:10px;padding:10px">
      ${alt?`<div class="small mute" style="margin-bottom:6px">Bisher eingetragen: ${alt} ${alt===1?"Nacht":"Nächte"} – bitte Tag und Personen ergänzen.</div>`:""}
@@ -4918,10 +5068,10 @@ function lohnCard(o,opts={}){
   const anz=Object.values(d.mengen||{}).filter(v=>nn(v)).length;
   const offen=S.lohnOpen[o.id]??(!!gem(o)&&can.sub());
   const zeile=x=>{ const v=d.mengen?.[x.k]??"", ep=P?nn(pr[x.k]):"";
-    return `<div class="pl-z ${nn(v)?"voll":""}" data-ep="${ep}"><div class="pl-l">${esc(x.label)}<span>${esc(x.einheit||"")}${ep!==""?" · "+fmtEUR(ep):""}</span></div><input class="i pl-q" data-lq="${esc(x.k)}" inputmode="decimal" value="${esc(v)}" placeholder="0" ${editable?"":"disabled"}><div class="pl-gp">${nn(v)&&ep!==""?fmtEUR(r2(nn(v)*ep)):""}</div></div>`; };
-  if(opts.montagebericht) return `<div class="card" id="berichtCard"><div class="row between" style="flex-wrap:nowrap;gap:8px"><h3 style="margin:0">📋 Montagebericht</h3><span class="small mute">${anz?`${anz} Position${anz>1?"en":""}`:""}</span></div>
+    return `<div class="pl-z ${nn(v)?"voll":""}" data-ep="${ep}"><div class="pl-l">${esc(x.label)}<span>${esc(x.einheit||"")}${ep!==""?" · "+fmtEUR(ep):""}</span></div>${stepper(`<input class="i pl-q" data-lq="${esc(x.k)}" inputmode="decimal" value="${esc(v)}" placeholder="0" ${editable?"":"disabled"}>`,editable)}<div class="pl-gp">${nn(v)&&ep!==""?fmtEUR(r2(nn(v)*ep)):""}</div></div>`; };
+  if(opts.montagebericht) return `<div class="card mb-a" id="berichtCard">${mbH(1,opts.ok,"Positionen",anz?`${anz} eingetragen`:"")}
    ${serieWahl(o,editable)}
-   <div class="small mute" style="margin:4px 0 10px">Trag bei jeder Position die Menge ein – daraus entsteht der Montagebericht an meta.</div>
+   <div class="small mute" style="margin:8px 0 10px">Menge antippen oder mit − und + einstellen.</div>
    ${istSubUid(uid)&&!subPreiseAn()?`<div class="banner info small">Preise in Bearbeitung – trag einfach die Mengen ein.</div>`:""}
    ${darfAndere&&pers.length>1?`<div class="seg" id="lohnWho" style="margin-bottom:8px">${pers.map(p=>`<button data-lw="${esc(p)}" class="${p===uid?"on":""}">${esc(nameOf(p))}</button>`).join("")}</div>`:""}
    ${editable?`<div class="pl-liste">${posBloecke(posListe(o),o,zeile)}</div>${c&&P?`<div class="pl-summe"><b>Summe</b><span>${fmtEUR(c.total)}</span></div>`:""}`:abrechnungTabelle(nurPos,P)}</div>`;
@@ -5678,7 +5828,7 @@ function defaultFahrzeug(){ const l=meineFahrzeuge(); return (l.find(f=>f.zugeor
 function viewFahrten(){
   const fzs=meineFahrzeuge();
   if(!S.fzSel||!fzs.some(f=>f.id===S.fzSel)) S.fzSel=defaultFahrzeug();
-  let h=`<div class="row between" style="margin-bottom:8px"><h2 style="margin:0;font-size:20px">Fahrtenbuch</h2><button class="btn sm" id="fzNew">＋ Auto</button></div>`;
+  let h=`${seitenKopf("Fahrtenbuch",`<button class="btn sm" id="fzNew">＋ Auto</button>`)}`;
   if(!fzs.length) return h+`<div class="empty">Noch kein Fahrzeug angelegt.<br>Tippe auf „＋ Auto“ und trage Kennzeichen und aktuellen Kilometerstand ein.</div>`;
   const fz=S.fahrzeuge[S.fzSel]; const list=fahrtenVon(fz.id);
   const monate=[...new Set(list.map(f=>(f.datum||"").slice(0,7)))].sort().reverse();
@@ -5826,7 +5976,7 @@ function viewRekla(){
   const all=Object.values(S.reklas).filter(r=>sichtbar(S.orders[r.auftragId]||{})).sort((a,b)=>b.am-a.am);
   const offen=all.filter(r=>r.offen), zu=all.filter(r=>!r.offen);
   const block=(r)=>{ const o=S.orders[r.auftragId]||{}; return `<div class="card"><div class="row between"><a href="#a-${esc(r.auftragId)}" style="font-weight:800;font-size:16px;text-decoration:none">${esc(o.nr||r.auftragId)}</a><span class="small mute">${esc(o.bauvorhaben||"")}</span></div>${reklaItem(r)}</div>`; };
-  let h=`<h2 style="margin:0 0 10px;font-size:20px">Reklamationen</h2>`;
+  let h=seitenKopf("Reklamationen");
   const cnt={}; all.forEach(r=>cnt[r.ursache]=(cnt[r.ursache]||0)+1);
   if(all.length) h+=`<div class="row" style="margin-bottom:12px">${Object.entries(URSACHEN).map(([k,l])=>`<span class="chip">${esc(l)}: <b>${cnt[k]||0}</b></span>`).join("")}</div>`;
   h+=`<div class="kw"><b>Offen</b><span class="small mute">${offen.length}</span></div>`;
@@ -5994,7 +6144,7 @@ function bindKmKarte(){
 function viewZeit(){
   const chef=can.planen(), leute=azLeute(); if(!S.azUid||!leute.includes(S.azUid)) S.azUid=myId();
   const uid=S.azUid, heute=tagKey(new Date()), monat=S.azMonat||heute.slice(0,7), mo=azMonat(uid,monat), md=S.az[azMid(uid,monat)];
-  let h=`<div class="row between" style="margin:0 0 10px;flex-wrap:nowrap;gap:8px"><h2 style="margin:0;font-size:20px">Zeit</h2>${can.mitarbeiter()||uid===myId()&&!chef?`<button class="btn sm ghost" id="sprWechsel" data-notr style="flex:none">${sprache()==="ro"?"🇩🇪 Deutsch":"🇲🇩 Română"}</button>`:""}</div>`;
+  let h=`<div class="s-kopf"><h2 style="margin:0;font-size:20px">Zeit</h2>${can.mitarbeiter()||uid===myId()&&!chef?`<button class="btn sm ghost" id="sprWechsel" data-notr style="flex:none">${sprache()==="ro"?"🇩🇪 Deutsch":"🇲🇩 Română"}</button>`:""}</div>`;
   if(chef && leute.length>1){
     h+=`<div class="card"><h3>Heute im Team</h3>${leute.map(u=>{ const r=azRechnen(azTag(u,heute)), a=AZ_ABW[azTag(u,heute)?.abw];
       return `<button class="az-team ${u===uid?"on":""}" data-azwer="${esc(u)}"><span class="av">${esc(initials(u))}</span><b style="flex:1;text-align:left">${esc(nameOf(u))}</b><span class="small ${r.laeuft?"":"mute"}">${a?a[0]+" "+a[1]:r.laeuft?`● seit ${fmtUhr(r.bl.find(b=>!b.bis)?.von)}`:r.bl.length?`${fmtMin(r.netto)} Std.`:"–"}</span></button>`; }).join("")}</div>`;
@@ -6324,15 +6474,15 @@ function subAbrechnungText(liste,k){
   return L.join("\n");
 }
 function viewSubAbrechnung(){
-  if(!subPreiseAn()) return `<h2 style="margin:0 0 10px;font-size:20px">Meine Abrechnung</h2><div class="banner info">Deine Preise sind in Bearbeitung. Sobald JD Brüder sie freigibt, siehst du hier deine Beträge.</div>`;
+  if(!subPreiseAn()) return `${seitenKopf("Meine Abrechnung")}<div class="banner info">Deine Preise sind in Bearbeitung. Sobald JD Brüder sie freigibt, siehst du hier deine Beträge.</div>`;
   const alle=subPosten();
-  if(!S.preise) return `<h2 style="margin:0 0 10px;font-size:20px">Meine Abrechnung</h2><div class="banner info">Für dich ist noch keine Preisliste hinterlegt. JD Brüder richtet sie ein – danach siehst du hier deine Beträge.</div>`;
+  if(!S.preise) return `${seitenKopf("Meine Abrechnung")}<div class="banner info">Für dich ist noch keine Preisliste hinterlegt. JD Brüder richtet sie ein – danach siehst du hier deine Beträge.</div>`;
   const monate=[...new Set(alle.map(x=>monatKey(x.am)))].sort((a,b)=>b-a);
   const k=monate.includes(S.subMonat)?S.subMonat:(monate[0]??monatKey(Date.now()));
   const liste=alle.filter(x=>monatKey(x.am)===k);
   const fertig=liste.filter(x=>x.fertig), offen=liste.filter(x=>!x.fertig);
   const summe=a=>r2(a.reduce((s,x)=>s+x.c.total,0));
-  let h=`<h2 style="margin:0 0 4px;font-size:20px">Meine Abrechnung</h2><div class="small mute" style="margin-bottom:12px">Preisliste: <b>${esc(S.preise.name||"für dich hinterlegt")}</b> · Preise legt JD Brüder fest. Grundlage für deine Rechnung an JD Brüder.</div>
+  let h=`${seitenKopf("Meine Abrechnung")}<div class="small mute" style="margin-bottom:12px">Preisliste: <b>${esc(S.preise.name||"für dich hinterlegt")}</b> · Preise legt JD Brüder fest. Grundlage für deine Rechnung an JD Brüder.</div>
    ${monate.length>1?`<select class="i" id="subMonat" style="margin-bottom:12px">${monate.map(m=>`<option value="${m}" ${m===k?"selected":""}>${monatName(m)}</option>`).join("")}</select>`:""}
    <div class="sum"><div class="card"><b>${fmtEUR(summe(fertig))}</b><span>freigegeben – Rechnung schreiben</span></div><div class="card"><b>${fmtEUR(summe(offen))}</b><span>offen / in Prüfung</span></div><div class="card"><b>${liste.length}</b><span>Aufträge</span></div></div>
    <div class="banner info small">Ablauf: Du schreibst den Montagebericht → JD Brüder prüft ihn → nach der Freigabe kannst du deine Rechnung über die freigegebenen Aufträge schreiben.</div>`;
@@ -7423,9 +7573,8 @@ async function berichtDialog(id,geprueft){
   let entw=null; try{ entw=JSON.parse(localStorage.getItem(ENTW)||"null"); }catch(e){}
   if(entw && !(Date.now()-(entw.am||0)<14*86400000)){ entw=null; try{ localStorage.removeItem(ENTW); }catch(e){} }
   const entwAlt=!!entw && (entw.text!==textStd || entw.sj!==subject);
-  modal(`<h2>Bericht abschicken</h2>${testHinweis(o)}
-   <label class="f">PDF-Vorschau Montagebericht</label>
-   <div id="pv" style="min-height:60px"><span class="spin"></span> Vorschau wird erstellt …</div>
+  modal(`${mbKopf("Bericht abschicken",esc(o.nr),esc(o.bauvorhaben||""),null,[[cands.length,cands.length===1?"Foto":"Fotos"],[abnahmeOk(o)?"Ja":"Fehlt","Sichtabnahme"]])}${testHinweis(o)}
+   <div class="mb-blatt" id="pv" style="min-height:60px"><span class="spin"></span> Vorschau wird erstellt …</div>
    <div class="small mute">Stimmt etwas nicht? Schließen und im Montagebericht oder unter „Montagebericht-PDF“ korrigieren.</div>
    <label class="f">An</label><input class="i" id="to" value="${esc(to)}">
    <label class="f">Betreff</label><input class="i" id="sj" value="${esc(entwAlt&&entw.sj!=null?entw.sj:subject)}">
@@ -7435,8 +7584,7 @@ async function berichtDialog(id,geprueft){
    ${abnahmeOk(o)?"":`<div class="small mute">Sichtabnahme noch nicht erfolgt – sie wird nicht mitgeschickt.</div>`}
    <label class="f">Fotos anhängen</label>
    <div class="thumbs">${cands.map((c,i)=>`<label class="t" style="cursor:pointer"><img src="/_blob/${esc(c.assetId)}" alt=""><input type="checkbox" data-ci="${i}" ${c.def?"checked":""} style="position:absolute;top:5px;left:5px;width:20px;height:20px"><span style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:10.5px;padding:2px 4px">${esc(c.label)}</span></label>`).join("")||`<span class="small mute">Keine Fotos vorhanden.</span>`}</div>
-   <div id="st" class="small mute" style="margin-top:8px"></div>
-   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">✉︎ Jetzt senden</button></div>`,(m,close)=>{
+   <div class="mb-haupt"><div id="st" class="small mute" style="margin-bottom:6px"></div><div class="grid2"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">✉︎ Jetzt senden</button></div></div>`,(m,close)=>{
     renderVordruck(o).then(cs=>{ const show=o.unterschrift?cs:cs.slice(0,1); m.querySelector("#pv").innerHTML=show.map(c=>`<img src="${c.toDataURL("image/jpeg",.8)}" alt="Vorschau" style="width:100%;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:zoom-in" data-z>`).join(""); m.querySelectorAll("#pv [data-z]").forEach(im=>im.onclick=()=>vorschauZeigen(show,`Montagebericht ${o.nr}`)); }).catch(()=>{ m.querySelector("#pv").textContent="Vorschau nicht möglich."; });
     const bdF=m.querySelector("#bd"), sjF=m.querySelector("#sj"), entwSt=m.querySelector("#entwSt");
     const entwSichern=()=>{ try{ if(bdF.value===textStd && sjF.value===subject){ localStorage.removeItem(ENTW); entwSt.textContent=""; }
