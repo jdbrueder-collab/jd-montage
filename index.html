@@ -1203,7 +1203,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="2390c79c1e3c";</script>
+<script>window.JD_BUILD="4f3029db85df";</script>
 </head>
 <body>
 <header class="top">
@@ -1389,12 +1389,15 @@ function toast(msg,ms=2600){ msg=String(msg).replace(/Setup →/g,"Mehr →"); c
 
 /* ============ Modals ============ */
 /* Offene Fenster liegen als Schritt im Verlauf: Zurück-Geste und Zurück-Taste schließen das oberste Fenster statt die Seite zu verlassen. */
-const FENSTER=[]; let fensterSelbst=false;
+// Der Rücksprung kann dauern, wenn gerade ein PDF entsteht – nie ein zweites Mal springen, sonst verlässt die App die Seite
+const FENSTER=[]; let fensterSelbst=false, fensterUhr=0;
 const fensterTiefe=()=>history.state?.jdFenster||0;
+// Ist der Verlauf voll (50 Einträge), wirft der Browser alte Einträge weg: nur zurückspringen, wenn davor wirklich diese Seite liegt
+const fensterZurueckOk=n=>{ try{ if(!window.navigation) return true; const z=navigation.entries()[navigation.currentEntry.index-n]; return !!z&&z.url===location.href; }catch(e){ return true; } };
 function fensterAbgleich(){ setTimeout(()=>{ if(fensterSelbst) return; for(let i=FENSTER.length-1;i>=0;i--) if(FENSTER[i].el&&!FENSTER[i].el.isConnected) FENSTER.splice(i,1); const hat=fensterTiefe(), soll=FENSTER.length;
-  try{ for(let i=hat+1;i<=soll;i++) history.pushState({...(history.state||{}),jdFenster:i},""); if(hat>soll){ fensterSelbst=true; history.go(soll-hat); setTimeout(()=>{ if(fensterSelbst){ fensterSelbst=false; fensterAbgleich(); } },600); } }catch(e){ fensterSelbst=false; } },0); }
+  try{ for(let i=hat+1;i<=soll;i++) history.pushState({...(history.state||{}),jdFenster:i},""); if(hat>soll&&!fensterZurueckOk(hat-soll)) history.replaceState({...(history.state||{}),jdFenster:soll},""); else if(hat>soll){ fensterSelbst=true; history.go(soll-hat); clearTimeout(fensterUhr); fensterUhr=setTimeout(()=>{ fensterSelbst=false; },8000); } }catch(e){ fensterSelbst=false; } },0); }
 function fensterAuf(zu,el){ const e={zu,el,hash:location.hash}; FENSTER.push(e); fensterAbgleich(); return ()=>{ const i=FENSTER.indexOf(e); if(i>=0){ FENSTER.splice(i,1); fensterAbgleich(); } }; }
-window.addEventListener("popstate",()=>{ if(fensterSelbst){ fensterSelbst=false; return fensterAbgleich(); }
+window.addEventListener("popstate",()=>{ if(fensterSelbst){ fensterSelbst=false; clearTimeout(fensterUhr); return fensterAbgleich(); }
   const hat=fensterTiefe(); if(FENSTER.length&&FENSTER[FENSTER.length-1].hash===location.hash) while(FENSTER.length>hat){ const n=FENSTER.length; FENSTER[n-1].zu(); if(FENSTER.length>=n) FENSTER.pop(); }
   else FENSTER.forEach(e=>e.hash=location.hash);
   fensterAbgleich(); });
@@ -5845,7 +5848,7 @@ function abnahmeMailText(o,frist){
 
 die Montage der ${v.leistung==="schraenke"?"Schränke":v.leistung==="sonst"?(v.leistungSonst||"Anlagen"):"WC-Trennwände"} für das Bauvorhaben ${[o.bauvorhaben,adresseOf(o)].filter(Boolean).join(", ")} (meta-Auftrag ${o.nr}) wurde am ${v.fertigAm} durch uns fertiggestellt.
 
-Leider konnte die Sichtabnahme vor Ort nicht unterschrieben werden. Im Anhang finden Sie die vorbereitete Zustandsfeststellung / Sichtabnahmebescheinigung. Wir bitten Sie, diese zu prüfen, zu unterschreiben und innerhalb einer Woche, spätestens bis zum ${new Date(frist).toLocaleDateString("de-DE")}, an ${an} zurückzusenden.
+Leider konnte die Zustandsfeststellung vor Ort nicht unterschrieben werden. Im Anhang finden Sie das vorbereitete Dokument. Wir bitten Sie, es zu prüfen, zu unterschreiben und innerhalb einer Woche, spätestens bis zum ${new Date(frist).toLocaleDateString("de-DE")}, an ${an} zurückzusenden.
 
 Ein Foto oder Scan der unterschriebenen Seite genügt.
 
@@ -5868,7 +5871,7 @@ function abnahmeDialog(id){
    <div id="pv" style="margin-top:8px;min-height:60px"><span class="spin"></span> Vorschau wird erstellt …</div>
    <label class="f">An (Bauleiter)</label><input class="i" id="to" value="${esc(istTest(o)?testAn():(o.bauleiterMail||""))}" placeholder="E-Mail des Bauleiters">${testHinweis(o)}
    ${o.bauleiterMail?"":`<div class="small" style="color:var(--bad)">Keine Bauleiter-Mail im Auftrag – bitte eintragen (steht auf dem Aufmaß-Deckblatt).</div>`}
-   <label class="f">Betreff</label><input class="i" id="sj" value="${esc(`Zustandsfeststellung / Sichtabnahme – Auftrag ${o.nr} ${o.bauvorhaben||""}`.trim())}">
+   <label class="f">Betreff</label><input class="i" id="sj" value="${esc(`Zustandsfeststellung – Auftrag ${o.nr} ${o.bauvorhaben||""}`.trim())}">
    <label class="f">Text</label><textarea class="i" id="bd" style="min-height:300px">${esc(abnahmeMailText(o,frist))}</textarea>
    <div class="small mute" style="margin-top:6px">📎 Anhang: die Sichtabnahme oben als PDF (ohne Unterschrift)</div>
    <label class="row" style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input type="checkbox" id="chk" style="width:22px;height:22px"><b>Ich habe die Sichtabnahme geprüft – alles korrekt.</b></label>
@@ -5883,7 +5886,7 @@ function abnahmeDialog(id){
       try{
         const pdf=await makeAbnahmePdf(o); const b64=await blobToB64(pdf);
         st.innerHTML=`<span class="spin"></span> wird gesendet …`;
-        await S.mcp.callTool(GM,"send_message",{to:[toV],subject:m.querySelector("#sj").value.trim(),body:m.querySelector("#bd").value,attachments:[{content:b64,filename:`Sichtabnahme_${idOf(o.nr)}.pdf`,mimeType:"application/pdf"}]});
+        await S.mcp.callTool(GM,"send_message",{to:[toV],subject:m.querySelector("#sj").value.trim(),body:m.querySelector("#bd").value,attachments:[{content:b64,filename:`Zustandsfeststellung_${idOf(o.nr)}.pdf`,mimeType:"application/pdf"}]});
         if(!o.bauleiterMail && !istTest(o)) await upd(orderPath(id),{bauleiterMail:toV});
         await upd(orderPath(id),{abnahmeAnfrage:{am:Date.now(),an:toV,frist}});
         close(); toast("Sichtabnahme gesendet ✓");
@@ -6062,6 +6065,7 @@ async function renderVordruck(o){
   const [c2,b,k2]=mk(bg2);
   // Überschrift des Vordrucks („SICHTABNAHME“) heißt bei uns „ZUSTANDSFESTSTELLUNG“ – gleiche Schrift, Farbe und Grundlinie
   b.fillStyle="#fff"; b.fillRect(110*k2,140*k2,400*k2,62*k2); b.fillStyle="#7a7a7a"; b.textAlign="left"; b.textBaseline="alphabetic"; b.font=font(49*k2); b.fillText("ZUSTANDSFESTSTELLUNG",120*k2,188*k2);
+  b.fillStyle="#fff"; b.fillRect(112*k2,1243*k2,360*k2,34*k2); b.fillStyle="#000"; b.font=font(24*k2); b.fillText("Die Zustandsfeststellung erfolgte durch",120*k2,1267*k2);
   T(b,k2,v.monteurAbn,134,330,23,450); T(b,k2,o.nr,682,331,25,315,true); T(b,k2,v.fertigAm||v.datum,1080,330,23,205);
   T(b,k2,adresseOf(o),134,476,23,1150);
   X(b,k2,...({wc:[137,604],schraenke:[570,604],sonst:[870,604]}[v.leistung]||[137,604]));
