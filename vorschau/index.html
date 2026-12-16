@@ -645,7 +645,7 @@ details.kontr>summary::-webkit-details-marker{display:none}
 /* Chef-Übersicht: Ampel für Rechnung & Geldeingang, Bereiche unter „Alle“ */
 .kal-o.g-gelb.g-gelb::before{background:#f2c200}.kal-o.g-orange.g-orange::before{background:#f08c00}.kal-o.g-rot.g-rot::before{background:var(--bad)}.kal-o.g-gruen.g-gruen::before{background:var(--ok)}
 .kal-o.g-gelb,.kal-o.g-orange,.kal-o.g-rot{opacity:1}
-.kal-o.fremd.fremd{opacity:.42;filter:grayscale(1);cursor:default}.kal-o.fremd.fremd::before{background:#c3c8d0}
+.kal-o.fremd.fremd{opacity:1}.kal-o.fremd .li-nr,.kal-o.fremd .kal-bv{color:var(--mute)}.kal-o.fremd.fremd::before{background:#c3c8d0}
 .kal-o.meins.meins{opacity:1;background:#eef5ff;box-shadow:0 0 0 2px var(--brand2) inset}
 .li-du{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;color:var(--brand2);background:#fff;border-radius:6px;padding:1px 7px}
 .kal-o.g-rot{background:#fff7f6}.kal-o.g-gelb{background:#fffdf2}.kal-o.g-orange{background:#fff8f0}
@@ -801,6 +801,42 @@ details.sk>summary b{white-space:normal}
 .vk button{flex:none;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--grey);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .vk button b{font-weight:800;margin-left:3px}.vk button.alt{color:var(--bad)}.vk button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .seiten{grid-template-columns:repeat(3,1fr)}
+/* ---------- Freischaltung, Korrekturen von meta, Mails, Schließen mit X ---------- */
+.frs{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.frs-t{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}.frs-t:last-child{margin-bottom:0}.frs-t .ic{flex:none;width:22px;height:22px;margin-top:1px}.frs-t b{display:block;font-size:15px}.frs-t span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.frs-m{display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:12.5px;font-weight:650;color:#85692f}.frs-m .ic{width:15px;height:15px}.frs-m.an{color:var(--mute)}
+.frs{border:0;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px}.frs-m{color:var(--brand2)}
+.mn{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 16px;margin:0 0 8px;border:0;border-radius:var(--r);background:var(--card);box-shadow:var(--sh);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mn .ic{flex:none;width:22px;height:22px;margin:0;color:var(--brand2)}
+.mn span{min-width:0}.mn b{display:block;font-size:14.5px;font-weight:750;letter-spacing:-.01em}
+.mn small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn.korr{background:#ffe98a;color:#3d2f00}.mn.korr small,.mn.korr .ic{color:#5c4700}
+.mns{margin-bottom:14px}
+.mn-mehr>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:650;color:var(--brand2);list-style:none}.mn-mehr>summary::-webkit-details-marker{display:none}
+a.mn{text-decoration:none}
+.eg-mail .ic{width:15px;height:15px;color:var(--brand2);vertical-align:-2px}
+.mf-l{margin-top:12px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:0 14px}.mf-l .mf-z:last-child{border-bottom:0}
+.mf-z{display:block;width:100%;padding:13px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.mf-k{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.mf-k b{font-size:13.5px;font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mf-k small{flex:none;font-size:12px;color:var(--mute)}
+.mf-b{display:block;font-size:13.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}.mf-b small{font-size:12px}
+.mf-z.neu b{font-weight:800}.mf-z.neu .mf-b{color:var(--ink);font-weight:700}.mf-z.neu .mf-k b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--info);margin-right:8px}
+.mf-nav{display:flex;align-items:center;gap:8px}.mf-nav span{flex:1;text-align:center;font-size:13px;color:var(--mute)}
+.mf-t{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px;line-height:1.5;margin:16px 0}
+.mf-t details{margin-top:14px;font-size:13px;color:var(--mute)}.mf-t summary,.mf-m summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}
+.mf-a{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.mf-bild{flex:1 0 100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;font:inherit;font-size:12px;color:var(--mute);cursor:pointer}.mf-bild img{display:block;max-width:100%;margin:0 auto}
+.mf-r{min-height:110px;width:100%}.mf-m{margin-top:14px;border-top:1px solid var(--line)}
+.ko-s{display:flex;gap:8px;margin:16px 0}.ko-s>div{flex:1 1 0;min-width:0;background:var(--pill);border-radius:12px;padding:10px 11px}.ko-s small{display:block;font-size:12px;color:var(--mute)}.ko-s b{font-size:14.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}.ko-s b.neu{color:var(--ok)}
+.modal{overflow-x:hidden}
+.modal-x{position:sticky;top:-6px;float:right;z-index:4;width:44px;height:44px;margin:-8px -8px 0 8px;border:0;border-radius:50%;background:var(--greybg);color:var(--ink);font:700 17px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.modal-x+.modal-back{width:auto;clear:none;margin-right:52px}
+td.korrigiert,.korrigiert-leiste{background:#ffe98a;color:#3d2f00}
+td.korrigiert small{display:block;font-size:11.5px;font-weight:500;color:#5c4700;white-space:nowrap}
+.korrigiert-leiste{border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px;line-height:1.4}
+.korrigiert-t{background:#ffe98a;color:#3d2f00;border-radius:5px;padding:1px 5px;font-weight:700}
+.ko-h{margin:18px 0 6px;font-size:15px}
+.ko-v td{vertical-align:top}.ko-v small{display:block;font-size:11.5px;font-weight:500;color:var(--mute)}.ko-v .plus{color:var(--ok);font-weight:700}.ko-v .minus{color:var(--bad);font-weight:700}
+.ko-g summary{cursor:pointer;min-height:42px;display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}.ko-g div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}.ko-g b{font-weight:600;white-space:nowrap}
+#koBild .mf-bild{display:block;width:100%;margin-bottom:8px}
+.ko-t{white-space:pre-wrap;font-size:14px;line-height:1.45;margin:4px 0}
 </style>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#1d3a5f">
@@ -811,7 +847,14 @@ details.sk>summary b{white-space:normal}
 <script src="../config.js"></script>
 <script>if(navigator.serviceWorker){const r=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=(u,o)=>r(u==="sw.js"?"../sw.js":u,{...(o||{}),scope:"../"});}</script>
 <script src="../claude-shim.js"></script>
-
+<style>
+/* Leiste „Neue Ansicht“: fest oben, der Kopf der App rutscht darunter; Fenster und Fotos liegen darüber */
+.vorschau-band{position:fixed;left:0;right:0;top:0;z-index:30;box-sizing:border-box;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 20px;display:flex;align-items:center;justify-content:space-between;background:#b49759;color:#111214;font:700 14px/1.2 system-ui,-apple-system,sans-serif}
+.vorschau-band a{display:flex;align-items:center;min-height:32px;padding:0 14px;border-radius:9px;background:#111214;color:#fff;text-decoration:none}
+body{padding-top:calc(40px + env(safe-area-inset-top))!important}
+header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
+@media(min-width:1000px){nav.tabs{margin-top:40px}}
+</style>
 <style>
 /* Fest wie eine App: kein Zoomen, kein seitliches Verrutschen, kein Gummiband-Effekt */
 html,body{overflow-x:clip;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -820,9 +863,9 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="b9254c3e49f5";</script>
+<script>window.JD_BUILD="8dde08b41c83";</script>
 </head>
-<body>
+<body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
   <div class="logo">JD Brüder<small>Montage</small></div>
   <div class="sp"></div>
@@ -1005,24 +1048,50 @@ const S = {
 function toast(msg,ms=2600){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),ms); }
 
 /* ============ Modals ============ */
+/* Offene Fenster liegen als Schritt im Verlauf: Zurück-Geste und Zurück-Taste schließen das oberste Fenster statt die Seite zu verlassen. */
+// Der Rücksprung kann dauern, wenn gerade ein PDF entsteht – nie ein zweites Mal springen, sonst verlässt die App die Seite
+const FENSTER=[]; let fensterSelbst=false, fensterUhr=0;
+const fensterTiefe=()=>history.state?.jdFenster||0;
+// Ist der Verlauf voll (50 Einträge), wirft der Browser alte Einträge weg: nur zurückspringen, wenn davor wirklich diese Seite liegt
+const fensterZurueckOk=n=>{ try{ if(!window.navigation) return true; const z=navigation.entries()[navigation.currentEntry.index-n]; return !!z&&z.url===location.href; }catch(e){ return true; } };
+function fensterAbgleich(){ setTimeout(()=>{ if(fensterSelbst) return; for(let i=FENSTER.length-1;i>=0;i--) if(FENSTER[i].el&&!FENSTER[i].el.isConnected) FENSTER.splice(i,1); const hat=fensterTiefe(), soll=FENSTER.length;
+  try{ for(let i=hat+1;i<=soll;i++) history.pushState({...(history.state||{}),jdFenster:i},""); if(hat>soll&&!fensterZurueckOk(hat-soll)) history.replaceState({...(history.state||{}),jdFenster:soll},""); else if(hat>soll){ fensterSelbst=true; history.go(soll-hat); clearTimeout(fensterUhr); fensterUhr=setTimeout(()=>{ fensterSelbst=false; },8000); } }catch(e){ fensterSelbst=false; } },0); }
+function fensterAuf(zu,el){ const e={zu,el,hash:location.hash}; FENSTER.push(e); fensterAbgleich(); return ()=>{ const i=FENSTER.indexOf(e); if(i>=0){ FENSTER.splice(i,1); fensterAbgleich(); } }; }
+window.addEventListener("popstate",()=>{ if(fensterSelbst){ fensterSelbst=false; clearTimeout(fensterUhr); return fensterAbgleich(); }
+  const hat=fensterTiefe(); if(FENSTER.length&&FENSTER[FENSTER.length-1].hash===location.hash) while(FENSTER.length>hat){ const n=FENSTER.length; FENSTER[n-1].zu(); if(FENSTER.length>=n) FENSTER.pop(); }
+  else FENSTER.forEach(e=>e.hash=location.hash);
+  fensterAbgleich(); });
+try{ if(history.state?.jdFenster) history.replaceState(null,"",location.href); }catch(e){}
+const FENSTER_X=`<button type="button" class="modal-x" data-close aria-label="Schließen">✕</button>`;
 function modal(html, onMount, onClose){
   const root=$("#modalRoot");
   const bg=document.createElement("div"); bg.className="modalbg";
-  bg.innerHTML=`<div class="modal">${iconize(html)}</div>`;
+  bg.innerHTML=`<div class="modal">${/ data-no>/.test(html)?"":FENSTER_X}${iconize(html)}</div>`;
   root.appendChild(bg);
-  const close=()=>{ if(!bg.isConnected) return; bg.remove(); try{ onClose&&onClose(); }catch(e){} };
+  let frei=null;
+  const close=()=>{ if(!bg.isConnected) return; bg.remove(); frei&&frei(); try{ onClose&&onClose(); }catch(e){} };
+  frei=fensterAuf(close,bg);
   bg.addEventListener("click",e=>{ if(e.target===bg) close(); });
   bg.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);
+  fensterWischen(bg,close);
   onMount && onMount(bg.firstElementChild, close);
   return close;
 }
-const ZURUECK=`<button type="button" class="back modal-back" data-close>‹ Zurück</button>`;
-function modalZurueck(html,onMount){
-  let zu=null; const pop=()=>{ if(zu) zu(); };
-  const close=modal(ZURUECK+html,(m,c)=>{ zu=c; onMount&&onMount(m,c); },()=>{ window.removeEventListener("popstate",pop); zu=null; if(history.state?.jdFenster) history.back(); });
-  try{ history.pushState({...(history.state||{}),jdFenster:1},""); window.addEventListener("popstate",pop); }catch(e){}
-  return close;
+// Fenster wegwischen: zur Seite, oder nach unten, wenn es ganz oben steht. Wer schon etwas eingetippt hat, schließt mit X oder Zurück.
+function fensterWischen(bg,close){
+  const m=bg.firstElementChild; let x0=0,y0=0,dx=0,dy=0,t0=0,art="",an=false,getippt=false;
+  const quer=el=>{ for(;el&&el!==m;el=el.parentElement) if(el.scrollWidth>el.clientWidth+4&&/auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
+  const ruhe=()=>{ m.style.transition="transform .18s"; m.style.transform=""; };
+  m.addEventListener("input",()=>getippt=true);
+  bg.addEventListener("touchstart",e=>{ const t=e.touches[0]; art=""; dx=dy=0; an=e.touches.length===1&&!getippt&&!e.target.closest("input,select,textarea,canvas,[contenteditable]")&&t.clientX>=22&&t.clientX<=innerWidth-22&&!quer(e.target); x0=t.clientX; y0=t.clientY; t0=Date.now(); },{passive:true});
+  bg.addEventListener("touchmove",e=>{ if(!an) return; if(e.touches.length!==1){ an=false; if(art) ruhe(); return; } const t=e.touches[0]; dx=t.clientX-x0; dy=t.clientY-y0;
+    if(!art){ if(Math.abs(dx)<12&&Math.abs(dy)<12) return; if(Math.abs(dx)>Math.abs(dy)*1.5) art="x"; else if(dy>0&&m.scrollTop<=0) art="y"; else { an=false; return; } m.style.transition="none"; }
+    if(e.cancelable) e.preventDefault(); m.style.transform=art==="x"?`translateX(${dx}px)`:`translateY(${Math.max(0,dy)}px)`; },{passive:false});
+  const los=e=>{ if(!an||!art){ an=false; return; } an=false; const w=art==="x"?Math.abs(dx):dy, schnell=Date.now()-t0<280; if(e.type!=="touchcancel"&&(w>110||w>60&&schnell)) close(); else ruhe(); };
+  bg.addEventListener("touchend",los,{passive:true}); bg.addEventListener("touchcancel",los,{passive:true});
 }
+const ZURUECK=`<button type="button" class="back modal-back" data-close>‹ Zurück</button>`;
+const modalZurueck=(html,onMount)=>modal(ZURUECK+html,onMount);
 function confirmBox(title, text, okLabel="Ja", cls="pri", noLabel="Abbrechen"){
   return new Promise(res=>{
     modal(`<h2>${esc(title)}</h2><div class="mute">${text}</div><div class="grid2" style="margin-top:14px"><button class="btn" data-no>${esc(noLabel)}</button><button class="btn ${cls}" data-yes>${esc(okLabel)}</button></div>`,(m,close)=>{
@@ -1139,7 +1208,8 @@ function dokViewer(src, art="bild", titel="", opt={}){
     rot.style.transform=r===90?`translate(${OH}px,0) rotate(90deg)`:r===180?`translate(${OW}px,${OH}px) rotate(180deg)`:r===270?`translate(0,${OW}px) rotate(270deg)`:"";
     W=r%180?OH:OW; H=r%180?OW:OH; inh.style.width=W+"px"; inh.style.height=H+"px"; einpassen(); };
   const bereit=(w,h,ganz)=>{ OW=w; OH=h; einpassenGanz=ganz; scanZeigen(); drehen(); };
-  const zu=()=>{ d.remove(); document.body.style.overflow=""; window.removeEventListener("resize",groesse); document.removeEventListener("keydown",taste); };
+  let frei=null; const zu=()=>{ frei&&frei(); d.remove(); document.body.style.overflow=""; window.removeEventListener("resize",groesse); document.removeEventListener("keydown",taste); };
+  frei=fensterAuf(zu,d);
   // Galerie: zum vorherigen/nächsten Bild – der Betrachter wird mit dem neuen Bild neu geöffnet
   const wechsel=dir=>{ if(!L) return false; const j=I+dir; if(j<0||j>=L.length) return false; const n=L[j]; zu(); dokViewer(n.src,n.art,n.titel,{...opt,sauber:n.sauber,liste:L,i:j}); return true; };
   const taste=e=>{ if(e.key==="ArrowRight"&&wechsel(1)) return; if(e.key==="ArrowLeft"&&wechsel(-1)) return; if(e.key==="Escape") zu(); if(e.key==="+"||e.key==="=") zoomUm(s*1.4,stage.clientWidth/2,stage.clientHeight/2); if(e.key==="-") zoomUm(s/1.4,stage.clientWidth/2,stage.clientHeight/2); };
@@ -1260,9 +1330,9 @@ const RO=new Map(Object.entries({
 "Erfassung nach § 16 ArbZG · Beginn, Ende und Pausen je Tag · jede Änderung wird mit Grund protokolliert · Aufbewahrung mind. 2 Jahre · Feiertage Rheinland-Pfalz.":"Evidență conform § 16 ArbZG · început, sfârșit și pauze pe zi · orice modificare se înregistrează cu motiv · păstrare min. 2 ani · sărbători legale Renania-Palatinat.",
 "Gesetzliche Pause fehlt":"Lipsește pauza legală","Ja, abziehen":"Da, scade","Erst den offenen Tag abschließen (Ende nachtragen)":"Mai întâi închide ziua deschisă (adaugă ora de sfârșit)",
 // Aufträge, Einsatz
-"Du bist eingeteilt":"Ești programat","Termin noch nicht bestätigt":"Programare încă neconfirmată","Bin unterwegs":"Sunt pe drum","Bin vor Ort":"Sunt la fața locului","Komme später":"Întârzii","Bitte zurückrufen":"Te rog sună înapoi","Zur Baustelle":"Spre șantier","Mehr zur Baustelle":"Mai multe despre șantier","Auftrag zuteilen":"Repartizează comanda",
+"Du bist eingeteilt":"Ești programat","Freischaltung anfragen":"Cere acces","Gerade in Arbeit":"În lucru acum","Weiter ›":"Continuă ›","Freischaltung angefragt":"Acces cerut","Noch nicht für dich freigeschaltet":"Încă nu ai acces","Nicht für dich freigeschaltet":"Nu ai acces","Dieser Auftrag ist schon erledigt.":"Această comandă este deja finalizată.","Freischaltung abgelehnt":"Cererea a fost respinsă","Um Freischaltung bitten":"Cere accesul","Noch einmal fragen":"Întreabă din nou","Du bekommst Bescheid, sobald du freigeschaltet bist.":"Vei fi anunțat când primești acces.","Nach der Freischaltung siehst du Unterlagen, Navi und Telefonnummern und kannst die Baustelle beginnen.":"După ce primești acces, vezi documentele, navigația și numerele de telefon și poți începe lucrarea.","Anfrage ist raus – JD Brüder schaltet dich frei":"Cererea a fost trimisă – JD Brüder îți dă accesul","Freigeschaltet ✓ Du kannst die Baustelle beginnen.":"Ai acces ✓ Poți începe lucrarea.","Freischaltung abgelehnt. Bei Fragen bitte melden.":"Cererea a fost respinsă. Pentru întrebări, te rog să ne contactezi.","Blau: deine Aufträge. Grau: noch nicht freigeschaltet – antippen und um Freischaltung bitten.":"Albastru: comenzile tale. Gri: fără acces încă – atinge și cere accesul.","Termin noch nicht bestätigt":"Programare încă neconfirmată","Bin unterwegs":"Sunt pe drum","Bin vor Ort":"Sunt la fața locului","Komme später":"Întârzii","Bitte zurückrufen":"Te rog sună înapoi","Zur Baustelle":"Spre șantier","Mehr zur Baustelle":"Mai multe despre șantier","Auftrag zuteilen":"Repartizează comanda",
 "Alles, was noch nicht erledigt ist – von neu bis montiert. Tipp auf eine Überschrift, um nur diesen Bereich zu sehen.":"Tot ce nu e încă gata – de la nou până la montat. Atinge un titlu ca să vezi doar acea secțiune.",
-"Blau umrandet: deine Aufträge (du bist eingeteilt) – nur dort kannst du Einsatz, Bericht und Unterlagen öffnen. Graue Karten: nicht für dich freigegeben.":"Chenar albastru: comenzile tale (ești programat) – doar acolo poți deschide lucrarea, raportul și documentele. Carduri gri: nu sunt pentru tine.",
+"Blau umrandet: deine Aufträge (du bist eingeteilt) – nur dort kannst du Einsatz, Bericht und Unterlagen öffnen. Graue Karten: noch nicht freigeschaltet – antippen und um Freischaltung bitten.":"Chenar albastru: comenzile tale (ești programat) – doar acolo poți deschide lucrarea, raportul și documentele. Carduri gri: nu sunt pentru tine.",
 "NEU":"NOU","Terminiert":"Programat","Termi­niert":"Programat","Montagebereit":"Gata de montaj","Montage­bereit":"Gata de montaj","Montagebereit – Termin folgt":"Gata de montaj – urmează programarea","Montiert":"Montat","Montiert – warten auf Montageabrechnung":"Montat – se așteaptă decontul de montaj","✓ Abholbereit":"✓ Gata de ridicat","✓ abholbereit":"✓ gata de ridicat","🆕 Neu – Ware noch nicht fertig":"🆕 Nou – marfa nu e încă gata","Bericht offen":"Raport deschis","Bericht bestätigt":"Raport confirmat","Montage vorbei – Bericht noch offen":"Montaj terminat – raportul e încă deschis","Nicht für dich freigegeben":"Nu este pentru tine",
 "Womit wird gefahren?":"Cu ce mergeți?","Losfahren":"Plecăm","Auto":"Mașină","Auto mit Anhänger":"Mașină cu remorcă","Gefahren mit":"Mers cu","Neues Fahrzeug":"Vehicul nou","＋ Auto":"＋ Mașină","Kennzeichen *":"Număr de înmatriculare *","Kilometerstand jetzt *":"Kilometrajul acum *","Noch kein Fahrzeug angelegt.":"Niciun vehicul adăugat încă.","Erst ein Fahrzeug anlegen (Fahrten → ＋ Auto)":"Mai întâi adaugă un vehicul (Drumuri → ＋ Mașină)","Tippe auf „＋ Auto“ und trage Kennzeichen und aktuellen Kilometerstand ein.":"Atinge „＋ Mașină“ și scrie numărul de înmatriculare și kilometrajul actual.","Fahrtenbuch":"Foaie de parcurs","Gehört zu / fährt":"Aparține de / conduce",
 "Auf der Baustelle angekommen?":"Ați ajuns pe șantier?","✓ Ja, wir sind angekommen":"✓ Da, am ajuns","Angekommen":"Am ajuns","Wie viele Kilometer hin?":"Câți kilometri dus?","(einfache Strecke, je Fahrzeug – nicht je Person)":"(doar dus, pe vehicul – nu pe persoană)","Die Rückfahrt rechnet die App dazu (hin + zurück). Wer mitfährt, zählt nicht extra.":"Întoarcerea o adaugă aplicația (dus + întors). Cine merge ca pasager nu se numără separat.","(hin + zurück)":"(dus + întors)",
@@ -1704,7 +1774,8 @@ function gelesen(){
 }
 function alsGelesen(id){ const g=gelesen(); if(!ungelesen(id)) return; g[id]=Date.now(); try{ localStorage.setItem("jdGelesen",JSON.stringify(g)); }catch(e){} }
 const nachrichtenVon=id=>Object.values(S.nachrichten||{}).filter(n=>n.auftragId===id&&(!n.nur||n.nur===myId()||n.von===myId()||can.planen())).sort((a,b)=>a.am-b.am);
-function ungelesen(id){ const g=gelesen(), ab=Math.max(g[id]||0,g.seit||0); return nachrichtenVon(id).filter(n=>n.von!==myId()&&n.am>ab).length; }
+const FRS_TEXT="Bitte um Freischaltung für diesen Auftrag.";
+function ungelesen(id){ const g=gelesen(), ab=Math.max(g[id]||0,g.seit||0); return nachrichtenVon(id).filter(n=>n.von!==myId()&&n.am>ab&&n.text!==FRS_TEXT).length; } // Freischalt-Anfragen stehen oben im Eingang und unter „Zu tun“
 const binBeteiligt=o=>can.planen()||(o.monteure||[]).includes(myId());
 // Termin: hat der Eingeteilte ihn bestätigt? (gilt nur für genau dieses Datum)
 const terminKey=o=>o.termin?String(o.termin):"";
@@ -1726,12 +1797,14 @@ const SPEZIAL={
   unbest:{t:"Termin noch nicht bestätigt",cls:"info",p:()=>can.planen()?`Unbestätigt`:`Bestätigen`,
     f:o=>can.planen()?(o.monteure||[]).some(m=>terminOffenFuer(o,m)):terminOffenFuerMich(o)},
   abnahme:{t:"Sichtabnahme seit über einer Woche offen",cls:"bad",p:()=>`Sichtabnahme`,f:o=>meinAuftrag(o)&&abnahmeFaellig(o)},
+  frs:{t:"Monteur oder Subunternehmer bittet um Freischaltung",cls:"warn",p:()=>`Freischalten`,f:o=>frsAnfragen(o).length>0},
+  korr:{t:"Korrektur von meta annehmen oder ablehnen",cls:"warn",p:()=>`Korrektur`,f:o=>!!korrFin(o)},
   heute:{t:"Heute",cls:"ok",p:()=>`Heute`,f:o=>terminTag(o)===tagHeute()&&(o.monteure||[]).includes(myId())&&!istFertig(o)},
   berichtOffen:{t:"Montage vorbei – Bericht noch offen",cls:"warn",p:()=>`Bericht offen`,f:o=>(o.monteure||[]).includes(myId())&&!istFertig(o)&&(ueberfaellig(o)||["bericht","rekla","abnahme"].includes(schritt(o)))}
 };
 function zuTun(){
   const alle=Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert);
-  const keys=can.planen()?["pruefung","msg","ueber","ohneTeam","unbest","abnahme"]:["heute","unbest","berichtOffen","msg"];
+  const keys=can.planen()?["frs","korr","pruefung","msg","ueber","ohneTeam","unbest","abnahme"]:["heute","unbest","berichtOffen","msg"];
   // Nachrichten: Zahl der ungelesenen Nachrichten (wie an den Karten), sonst Zahl der Aufträge
   return keys.map(k=>[k,k==="msg"?alle.reduce((n,o)=>n+(binBeteiligt(o)?ungelesen(o.id):0),0):alle.filter(SPEZIAL[k].f).length]).filter(([,n])=>n);
 }
@@ -1923,7 +1996,7 @@ function orderChips(o){
     if(t!=="ok") c.push(`<span class="chip warn">Montiert mit Reklamation</span>`);
     if(can.planen()){
       if(ph==="erledigt") c.push(`<span class="chip ok">✓ erledigt</span>`);
-      else if(ph==="rechnung"){ const g=geldStand(o); c.push(`<span class="chip ${g==="rot"?"bad":"warn"}">${GELD[g][0]} ${GELD[g][1]}</span>`); }
+      else if(ph==="rechnung"){ const g=geldStand(o); c.push(`<span class="chip ${g==="rot"?"bad":"warn"}">${GELD[g][0]} ${korrFin(o)?"Korrektur annehmen":GELD[g][1]}</span>`); }
       else if(o.berichtStatus==="pruefung") c.push(`<span class="chip warn">📥 Bericht prüfen</span>`);
       else if(!berichtVerschickt(o)&&!abgerechnet(o)) c.push(`<span class="chip warn">✉︎ Bericht senden</span>`);
       else if(wartetAufAbrechnung(o)) c.push(`<span class="chip">⏳ Bericht gesendet – wartet auf Abrechnung</span>`);
@@ -1968,6 +2041,44 @@ function sichtbar(o){
 const inListe=o=>can.sub()||sichtbar(o);
 // Freigegeben = vom Chef eingeteilt (oder schon selbst daran gearbeitet) – nur dort darf man Einsatz und Bericht machen
 const freiFuerMich=o=>{ if(can.planen()) return true; const u=myId(); return (o.monteure||[]).includes(u)||o.berichtSchreiber===u||!!o.berichtFehlt?.[u]||!!o.nachgetragen?.[u]||!!o.subAnteil?.[u]||o.einsatz?.von===u||(o.zeiten||[]).some(z=>z.by===u); };
+/* ---------- Freischaltung: wer nicht eingeteilt ist, kann beim Chef um den Auftrag bitten ---------- */
+const frsStand=(o,u=myId())=>(o.monteure||[]).includes(u)?null:o.freigabe?.[u]||null;
+const frsMoeglich=o=>!o.storniert&&!istFertig(o)&&!abgerechnet(o)&&["offen","abholbereit","arbeit"].includes(phase(o));
+const frsAnfragen=o=>frsMoeglich(o)?Object.entries(o.freigabe||{}).filter(([u,x])=>x?.status==="angefragt"&&!(o.monteure||[]).includes(u)&&S.roles[u]).map(([u,x])=>({u,...x})).sort((a,b)=>a.am-b.am):[];
+// Wer eingeteilt wird, dessen Anfrage ist damit erledigt
+const frsErledigt=(o,mon)=>{ const x={}; Object.entries(o.freigabe||{}).forEach(([u,v])=>{ if(v?.status==="angefragt"&&mon.includes(u)) x[u]={...v,status:"frei",durch:myId(),durchAm:Date.now()}; }); return Object.keys(x).length?{freigabe:{...o.freigabe,...x}}:{}; };
+async function frsBitten(id){
+  const o=S.orders[id]; if(!o||freiFuerMich(o)||!frsMoeglich(o)||frsStand(o)?.status==="angefragt") return;
+  const freigabe={...(o.freigabe||{}),[myId()]:{status:"angefragt",am:Date.now()}};
+  await upd(orderPath(id),{freigabe}); S.orders[id]={...S.orders[id],freigabe}; render();
+  toast("Anfrage ist raus – JD Brüder schaltet dich frei",3500);
+  // Nachricht aufs Handy des Chefs; sind schon andere eingeteilt, sehen sie die Anfrage nicht
+  nachrichtSenden(id,FRS_TEXT,(o.monteure||[]).length?S.settings.ownerId:undefined);
+}
+async function frsFreischalten(id,u){
+  const o=S.orders[id]; if(!o||!can.planen()) return; await loadProfiles([u]);
+  if(!(o.terminStatus==="fest"&&o.termin)&&!terminiert(o)) return terminDialog(id,u); // ohne Termin kann niemand losfahren: Datum gleich mit festlegen
+  if(!await confirmBox(`${nameOf(u)} freischalten?`,`<b>${esc(o.nr)}</b> · ${esc(o.bauvorhaben||"")}${o.termin?`<br>Termin: ${esc(langDatum(o.termin))}`:""}<br><br>${esc(nameOf(u))} sieht danach Unterlagen, Navi und Telefonnummern und kann die Baustelle beginnen.`,"Freischalten","ok")) return;
+  const mon=[...new Set([...(S.orders[id].monteure||[]),u])], patch={monteure:mon,...frsErledigt(S.orders[id],mon)};
+  await upd(orderPath(id),patch); S.orders[id]={...S.orders[id],...patch}; render(); toast(`${nameOf(u)} ist freigeschaltet ✓`,3000);
+  nachrichtSenden(id,"Freigeschaltet ✓ Du kannst die Baustelle beginnen.",u);
+  if(S.roles[u]==="sub") setTimeout(()=>subModusFragen(id,[u]),400);
+}
+async function frsAblehnen(id,u){
+  const o=S.orders[id]; if(!o||!can.planen()) return;
+  if(!await confirmBox("Anfrage ablehnen?",`${esc(nameOf(u))} bekommt Bescheid und kann später noch einmal fragen.`,"Ablehnen","bad")) return;
+  const alt=S.orders[id].freigabe||{}, freigabe={...alt,[u]:{...alt[u],status:"abgelehnt",durch:myId(),durchAm:Date.now()}};
+  await upd(orderPath(id),{freigabe}); S.orders[id]={...S.orders[id],freigabe}; render();
+  nachrichtSenden(id,"Freischaltung abgelehnt. Bei Fragen bitte melden.",u);
+}
+// Im Auftrag: Karte für den Chef (entscheiden) bzw. für den, der fragt
+const frsKarteChef=o=>!can.planen()?"":frsAnfragen(o).map(x=>`<div class="frs"><div class="frs-t">${ic("lock")}<div><b>${esc(nameOf(x.u))} bittet um Freischaltung</b><span>${fmtDT(x.am)}</span></div></div>
+   <div class="grid2"><button type="button" class="btn" data-frs-nein="${esc(x.u)}" data-frs-id="${esc(o.id)}">Ablehnen</button><button type="button" class="btn pri" data-frs-ja="${esc(x.u)}" data-frs-id="${esc(o.id)}">Freischalten</button></div></div>`).join("");
+const frsKarteIch=o=>{ const x=frsStand(o);
+  if(!frsMoeglich(o)) return `<div class="frs"><div class="frs-t">${ic("lock")}<div><b>Nicht für dich freigeschaltet</b><span>Dieser Auftrag ist schon erledigt.</span></div></div></div>`;
+  if(x?.status==="angefragt") return `<div class="frs"><div class="frs-t">${ic("clock")}<div><b>Freischaltung angefragt</b><span>${fmtDT(x.am)}</span><span>Du bekommst Bescheid, sobald du freigeschaltet bist.</span></div></div></div>`;
+  return `<div class="frs"><div class="frs-t">${ic("lock")}<div><b>${x?.status==="abgelehnt"?"Freischaltung abgelehnt":"Noch nicht für dich freigeschaltet"}</b><span>Nach der Freischaltung siehst du Unterlagen, Navi und Telefonnummern und kannst die Baustelle beginnen.</span></div></div>
+   <button type="button" class="btn pri block" data-frs-bitte="${esc(o.id)}">${x?.status==="abgelehnt"?"Noch einmal fragen":"Um Freischaltung bitten"}</button></div>`; };
 /* ---------- Kalender für „Terminiert“: Woche (Tage mit Aufträgen) oder Monat (Übersicht) ---------- */
 const tagKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const montagVon=d=>{ const m=new Date(d.getFullYear(),d.getMonth(),d.getDate()); m.setDate(m.getDate()-((m.getDay()+6)%7)); return m; };
@@ -2028,12 +2139,12 @@ function liKarte(o, imKal){
   const fremd=!freiFuerMich(o), meins=!can.planen()&&!fremd;
   const cls=(gs?"g-"+gs+" ":"")+(fremd?"fremd ":meins?"meins ":"")+(o.storniert?"storno":fertig?"fertig":running(o)?"laeuft":ueberfaellig(o)?"ueber":ampelKarte(o)?"am-"+ampelKarte(o):"");
   const p=statusPills(o, imKal), av=avatare(o);
-  return `<${fremd?"div":"a"} class="kal-o ${imKal?"":"li"} ${cls}" ${fremd?`data-fremd="1" title="Nicht für dich freigegeben"`:`href="#a-${esc(o.id)}"`}>
+  return `<a class="kal-o ${imKal?"":"li"} ${cls}" href="#a-${esc(o.id)}">
     <div class="row between" style="flex-wrap:nowrap;gap:4px"><b class="li-nr">${esc(o.nr)}</b><span class="small">${landOf(o)==="lu"?"🇱🇺":""}${o.kabinen&&o.kabinen!=="0"?` <span class="mute">${esc(o.kabinen)} Kab.</span>`:""}</span></div>
     <div class="kal-bv">${esc(o.bauvorhaben||"Bauvorhaben unbekannt")}</div>
     ${o.plzOrt?`<div class="small mute kal-ort">${istReklaAuftrag(o)?"🛠 Reklamation · ":""}${esc(o.plzOrt)}${serieVon(o)?` · ${esc(serieVon(o).name)}`:""}</div>`:""}
     ${meins?`<div class="li-du">👷 Du bist eingeteilt</div>`:""}
-    ${p.length||av?`<div class="li-fuss">${av}${p.map(([c,t])=>c==="msg"?`<span class="msg-b" title="${t} neue Nachricht${t>1?"en":""}">💬${badge(t)}</span>`:`<span class="kal-st ${c}">${t}</span>`).join("")}</div>`:""}</${fremd?"div":"a"}>`;
+    ${p.length||av?`<div class="li-fuss">${av}${p.map(([c,t])=>c==="msg"?`<span class="msg-b" title="${t} neue Nachricht${t>1?"en":""}">💬${badge(t)}</span>`:`<span class="kal-st ${c}">${t}</span>`).join("")}</div>`:""}${fremd&&frsMoeglich(o)?`<div class="frs-m ${frsStand(o)?.status==="angefragt"?"an":""}">${frsStand(o)?.status==="angefragt"?`${ic("clock")}<span>Freischaltung angefragt</span>`:`${ic("lock")}<span>Freischaltung anfragen</span>`}</div>`:""}</a>`;
 }
 // Liste in Wochen-Kästen (wie die Tage im Kalender)
 // „Montiert“ und „Rechnung“: nach dem nächsten Schritt geordnet – oben, was zu tun ist
@@ -2163,10 +2274,91 @@ function eingangKarte(o,gruppeKw){
   const w=gruppeKw?(o.termin&&isoWeek(new Date(o.termin)).kw!==gruppeKw?isoWeek(new Date(o.termin)):{}):planWeek(o);
   const tag=o.termin?new Date(o.termin).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}):"";
   return `<a class="eg ${a}" href="#a-${esc(o.id)}"><span class="eg-bar" title="${esc(AMPEL[a])}"></span>
-    <div class="eg-m"><div class="eg-k"><b>${esc(o.nr)}</b>${neu?`<span class="eg-neu">NEU</span>`:""}${landOf(o)==="lu"?" 🇱🇺":""}</div>
+    <div class="eg-m"><div class="eg-k"><b>${esc(o.nr)}</b>${neu?`<span class="eg-neu">NEU</span>`:""}${landOf(o)==="lu"?" 🇱🇺":""}${mailNeu(o)?` <span class="eg-mail" title="Neue Mail">${ic("mail")}</span>`:""}</div>
       <div class="eg-bv">${esc(o.bauvorhaben||"Bauvorhaben unbekannt")}</div>
       ${o.plzOrt?`<div class="eg-s">${esc(o.plzOrt)}</div>`:""}<div class="eg-st">${esc(ampelText(o))}</div></div>
     <div class="eg-r">${w.kw?`KW ${esc(w.kw)}`:gruppeKw?"":"–"}${tag?`<span>${esc(tag)}</span>`:o.kabinen&&o.kabinen!=="0"?`<span>${esc(o.kabinen)} Kab.</span>`:""}</div></a>`;
+}
+/* ---------- Neue Mails, Korrekturen von meta ---------- */
+const mailNeu=o=>S.isOwner&&!!o?.mailEin&&!o.mailEin.alt&&!istTest(o)&&(o.mailGesehen?.[myId()]||0)<o.mailEin.am;
+const mailAuftraege=()=>S.isOwner?Object.values(S.orders).filter(mailNeu).sort((a,b)=>b.mailEin.am-a.mailEin.am):[];
+async function mailGesehen(id){ const o=S.orders[id]; if(!mailNeu(o)) return; const g={[myId()]:o.mailEin.am}; S.orders[id]={...o,mailGesehen:{...(o.mailGesehen||{}),...g}}; try{ await upd(orderPath(id),{mailGesehen:g}); }catch(e){} }
+const mailNeuZeile=o=>`<button type="button" class="mn" data-mailsauf="${esc(o.id)}">${ic("mail")}<span><b>Neue Nachricht zu ${esc(o.nr)}</b><small>${mailName(o.mailEin.von)} · ${esc(mailBetreff(o.mailEin.betreff))}</small></span></button>`;
+const korrNeu=f=>!!f&&f.korrektur?.status==="neu";
+const korrFin=o=>can.finanzen()?[o.id,o.id+"~fuer"].find(k=>korrNeu(S.fin[k]))||"":"";
+const korrText=k=>k.summe!=null?`${fmtEUR(k.summe)} statt ${fmtEUR(k.alt)}`:"meta hat die Abrechnung geändert";
+const korrBanner=(fid,mitNr)=>`<button type="button" class="mn korr" data-korr="${esc(fid)}">${ic("receipt")}<span><b>Korrektur von meta${mitNr?` zu ${esc(S.fin[fid].nr)}`:""}</b><small>${korrText(S.fin[fid].korrektur)}</small></span></button>`;
+// „1.250,50“, „1250,50“, „1250.50“ und „1.250“ richtig lesen
+const euroZahl=t=>{ t=String(t||"").replace(/[^\d.,]/g,""); if(t.includes(",")) t=t.replace(/\./g,"").replace(",","."); else if(/^\d{1,3}(\.\d{3})+$/.test(t)) t=t.replace(/\./g,""); return Math.round(Number(t)*100)/100||0; };
+// Was hat meta geändert? Gleiche Positionen auch dann zusammenbringen, wenn sie in der Mail anders abgekürzt sind
+function korrVergleich(alt,neu){
+  const m=new Map(), dazu=(l,i)=>(l||[]).forEach(p=>{ const mk=metaKey(p.artikel), name=String(p.artikel||"").trim(), key=mk||(mk===null?"lux":name.toLowerCase().replace(/^d-/,"").replace(/[\s_]+/g,"")); const z=m.get(key)||{name:mk?posLabel(mk):mk===null?"Zuschlag 20 % Luxemburg":name,q:[0,0],g:[0,0]}; z.q[i]=r2(z.q[i]+nn(p.menge)); z.g[i]=r2(z.g[i]+(Number(p.gp)||0)); m.set(key,z); });
+  dazu(alt,0); dazu(neu,1); const l=[...m.values()], anders=z=>Math.abs(z.g[0]-z.g[1])>.005||Math.abs(z.q[0]-z.q[1])>.005;
+  return {anders:l.filter(anders),gleich:l.filter(z=>!anders(z))};
+}
+function korrTabelle(f,k,fid){
+  if(k.art==="nachtrag"||!(k.positionen||[]).length||!(f.positionen||[]).length) return "";
+  const v=korrVergleich(f.positionen,k.positionen), w=(z,i)=>z.g[i]||z.q[i]?`${fmtEUR(z.g[i])}<small>${fmtZahl(z.q[i])} ×</small>`:"–";
+  let h=`<h3 class="ko-h">Das hat meta geändert</h3><table class="pos ko-v"><thead><tr><th>Position</th><th>Bisher</th><th>Neu</th></tr></thead><tbody>${v.anders.map(z=>`<tr><td>${esc(z.name)}</td><td>${w(z,0)}</td><td class="${z.g[1]>=z.g[0]?"plus":"minus"}">${w(z,1)}</td></tr>`).join("")}</tbody></table>${v.gleich.length?`<details class="ko-g"><summary>${v.gleich.length} Positionen sind gleich geblieben</summary>${v.gleich.map(z=>`<div><span>${esc(z.name)}</span><b>${fmtEUR(z.g[1])}</b></div>`).join("")}</details>`:""}`;
+  const o=S.orders[f.auftragId||fid.replace(/~.*/,"")], g=o&&abrGruppe(o);
+  if(g&&g.fid===fid){ const a=abgleich({...g,f:{...f,positionen:k.positionen}}); if(!a.keinBericht) h+=a.fehlt.length?`<div class="banner warn small" style="margin-top:12px"><b>Laut eurem Montagebericht fehlt noch:</b><br>${a.fehlt.map(z=>esc(fehltText(z))).join("<br>")}</div>`:`<div class="banner ok small" style="margin-top:12px">Die neue Abrechnung passt zu eurem Montagebericht.</div>`; }
+  return h;
+}
+function korrekturDialog(fid){
+  const f=S.fin[fid], k=f?.korrektur; if(!k) return; const id=f.auftragId||fid, o=S.orders[id]||{nr:f.nr,id};
+  const rg=["erstellt","versendet","bezahlt"].includes(f.rechnungStatus)||!!f.lexId, pos=(k.zusatz||[]).length?k.zusatz:k.positionen||[];
+  modalZurueck(`<h2 style="margin-top:0">Korrektur von meta</h2><div class="small mute">${esc(f.art==="andere"?(f.fuer||[]).join(", "):o.nr||f.nr)} · ${esc(o.bauvorhaben||f.bauvorhaben||"")}</div>
+   <div class="ko-s"><div><small>Bisher</small><b>${fmtEUR(f.summe)}</b></div><div><small>Neu</small>${k.summe!=null?`<b class="neu">${fmtEUR(k.summe)}</b>`:`<input class="i" id="koSumme" inputmode="decimal" placeholder="Summe aus der Mail">`}</div>${k.summe!=null?`<div><small>Unterschied</small><b>${k.summe>=f.summe?"+ ":"− "}${fmtEUR(Math.abs(k.summe-f.summe))}</b></div>`:""}</div>
+   ${k.text?`<div class="ko-t">${esc(k.text)}</div><div class="small mute">${mailName(k.von)} · ${mailZeit(k.am)}</div>`:`<div class="small mute">Mail vom ${mailZeit(k.am)}</div>`}
+   <div id="koBild"></div>
+   ${korrTabelle(f,k,fid)||(pos.length?`<table class="pos" style="margin-top:12px"><thead><tr><th>${k.art==="dazu"||k.art==="nachtrag"?"Kommt dazu":"Laut Mail"}</th><th>Menge</th><th>Summe</th></tr></thead><tbody>${pos.map(p=>`<tr><td>${esc(p.artikel)}</td><td>${esc(p.menge)}</td><td>${Number(p.gp).toFixed(2).replace(".",",")}</td></tr>`).join("")}</tbody></table>`:"")}
+   ${rg?`<div class="banner warn small" style="margin-top:12px">Zur alten Summe gibt es schon eine Rechnung${f.rechnungsNr?` (${esc(f.rechnungsNr)})`:""}. Beim Annehmen legt die App den Unterschied als Nachtrag an, den du extra berechnen kannst.</div>`:""}
+   <button type="button" class="btn ok block" id="koJa" style="margin-top:16px">Korrektur annehmen</button>
+   <div class="grid2" style="margin-top:8px"><button type="button" class="btn" id="koMail">Mail ansehen</button><button type="button" class="btn" id="koBer" ${o.abschluss?.by||o.bericht?"":"disabled"}>Montagebericht</button></div>
+   ${S.orders[id]&&abrGruppe(o)?.fid===fid?`<button type="button" class="btn block" id="koVgl" style="margin-top:8px">Mit unserem Bericht vergleichen</button>`:""}
+   <button type="button" class="btn ghost block" id="koNein" style="margin-top:8px">Stimmt noch nicht</button>`,(m,close)=>{
+    // Bild von meta gleich mit anzeigen, antippen macht es groß
+    if(k.mailId&&k.threadId&&S.mcp&&S.isOwner){ const b=m.querySelector("#koBild"); b.innerHTML=`<h3 class="ko-h">Bild von meta</h3><span class="small mute">wird geladen …</span>`;
+      mailAnhaenge({threadId:k.threadId,msgId:k.mailId}).then(async l=>{ l=l.filter(a=>/^image\//i.test(a.mimeType||"")); if(!b.isConnected) return; if(!l.length){ b.innerHTML=""; return; } const bl=await Promise.all(l.slice(0,6).map(a=>mailAnhangBlob(a).catch(()=>null))); if(!b.isConnected) return; b.querySelector("span")?.remove();
+        bl.filter(Boolean).forEach(x=>{ const u=URL.createObjectURL(x), t=document.createElement("button"); t.type="button"; t.className="mf-bild"; t.innerHTML=`<img src="${u}" alt="Korrektur von meta">`; t.onclick=()=>dokViewer(u,"bild","Korrektur von meta",{datei:{blob:x,name:"Korrektur_"+String(f.nr).replace(/\W+/g,"-")+".png"}}); b.append(t); }); if(!b.querySelector("img")) b.innerHTML=""; })
+      .catch(()=>{ if(b.isConnected) b.innerHTML=`<div class="small mute">Das Bild konnte nicht geladen werden. Tipp auf „Mail ansehen“.</div>`; }); }
+    m.querySelector("#koBer").onclick=()=>{ close(); setTimeout(()=>berichtAnsicht(id),80); };
+    const kv=m.querySelector("#koVgl"); if(kv) kv.onclick=()=>{ close(); setTimeout(()=>buchDialog(id),80); };
+    m.querySelector("#koMail").onclick=()=>{ close(); setTimeout(()=>mailsDialog(id,k.mailId?"m_"+k.mailId:""),80); };
+    m.querySelector("#koNein").onclick=async()=>{ const n={status:"abgelehnt",entschiedenAm:Date.now(),entschiedenVon:myId()}; await upd("finanzen/"+fid,{korrektur:n}); S.fin[fid]={...S.fin[fid],korrektur:{...k,...n}}; close(); render();
+      if(!rg) setTimeout(()=>beanstandenDialog(fid,""),80); else toast("Nicht übernommen – antworte meta am besten direkt auf die Mail",4000); };
+    m.querySelector("#koJa").onclick=async e=>{ const summe=k.summe!=null?k.summe:euroZahl(m.querySelector("#koSumme").value); if(!(summe>0)) return toast("Bitte die neue Summe eintragen");
+      // schon berechneter Nachtrag zählt mit; ein weiterer Nachtrag bekommt einen eigenen Beleg
+      const nt=S.fin[id+"~nachtrag"], ntZu=!!nt&&(nt.rechnungStatus||"offen")!=="offen", extra=k.art==="nachtrag", nid=id+(nt&&(ntZu||extra)?"~nachtrag2":"~nachtrag");
+      const diff=r2(summe-(Number(f.summe)||0)-(rg&&ntZu&&!extra?Number(nt.summe)||0:0)), bt=e.currentTarget; if(rg&&S.fin[nid]&&(S.fin[nid].rechnungStatus||"offen")!=="offen") return toast("Zu diesem Auftrag gibt es schon zwei berechnete Nachträge – bitte von Hand in Lexware schreiben",6000);
+      if(rg&&diff<=0) return toast("Die neue Summe ist kleiner als die Rechnung – bitte zuerst die Rechnung stornieren",6000);
+      bt.disabled=true;
+      try{ const ok={status:"angenommen",entschiedenAm:Date.now(),entschiedenVon:myId(),summe};
+        if(rg){ const zs=(k.zusatz||[]).reduce((n,p)=>n+(Number(p.gp)||0),0);
+          const d={nr:f.art==="andere"?(f.fuer||[]).join(", "):f.nr,auftragId:id,art:"nachtrag",kunde:kundeVon(f),bauvorhaben:f.bauvorhaben||"",summe:diff,positionen:Math.abs(zs-diff)<.02&&diff?k.zusatz:[{artikel:"Nachtrag laut Korrektur von meta",menge:1,ep:diff,gp:diff}],bemerkung:"Nachtrag zu "+(f.rechnungsNr||"Rechnung"),datum:k.am,mailId:k.mailId||"",rechnungStatus:"offen",rechnungsNr:"",quelle:"korrektur"};
+          await setDoc("finanzen/"+nid,d); S.fin[nid]={id:nid,...d}; await upd("finanzen/"+fid,{korrektur:ok}); S.fin[fid]={...f,korrektur:{...k,...ok}}; close(); render(); toast(`Nachtrag über ${fmtEUR(diff)} angelegt`,3500); return; }
+        const p={summe,positionen:k.positionen?.length&&k.summe===summe?k.positionen:[...(f.positionen||[]),{artikel:"Korrektur laut Mail von meta",menge:1,ep:diff,gp:diff}],beanstandet:null,korrigiertAus:{summe:f.summe,datum:f.datum||null,positionen:f.positionen||[],beanstandet:f.beanstandet||null},korrektur:ok};
+        await upd("finanzen/"+fid,p); S.fin[fid]={...f,...p,korrektur:{...k,...ok}}; close(); render(); toast(`Korrektur angenommen – ${fmtEUR(summe)}`,3000);
+      }catch(x){ bt.disabled=false; toast("Speichern fehlgeschlagen: "+(x.message||x)); } };
+  });
+}
+// Nachtrag zu einer schon geschriebenen Rechnung: eigene Rechnung
+const nachtragHtml=o=>[o.id+"~nachtrag",o.id+"~nachtrag2"].filter(k=>S.fin[k]).map(k=>{ const f=S.fin[k], st=f.rechnungStatus||"offen"; return `<div class="card"><h3>Nachtrag ${fmtEUR(f.summe)}</h3><div class="small mute">${esc(f.bemerkung||"")} · ${RECHNUNG[st][0]}</div>${st==="offen"?istLux(f)?`<div data-luxnt>${luxKopierHtml(k,o)}</div>`:`<button type="button" class="btn pri block" data-ntsenden="${esc(k)}" style="margin-top:10px">Rechnung schreiben und senden</button>`:""}</div>`; }).join("");
+// Knöpfe der neuen Bausteine (auf jeder Seite)
+function bindNeu(){
+  const jeder=(q,fn)=>document.querySelectorAll("#app "+q).forEach(b=>b.onclick=()=>fn(b));
+  jeder("[data-mailsauf]",b=>mailsDialog(b.dataset.mailsauf));
+  jeder("[data-korr]",b=>korrekturDialog(b.dataset.korr));
+  jeder("[data-ntsenden]",b=>rechnungSenden(b.dataset.ntsenden));
+  document.querySelectorAll("#app [data-luxnt]").forEach(b=>bindLuxKopier(b,()=>render()));
+}
+// Ganz oben beim Chef: Bitten um Freischaltung, Korrekturen von meta und neue Mails. Die ersten drei sofort, der Rest aufklappbar
+function neuesBlock(){
+  if(!can.planen()) return "";
+  const frs=Object.values(S.orders).filter(sichtbar).flatMap(o=>frsAnfragen(o).map(x=>`<a class="mn" href="#a-${esc(o.id)}">${ic("lock")}<span><b>${esc(nameOf(x.u))} bittet um Freischaltung</b><small>${esc(o.nr)} · ${esc(o.bauvorhaben||ortVon(o))}</small></span></a>`));
+  const kr=can.finanzen()?Object.keys(S.fin).filter(x=>korrNeu(S.fin[x])&&S.orders[S.fin[x].auftragId||x.replace(/~.*/,"")]).sort((x,y)=>S.fin[y].korrektur.am-S.fin[x].korrektur.am).map(x=>korrBanner(x,true)):[];
+  const l=[...frs,...kr,...mailAuftraege().map(mailNeuZeile)]; if(!l.length) return "";
+  return `<div class="mns">${l.slice(0,3).join("")}${l.length>3?`<details class="mn-mehr" data-fold="neues" ${S.fold.neues?"open":""}><summary>${l.length-3} weitere anzeigen</summary>${l.slice(3).join("")}</details>`:""}</div>`;
 }
 function viewEingang(){
   let list=Object.values(S.orders).filter(imEingang);
@@ -2184,7 +2376,7 @@ function viewEingang(){
     return `<span>KW ${kw}${j!==NOW.jahr?"/"+j:""} <span class="eg-kw-d">${dm(mo)}–${dm(fr)}</span>${k===nowK?` <span class="eg-kw-j">diese Woche</span>`:k<nowK?` <span class="eg-kw-v">vorbei</span>`:""}</span>`; };
   const sortiert=g=>g.sort((a,b)=>String(a.termin||"9").localeCompare(String(b.termin||"9"))||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true}));
   const inhalt=keys.map(k=>`<div class="eg-kw ${k===nowK?"jetzt":""}">${kopf(k)}<span>${gr[k].length}</span></div>${sortiert(gr[k]).map(o=>eingangKarte(o,k%100||0)).join("")}`).join("");
-  return `${fahrtLeiste()}<div class="toolbar">${suchFeld("Suchen: Nummer, Bauvorhaben, Ort")}<button class="btn" id="newOrder" title="Auftrag von Hand anlegen" aria-label="Auftrag von Hand anlegen" style="min-width:48px;font-size:18px;padding:0 10px">＋</button></div>
+  return `${fahrtLeiste()}${q?"":neuesBlock()}<div class="toolbar">${suchFeld("Suchen: Nummer, Bauvorhaben, Ort")}<button class="btn" id="newOrder" title="Auftrag von Hand anlegen" aria-label="Auftrag von Hand anlegen" style="min-width:48px;font-size:18px;padding:0 10px">＋</button></div>
   <div class="ampel-f">${[["alle","Alle"],["r",AMPEL.r],["rg",AMPEL.rg],["y",AMPEL.y],["g",AMPEL.g]].map(([k,l])=>`<button data-ampel="${k}" class="${f===k?"on":""}">${k==="alle"?"":`<span class="dot ${k}"></span>`}${esc(l)} <span class="n">${n[k]}</span></button>`).join("")}</div>
   ${list.length?inhalt:`<div class="empty">${q?"Keine Treffer.":"Keine offenen Aufträge in dieser Ansicht."}</div>`}`;
 }
@@ -2254,7 +2446,7 @@ function viewListe(){
   if(S.filter==="storniert" && !suche) h+=`<div class="small mute" style="margin:10px 2px 0">Aufträge, die meta wieder storniert hat.</div>`;
   if(S.filter==="fertig" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.planen()?"Montage fertig → Bericht an meta → auf die Montageabrechnung warten.":"Montage fertig – die Vergütung von meta steht noch aus."}</div>`;
   if(S.filter==="alle" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">Alles, was noch nicht erledigt ist – von neu bis ${can.finanzen()?"zum Geldeingang":"montiert"}. Tipp auf eine Überschrift, um nur diesen Bereich zu sehen.</div>`;
-  if(!can.planen() && !suche && !spez && S.filter!=="erledigt" && S.filter!=="storniert") h+=`<div class="small mute" style="margin:4px 2px 0">Blau umrandet: deine Aufträge (du bist eingeteilt) – nur dort kannst du Einsatz, Bericht und Unterlagen öffnen. Graue Karten: nicht für dich freigegeben.</div>`;
+  if(!can.planen() && !suche && !spez && S.filter!=="erledigt" && S.filter!=="storniert") h+=`<div class="small mute" style="margin:4px 2px 0">Blau umrandet: deine Aufträge (du bist eingeteilt) – nur dort kannst du Einsatz, Bericht und Unterlagen öffnen. Graue Karten: noch nicht freigeschaltet – antippen und um Freischaltung bitten.</div>`;
   if(S.filter==="abholbereit" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.planen()?"Ware ist fertig – jetzt einen Termin machen und das Team einteilen.":"Ware ist fertig – JD Brüder macht den Termin und teilt das Team ein."}</div>`;
   if(["offen","abholbereit","arbeit","alle"].includes(S.filter) && !suche && !spez && can.planen()) h+=ampelLegende();
   if((S.filter==="rechnung"||S.filter==="alle") && !suche && !spez && can.finanzen()) h+=geldLegende(list);
@@ -2633,7 +2825,7 @@ function viewDetail(id){
   const o=S.orders[id];
   if(!o||!inListe(o)) return `<button class="back" data-back>‹ Zurück</button><div class="empty">Auftrag nicht gefunden.</div>`;
   const fremd=!freiFuerMich(o); // nicht eingeteilt: nur Nummer und Bauvorhaben – keine Unterlagen, keine Baustelle, kein Bericht
-  if(fremd) return `<button class="back" data-back>‹ Zurück</button><div class="card"><div class="big">${esc(o.nr)}</div><div style="font-weight:650">${esc(o.bauvorhaben||"")}</div><div class="mute small">${esc(o.plzOrt||"")}</div></div><div class="banner info small">👀 Du bist für diesen Auftrag nicht eingeteilt. Unterlagen, Einsatz und Bericht gibt es erst, wenn JD Brüder dich einteilt.</div>`;
+  if(fremd) return `<button class="back" data-back>‹ Zurück</button><div class="card"><div class="big">${esc(o.nr)}</div><div style="font-weight:650">${esc(o.bauvorhaben||"")}</div><div class="mute small">${esc(o.plzOrt||"")}</div></div>${frsKarteIch(o)}`;
   if(S.fotoFor!==id) subscribeFotos(id);
   const f=S.fin[id];
   const fotos=Object.values(S.fotos).filter(fotoMeins).sort((a,b)=>(a.am||0)-(b.am||0));
@@ -2677,6 +2869,7 @@ function viewDetail(id){
      </div>`}
      ${!kompakt&&!nurAnsehen&&((addr&&unsicher(o,"adresse"))||(o.bauleiterTel&&unsicher(o,"bauleiterTel")))?`<div class="small" style="margin-top:8px;color:var(--warn)">⚠️ ${[addr&&unsicher(o,"adresse")?"Adresse":"",o.bauleiterTel&&unsicher(o,"bauleiterTel")?"Telefonnummer":""].filter(Boolean).join(" und ")} beim Auslesen unsicher – <a href="#" data-dok="1">bitte im Dokument prüfen</a>.</div>`:""}</div>`;
 
+  h+=frsKarteChef(o);
   if(nurAnsehen && can.planen() && !o.storniert) h+=`<div class="card" style="border-left:5px solid var(--bad)"><b><span class="dot r"></span> Noch nicht produziert, noch kein Termin</b><div class="small mute" style="margin:2px 0 10px">Du kannst schon jetzt terminieren – der Auftrag steht dann <b>gelb-rot</b> unter „Terminiert“, bis die Produktion bestätigt ist. Oder erst „Fertig produziert“ melden, dann ist er <b>gelb</b>.</div>
     <div class="grid2"><button class="btn pri" data-termin-neu="${esc(id)}">📅 Terminieren</button><button class="btn" data-fertigprod="${esc(id)}">🏭 Fertig produziert</button></div></div>`;
   if(!nurAnsehen && can.planen() && !kompakt && !imEinsatz && ampelKarte(o)==="rg") h+=`<div class="card" style="border-left:5px solid;border-image:linear-gradient(var(--bad) 50%,#f5b301 50%) 1"><b><span class="dot rg"></span> Terminiert – Produktion noch nicht bestätigt</b><div class="small mute" style="margin:2px 0 10px">Sobald die Ware fertig ist, hier bestätigen (oder meta meldet „Abholbereit“). Dann wird der Auftrag grün.</div>
@@ -2750,6 +2943,7 @@ function viewDetail(id){
   knoepfe.push(sk("unter","📂","Unterlagen",`${fk("unterlagen").length} Datei${fk("unterlagen").length===1?"":"en"}`,unterInhalt,'id="unterlagenCard"'));
   if(msgZu) knoepfe.push(`<button class="card fold sk ber-k" id="msgAuf"><b>💬 Nachricht</b><span class="small mute">schreiben</span></button>`);
   if(S.isOwner && S.sync) knoepfe.push(`<button class="card fold sk ber-k" id="mailsAnsehen"><b>📧 Mails</b><span class="small mute">${o.mailAnzahl?`${o.mailAnzahl}${o.mailLetzte?" · "+new Date(o.mailLetzte).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):""}`:"noch keine"}</span></button>`);
+  { const kf=korrFin(o), nm=mailNeu(o); if(nm||kf) h+=`<div class="mns">${kf?korrBanner(kf):""}${nm?mailNeuZeile(o):""}</div>`; }
   h+=`<div class="det-grid n${knoepfe.length}">${knoepfe.join("")}</div>`;
 
   // Sub: Bericht fehlt (angefordert oder Montagetag vorbei)
@@ -2836,27 +3030,27 @@ function viewDetail(id){
   // Finanzen (nur Chef/Admin)
   // Abrechnung nur bei erledigten Aufträgen zeigen
   if(can.finanzen() && erl && (!kompakt||f)){ const st=f?(f.rechnungStatus||"offen"):"";
-    h+=fold("abr","💶 Abrechnung",f?`${fmtEUR(f.summe)} · ${RECHNUNG[st][0]}`:"noch keine Abrechnung von meta",finanzCard(o,f).replace(/^<div class="card"><h3>Abrechnung \(nur für dich sichtbar\)<\/h3>/,"<div>"),phase(o)==="rechnung"); }
+    h+=fold("abr","💶 Abrechnung",f?`${fmtEUR(f.summe)} · ${RECHNUNG[st][0]}`:"noch keine Abrechnung von meta",nachtragHtml(o)+finanzCard(o,f).replace(/^<div class="card"><h3>Abrechnung \(nur für dich sichtbar\)<\/h3>/,"<div>"),phase(o)==="rechnung"); }
   return h;
 }
 // Terminieren aus „Nicht verplant“ / „Abholbereit“: Datum + zuteilen (danach wandert der Auftrag nach „Terminiert“)
-async function terminDialog(id){
+async function terminDialog(id,fuer){
   const o=S.orders[id];
   const cands=[...new Set([S.settings.ownerId, ...Object.keys(S.roles).filter(k=>S.roles[k]!=="hersteller")].filter(Boolean))];
   await loadProfiles(cands);
-  modal(`<h2>Auftrag ${esc(o.nr)} terminieren</h2>
+  modal(`<h2>${fuer?`${esc(nameOf(fuer))} freischalten`:`Auftrag ${esc(o.nr)} terminieren`}</h2>${fuer?`<div class="mute small">${esc(o.nr)} · ${esc(o.bauvorhaben||"")}. Der Auftrag hat noch keinen Termin – mit dem Datum kann die Baustelle beginnen.</div>`:""}
    <label class="f">Datum der Montage *</label><input type="date" class="i" id="td" value="${o.termin?new Date(o.termin).toISOString().slice(0,10):o.terminAnfrage?.antwort?.tag?new Date(o.terminAnfrage.antwort.tag-new Date(o.terminAnfrage.antwort.tag).getTimezoneOffset()*60000).toISOString().slice(0,10):""}">
    ${SERIEN().length&&!istReklaAuftrag(o)?`<label class="f">Serie (Anlagentyp) *</label><select class="i" id="tser"><option value="">– bitte wählen –</option>${SERIEN().map(x=>`<option value="${esc(x.id)}" ${serieId(o)===x.id?"selected":""}>${esc(x.name)}${x.typen?` (${esc(x.typen)})`:""}</option>`).join("")}</select>
    ${!o.serie&&serieErkannt(o)?`<div class="small mute" style="margin-top:4px">✨ Aus den Unterlagen erkannt – bitte prüfen.</div>`:""}`:""}
    <label class="f">Auftrag zuteilen</label>
-   ${cands.length?cands.map(c=>`<label class="person" style="cursor:pointer"><input type="checkbox" value="${esc(c)}" ${(o.monteure||[]).includes(c)?"checked":""} style="width:20px;height:20px"><span class="av">${esc(initials(c))}</span><b>${esc(nameOf(c))}</b></label>`).join(""):`<div class="small mute">Noch keine Leute angelegt – unter Setup → Team.</div>`}
-   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Terminieren</button></div>
-   ${!o.storniert?`<button class="btn sm ghost block" id="st" style="margin-top:12px;color:var(--bad)">❌ Auftrag als storniert markieren</button>`:""}`,(m,close)=>{
+   ${cands.length?cands.map(c=>`<label class="person" style="cursor:pointer"><input type="checkbox" value="${esc(c)}" ${(o.monteure||[]).includes(c)||c===fuer?"checked":""} style="width:20px;height:20px"><span class="av">${esc(initials(c))}</span><b>${esc(nameOf(c))}</b></label>`).join(""):`<div class="small mute">Noch keine Leute angelegt – unter Setup → Team.</div>`}
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">${fuer?"Freischalten":"Terminieren"}</button></div>
+   ${!o.storniert&&!fuer?`<button class="btn sm ghost block" id="st" style="margin-top:12px;color:var(--bad)">❌ Auftrag als storniert markieren</button>`:""}`,(m,close)=>{
     m.querySelector("#ok").onclick=async()=>{
       const d=m.querySelector("#td").value; if(!d) return toast("Bitte ein Datum wählen");
       const ts=m.querySelector("#tser"); if(ts&&!ts.value) return toast("Bitte die Serie wählen – danach richten sich die Preise");
       const mon=[...m.querySelectorAll("input[type=checkbox]:checked")].map(i=>i.value);
-      await upd(orderPath(id),{termin:new Date(d+"T08:00:00").getTime(),terminStatus:"fest",monteure:mon,...(ts?{serie:ts.value}:{})});
+      await upd(orderPath(id),{termin:new Date(d+"T08:00:00").getTime(),terminStatus:"fest",monteure:mon,...frsErledigt(S.orders[id]||o,mon),...(ts?{serie:ts.value}:{})});
       S.sync?.run({termin:id}).catch(()=>{}); // Eingeteilte bekommen eine Nachricht
       close(); toast(`${istProduziert(o)?"🟢":"🟡🔴"} Terminiert für ${new Date(d).toLocaleDateString("de-DE")}${istProduziert(o)?"":" – Produktion noch offen"}`,3500);
       const neu=mon.filter(u=>!(o.monteure||[]).includes(u)); if(neu.some(u=>S.roles[u]==="sub")) setTimeout(()=>subModusFragen(id,neu),300);
@@ -2989,45 +3183,63 @@ function pruefDialog(id,key){
    Der Server legt alle Mails des meta-Postfachs ab und ordnet sie Aufträgen zu (Nummer, Verlauf, Bauleiter, Bauvorhaben). */
 const mailZeit=t=>t?new Date(t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
 const mailName=v=>esc(String(v||"").replace(/<.*>/,"").replace(/"/g,"").trim()||String(v||"").replace(/[<>]/g,""));
-function mailZeile(m,mitAuftrag){
-  return `<div class="mail-z" data-mail="${esc(m.id)}"><div class="mail-k"><span class="mail-r ${m.aus?"aus":"ein"}">${m.aus?"↗":"↙"}</span><b>${esc(m.betreff||"")}</b><span class="small mute" style="margin-left:auto;white-space:nowrap">${mailZeit(m.datum)}</span></div>
-    <div class="small mute">${m.aus?"an "+mailName(m.an):"von "+mailName(m.von)}${m.anh?.length?` · 📎 ${m.anh.length}`:""}${mitAuftrag&&m.grund?` · ${esc(m.grund)}`:""}</div>
-    <div class="small mail-s">${esc(m.snippet||"")}</div><div class="mail-voll" hidden></div></div>`;
-}
 function mailAuftragWahl(sel=""){
   const l=Object.values(S.orders).filter(o=>!o.storniert).sort((a,b)=>(b.erstelltAm||0)-(a.erstelltAm||0));
   return `<select class="i mail-wahl"><option value="">Auftrag wählen …</option>${l.map(o=>`<option value="${esc(o.id)}" ${o.id===sel?"selected":""}>${esc(o.nr)}${o.bauvorhaben?" – "+esc(String(o.bauvorhaben).slice(0,40)):""}</option>`).join("")}</select>`;
 }
-async function mailOeffnen(z,m,neuLaden){
-  const v=z.querySelector(".mail-voll"); if(!v.hidden){ v.hidden=true; return; }
-  v.hidden=false; v.innerHTML=`<span class="spin"></span>`;
-  let t=""; try{ t=(await S.sync.run({mailText:m.id}))?.text||""; }catch(e){ t="Konnte die Mail nicht laden."; }
-  v.innerHTML=`<div class="mail-text">${esc(t)}</div>${m.anh?.length?`<div class="small" style="margin-top:6px">📎 ${m.anh.map(a=>esc(a.name)).join(", ")}</div>`:""}
-    <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${m.link?`<a class="btn sm" href="${esc(m.link)}" target="_blank" rel="noopener">In Gmail öffnen ↗</a>`:""}<button type="button" class="btn sm ghost" data-umzu>↔ Anderem Auftrag zuordnen</button></div>
-    <div class="mail-um" hidden style="margin-top:8px">${mailAuftragWahl(m.auftragId)}<div class="grid2" style="margin-top:6px"><button type="button" class="btn sm ok" data-mz>Zuordnen</button><button type="button" class="btn sm ghost" data-mk>Kein Auftrag</button></div></div>`;
-  v.querySelector("[data-umzu]").onclick=e=>{ e.stopPropagation(); v.querySelector(".mail-um").hidden=false; };
-  v.onclick=e=>e.stopPropagation();
-  const zu=async(auftragId,ignorieren)=>{ try{ const r=await S.sync.run({mailZuordnen:{id:m.id,auftragId,ignorieren}}); toast(ignorieren?"Als „kein Auftrag“ markiert ✓":`Zugeordnet ✓${r?.anzahl>1?` (${r.anzahl} Mails des Verlaufs)`:""}`,2600); neuLaden(); }catch(e){ toast("Zuordnen fehlgeschlagen"); } };
-  v.querySelector("[data-mz]").onclick=()=>{ const a=v.querySelector(".mail-wahl").value; if(!a) return toast("Bitte einen Auftrag wählen"); zu(a,false); };
-  v.querySelector("[data-mk]").onclick=()=>zu("",true);
-}
-function mailsDialog(id){
-  const o=S.orders[id]; if(!o) return;
-  modalZurueck(`<h2 style="margin-top:0">📧 Mails ${esc(o.nr)}</h2><div class="small mute" style="margin-bottom:8px">${esc(o.bauvorhaben||"")} · der ganze Mailverkehr zu diesem Auftrag</div><div class="mail-liste"><span class="spin"></span></div><button class="btn block" data-close style="margin-top:12px">Schließen</button>`,(m,close)=>{
-    const laden=async()=>{ const box=m.querySelector(".mail-liste"); let l=[]; try{ l=(await S.sync.run({mailsFuer:id}))?.mails||[]; }catch(e){ box.innerHTML=`<div class="small mute">Mails konnten nicht geladen werden.</div>`; return; }
-      box.innerHTML=l.length?l.map(x=>mailZeile(x,false)).join(""):`<div class="small mute">Noch keine Mails zu diesem Auftrag.</div>`;
-      box.querySelectorAll("[data-mail]").forEach(z=>z.onclick=()=>mailOeffnen(z,l.find(x=>x.id===z.dataset.mail),laden)); };
-    laden();
+// Anhänge einer Mail direkt aus Gmail holen (nur Inhaber)
+async function mailAnhaenge(m){ if(!S.mcp||!m.threadId) return []; const r=await S.mcp.callTool(GM,"get_thread",{threadId:m.threadId}); const x=(r?.payload?.messages||[]).find(y=>y.id===m.msgId);
+  return (x?.attachments||[]).filter(a=>!/^image0\d\d\./i.test(a.filename||"")).map(a=>({...a,msgId:m.msgId})); }
+async function mailAnhangBlob(a){ const r=await S.mcp.callTool(GM,"download_gmail_attachment",{messageId:a.msgId,attachmentId:a.id,filename:a.filename,mimeType:a.mimeType},{cache:false}); const c=(r.content||[]).find(x=>x.data); if(!c) throw new Error("leer");
+  const bin=atob(c.data), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:/\.pdf$/i.test(a.filename||"")?"application/pdf":c.mimeType||a.mimeType}); }
+const mailBetreff=b=>String(b||"").replace(/^\s*((aw|re|wg|fwd?|fw)\s*:\s*)+/i,"").trim()||"(ohne Betreff)";
+// eigener Text und das Zitat darunter getrennt
+function mailTeile(t){ t=String(t||"").replace(/\r/g,"").replace(/\[image:[^\]]*\]/gi,"").trim(); const i=t.search(/^\s*(>|-{3,}\s*(Forwarded|Weiter|Urspr)|Am .{5,90}schrieb|Am (Mo|Di|Mi|Do|Fr|Sa|So)\.?,|\*?Von:|From:)/m); return i>0?[t.slice(0,i).trim(),t.slice(i).trim()]:[t,""]; }
+const mailAdr=s=>(String(s||"").match(/[\w.+-]+@[\w-]+\.[\w.-]+/)||[""])[0];
+/* Mails eines Auftrags: Liste (wer, wann, Betreff) → antippen → lesen, blättern, antworten */
+function mailFenster(titel,unter,holen,start=""){
+  modalZurueck(`<div class="mf"></div>`,(w,close)=>{
+    const box=w.querySelector(".mf"); let l=[];
+    const kopf=`<h2 style="margin:0">${titel}</h2><div class="small mute">${unter}</div>`;
+    const laden=async()=>{ box.innerHTML=`${kopf}<div style="padding:20px 0"><span class="spin"></span></div>`; try{ l=(await holen()).slice().sort((a,b)=>(b.datum||0)-(a.datum||0)); return true; }catch(e){ box.innerHTML=`${kopf}<div class="small mute" style="padding:18px 0">Mails konnten nicht geladen werden.</div>`; return false; } };
+    const liste=()=>{ box.innerHTML=`${kopf}<div class="mf-l">${l.map((m,i)=>`<button type="button" class="mf-z ${m.neu?"neu":""}" data-i="${i}"><span class="mf-k"><b>${m.aus?"An "+mailName(m.an):mailName(m.von)}</b><small>${mailZeit(m.datum)}</small></span><span class="mf-b">${esc(mailBetreff(m.betreff))}${m.anh?.length?` <small>· ${m.anh.length} ${m.anh.length>1?"Anhänge":"Anhang"}</small>`:""}</span></button>`).join("")||`<div class="small mute" style="padding:18px 0">Keine Mails.</div>`}</div>`;
+      box.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>zeig(+b.dataset.i)); };
+    const zeig=async i=>{ const m=l[i]; if(!m) return; m.neu=false; const anAdr=m.aus?mailAdr(m.an):mailAdr(m.von), kann=S.isOwner&&!!S.mcp&&!!anAdr;
+      box.innerHTML=`<div class="mf-nav"><button type="button" class="btn sm" data-l>Alle Mails</button><span>${i+1} von ${l.length}</span><button type="button" class="btn sm" data-g="${i-1}" ${i?"":"disabled"} aria-label="Neuere Mail">‹</button><button type="button" class="btn sm" data-g="${i+1}" ${i<l.length-1?"":"disabled"} aria-label="Ältere Mail">›</button></div>
+       <h2 style="margin:14px 0 4px;font-size:18px">${esc(mailBetreff(m.betreff))}</h2><div class="small mute">${m.aus?"An "+mailName(m.an):mailName(m.von)} · ${mailZeit(m.datum)}</div>
+       <div class="mf-t"><span class="spin"></span></div><div class="mf-a"></div>
+       ${kann?`<textarea class="i mf-r" id="mfText" placeholder="Antwort an ${esc(anAdr)}"></textarea><button type="button" class="btn pri block" id="mfSend" style="margin-top:8px">Antwort senden</button>`:""}
+       <details class="mf-m"><summary>Anderem Auftrag zuordnen</summary>${mailAuftragWahl(m.auftragId)}<div class="grid2" style="margin-top:8px"><button type="button" class="btn" data-mz>Zuordnen</button><button type="button" class="btn ghost" data-mk>Gehört zu keinem</button></div>${m.link?`<a class="btn sm ghost block" href="${esc(m.link)}" target="_blank" rel="noopener" style="margin-top:8px">In Gmail öffnen</a>`:""}</details>`;
+      w.scrollTop=0; box.closest(".modal")?.scrollTo?.(0,0);
+      box.querySelector("[data-l]").onclick=liste; box.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>zeig(+b.dataset.g));
+      const zu=async(auftragId,ignorieren)=>{ try{ await S.sync.run({mailZuordnen:{id:m.id,auftragId,ignorieren}}); toast(ignorieren?"Gehört zu keinem Auftrag":"Zugeordnet",2200); if(await laden()) liste(); }catch(e){ toast("Zuordnen fehlgeschlagen"); } };
+      box.querySelector("[data-mz]").onclick=()=>{ const a=box.querySelector(".mail-wahl").value; if(!a) return toast("Bitte einen Auftrag wählen"); zu(a,false); }; box.querySelector("[data-mk]").onclick=()=>zu("",true);
+      let text=""; const tx=box.querySelector("#mfText");
+      if(tx){ const key="jdMailText:"+m.id; try{ tx.value=localStorage.getItem(key)||""; }catch(e){} tx.oninput=()=>{ try{ tx.value?localStorage.setItem(key,tx.value):localStorage.removeItem(key); }catch(e){} };
+        box.querySelector("#mfSend").onclick=async e=>{ const bt=e.currentTarget, body=tx.value.trim(); if(!body) return toast("Bitte zuerst etwas schreiben"); bt.disabled=true; bt.innerHTML=`<span class="spin"></span> wird gesendet …`;
+          const o=S.orders[m.auftragId], an=o&&istTest(o)?testAn():anAdr, zitat=text?`\n\nAm ${mailZeit(m.datum)} schrieb ${String(m.von||"").replace(/"/g,"")}:\n${text.slice(0,4000).split("\n").map(z=>"> "+z).join("\n")}`:"";
+          try{ const r=await S.mcp.callTool(GM,"send_message",{to:[an],subject:"Re: "+mailBetreff(m.betreff),body:body+zitat,replyToMessageId:m.msgId}); try{ localStorage.removeItem(key); }catch(x){}
+            toast(`Antwort an ${an} gesendet`,3000); l.unshift({id:"neu"+Date.now(),msgId:r?.payload?.id,threadId:m.threadId,auftragId:m.auftragId,aus:true,von:"JD Brüder",an,betreff:"Re: "+mailBetreff(m.betreff),datum:Date.now(),text:body,anh:[]}); if(bt.isConnected) liste(); S.sync.run({mailNeu:1}).catch(()=>{});
+          }catch(x){ bt.disabled=false; bt.textContent="Antwort senden"; toast("Senden fehlgeschlagen: "+(x.message||x),5000); } }; }
+      const tBox=box.querySelector(".mf-t"), aBox=box.querySelector(".mf-a"), da=()=>tBox.isConnected;
+      try{ text=m.text||(await S.sync.run({mailText:m.id}))?.text||""; }catch(e){ text=""; } if(!da()) return;
+      const [eigen,zitat]=mailTeile(text); tBox.innerHTML=`${esc(eigen||(m.anh?.length?"":"(kein Text)"))}${zitat?`<details><summary>Frühere Nachricht</summary>${esc(zitat)}</details>`:""}`;
+      if(!m.anh?.length||!S.mcp) return; aBox.innerHTML=`<span class="small mute">Anhänge werden geladen …</span>`;
+      try{ const at=await mailAnhaenge(m); if(!da()) return; aBox.innerHTML=at.length?"":`<span class="small mute">${m.anh.map(a=>esc(a.name)).join(", ")}</span>`;
+        for(const a of at){ const bild=/^image\//i.test(a.mimeType||""), b=document.createElement("button"); b.type="button"; b.className=bild?"mf-bild":"btn sm"; b.textContent=a.filename||"Anhang"; aBox.append(b); let blob=null;
+          const hol=async()=>blob=blob||await mailAnhangBlob(a);
+          if(bild&&(a.size||0)<6e6) hol().then(x=>{ if(!da()) return; b.innerHTML=`<img src="${URL.createObjectURL(x)}" alt="${esc(a.filename||"Bild")}">`; }).catch(()=>{});
+          b.onclick=async()=>{ try{ const x=await hol(), u=URL.createObjectURL(x), name=a.filename||"Anhang"; if(/pdf/i.test(x.type)) dokViewer(u,"pdf",name,{datei:{blob:x,name}}); else if(/^image\//.test(x.type)) dokViewer(u,"img",name,{datei:{blob:x,name}}); else dateiLaden(x,name); }catch(e){ toast("Anhang konnte nicht geladen werden"); } }; }
+      }catch(e){ if(da()) aBox.innerHTML=`<span class="small mute">${m.anh.map(a=>esc(a.name)).join(", ")}</span>`; } };
+    laden().then(ok=>{ if(!ok) return; const i=start?l.findIndex(m=>m.id===start):-1; i>=0?zeig(i):liste(); });
   });
 }
-function mailsOffenDialog(){
-  modalZurueck(`<h2 style="margin-top:0">📧 Mails ohne Auftrag</h2><div class="small mute" style="margin-bottom:8px">Antippen, lesen und einem Auftrag zuordnen – Antworten im selben Verlauf landen danach automatisch dort. „Kein Auftrag“ blendet sie aus.</div><div class="mail-liste"><span class="spin"></span></div><button class="btn block" data-close style="margin-top:12px">Schließen</button>`,(m,close)=>{
-    const laden=async()=>{ const box=m.querySelector(".mail-liste"); let l=[]; try{ l=(await S.sync.run({mailsOffen:1}))?.mails||[]; }catch(e){ box.innerHTML=`<div class="small mute">Mails konnten nicht geladen werden.</div>`; return; }
-      box.innerHTML=l.length?l.map(x=>mailZeile(x,false)).join(""):`<div class="small mute">Alles zugeordnet 👍</div>`;
-      box.querySelectorAll("[data-mail]").forEach(z=>z.onclick=()=>mailOeffnen(z,l.find(x=>x.id===z.dataset.mail),laden)); };
-    laden();
-  });
+function mailsDialog(id,start=""){
+  const o=S.orders[id]; if(!o) return; const neu=mailNeu(o), seit=o.mailGesehen?.[myId()]||0;
+  mailFenster(`Mails zu ${esc(o.nr)}`,esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", ")),async()=>{ const l=(await S.sync.run({mailsFuer:id}))?.mails||[]; if(neu) l.forEach(m=>{ m.neu=!m.aus&&m.datum>=(seit?seit+1:o.mailEin.am); }); return l; },start);
+  if(neu) mailGesehen(id).then(()=>scheduleRender());
 }
+function mailsOffenDialog(){ mailFenster("Mails ohne Auftrag","Antippen und einem Auftrag zuordnen. Antworten landen danach von selbst dort.",async()=>(await S.sync.run({mailsOffen:1}))?.mails||[]); }
 function abschlussStand(o,f,reklas){
   const chef=can.planen(), titel=o.berichtTyp==="leerfahrt"?"Leerfahrt-Bericht":istReklaAuftrag(o)?"Reklamationsbericht":"Montagebericht", a=o.abschluss||{};
   const zeile=(st,txt,sub="")=>`<div class="ab-z ${st}"><span class="ab-i">${st==="ok"?"✓":st==="bad"?"!":"•"}</span><div><b>${txt}</b>${sub?`<div class="small mute">${sub}</div>`:""}</div></div>`;
@@ -3044,7 +3256,7 @@ function abschlussStand(o,f,reklas){
       :ab==="versendet"?zeile("warn","Sichtabnahme beim Kunden – wartet",`Frist bis ${new Date(o.abnahmeAnfrage.frist).toLocaleDateString("de-DE")}`)
       :ab==="verzicht"?zeile("ok","Sichtabnahme nicht angefordert"):`<div class="ab-z ${abnahmeFaellig(o)?"bad":"warn"}"><span class="ab-i">${abnahmeFaellig(o)?"!":"•"}</span><div style="flex:1;min-width:0"><b>Sichtabnahme fehlt</b></div><button type="button" class="btn sm ghost" data-zur-abnahme style="min-height:32px;padding:4px 10px">Nachreichen ›</button></div>`; }
   const off=reklas.filter(r=>r.offen).length; if(reklas.length) z+=zeile(off?"warn":"ok",off?`${off} Reklamation${off>1?"en":""} offen`:"Reklamationen erledigt");
-  z+=abgerechnet(o)&&rechnungOffen(o)?zeile("warn","Montageabrechnung da – Rechnung schreiben",fmtEUR(f.summe)):abgerechnet(o)?zeile("ok","Vergütung von meta erhalten",[o.abgerechnetMit?"Abrechnung "+esc(o.abgerechnetMit):"",can.finanzen()&&f?fmtEUR(f.summe):""].filter(Boolean).join(" · ")):zeile("warn","Vergütung von meta steht noch aus");
+  z+=abgerechnet(o)&&korrFin(o)?zeile("warn","Korrektur von meta – bitte prüfen und annehmen",korrText(S.fin[korrFin(o)].korrektur)):abgerechnet(o)&&rechnungOffen(o)?zeile("warn","Montageabrechnung da – Rechnung schreiben",fmtEUR(f.summe)):abgerechnet(o)?zeile("ok","Vergütung von meta erhalten",[o.abgerechnetMit?"Abrechnung "+esc(o.abgerechnetMit):"",can.finanzen()&&f?fmtEUR(f.summe):""].filter(Boolean).join(" · ")):zeile("warn","Vergütung von meta steht noch aus");
   const ae=o.aenderung;
   if(ae?.status==="angefragt") z+=`<div class="ab-z warn"><span class="ab-i">✏️</span><div style="flex:1"><b>${chef?`${esc(nameOf(ae.von))} möchte ${ae.art==="anteil"?"den Anteil":"den Bericht"} ändern`:"Änderung angefragt – wartet auf Freigabe"}</b><div class="small mute">„${esc(ae.grund||"")}“ · ${fmtDT(ae.am)}</div>
     ${chef?`<div class="row" style="margin-top:6px;gap:6px"><button class="btn sm ok" id="aendFrei">✓ Freigeben</button><button class="btn sm ghost" id="aendNein">Ablehnen</button></div>`:""}</div></div>`;
@@ -3188,7 +3400,7 @@ const BEAN_GRUENDE=["Kilometer fehlen / falsch","Position fehlt","Menge stimmt n
 // Luxemburg: Rechnung wird von Hand in Lexware geschrieben – Auftragstext und Summe zum Kopieren
 const lexZeile=(f,o)=>{ const ort=String(o?.plzOrt||"").replace(/^\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+/,"").trim()||String(o?.bauvorhaben||f?.bauvorhaben||"").replace(/^.*,\s*/,"").replace(/^\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+/,"").trim();
   const nr=String(o?.nr||f?.nr||"").trim(), mit=t=>ort?`${t}, ${ort}`:t;
-  if(/^R[\s-]?\d/i.test(nr)) return mit(`Reklamation ${nr}`); if(f?.art==="abnahme") return mit(`Sichtabnahme zu Auftrag ${nr}`);
+  if(/^R[\s-]?\d/i.test(nr)) return mit(`Reklamation ${nr}`); if(f?.art==="abnahme") return mit(`Sichtabnahme zu Auftrag ${nr}`); if(f?.art==="nachtrag") return mit(`Nachtrag zu Auftrag ${f.nr||nr}`);
   return mit(`Über die erfolgte Montage von Auftrag ${f?.art==="andere"&&(f.fuer||[]).length?f.fuer.join(", "):nr}`); };
 const summeText=f=>(Number(f?.summe)||0).toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:false});
 const istLux=f=>kundeVon(f)==="lu";
@@ -3237,7 +3449,7 @@ function beanstandenDialog(id,vorgabe){
       try{ const atts=[]; if(m.querySelector("#bgPdf").checked){ try{ const blob=await makeVordruckPdf(o); atts.push({content:await blobToB64(blob),filename:`Montagebericht_${idOf(o.nr)}.pdf`,mimeType:"application/pdf"}); }catch(e){} }
         await S.mcp.callTool(GM,"send_message",{to:[an],subject:m.querySelector("#bgSj").value.trim(),body:m.querySelector("#bgBrief").value,attachments:atts});
         const b={am:Date.now(),von:myId(),grund:g,an}; await upd("finanzen/"+id,{beanstandet:b}); S.fin[id]={...S.fin[id],beanstandet:b};
-        close(); render(); toast("✉️ Beanstandung an meta gesendet – die korrigierte Abrechnung ersetzt dann die alte",4000);
+        close(); render(); toast("✉️ Beanstandung an meta gesendet – die Korrektur erscheint dann hier zum Annehmen",4000);
       }catch(e){ bt.disabled=false; bt.textContent="✉️ An meta senden"; toast("Senden fehlgeschlagen: "+(e.message||e)); }
     };
   });
@@ -3247,7 +3459,8 @@ function finanzCard(o,f){
    <button class="btn sm ghost" id="manFin" style="margin-top:8px">Summe von Hand eintragen</button></div>`;
   const st=f.rechnungStatus||"offen"; const order=["offen","freigegeben","erstellt","versendet","bezahlt"]; const idx=order.indexOf(st);
   let actions="";
-  if(st==="offen") actions=istLux(f)?luxKopierHtml(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id||idOf(o.nr),o):`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button><button class="btn sm ghost block" id="rgFrei" style="margin-top:6px">📑 Nur als Entwurf in Lexware anlegen</button>`;
+  if(st==="offen"&&korrNeu(f)) actions=`<button type="button" class="btn pri block" data-korr="${esc(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id)}">Korrektur ansehen und annehmen</button><div class="small mute" style="margin-top:6px">Danach kannst du die Rechnung mit der neuen Summe schreiben.</div>`;
+  else if(st==="offen") actions=istLux(f)?luxKopierHtml(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id||idOf(o.nr),o):`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button><button class="btn sm ghost block" id="rgFrei" style="margin-top:6px">📑 Nur als Entwurf in Lexware anlegen</button>`;
   // Abrechnung stimmt nicht: freundliche Mail an meta, bis die korrigierte kommt ist die Freigabe gesperrt
   const bean=f.beanstandet, darfBean=!f.lexId&&(st==="offen"||st==="freigegeben")&&can.senden();
   if(bean) actions=`<div class="banner warn small" style="margin:0 0 8px">⚠️ <b>Beanstandet am ${fmtDT(bean.am)}</b> – wartet auf die korrigierte Abrechnung von meta.<div style="margin-top:4px;white-space:pre-wrap">${esc(bean.grund||"")}</div></div>
@@ -3279,7 +3492,8 @@ function finanzCard(o,f){
 
 /* ---------- Buchhaltung: Montageberichte ↔ Montageabrechnungen von meta ---------- */
 // meta-Artikel → Position im Montagebericht (Reihenfolge zählt: Zulagen vor den Grundpositionen). null = nicht vergleichen (Zuschläge)
-const META_ART=[[/^D-KM$/i,"km"],[/LUX/i,null],[/Vorderfront.*ohne\s*Fu/i,"vorderfront_ohne_fussluft"],[/Vorderfront\s*h.ngend|h.ngende\s*Kab/i,"haengende_kabine"],[/Aufsatz.*Vorderfront/i,"aufsatz_vorderfront"],[/Aufsatz.*Trennwand/i,"aufsatz_trennwand"],[/Vorderfront/i,"vorderfront"],
+const META_ART=[[/^AP$/i,"auftragspauschale"],[/^Stunden?$/i,"stunden"],[/^Z_VF_oF$/i,"vorderfront_ohne_fussluft"],[/^Z_TW_oF$/i,"trennwand_ohne_fussluft"],[/^Z_SF$/i,"schattenfuge"],[/^VF_\d+$/i,"vorderfront"],[/^TW_\d+$/i,"trennwand"],[/^SH-Zulage$/i,"sh_zulage"],[/^PASS$/i,"passschnitt"],[/^FV$/i,"fliesenversprung_schliessen"],[/^(?:AMA\s*)?([1-5])\.\s*OG$/i,m=>`vertragen_${m[1]}og`],
+ [/^D-KM$/i,"km"],[/LUX/i,null],[/Vorderfront.*ohne\s*Fu/i,"vorderfront_ohne_fussluft"],[/Vorderfront\s*h.ngend|h.ngende\s*Kab/i,"haengende_kabine"],[/Aufsatz.*Vorderfront/i,"aufsatz_vorderfront"],[/Aufsatz.*Trennwand/i,"aufsatz_trennwand"],[/Vorderfront/i,"vorderfront"],
  [/Trennwand.*geteilt.*ohne\s*Fu/i,"trennwand_geteilt_ohne_fussluft"],[/Trennwand.*geteilt/i,"trennwand_geteilt"],[/Trennwand.*(zw\.|zwischen).*(o\.\s*FL|ohne)/i,"trennwand_zwischen_mauerwerk_o_fl"],[/Trennwand.*(zw\.|zwischen)/i,"trennwand_zwischen_mauerwerk"],[/Trennwand.*ohne\s*Fu/i,"trennwand_ohne_fussluft"],[/Trennwand.*40/i,"trennwand_40_mm"],[/Trennwand/i,"trennwand"],
  [/Seitenwand.*ohne\s*Fu/i,"seitenwand_ohne_fussluft"],[/Seitenwand/i,"seitenwand"],[/Auftragspauschale/i,"auftragspauschale"],[/Montagestunde/i,"stunden"],[/Passschnitt/i,"passschnitt"],[/Aussparung/i,"aussparung"],[/Feinsteinzeug|FSZ/i,"bohrung_fsz"],[/^Abnahme/i,"abnahme"],[/Schamwand/i,"schamwand"],[/Aussteifung/i,"aussteifung_boden_decke"],[/Schattenfuge/i,"schattenfuge"],[/Sonderh/i,"sh_zulage"],[/BLENDE/i,"blende"],
  [/^D-([1-5])\.?\s*OG/i,m=>`vertragen_${m[1]}og`],[/^D-.[NB]$|bernachtung/i,"hotel_uebernachtung"],[/REKLPAU|R-PAUSCH/i,"reklapauschale_bei_fremdverschulden"],[/^D-UZV|Unterbankzentral/i,"unterbankzentralverriegelung"],[/^D-SPW|Spritzwand/i,"spritzwand"],[/^D-GA0?[12]\b/i,"sitzbank_ga01_ga02"],[/^D-GA0?7/i,"sitzbank_ga07"],[/^D-GA0?9/i,"sitzbank_ga09"],
@@ -3293,7 +3507,7 @@ function berichtMengen(o){ const t={...summeMengen(o)}, b=o.bericht||{};
   return t; }
 // Montageabrechnung zu einem Auftrag: eigene, Sammelabrechnung („/1 + /2 …“) oder Abrechnung unter anderer Nummer
 function abrGruppe(o){
-  const ist=f=>f&&f.art!=="abnahme";
+  const ist=f=>f&&f.art!=="abnahme"&&f.art!=="nachtrag";
   let fid=ist(S.fin[o.id])?o.id:null;
   if(!fid&&o.abgerechnetMit) fid=Object.keys(S.fin).find(k=>ist(S.fin[k])&&(S.fin[k].art==="andere"?(S.fin[k].fuer||[]).includes(o.nr):S.fin[k].nr===o.abgerechnetMit))||null;
   if(!fid) return null;
@@ -3304,13 +3518,24 @@ function abrGruppe(o){
 }
 const posLabel=k=>k==="km"?"Kilometer":k==="stunden"?"Montagestunden":(S.lohnPos.find(p=>p.k===k)||{}).label||(k.charAt(0).toUpperCase()+k.slice(1)).replace(/_/g," ");
 const posEinheit=k=>k==="km"?"km":k==="stunden"?"Std.":String((S.lohnPos.find(p=>p.k===k)||{}).einheit||"").replace(/\s*\(.*\)$/,"");
+// Korrektur von meta: bisherige und neue Positionen (neu = noch nicht angenommen). Ohne Korrektur: null
+function korrStand(f){ const k=f?.korrektur;
+  if(k?.status==="neu") return {offen:true,am:k.am,altSumme:f.summe,summe:k.summe,alt:f.positionen||[],neu:k.positionen?.length?k.positionen:f.positionen||[],ohnePos:!k.positionen?.length,ersetzt:k.art!=="nachtrag"};
+  if(f?.korrigiertAus) return {am:k?.am||f.datum,altSumme:f.korrigiertAus.summe,summe:f.summe,alt:f.korrigiertAus.positionen||[],neu:f.positionen||[]};
+  if(k?.status==="angenommen"){ const ganz=k.art!=="nachtrag"&&k.positionen?.length; return {am:k.am,altSumme:f.summe,summe:k.summe,alt:f.positionen||[],neu:ganz?k.positionen:f.positionen||[],ersetzt:!!ganz}; }
+  return null; }
 function abgleich(g){
-  const ours={}, meta={}, fremd=[];
+  const ours={}, meta={}, fremd=[], ks=korrStand(g.f), vor={}, fr=new Map();
   g.ids.forEach(i=>{ const o=S.orders[i]; if(!o?.abschluss||o.berichtTyp==="leerfahrt") return; Object.entries(berichtMengen(o)).forEach(([k,v])=>{ if(nn(v)) ours[k]=r2((ours[k]||0)+nn(v)); }); });
-  [g.f,...g.ids.map(i=>S.fin[i+"~abnahme"])].filter(Boolean).forEach(f=>(f.positionen||[]).forEach(p=>{ const k=metaKey(p.artikel), q=nn(p.menge); if(k===null||!q) return; if(k===undefined) fremd.push(p); else meta[k]=r2((meta[k]||0)+q); }));
+  const zu=(l,ziel,j)=>(l||[]).forEach(p=>{ const k=metaKey(p.artikel), q=nn(p.menge); if(k===null||!q) return; if(k!==undefined){ ziel[k]=r2((ziel[k]||0)+q); return; }
+    if(j) fremd.push(p); const n=String(p.artikel||"").trim(), x=fr.get(n.toLowerCase())||{name:n,q:[0,0]}; x.q[j]=r2(x.q[j]+q); fr.set(n.toLowerCase(),x); });
+  zu(ks?ks.neu:g.f.positionen,meta,1); if(ks) zu(ks.alt,vor,0);
+  // ein Nachtrag aus der Korrektur steckt schon in den neuen Positionen
+  g.ids.flatMap(i=>[S.fin[i+"~abnahme"],S.fin[i+"~nachtrag"],S.fin[i+"~nachtrag2"]]).filter(Boolean).forEach(f=>{ const ausK=f.quelle==="korrektur"; if(!(ausK&&ks?.ersetzt)) zu(f.positionen,meta,1); if(ks&&!ausK) zu(f.positionen,vor,0); });
   const ok=g.f.abgleich?.ok||{}, reihe=["km",...S.lohnPos.map(p=>p.k)], ix=k=>{ const i=reihe.indexOf(k); return i<0?999:i; };
-  const zeilen=[...new Set([...Object.keys(ours),...Object.keys(meta)])].sort((a,b)=>ix(a)-ix(b)).map(k=>{ const a=ours[k]||0, m=meta[k]||0; return {k,a,m,st:m<a?(ok[k]?"quittiert":"fehlt"):m>a?"mehr":"gleich"}; });
-  return {zeilen,fremd,fehlt:zeilen.filter(z=>z.st==="fehlt"),ohnePos:!(g.f.positionen||[]).length,keinBericht:!g.ids.some(i=>S.orders[i]?.abschluss&&Object.values(S.lohn).some(l=>l.auftragId===i))};
+  const zeilen=[...new Set([...Object.keys(ours),...Object.keys(meta),...Object.keys(vor)])].sort((a,b)=>ix(a)-ix(b)).map(k=>{ const a=ours[k]||0, m=meta[k]||0, v=vor[k]||0; return {k,a,m,vor:v,korr:!!ks&&Math.abs(v-m)>.005,st:m<a?(ok[k]?"quittiert":"fehlt"):m>a?"mehr":"gleich"}; });
+  const fremdKorr=ks?[...fr.values()].filter(x=>Math.abs(x.q[0]-x.q[1])>.005):[], neuNamen=new Set(fremdKorr.map(x=>x.name.toLowerCase()));
+  return {ks,zeilen,fremdKorr,fremd:fremd.filter(p=>!neuNamen.has(String(p.artikel||"").trim().toLowerCase())),fehlt:zeilen.filter(z=>z.st==="fehlt"),ohnePos:!((ks?ks.neu:g.f.positionen)||[]).length,keinBericht:!g.ids.some(i=>S.orders[i]?.abschluss&&Object.values(S.lohn).some(l=>l.auftragId===i))};
 }
 const fehltText=z=>`${posLabel(z.k)}: im Montagebericht ${fmtZahl(z.a)}${posEinheit(z.k)?" "+posEinheit(z.k):""}, ${z.m?`abgerechnet nur ${fmtZahl(z.m)}`:"in der Abrechnung fehlt die Position"}`;
 const BUCH={bericht:["📝","Bericht noch nicht abgeschickt","warn"],wartet:["⏳","Wartet auf Montageabrechnung","info"],abweichung:["⚠️","Bericht nicht korrekt","bad"],pruefen:["🔎","Selbst prüfen","warn"],
@@ -3345,7 +3570,7 @@ function viewBuch(){
   if(!zeig.length) h+=`<div class="empty">Hier ist gerade nichts.</div>`;
   zeig.forEach(({o,s})=>{ const [ic,txt,cls]=BUCH[s.k], f2=s.g?.f;
     const info=[berichtVerschickt(o)?`Bericht abgeschickt ${tag(o.berichtGesendetAm||o.abschluss?.am)}`:o.abschluss?`fertig ${tag(o.abschluss.am)}, noch nicht abgeschickt`:"",
-      f2?`Abrechnung ${tag(f2.datum)} · ${fmtEUR(f2.summe)}${s.g.ids.length>1?` · Sammelabrechnung (${s.g.ids.length})`:""}`:s.k==="wartet"?`seit ${Math.max(0,Math.floor((Date.now()-(o.berichtGesendetAm||o.abschluss?.am||Date.now()))/864e5))} Tagen`:o.abgerechnetMit?esc(o.abgerechnetMit):""].filter(Boolean).join(" · ");
+      f2?`Abrechnung ${tag(f2.datum)} · ${(x=>x?.summe!=null?`<span class="korrigiert-t">${fmtEUR(x.summe)} korrigiert</span> (vorher ${fmtEUR(x.altSumme)})`:fmtEUR(f2.summe))(korrStand(f2))}${s.g.ids.length>1?` · Sammelabrechnung (${s.g.ids.length})`:""}`:s.k==="wartet"?`seit ${Math.max(0,Math.floor((Date.now()-(o.berichtGesendetAm||o.abschluss?.am||Date.now()))/864e5))} Tagen`:o.abgerechnetMit?esc(o.abgerechnetMit):""].filter(Boolean).join(" · ");
     h+=`<button class="order" data-buch="${esc(o.id)}" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer">
      <div class="row between" style="flex-wrap:nowrap;gap:8px"><span class="nr">${esc(o.nr)}</span><span class="chip ${cls}">${ic} ${txt}</span></div>
      <div class="small">${esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", "))}</div><div class="small mute">${info}</div>
@@ -3414,7 +3639,7 @@ function rgAbgleich(){
   return {fz,lz,frage,pruef,weitere,veraltet,dop,entw,storno,stornoInfo,byId};
 }
 async function rgMerk(fn){ const x=JSON.parse(JSON.stringify(S.rgAbgl||{})); fn(x); x.am=Date.now(); S.rgAbgl=x; await setDoc("lohn/rgabgleich",x); render(); }
-const rgFinNr=f=>f.art==="andere"&&(f.fuer||[]).length?`${f.fuer.join(", ")} (Abr. ${f.nr})`:f.art==="abnahme"?`${f.nr} · Sichtabnahme`:f.nr;
+const rgFinNr=f=>f.art==="andere"&&(f.fuer||[]).length?`${f.fuer.join(", ")} (Abr. ${f.nr})`:f.art==="abnahme"?`${f.nr} · Sichtabnahme`:f.art==="nachtrag"?`${f.nr} · Nachtrag`:f.nr;
 function rgBelBox(b,f){ const d=f?rgDiff(b,f):0, [st]=LX_STATUS[b.status]||[b.status];
   return `<div class="rg-box" style="border-top-color:var(--accent)"><div class="small mute">Rechnung Lexware</div><b>${esc(b.nr||"Entwurf")}</b> <span class="small mute">${lxDatum(b.datum)}</span>
    <div style="font-weight:800;font-size:14.5px">${fmtEUR(b.netto)} <span class="small mute" style="font-weight:500">netto</span></div>
@@ -3609,7 +3834,8 @@ async function berichtKorrigieren(id){ const c=S.orders[id]; if(!c) return;
 // Rechnung fertig schreiben (Lexware) und an meta senden – Kunde, Anschrift, Steuer aus Lexware; Luxemburg: Summe der Abrechnung + 17 % MwSt
 const rechnungAn=fid=>{ const o=S.orders[S.fin[fid]?.auftragId||fid]; return istTest(o||{nr:S.fin[fid]?.nr})?testAn():(S.settings.rechnungEmail||"rechnung-buha@meta.de"); };
 async function rechnungSenden(fid,fehlt=[]){
-  const f=S.fin[fid]; if(!f) return; const o=S.orders[f.auftragId||fid]||{nr:f.nr};
+  const f=S.fin[fid]; if(!f) return;
+  if(korrNeu(f)&&!f.lexId&&(f.rechnungStatus||"offen")==="offen"){ toast("Erst die Korrektur von meta annehmen oder ablehnen",4000); return korrekturDialog(fid); } const o=S.orders[f.auftragId||fid]||{nr:f.nr};
   if(istLux(f)) return toast("🇱🇺 Luxemburg wird von Hand in Lexware geschrieben und verschickt – Auftrag und Summe kopieren");
   const hatLex=!!f.lexId, lu=kundeVon(f)==="lu";
   const txt=`${fehlt.length?`<div class="banner bad small" style="margin-bottom:8px">⚠️ Laut Abgleich fehlt noch: ${esc(fehlt.join(", "))}</div>`:""}
@@ -3638,15 +3864,18 @@ function buchDialog(id){
   const SYM={fehlt:["✗","var(--bad)","fehlt"],quittiert:["✓","var(--mute)","ok so"],mehr:["＋","var(--ok)","mehr"],gleich:["✓","var(--ok)",""]};
   const offen=g&&(g.f.rechnungStatus||"offen")==="offen"&&!g.f.beanstandet;
   const tab=a&&!a.ohnePos?`<div style="overflow-x:auto"><table class="pos" style="margin-top:8px"><thead><tr><th>Position</th><th>Bericht</th><th>meta</th><th></th></tr></thead><tbody>${a.zeilen.map(z=>{ const [sy,col,t]=SYM[z.st];
-      return `<tr style="${z.st==="fehlt"?"background:rgba(220,38,38,.07)":""}"><td>${esc(posLabel(z.k))}</td><td>${z.a?fmtZahl(z.a):"–"}</td><td><b>${z.m?fmtZahl(z.m):"–"}</b></td><td style="color:${col};white-space:nowrap">${sy} ${t}${offen&&(z.st==="fehlt"||z.st==="quittiert")?` <button class="btn sm ghost" data-quitt="${esc(z.k)}" style="min-height:26px;padding:0 8px;font-size:11.5px">${z.st==="fehlt"?"ok so":"doch prüfen"}</button>`:""}</td></tr>`; }).join("")}</tbody></table></div>
+      return `<tr style="${z.st==="fehlt"?"background:rgba(220,38,38,.07)":""}"><td>${esc(posLabel(z.k))}</td><td>${z.a?fmtZahl(z.a):"–"}</td><td${z.korr?` class="korrigiert"`:""}><b>${z.m?fmtZahl(z.m):"–"}</b>${z.korr?`<small>vorher ${z.vor?fmtZahl(z.vor):"–"}</small>`:""}</td><td style="color:${col};white-space:nowrap">${sy} ${t}${offen&&(z.st==="fehlt"||z.st==="quittiert")?` <button class="btn sm ghost" data-quitt="${esc(z.k)}" style="min-height:26px;padding:0 8px;font-size:11.5px">${z.st==="fehlt"?"ok so":"doch prüfen"}</button>`:""}</td></tr>`; }).join("")}${a.fremdKorr.map(x=>`<tr><td>${esc(x.name)}</td><td>–</td><td class="korrigiert"><b>${x.q[1]?fmtZahl(x.q[1]):"–"}</b><small>vorher ${x.q[0]?fmtZahl(x.q[0]):"–"}</small></td><td class="mute" style="white-space:normal">nicht im Bericht</td></tr>`).join("")}</tbody></table></div>
     ${a.fremd.length?`<div class="small mute" style="margin-top:6px">Weitere Positionen von meta (keiner Berichtsposition zugeordnet): ${a.fremd.map(p=>`${esc(p.artikel)} ${fmtZahl(nn(p.menge))}×`).join(", ")}</div>`:""}`:"";
   const kopf=`<h2 style="margin-top:0">${esc(o.nr)} <span class="chip ${BUCH[s.k][2]}" style="font-size:12px;vertical-align:middle">${BUCH[s.k][0]} ${BUCH[s.k][1]}</span></h2>
     <div class="small mute">${esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", "))}</div>
     <div class="small" style="margin:8px 0">${berichtVerschickt(o)?`✓ Montagebericht abgeschickt am <b>${tag(o.berichtGesendetAm||o.abschluss?.am)}</b>`:o.abschluss?`📝 Bericht fertig am ${tag(o.abschluss.am)}, aber <b>noch nicht an meta abgeschickt</b>`:"Kein Montagebericht in der App"}<br>
      ${f?`✓ Montageabrechnung von meta vom <b>${tag(f.datum)}</b> · <b>${fmtEUR(f.summe)}</b> netto${f.nr&&f.nr!==o.nr?` (Nr. ${esc(f.nr)})`:""}`:o.abgerechnet?`💶 Abgerechnet: ${esc(o.abgerechnetMit||"")}`:"⏳ Noch keine Montageabrechnung von meta"}
      ${g&&g.ids.length>1?`<br>Gemeinsame Abrechnung für ${g.ids.map(i=>`<b>${esc(S.orders[i].nr)}</b>`).join(", ")} – verglichen wird mit allen Berichten zusammen.`:""}</div>`;
+  const ks=a?.ks, kOffen=!!ks?.offen;
+  const korrHinweis=ks?`<div class="korrigiert-leiste"><b>${kOffen?"Korrektur von meta ist da":"Von meta korrigiert"}</b>${ks.am?` · ${tag(ks.am)}`:""}<br>${ks.summe!=null?`${fmtEUR(ks.summe)} statt ${fmtEUR(ks.altSumme)}`:"Die neue Summe steht in der Mail"}${ks.ohnePos?"<br>Einzelne Positionen konnte die App nicht lesen. Bitte die Mail ansehen.":" · geänderte Zahlen sind gelb"}</div>`:"";
   let hinweis="";
-  if(s.k==="abweichung") hinweis=`<div class="banner bad small">⚠️ <b>Bericht nicht korrekt:</b> meta hat weniger abgerechnet, als im Montagebericht steht.<br>Stimmt der Bericht nicht → <b>Bericht korrigieren</b>. Stimmt er → <b>an meta zurückschicken</b>. Ist es so in Ordnung → bei der Zeile „ok so“.</div>`;
+  if(kOffen&&!ks.ohnePos&&a&&!a.keinBericht) hinweis=a.fehlt.length?`<div class="banner bad small"><b>Auch nach der Korrektur fehlt noch etwas:</b><br>${a.fehlt.map(z=>esc(fehltText(z))).join("<br>")}</div>`:`<div class="banner ok small"><b>Mit der Korrektur ist alles richtig.</b> Alles aus eurem Montagebericht ist abgerechnet.</div>`;
+  else if(s.k==="abweichung") hinweis=`<div class="banner bad small">⚠️ <b>Bericht nicht korrekt:</b> meta hat weniger abgerechnet, als im Montagebericht steht.<br>Stimmt der Bericht nicht → <b>Bericht korrigieren</b>. Stimmt er → <b>an meta zurückschicken</b>. Ist es so in Ordnung → bei der Zeile „ok so“.</div>`;
   else if(s.k==="passt") hinweis=`<div class="banner ok small">✓ Alles aus dem Montagebericht ist abgerechnet.</div>`;
   else if(s.k==="pruefen") hinweis=`<div class="banner warn small">🔎 ${a?.keinBericht?"Zu diesem Auftrag gibt es keinen Montagebericht mit Positionen in der App":"meta hat keine einzelnen Positionen geschickt"} – bitte selbst prüfen.</div>`;
   else if(s.k==="zurueck") hinweis=`<div class="banner warn small">↩︎ <b>Am ${fmtDT(f.beanstandet.am)} an meta zurückgeschickt</b> – die korrigierte Abrechnung ersetzt die alte, dann wird neu verglichen.<div style="margin-top:4px;white-space:pre-wrap">${esc(f.beanstandet.grund||"")}</div></div>`;
@@ -3655,8 +3884,9 @@ function buchDialog(id){
   else if(s.k==="rechnung") hinweis=`<div class="banner info small">💶 An die Rechnung übergeben – Stand: <b>${esc(RECHNUNG[f.rechnungStatus][0])}</b>${f.rechnungsNr?` · Rechnung ${esc(f.rechnungsNr)}`:""}</div>`;
   const kannZurueck=offen&&!!S.orders[g.fid]&&can.senden()&&!f.lexId;
   const knoepfe=`<div style="display:grid;gap:8px;margin-top:12px">
-    ${offen&&istLux(f)?`<div>${luxKopierHtml(g.fid,S.orders[g.f.auftragId||g.fid]||o)}</div>`:""}
-    ${offen&&!istLux(f)?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
+    ${kOffen?`<button class="btn pri block" id="bhKorrektur">Korrektur ansehen und annehmen</button>`:""}
+    ${offen&&!kOffen&&istLux(f)?`<div>${luxKopierHtml(g.fid,S.orders[g.f.auftragId||g.fid]||o)}</div>`:""}
+    ${offen&&!kOffen&&!istLux(f)?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
       <button class="btn sm ghost block" id="bhFrei">📑 Nur als Entwurf in Lexware anlegen</button>`:""}
     ${s.k==="rechnung"&&!istLux(f)&&["freigegeben","erstellt"].includes(f.rechnungStatus)&&!f.versand?`<button class="btn pri block" id="bhSenden">📨 Rechnung an meta senden</button>`:""}
     ${o.abschluss&&(offen||!g)?`<button class="btn block" id="bhKorr">✏️ Bericht korrigieren</button>`:""}
@@ -3664,7 +3894,8 @@ function buchDialog(id){
     ${s.k==="zurueck"?`<button class="btn sm ghost block" id="bhBeanWeg">Rücksendung zurücknehmen</button>`:""}
     <a class="btn ghost block" href="#a-${esc(id)}" data-close>Zum Auftrag ›</a></div>`;
   const notiz=g?`<label class="f">Notiz / Korrektur (nur intern)</label><textarea class="i" id="bhNotiz" style="min-height:54px" placeholder="z. B. km mit meta telefonisch geklärt">${esc(g.f.abgleich?.notiz||"")}</textarea>`:"";
-  modal(kopf+hinweis+tab+notiz+knoepfe,(m,close)=>{
+  modal(kopf+korrHinweis+hinweis+tab+notiz+knoepfe,(m,close)=>{
+    const kb=m.querySelector("#bhKorrektur"); if(kb) kb.onclick=()=>{ close(); setTimeout(()=>korrekturDialog(g.fid),80); };
     const FP="finanzen/"+g?.fid;
     const neu=()=>{ close(); render(); setTimeout(()=>buchDialog(id),0); };
     m.querySelectorAll("[data-quitt]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.quitt, ok={...(g.f.abgleich?.ok||{})}; ok[k]?delete ok[k]:ok[k]=true;
@@ -4454,7 +4685,8 @@ function hinSpringen(sel){
     if(Math.abs(y-yAlt)<6 && !unten) return; if(y>yAlt && y>120 && !unten) document.body.classList.add("fab-weg"); else document.body.classList.remove("fab-weg"); yAlt=y; },{passive:true}); }
 document.addEventListener("click",ev=>{
   const zu=ev.target.closest?.("[data-zu]"); if(zu && !zu.closest(".modal")){ ev.preventDefault(); hinSpringen(zu.dataset.zu); return; }
-  const fr=ev.target.closest?.("[data-fremd]"); if(fr){ toast("Nicht für dich freigegeben – Unterlagen und Bericht erst, wenn JD Brüder dich einteilt",3000); return; }
+  const fr=ev.target.closest?.("[data-frs-bitte],[data-frs-ja],[data-frs-nein]"); if(fr){ const d=fr.dataset; if(fr.disabled) return; fr.disabled=true; setTimeout(()=>fr.disabled=false,1500);
+    (d.frsBitte?frsBitten(d.frsBitte):d.frsJa?frsFreischalten(d.frsId,d.frsJa):frsAblehnen(d.frsId,d.frsNein)).catch(()=>{}); return; }
   const te=ev.target.closest?.("#teamEinteilen"); if(te){ const r=route(); if(r.v==="detail") pickPerson(r.id); }
 });
 // Chef fährt los: vorher fragen, wer eingeteilt ist – nur Eingeteilte können Einsatz und Bericht machen. Ergebnis: Liste oder null (abgebrochen)
@@ -5102,7 +5334,7 @@ function abnahmeMailText(o,frist){
 
 die Montage der ${v.leistung==="schraenke"?"Schränke":v.leistung==="sonst"?(v.leistungSonst||"Anlagen"):"WC-Trennwände"} für das Bauvorhaben ${[o.bauvorhaben,adresseOf(o)].filter(Boolean).join(", ")} (meta-Auftrag ${o.nr}) wurde am ${v.fertigAm} durch uns fertiggestellt.
 
-Leider konnte die Sichtabnahme vor Ort nicht unterschrieben werden. Im Anhang finden Sie die vorbereitete Zustandsfeststellung / Sichtabnahmebescheinigung. Wir bitten Sie, diese zu prüfen, zu unterschreiben und innerhalb einer Woche, spätestens bis zum ${new Date(frist).toLocaleDateString("de-DE")}, an ${an} zurückzusenden.
+Leider konnte die Zustandsfeststellung vor Ort nicht unterschrieben werden. Im Anhang finden Sie das vorbereitete Dokument. Wir bitten Sie, es zu prüfen, zu unterschreiben und innerhalb einer Woche, spätestens bis zum ${new Date(frist).toLocaleDateString("de-DE")}, an ${an} zurückzusenden.
 
 Ein Foto oder Scan der unterschriebenen Seite genügt.
 
@@ -5125,7 +5357,7 @@ function abnahmeDialog(id){
    <div id="pv" style="margin-top:8px;min-height:60px"><span class="spin"></span> Vorschau wird erstellt …</div>
    <label class="f">An (Bauleiter)</label><input class="i" id="to" value="${esc(istTest(o)?testAn():(o.bauleiterMail||""))}" placeholder="E-Mail des Bauleiters">${testHinweis(o)}
    ${o.bauleiterMail?"":`<div class="small" style="color:var(--bad)">Keine Bauleiter-Mail im Auftrag – bitte eintragen (steht auf dem Aufmaß-Deckblatt).</div>`}
-   <label class="f">Betreff</label><input class="i" id="sj" value="${esc(`Zustandsfeststellung / Sichtabnahme – Auftrag ${o.nr} ${o.bauvorhaben||""}`.trim())}">
+   <label class="f">Betreff</label><input class="i" id="sj" value="${esc(`Zustandsfeststellung – Auftrag ${o.nr} ${o.bauvorhaben||""}`.trim())}">
    <label class="f">Text</label><textarea class="i" id="bd" style="min-height:300px">${esc(abnahmeMailText(o,frist))}</textarea>
    <div class="small mute" style="margin-top:6px">📎 Anhang: die Sichtabnahme oben als PDF (ohne Unterschrift)</div>
    <label class="row" style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input type="checkbox" id="chk" style="width:22px;height:22px"><b>Ich habe die Sichtabnahme geprüft – alles korrekt.</b></label>
@@ -5140,7 +5372,7 @@ function abnahmeDialog(id){
       try{
         const pdf=await makeAbnahmePdf(o); const b64=await blobToB64(pdf);
         st.innerHTML=`<span class="spin"></span> wird gesendet …`;
-        await S.mcp.callTool(GM,"send_message",{to:[toV],subject:m.querySelector("#sj").value.trim(),body:m.querySelector("#bd").value,attachments:[{content:b64,filename:`Sichtabnahme_${idOf(o.nr)}.pdf`,mimeType:"application/pdf"}]});
+        await S.mcp.callTool(GM,"send_message",{to:[toV],subject:m.querySelector("#sj").value.trim(),body:m.querySelector("#bd").value,attachments:[{content:b64,filename:`Zustandsfeststellung_${idOf(o.nr)}.pdf`,mimeType:"application/pdf"}]});
         if(!o.bauleiterMail && !istTest(o)) await upd(orderPath(id),{bauleiterMail:toV});
         await upd(orderPath(id),{abnahmeAnfrage:{am:Date.now(),an:toV,frist}});
         close(); toast("Sichtabnahme gesendet ✓");
@@ -5317,6 +5549,9 @@ async function renderVordruck(o){
   T(a,k1,v.uebern,165,1930,22,34,false,"center");
   // Seite 2: Sichtabnahme
   const [c2,b,k2]=mk(bg2);
+  // Überschrift des Vordrucks („SICHTABNAHME“) heißt bei uns „ZUSTANDSFESTSTELLUNG“ – gleiche Schrift, Farbe und Grundlinie
+  b.fillStyle="#fff"; b.fillRect(110*k2,140*k2,400*k2,62*k2); b.fillStyle="#7a7a7a"; b.textAlign="left"; b.textBaseline="alphabetic"; b.font=font(49*k2); b.fillText("ZUSTANDSFESTSTELLUNG",120*k2,188*k2);
+  b.fillStyle="#fff"; b.fillRect(112*k2,1243*k2,360*k2,34*k2); b.fillStyle="#000"; b.font=font(24*k2); b.fillText("Die Zustandsfeststellung erfolgte durch",120*k2,1267*k2);
   T(b,k2,v.monteurAbn,134,330,23,450); T(b,k2,o.nr,682,331,25,315,true); T(b,k2,v.fertigAm||v.datum,1080,330,23,205);
   T(b,k2,adresseOf(o),134,476,23,1150);
   X(b,k2,...({wc:[137,604],schraenke:[570,604],sonst:[870,604]}[v.leistung]||[137,604]));
@@ -6257,14 +6492,14 @@ function viewGeld(){
   // Gewinn je Auftrag: was meta zahlt, was Subunternehmer/Akkord bekommen, was übrig bleibt
   { const mk=k=>monatKey(k); const alleM=[...new Set(Object.values(S.fin).map(f=>mk(f.datum)))].sort((a,b)=>b-a);
     const gm=alleM.includes(S.geldMonat)?S.geldMonat:(alleM[0]??mk(Date.now()));
-    const zeilen=Object.values(S.fin).filter(f=>mk(f.datum)===gm).map(f=>{ const aid=f.auftragId||f.id, o=S.orders[aid]||{nr:f.nr,id:aid}; const wer=f.art==="abnahme"?["Sichtabnahme"]:f.art==="andere"?["für "+(f.fuer||[]).join(", ")]:(kostenLohn(aid).length?[...new Set(kostenLohn(aid).map(l=>nameOf(l.uid)))]:["eigenes Team"]); const k=f.art==="abnahme"||f.art==="andere"?0:kostenAuftrag(aid); return {f,o,wer,ein:Number(f.summe)||0,k,g:r2((Number(f.summe)||0)-k)}; }).sort((a,b)=>(b.f.datum||0)-(a.f.datum||0));
+    const zeilen=Object.values(S.fin).filter(f=>mk(f.datum)===gm).map(f=>{ const aid=f.auftragId||f.id, o=S.orders[aid]||{nr:f.nr,id:aid}; const wer=f.art==="abnahme"?["Sichtabnahme"]:f.art==="nachtrag"?["Nachtrag"]:f.art==="andere"?["für "+(f.fuer||[]).join(", ")]:(kostenLohn(aid).length?[...new Set(kostenLohn(aid).map(l=>nameOf(l.uid)))]:["eigenes Team"]); const k=f.art==="abnahme"||f.art==="andere"||f.art==="nachtrag"?0:kostenAuftrag(aid); return {f,o,wer,ein:Number(f.summe)||0,k,g:r2((Number(f.summe)||0)-k)}; }).sort((a,b)=>(b.f.datum||0)-(a.f.datum||0));
     const S1=zeilen.reduce((a,z)=>a+z.ein,0), S2=zeilen.reduce((a,z)=>a+z.k,0);
     h+=`<div class="card"><div class="row between"><h3 style="margin:0">Gewinn je Auftrag</h3>${alleM.length>1?`<select class="i" id="geldMonat" style="width:auto;min-height:36px;padding:4px 8px">${alleM.map(m=>`<option value="${m}" ${m===gm?"selected":""}>${monatName(m)}</option>`).join("")}</select>`:`<span class="small mute">${monatName(gm)}</span>`}</div>
      ${zeilen.length?`<table class="pos" style="margin-top:10px"><thead><tr><th>Auftrag</th><th>meta</th><th>Sub/Akkord</th><th>Gewinn</th></tr></thead><tbody>${zeilen.map(z=>`<tr><td><a href="#a-${esc(z.o.id)}"><b>${esc(z.o.nr||"")}</b></a><div class="small mute">${esc(z.wer.join(", ")||"–")}</div></td><td>${fmtEUR(z.ein)}</td><td>${z.k?"− "+fmtEUR(z.k):"–"}</td><td style="color:${z.g>=0?"var(--ok)":"var(--bad)"};font-weight:700">${fmtEUR(z.g)}</td></tr>`).join("")}</tbody>
      <tfoot><tr><td>Summe</td><td>${fmtEUR(S1)}</td><td>− ${fmtEUR(r2(S2))}</td><td style="color:var(--ok)">${fmtEUR(r2(S1-S2))}</td></tr></tfoot></table>`:`<div class="small mute" style="margin-top:8px">Noch keine Abrechnungen in diesem Monat.</div>`}</div>`; }
   h+=statistikCard();
   if(!rows.length) h+=`<div class="empty">Noch keine Montageabrechnungen.</div>`;
-  rows.forEach(({f,o})=>{ const st=f.rechnungStatus||"offen"; h+=`<a class="order" href="#a-${esc(f.auftragId||f.id)}"><div class="row between"><span class="nr">${esc(o.nr||f.nr)}${f.art==="abnahme"?` <span class="chip info">Sichtabnahme</span>`:f.art==="andere"?` <span class="chip info">für ${esc((f.fuer||[]).join(", "))}</span>`:""}</span><b>${fmtEUR(f.summe)}</b></div><div class="small mute">${esc(o.bauvorhaben||f.bauvorhaben||"")} · ${f.datum?new Date(f.datum).toLocaleDateString("de-DE"):""}</div><div class="chips"><span class="chip ${RECHNUNG[st][1]}">${RECHNUNG[st][0]}</span><span class="chip">${kundeText(f)}</span>${bruttoVon(f)!=null?`<span class="chip">${fmtEUR(bruttoVon(f))} brutto</span>`:""}${f.lexBetrag&&!f.lexBetrag.passt?`<span class="chip warn">⚠️ Lexware weicht ab</span>`:""}${f.rechnungsNr?`<span class="chip">${esc(f.rechnungsNr)}</span>`:""}${(()=>{ if(!kostenLohn(f.auftragId||f.id).length) return ""; const g=r2((Number(f.summe)||0)-kostenAuftrag(f.auftragId||f.id)); return `<span class="chip ${g>=0?"ok":"bad"}">Gewinn ${fmtEUR(g)}</span>`; })()}</div></a>`; });
+  rows.forEach(({f,o})=>{ const st=f.rechnungStatus||"offen"; h+=`<a class="order" href="#a-${esc(f.auftragId||f.id)}"><div class="row between"><span class="nr">${esc(o.nr||f.nr)}${f.art==="abnahme"?` <span class="chip info">Sichtabnahme</span>`:f.art==="nachtrag"?` <span class="chip info">Nachtrag</span>`:f.art==="andere"?` <span class="chip info">für ${esc((f.fuer||[]).join(", "))}</span>`:""}</span><b>${fmtEUR(f.summe)}</b></div><div class="small mute">${esc(o.bauvorhaben||f.bauvorhaben||"")} · ${f.datum?new Date(f.datum).toLocaleDateString("de-DE"):""}</div><div class="chips"><span class="chip ${RECHNUNG[st][1]}">${RECHNUNG[st][0]}</span><span class="chip">${kundeText(f)}</span>${bruttoVon(f)!=null?`<span class="chip">${fmtEUR(bruttoVon(f))} brutto</span>`:""}${f.lexBetrag&&!f.lexBetrag.passt?`<span class="chip warn">⚠️ Lexware weicht ab</span>`:""}${f.rechnungsNr?`<span class="chip">${esc(f.rechnungsNr)}</span>`:""}${(()=>{ if(!kostenLohn(f.auftragId||f.id).length) return ""; const g=r2((Number(f.summe)||0)-kostenAuftrag(f.auftragId||f.id)); return `<span class="chip ${g>=0?"ok":"bad"}">Gewinn ${fmtEUR(g)}</span>`; })()}</div></a>`; });
   return h;
 }
 
@@ -6495,6 +6730,7 @@ function bind(r){
     qt.onclick=()=>{ const text=suchTasten()!=="text"; try{ localStorage.setItem("jdSucheTasten",text?"text":"zahl"); }catch(e){}
       q.setAttribute("inputmode",text?"search":"numeric"); text?q.removeAttribute("pattern"):q.setAttribute("pattern","[0-9]*"); qt.textContent=text?"123":"ABC";
       q.blur(); q.focus(); }; }
+  bindNeu();
   $("#mailsOffen") && ($("#mailsOffen").onclick=mailsOffenDialog);
   $("#tunDock") && ($("#tunDock").onclick=()=>document.body.classList.toggle("tun-auf"));
   app.querySelectorAll("[data-tun-zu], .tun-panel [data-f]").forEach(x=>x.addEventListener("click",()=>document.body.classList.remove("tun-auf")));
@@ -6949,7 +7185,7 @@ async function pickPerson(id){
   await loadProfiles(cands);
   modal(`<h2>Monteure einteilen</h2>${cands.length?cands.map(c=>`<label class="person" style="cursor:pointer"><input type="checkbox" value="${esc(c)}" ${(o.monteure||[]).includes(c)?"checked":""} style="width:20px;height:20px"><span class="av">${esc(initials(c))}</span><b>${esc(nameOf(c))}</b></label>`).join(""):`<div class="mute">Noch keine Leute angelegt – unter Einstellungen → Team hinzufügen.</div>`}
   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Übernehmen</button></div>`,(m,close)=>{
-    m.querySelector("#ok").onclick=async()=>{ const sel=[...m.querySelectorAll("input:checked")].map(i=>i.value); await upd(orderPath(id),{monteure:sel}); if(o.termin&&o.terminStatus==="fest") S.sync?.run({termin:id}).catch(()=>{}); close();
+    m.querySelector("#ok").onclick=async()=>{ const sel=[...m.querySelectorAll("input:checked")].map(i=>i.value); await upd(orderPath(id),{monteure:sel,...frsErledigt(S.orders[id]||o,sel)}); if(o.termin&&o.terminStatus==="fest") S.sync?.run({termin:id}).catch(()=>{}); close();
       const neu=sel.filter(u=>!(o.monteure||[]).includes(u)); if(neu.some(u=>S.roles[u]==="sub")){ S.orders[id]={...S.orders[id],monteure:sel}; setTimeout(()=>subModusFragen(id,neu),300); } };
   });
 }
