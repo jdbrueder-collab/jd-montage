@@ -859,7 +859,14 @@ body.nav-weg nav.tabs{transform:translateY(110%);pointer-events:none}
 <script src="../config.js"></script>
 <script>if(navigator.serviceWorker){const r=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=(u,o)=>r(u==="sw.js"?"../sw.js":u,{...(o||{}),scope:"../"});}</script>
 <script src="../claude-shim.js"></script>
-
+<style>
+/* Leiste „Neue Ansicht“: fest oben, der Kopf der App rutscht darunter; Fenster und Fotos liegen darüber */
+.vorschau-band{position:fixed;left:0;right:0;top:0;z-index:30;box-sizing:border-box;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 20px;display:flex;align-items:center;justify-content:space-between;background:#b49759;color:#111214;font:700 14px/1.2 system-ui,-apple-system,sans-serif}
+.vorschau-band a{display:flex;align-items:center;min-height:32px;padding:0 14px;border-radius:9px;background:#111214;color:#fff;text-decoration:none}
+body{padding-top:calc(40px + env(safe-area-inset-top))!important}
+header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
+@media(min-width:1000px){nav.tabs{margin-top:40px}}
+</style>
 <style>
 /* Fest wie eine App: kein Zoomen, kein seitliches Verrutschen, kein Gummiband-Effekt */
 html,body{overflow-x:clip;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -868,9 +875,9 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="cc2217cb4136";</script>
+<script>window.JD_BUILD="9a844fce6b21";</script>
 </head>
-<body>
+<body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
   <div class="logo">JD Brüder<small>Montage</small></div>
   <div class="sp"></div>
@@ -1510,6 +1517,8 @@ function setDoc(path, data){
   return p;
 }
 const orderPath = id => "auftraege/"+id;
+// Eigene Fotos und Reklamationen: Die Datenbank lässt eine Änderung nur zu, wenn der Besitzer („von“) mitgeschickt wird
+const vonVon = x => x?.von?{von:x.von}:{};
 
 function adresseOf(o){ return o.adresse || [o.bauvorhaben, o.plzOrt].filter(Boolean).join(", "); }
 function planWeek(o){ if(o.termin){ const w=isoWeek(new Date(o.termin)); return w; } return {kw:o.kw, jahr:o.jahr}; }
@@ -1543,10 +1552,15 @@ const geldOffen=o=>!!geldStand(o) && geldStand(o)!=="gruen";
 const berichtVerschickt=o=>!!o.abschluss && o.berichtStatus==="gesendet";
 // Vom Chef bestätigt oder schon an meta gesendet → für niemanden mehr änderbar
 // Änderung am fertigen Bericht: freigegeben für den Anfragenden (oder vom Chef selbst geöffnet)
-const aenderungFrei=o=>o?.aenderung?.status==="frei" && (o.aenderung.von===myId()||can.planen());
-const berichtGesperrt=o=>!aenderungFrei(o) && (!!o.bestaetigtAm || o.berichtStatus==="gesendet");
+const aendAnteilFertig=o=>{ const a=o?.aenderung; return a?.art==="anteil" && (o.subAnteil?.[a.von]?.abgegebenAm||0)>(a.freiAm||0); }; // Anteil nach der Freigabe wieder abgegeben
+const aenderungFrei=o=>o?.aenderung?.status==="frei" && !aendAnteilFertig(o) && (o.aenderung.von===myId()||can.planen());
+// Leerfahrt gemeldet, Montage steht noch aus: bestätigt/gesendet ist nur die Leerfahrt – der nächste Einsatz bleibt offen
+const nurLeerfahrt=o=>o?.berichtTyp==="leerfahrt" && !o.abschluss;
+const berichtGesperrt=o=>!aenderungFrei(o) && !nurLeerfahrt(o) && (!!o.bestaetigtAm || o.berichtStatus==="gesendet");
 // Mitarbeiter/Subunternehmer hat „Montage fertig“ gedrückt → für ihn abgegeben, nur noch ansehen
 const berichtAbgegeben=o=>!can.planen() && !aenderungFrei(o) && (gem(o)&&can.sub()?!!o.subAnteil?.[myId()]?.abgegebenAm:!!o.abschluss);
+// Subunternehmer in gemeinsamer Montage: Stand des eigenen, abgegebenen Anteils
+const anteilStand=o=>{ const a=can.sub()&&gem(o)&&!aenderungFrei(o)?o.subAnteil?.[myId()]:null; return !a?.abgegebenAm?null:a.bestaetigtAm?["ok","✓ bestätigt · Rechnung schreiben"]:["info","⏳ wartet auf Bestätigung"]; };
 const anteilOffen=o=>!!gem(o) && Object.values(o.subAnteil||{}).some(a=>a?.abgegebenAm&&!a.bestaetigtAm);
 const berichtVonWem=o=>o.berichtVonSub||o.berichtVon||o.abschluss?.by;
 // Erledigt, aber die Abrechnung von meta fehlt noch
@@ -1759,7 +1773,7 @@ const ampelKarte=o=>!o.storniert&&!istFertig(o)&&["offen","abholbereit","arbeit"
 const ampelLegende=()=>`<div class="geld-leg amp-leg">${["r","y","rg","g"].map(k=>`<span><span class="dot ${k}"></span>${esc(AMPEL[k])}</span>`).join("")}</div>`;
 function phase(o){
   if(o.storniert) return "storniert";
-  if(gem(o) && can.sub() && (o.monteure||[]).includes(myId())) return o.subAnteil?.[myId()]?.abgegebenAm?(abgerechnet(o)?"erledigt":"fertig"):terminiert(o)||istFertig(o)||o.berichtFehlt?.[myId()]||o.nachgetragen?.[myId()]?"arbeit":abhBereit(o)?"abholbereit":"offen"; // gemeinsamer Auftrag: Sub ist fertig, wenn sein Anteil abgegeben ist
+  if(gem(o) && can.sub() && (o.monteure||[]).includes(myId())) return o.subAnteil?.[myId()]?.abgegebenAm?(abgerechnet(o)?"erledigt":"fertig"):abgerechnet(o)&&!o.berichtFehlt?.[myId()]&&!o.nachgetragen?.[myId()]?"erledigt":terminiert(o)||istFertig(o)||o.berichtFehlt?.[myId()]||o.nachgetragen?.[myId()]?"arbeit":abhBereit(o)?"abholbereit":"offen"; // gemeinsamer Auftrag: Sub ist fertig, wenn sein Anteil abgegeben ist
   if(abgerechnet(o) && !(o.berichtNachtragen && !istFertig(o))) return geldOffen(o)?"rechnung":"erledigt"; // Vergütung da (Ausnahme: Bericht wird nachgetragen → erst unter Terminiert) (Montageabrechnung von meta) → komplett erledigt
   if(istFertig(o) || berichtVerschickt(o) || berichtAbgegeben(o)) return "fertig"; // Montagebericht geschrieben → Baustelle fertiggestellt, Vergütung steht noch aus
   if(terminiert(o) || einfachBericht(o)) return "arbeit";
@@ -1788,7 +1802,8 @@ const terminBestaetigt=(o,uid)=>!!o.termin && o.terminOk?.[uid]===terminKey(o);
 const tagHeute=()=>tagKey(new Date());
 const terminTag=o=>o.termin?tagKey(new Date(o.termin)):"";
 const terminOffenFuer=(o,uid)=>o.terminStatus==="fest" && !!o.termin && (o.monteure||[]).includes(uid) && !terminBestaetigt(o,uid) && !istFertig(o) && !o.storniert && terminTag(o)>=tagHeute();
-const terminOffenFuerMich=o=>terminOffenFuer(o,myId());
+const einsatzKarteDa=o=>can.einsatz() && !(can.sub()&&gem(o)) && !einfachBericht(o); // wer losfährt, bestätigt damit den Termin
+const terminOffenFuerMich=o=>terminOffenFuer(o,myId()) && !(einsatzKarteDa(o) && terminTag(o)<=tagHeute());
 const ueberfaellig=o=>phase(o)==="arbeit" && !istTest(o) && !istFertig(o) && !running(o) && !!o.termin && terminTag(o)<tagHeute();
 const kurzDatum=t=>new Date(t).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".,",",");
 const langDatum=t=>new Date(t).toLocaleDateString("de-DE",{weekday:"long",day:"2-digit",month:"2-digit"});
@@ -1804,8 +1819,8 @@ const SPEZIAL={
   abnahme:{t:"Sichtabnahme seit über einer Woche offen",cls:"bad",p:()=>`Sichtabnahme`,f:o=>meinAuftrag(o)&&abnahmeFaellig(o)},
   frs:{t:"Monteur oder Subunternehmer bittet um Freischaltung",cls:"warn",p:()=>`Freischalten`,f:o=>frsAnfragen(o).length>0},
   korr:{t:"Korrektur von meta annehmen oder ablehnen",cls:"warn",p:()=>`Korrektur`,f:o=>!!korrFin(o)},
-  heute:{t:"Heute",cls:"ok",p:()=>`Heute`,f:o=>terminTag(o)===tagHeute()&&(o.monteure||[]).includes(myId())&&!istFertig(o)},
-  berichtOffen:{t:"Montage vorbei – Bericht noch offen",cls:"warn",p:()=>`Bericht offen`,f:o=>(o.monteure||[]).includes(myId())&&!istFertig(o)&&(ueberfaellig(o)||["bericht","rekla","abnahme"].includes(schritt(o)))}
+  heute:{t:"Heute",cls:"ok",p:()=>`Heute`,f:o=>terminTag(o)===tagHeute()&&(o.monteure||[]).includes(myId())&&!istFertig(o)&&!(can.sub()&&subBerichtDa(o,myId()))},
+  berichtOffen:{t:"Montage vorbei – Bericht noch offen",cls:"warn",p:()=>`Bericht offen`,f:o=>(o.monteure||[]).includes(myId())&&(can.sub()&&(subBerichtFehlt(o,myId())||subNurAnteil(o,myId()))?subBerichtFehlt(o,myId()):!istFertig(o)&&(ueberfaellig(o)||["bericht","rekla","abnahme"].includes(schritt(o))))}
 };
 function zuTun(){
   const alle=Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert);
@@ -2007,6 +2022,8 @@ function orderChips(o){
       else if(o.bestaetigtAm||o.berichtStatus==="gesendet") c.push(`<span class="chip ok">✓ bestätigt</span>`);
       else c.push(`<span class="chip ok">✓ Montiert</span>`);
     }
+  } else if(anteilStand(o)){
+    const a=anteilStand(o); c.push(`<span class="chip ${a[0]}">${a[1]}</span>`);
   } else if(phase(o)==="erledigt"){
     c.push(`<span class="chip ok">✓ erledigt</span>`);
   } else {
@@ -2108,6 +2125,7 @@ function statusPills(o, imKal){
       else p.push(["","⏳ wartet auf meta"]);
       if(ph!=="erledigt" && !can.sub() && abnahmeStatus(o)==="offen" && o.berichtTyp!=="leerfahrt") p.push([abnahmeFaellig(o)?"bad":"","Sichtabnahme fehlt"]);
     } else if(o.nachgetragen?.[myId()] && !o.subAnteil?.[myId()]?.abgegebenAm) p.push(["warn","🤝 Anteil eintragen"]);
+    else if(anteilStand(o)) p.push(anteilStand(o));
     else p.push(o.bestaetigtAm?["ok",can.sub()?"✓ bestätigt · Rechnung schreiben":"✓ bestätigt"]:o.abschluss?["info","⏳ wartet auf Bestätigung"]:["ok","✓ erledigt"]);
   } else if(ph==="arbeit"){
     if(running(o)) p.push(["info","⏱ läuft"]);
@@ -2388,7 +2406,7 @@ const kalTag=o=>o.termin?terminTag(o):o.einsatz?.startAm?tagKey(new Date(o.einsa
 const kalFertig=o=>istFertig(o)||["fertig","rechnung","erledigt"].includes(phase(o));
 const ortVon=o=>String(o.plzOrt||"").replace(/^\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+/,"").trim()||o.bauvorhaben||"Ort unbekannt";
 const nrSort=(a,b)=>String(a.nr).localeCompare(String(b.nr),"de",{numeric:true});
-function kalStand(o){ return kalFertig(o)?["ok",(berichtVerschickt(o)||abgerechnet(o))?"Montagebericht fertig":"Bericht noch senden"]:running(o)?["ok","Läuft"]:ueberfaellig(o)?["bad","Überfällig"]:!istProduziert(o)?["bad","Nicht produziert"]:!(o.monteure||[]).length?["warn","Team fehlt"]:["",teamText(o)]; }
+function kalStand(o){ return kalFertig(o)?["ok",(berichtVerschickt(o)||abgerechnet(o))?"Montagebericht fertig":o.berichtStatus==="pruefung"?"Bericht prüfen":"Bericht noch senden"]:running(o)?["ok","Läuft"]:ueberfaellig(o)?["bad","Überfällig"]:!istProduziert(o)?["bad","Nicht produziert"]:!(o.monteure||[]).length?["warn","Team fehlt"]:["",teamText(o)]; }
 function viewKalender(){
   const h0=new Date(), heute=tagKey(h0), w0=isoWeek(h0), g=S.gk||(S.gk={m:[h0.getFullYear(),h0.getMonth()],tag:"",kw:0});
   const alle=Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert&&!istTest(o)), amTag={};
@@ -2449,6 +2467,7 @@ function viewListe(){
   if(S.filter==="storniert" && !suche) h+=`<div class="small mute" style="margin:10px 2px 0">Aufträge, die meta wieder storniert hat.</div>`;
   if(S.filter==="fertig" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.planen()?"Montage fertig → Bericht an meta → auf die Montageabrechnung warten.":"Montage fertig – die Vergütung von meta steht noch aus."}</div>`;
   if(S.filter==="alle" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">Alles, was noch nicht erledigt ist – von neu bis ${can.finanzen()?"zum Geldeingang":"montiert"}. Tipp auf eine Überschrift, um nur diesen Bereich zu sehen.</div>`;
+  if(!can.planen() && !suche && !spez) h+=pushHinweis();
   if(!can.planen() && !suche && !spez && S.filter!=="erledigt" && S.filter!=="storniert") h+=`<div class="small mute" style="margin:4px 2px 0">Blau umrandet: deine Aufträge (du bist eingeteilt) – nur dort kannst du Einsatz, Bericht und Unterlagen öffnen. Graue Karten: noch nicht freigeschaltet – antippen und um Freischaltung bitten.</div>`;
   if(S.filter==="abholbereit" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.planen()?"Ware ist fertig – jetzt einen Termin machen und das Team einteilen.":"Ware ist fertig – JD Brüder macht den Termin und teilt das Team ein."}</div>`;
   if(["offen","abholbereit","arbeit","alle"].includes(S.filter) && !suche && !spez && can.planen()) h+=ampelLegende();
@@ -2681,7 +2700,7 @@ function anteilKarte(o){
   h+=`<div class="pl-z pl-etage"><div class="pl-l">Etagengeld<span>${P?fmtEUR(nn(P.stockSatz))+" je Stockwerk":""}</span></div>
       <div class="grid3" style="gap:6px;grid-column:1/-1">${[["stockwerke","Stockwerke"],["etagenAnzahl","Anzahl"],["personen","Personen"]].map(([k,l])=>`<div><div class="small mute">${l}</div>${inp("data-lf",k,d[k])}</div>`).join("")}</div></div>
     </div>
-    <div class="pl-summe"><b>Montageabrechnung</b><span id="plSumme">${fmtEUR(c.total)}</span></div></div>
+    ${P?`<div class="pl-summe"><b>Montageabrechnung</b><span id="plSumme">${fmtEUR(c.total)}</span></div>`:""}</div>
    ${zu?"":`<button class="btn ok block" id="anteilAb" style="min-height:52px;margin-bottom:12px">✓ Abrechnung an JD Brüder abgeben</button>`}`;
   return h;
 }
@@ -2703,7 +2722,7 @@ async function berichtSelbstOeffnen(id){
       bereit:e.bereit==="nein"&&!e.nmb?.weiter?"ja":(e.bereit||"ja"),vorherSkip:true,fertigAm:e.fertigAm||now,nachgetragenVon:myId()};
   if(!Object.keys(patch).length) return void setTimeout(()=>$("#einsatzCard")?.scrollIntoView({behavior:"smooth",block:"start"}),50);
   await upd(orderPath(id),patch); S.orders[id]={...S.orders[id],...patch,...(patch.einsatz?{einsatz:{...e,...patch.einsatz}}:{})};
-  S.bearbeiten[id]=true; render(); toast(chef?"📝 Bericht geöffnet – du kannst ihn jetzt selbst schreiben":"📝 Jetzt deinen Montagebericht ausfüllen",3000);
+  if(chef) S.bearbeiten[id]=true; render(); toast(chef?"📝 Bericht geöffnet – du kannst ihn jetzt selbst schreiben":"📝 Jetzt deinen Montagebericht ausfüllen",3000);
   setTimeout(()=>($("#bz-pos")||$("#einsatzCard"))?.scrollIntoView({behavior:"smooth",block:"start"}),200);
 }
 function subBerichtKarte(o){
@@ -2813,7 +2832,8 @@ function bindAnteil(id){
     if(!l||!Object.values(l.mengen||{}).some(v=>nn(v))) return toast("Bitte mindestens eine Position mit Menge eintragen",3000);
     if(!await confirmBox("Abrechnung abgeben?",`${c.lines.length} Position${c.lines.length>1?"en":""}${mitPreis?` · <b>${fmtEUR(c.total)}</b>`:""}<br>JD Brüder prüft und bestätigt sie – danach kannst du deine Rechnung schreiben. Ändern geht nach dem Abgeben nicht mehr.`,"Abgeben","ok")) return;
     const a={...(o.subAnteil?.[myId()]||{}),summe:c.total};
-    const neu={...a,abgegebenAm:Date.now()}; await upd(P,{subAnteil:{[myId()]:neu}}); S.orders[id]={...S.orders[id],subAnteil:{...(o.subAnteil||{}),[myId()]:neu}};
+    const neu={...a,abgegebenAm:Date.now()}; const ae=S.orders[id]?.aenderung, ap=ae?.status==="frei"&&ae.von===myId()?{aenderung:{...ae,status:"erledigt",fertigAm:Date.now()}}:{};
+    await upd(P,{subAnteil:{[myId()]:neu},...ap}); S.orders[id]={...S.orders[id],...ap,subAnteil:{...(o.subAnteil||{}),[myId()]:neu}}; delete S.bearbeiten[id];
     nachrichtSenden(id,`🤝 Meine Montageabrechnung ist fertig${mitPreis?` (${fmtEUR(a.summe)})`:""} – bitte prüfen und bestätigen.`); toast("Abgegeben ✓ – JD Brüder bekommt Bescheid",3000); render();
   });
   bindKontrolle($("#app"),id); // nur die Seite – das Prüf-Fenster bindet sich selbst
@@ -2883,7 +2903,7 @@ function viewDetail(id){
   if(can.planen()&&!kompakt&&!imEinsatz&&!o.storniert&&!istFertig(o)&&hatTermin(o)&&!bauherrOk(o)) h+=`<div class="banner warn small" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="flex:1;min-width:180px"><span class="dot y"></span> Termin noch nicht vom Bauleiter bestätigt.</span><button class="btn sm ok" id="bauherrOk">✓ Bauleiter hat bestätigt</button></div>`;
   else if(can.planen()&&o.bauherrOk&&!istFertig(o)&&!o.storniert) h+=`<div class="small mute" style="margin:0 2px 10px"><span class="dot g"></span> Termin vom Bauleiter bestätigt (vermerkt ${fmtDT(o.bauherrOk.am)}) · <a href="#" id="bauherrZurueck">zurücknehmen</a></div>`;
   // Eingeteilte: Termin bestätigen
-  if(!erl && !imEinsatz && terminOffenFuerMich(o) && !(can.einsatz() && !frueh && o.termin && terminTag(o)<=tagHeute())) h+=`<div class="card tbest"><div style="font-weight:750;font-size:14.5px">📅 ${esc(langDatum(o.termin))} – passt der Termin?</div>
+  if(!erl && !imEinsatz && terminOffenFuerMich(o)) h+=`<div class="card tbest"><div style="font-weight:750;font-size:14.5px">📅 ${esc(langDatum(o.termin))} – passt der Termin?</div>
      <div class="small mute" style="margin-top:2px">JD Brüder sieht deine Antwort sofort.</div>
      <div class="grid2" style="margin-top:10px"><button class="btn ok" id="tOk">👍 Passt</button><button class="btn" id="tNein">✋ Passt nicht</button></div></div>`;
   // Nachrichten: offen als Karte; noch leer/zugeklappt nur als Kachel neben Planung/Baustelle/Unterlagen
@@ -2994,6 +3014,7 @@ function viewDetail(id){
 
   // Bericht-Versand (beim gemeinsamen Auftrag sieht der Sub nur seinen Anteil)
   if(gem(o) && can.sub()){ /* nichts – der Bericht an meta kommt vom Chef */ }
+  else if(nurLeerfahrt(o) && !can.planen()){ if(o.berichtStatus && !imEinsatz) h+=`<div class="banner ${o.bestaetigtAm||o.berichtStatus==="gesendet"?"ok":"info"} small">↩ ${o.bestaetigtAm||o.berichtStatus==="gesendet"?`Leerfahrt von JD Brüder bestätigt${o.bestaetigtAm?" am "+fmtDT(o.bestaetigtAm):""}.`:"Leerfahrt gemeldet – JD Brüder prüft sie und macht einen neuen Termin."}</div>`; }
   else if(kompakt && can.planen()){ /* Prüfen und Übermitteln stehen oben in der Statuskarte */ }
   else if(o.berichtStatus==="pruefung" && (can.planen()||!kompakt)){
     h+=`<div class="card" style="border-left:5px solid var(--accent)"><h3>${can.planen()?"Bericht prüfen":"Montagebericht"}</h3>
@@ -3263,7 +3284,7 @@ function abschlussStand(o,f,reklas){
   const ae=o.aenderung;
   if(ae?.status==="angefragt") z+=`<div class="ab-z warn"><span class="ab-i">✏️</span><div style="flex:1"><b>${chef?`${esc(nameOf(ae.von))} möchte ${ae.art==="anteil"?"den Anteil":"den Bericht"} ändern`:"Änderung angefragt – wartet auf Freigabe"}</b><div class="small mute">„${esc(ae.grund||"")}“ · ${fmtDT(ae.am)}</div>
     ${chef?`<div class="row" style="margin-top:6px;gap:6px"><button class="btn sm ok" id="aendFrei">✓ Freigeben</button><button class="btn sm ghost" id="aendNein">Ablehnen</button></div>`:""}</div></div>`;
-  else if(ae?.status==="frei" && ae.von===myId()) z+=`<div class="ab-z ok"><span class="ab-i">✏️</span><div style="flex:1"><b>Änderung freigegeben</b><div class="small mute">Du kannst jetzt bearbeiten.</div><button class="btn sm ok" id="aendLos" style="margin-top:6px">✏️ Jetzt bearbeiten</button></div></div>`;
+  else if(ae?.status==="frei" && ae.von===myId() && aenderungFrei(o)) z+=`<div class="ab-z ok"><span class="ab-i">✏️</span><div style="flex:1"><b>Änderung freigegeben</b><div class="small mute">Du kannst jetzt bearbeiten.</div><button class="btn sm ok" id="aendLos" style="margin-top:6px">✏️ Jetzt bearbeiten</button></div></div>`;
   return `<div class="card ab-k"><div class="ab-liste">${z}</div>${chef&&can.einsatz()&&berichtGesperrt(o)&&o.aenderung?.status!=="frei"?`<button class="btn sm ghost block" id="chefAendern" style="margin-top:8px">✏️ Bericht / Positionen nachträglich ändern</button>`:""}${chef?`<button class="btn sm ghost block" id="mitDazu" style="margin-top:8px">👷 Mitmonteur / Subunternehmer dazunehmen</button>`:""}</div>`;
 }
 // Bericht kurz zusammengefasst – mit allen Bildern (antippen = groß)
@@ -4163,8 +4184,10 @@ function einsatzCard(o,fk){
   return h+`</div>`;
 }
 // Montage fertig: Zeit stoppen, Übernachtungen aus „ab ins Hotel“ übernehmen (keine Nachfrage), dann: weiter zur nächsten Baustelle / Bericht / Heimfahrt
+// Subunternehmer: nur Aufträge mit ganzem Einsatz – bei „Mein Anteil“ und „Nur Bericht“ gibt es kein Losfahren
+const ganzerEinsatz=x=>!can.sub()||!(subNurAnteil(x,myId())||einfachBericht(x));
 function naechsteAuftraege(o){
-  return Object.values(S.orders).filter(x=>x.id!==o.id&&sichtbar(x)&&!x.storniert&&!istFertig(x)&&phase(x)==="arbeit"&&(x.monteure||[]).includes(myId())&&!x.einsatz?.fahrzeug)
+  return Object.values(S.orders).filter(x=>x.id!==o.id&&sichtbar(x)&&!x.storniert&&!istFertig(x)&&phase(x)==="arbeit"&&(x.monteure||[]).includes(myId())&&!x.einsatz?.fahrzeug&&ganzerEinsatz(x))
     .sort((a,b)=>(a.termin||9e15)-(b.termin||9e15)).filter(x=>!x.termin||terminTag(x)>=tagKey(new Date(Date.now()-3*864e5)));
 }
 async function montageBeenden(id){
@@ -4190,7 +4213,7 @@ function montageFertigDialog(id){
    <div id="wW" style="display:none;margin-top:12px">
     <label class="f">Zu welcher Baustelle?</label>
     ${nx.length?`<div class="ziel-w" id="nxL">${nx.slice(0,6).map((x,i)=>`<button class="fp ${i===0?"on":""}" data-nx="${esc(x.id)}">${esc(x.nr)}${x.termin?` · ${kurzDatum(x.termin)}`:""}</button>`).join("")}</div>`:`<div class="small mute">Keine weiteren Termine für dich – bitte unten wählen.</div>`}
-    <select class="i" id="nxS" style="margin-top:8px"><option value="">${nx.length?"– andere Baustelle –":"– Baustelle wählen –"}</option>${Object.values(S.orders).filter(x=>x.id!==id&&sichtbar(x)&&freiFuerMich(x)&&!x.storniert&&!istFertig(x)&&phase(x)!=="offen").sort((a,b)=>(a.termin||9e15)-(b.termin||9e15)).map(zeile).join("")}</select>
+    <select class="i" id="nxS" style="margin-top:8px"><option value="">${nx.length?"– andere Baustelle –":"– Baustelle wählen –"}</option>${Object.values(S.orders).filter(x=>x.id!==id&&sichtbar(x)&&freiFuerMich(x)&&!x.storniert&&!istFertig(x)&&phase(x)!=="offen"&&ganzerEinsatz(x)).sort((a,b)=>(a.termin||9e15)-(b.termin||9e15)).map(zeile).join("")}</select>
     <div class="small" id="nxInfo" style="margin-top:6px;font-weight:600"></div>
     <label class="f">👷 Geht es mit gleicher Personenzahl weiter?</label>
     <div class="row" style="flex-wrap:nowrap;gap:6px"><button class="btn" data-pw="-1" style="width:52px">−</button><input class="i" id="nxP" inputmode="numeric" value="${esc(pVor)}" style="text-align:center;font-weight:700"><button class="btn" data-pw="1" style="width:52px">＋</button></div>
@@ -4243,13 +4266,13 @@ function gem(o){ if(!o) return false; if(o.gemeinsam!=null) return !!o.gemeinsam
 const subNurAnteil=(o,u)=>!!(gem(o)||o?.nachgetragen?.[u]);
 // Wer schreibt den Montagebericht? Ist ein Sub allein eingeteilt, immer er selbst
 function schreiberVon(o){ const subs=subsVon(o); if(!gem(o) && subs.length && !subs.includes(o.berichtSchreiber)) return subs[0]; return o?.berichtSchreiber||null; }
-const subBerichtDa=(o,u)=>subNurAnteil(o,u)?!!o.subAnteil?.[u]?.abgegebenAm:(o.berichtVonSub===u||o.abschluss?.by===u);
+const subBerichtDa=(o,u)=>subNurAnteil(o,u)?!!o.subAnteil?.[u]?.abgegebenAm:!nurLeerfahrt(o)&&(o.berichtVonSub===u||o.abschluss?.by===u); // eine Leerfahrt ist noch kein Montagebericht
 // Fällig: angefordert, oder Montagetag vorbei und Auftrag noch nicht fertig
 const subBerichtFehlt=(o,u)=>!o.storniert && !o.ohneBericht?.[u] && !subBerichtDa(o,u) && !(istFertig(o) && !subNurAnteil(o,u)) && (!!o.berichtFehlt?.[u] || (!istFertig(o) && !abgerechnet(o) && !!o.termin && terminTag(o)<tagHeute()));
 // Einfacher Montagebericht: angefordert oder vom Chef geöffnet, Einsatz nicht erfasst → nur Positionen, km, Geschosse, Fotos – ohne Einsatz-Ablauf
 const einfachBericht=o=>!!o?.berichtEinfach && !istFertig(o) && (!!o.berichtEinfachFest || (!running(o) && !o.einsatz?.startAm));
 const darfBericht=o=>{ const w=schreiberVon(o); if(!w||w===myId()) return true; if(can.planen() && o.berichtAuchChef) return true; return can.planen() && !(S.roles[w]==="sub" && !gem(o)); };
-const offeneBerichte=()=>Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert&&!istFertig(o)&&(o.monteure||[]).includes(myId())&&darfBericht(o)&&(einfachBericht(o)||["bericht","rekla","abnahme"].includes(schritt(o))));
+const offeneBerichte=()=>Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert&&!istFertig(o)&&(o.monteure||[]).includes(myId())&&!(can.sub()&&subNurAnteil(o,myId()))&&darfBericht(o)&&(einfachBericht(o)||["bericht","rekla","abnahme"].includes(schritt(o))));
 // Chef legt fest, wer den Montagebericht schreibt
 function berichtSchreiberHtml(o){
   const subs=subsVon(o);
@@ -4486,7 +4509,8 @@ function fotoUmstellen(id,fids){
         position=m.querySelector("#umPos").value.trim().slice(0,120); if(!position) return toast("Bitte die Position eintragen"); kat="montage";
       }
       const bt=m.querySelector("#ok"); bt.disabled=true;
-      for(const f of fids) await upd("fotos/"+f,{kat,position}).catch(()=>{});
+      let fehl=0; for(const f of fids) await upd("fotos/"+f,{kat,position,...vonVon(S.fotos[f])}).catch(()=>{ fehl++; });
+      if(fehl){ bt.disabled=false; return; }
       close(); toast(`✓ ${n>1?n+" Fotos":"Foto"} umgestellt – ${ziel==="nw"?"Nachweis":ziel==="so"?"Mehraufwand":"Fertigstellung"}`,2600);
     };
   });
@@ -4595,7 +4619,7 @@ function berichtCard(o,fk){
    <div class="card" id="bz-erfassen">${erfassenTeil(o,fk,true)}</div>
    <div class="card" id="bz-basis"><h3>Kilometer &amp; Geschosse</h3>
      <div><label class="f" style="margin-top:0">Gefahrene km <span class="mute" style="font-weight:500">(hin + zurück)</span></label><input class="i" data-b="istKm" inputmode="decimal" value="${esc(b.istKm??"")}"></div>
-     <div class="small mute" style="margin:4px 0 6px">Kommt aus dem Einsatz – nur ändern, wenn etwas nicht stimmt.</div>
+     <div class="small mute" style="margin:4px 0 6px">${einfachBericht(o)?"Die ganze Strecke: hin und zurück zusammen.":"Kommt aus dem Einsatz – nur ändern, wenn etwas nicht stimmt."}</div>
      <label class="f">Gefahren mit</label><div class="seg" id="bzFz">${Object.entries(FAHRZEUGE).map(([k,l])=>`<button data-bfz="${k}" class="${o.einsatz?.fahrzeug===k?"on":""}">🚐 ${esc(l)}</button>`).join("")}</div>
      ${o.einsatz?.fahrzeug&&!FAHRZEUGE[o.einsatz.fahrzeug]?`<div class="small mute" style="margin-top:4px">Bisher: ${esc(fahrzeugText(o.einsatz))}</div>`:""}
      ${geschTeil(o)}</div>
@@ -4717,7 +4741,7 @@ function bindEinsatz(o){
       const fid=await fahrtStarten({fzId:fzW,startKm:kmW,auftragId:id,zweck:`Montage Auftrag ${o.nr}`,von:(fahrtenVon(fzW).filter(f=>!f.offen).slice(-1)[0]?.nach)||S.settings.firmenAdresse||"",nach:adresseOf(o),ziel:"baustelle"});
       if(!fid) return false; extra={fahrtId:fid,fahrtFz:fzW}; startGeoMerken(fid); }
     const mon=team||((o.monteure||[]).includes(myId())?null:[...(o.monteure||[]),myId()]);
-    const tOk=terminOffenFuerMich(o)?{terminOk:{[myId()]:terminKey(o)}}:{}; // wer losfährt, für den passt der Termin
+    const tOk=terminOffenFuer(o,myId())?{terminOk:{[myId()]:terminKey(o)}}:{}; // wer losfährt, für den passt der Termin
     await upd(P,{einsatz:{...patch,abfahrtAm:Date.now(),von:myId(),...extra},...(mon?{monteure:mon}:{}),...tOk}); if(team) teamNeuMelden(o,team); if(fzW) toast("Gute Fahrt 🚗 – Kilometerstand gespeichert",3000);
     return true;
   };
@@ -4893,7 +4917,7 @@ function leerfahrtDialog(id){
         const ms=z.reduce((s,x)=>s+(x.e-x.s),0)||(e.abfahrtAm?now-e.abfahrtAm:0);
         const lf=[...(o.leerfahrten||[]),{am:now,status:LEERFAHRT_NMB,km:m.querySelector("#km").value.trim(),personen:m.querySelector("#pp").value.trim(),personenMit:m.querySelector("#pm").value.trim(),fahrzeug:e.fahrzeug||"",fahrzeugText:e.fahrzeugText||"",minuten:Math.round(ms/60000),grund:text,schreibenAm:e.nmb?.schreibenAm||null,schreibenAn:e.nmb?.an||"",von:myId()}];
         await upd(orderPath(id),{leerfahrten:lf,einsatz:null,zeiten:[],terminStatus:"zu_terminieren",termin:null,prodStatus:"abholbereit",bericht:{istKm:null,arbeitszeitMin:null},berichtStatus:can.sub()?"pruefung":"bereit",berichtVonSub:can.sub()?myId():null,berichtTyp:"leerfahrt"});
-        for(const f of vorher){ try{ await S.db.doc("fotos/"+f.id).update({kat:"leerfahrt"}); }catch(err){} }
+        for(const f of vorher){ try{ await S.db.doc("fotos/"+f.id).update({kat:"leerfahrt",...vonVon(f)}); }catch(err){} }
         close(); toast("Gespeichert als „"+LEERFAHRT_NMB+"“",3500);
       }catch(err){ btn.disabled=false; }
     };
@@ -6523,10 +6547,22 @@ function subAbrechnungText(liste,k){
   L.push(`Gesamtsumme netto: ${fmtEUR(r2(liste.reduce((a,x)=>a+x.c.total,0)))}`);
   return L.join("\n");
 }
+// Solange keine Preise da sind: eigene Berichte mit Mengen und Stand, ohne Beträge
+function viewSubBerichte(hinweis){
+  const me=myId(), l=Object.values(S.orders).filter(o=>!o.storniert&&(o.monteure||[]).includes(me)&&(subBerichtDa(o,me)||nurLeerfahrt(o)&&o.berichtVonSub===me)).map(o=>{ const nur=subNurAnteil(o,me)&&o.berichtVonSub!==me, an=o.subAnteil?.[me]||{}, d=S.lohn[lohnDocId(o.id,me)]||{};
+    return {o,am:(nur?an.bestaetigtAm||an.abgegebenAm:o.subGeprueftAm)||o.abschluss?.am||0,frei:nur?!!an.bestaetigtAm:!!o.subGeprueftAm&&o.berichtStatus!=="pruefung",
+      was:nurLeerfahrt(o)?[`Leerfahrt${leerKm(o)?` · ${fmtZahl(leerKm(o))} km`:""}`]:[...S.lohnPos.filter(p=>nn(d.mengen?.[p.k])).map(p=>`${fmtZahl(nn(d.mengen[p.k]))}× ${esc(p.label)}`),istReklaAuftrag(o)&&arbeitszeitMin(o)?`${fmtHMin(arbeitszeitMin(o))} Std.`:"",nn(nur?d.kmSelbst:o.bericht?.istKm)?`${fmtZahl(nn(nur?d.kmSelbst:o.bericht.istKm))} km`:""].filter(Boolean)}; }).sort((a,b)=>b.am-a.am);
+  let h=`<h2 style="margin:0 0 10px;font-size:19px">Meine Abrechnung</h2><div class="banner info">${hinweis}</div>`, mon="";
+  if(!l.length) return h+`<div class="empty">Noch kein Bericht abgegeben.</div>`;
+  l.forEach(x=>{ const m=monatName(monatKey(x.am)); if(m!==mon){ mon=m; h+=`<h3 style="margin:16px 2px 8px;font-size:15px">${m}</h3>`; }
+    h+=`<a class="order" href="#a-${esc(x.o.id)}"><div class="nr">${esc(x.o.nr||"")}</div><div class="small mute">${esc(x.o.bauvorhaben||"")}</div>${x.was.length?`<div class="small" style="margin-top:6px">${x.was.join(" · ")}</div>`:""}
+     <div class="chips">${x.frei?`<span class="chip abh">✓ Freigegeben – Rechnung schreiben</span>`:`<span class="chip warn">In Prüfung bei JD Brüder</span>`}</div></a>`; });
+  return h;
+}
 function viewSubAbrechnung(){
-  if(!subPreiseAn()) return `<h2 style="margin:0 0 10px;font-size:19px">Meine Abrechnung</h2><div class="banner info">Deine Preise sind in Bearbeitung. Sobald JD Brüder sie freigibt, siehst du hier deine Beträge.</div>`;
+  if(!subPreiseAn()) return viewSubBerichte("Deine Preise sind in Bearbeitung. Sobald JD Brüder sie freigibt, siehst du hier auch deine Beträge.");
   const alle=subPosten();
-  if(!S.preise) return `<h2 style="margin:0 0 10px;font-size:19px">Meine Abrechnung</h2><div class="banner info">Für dich ist noch keine Preisliste hinterlegt. JD Brüder richtet sie ein – danach siehst du hier deine Beträge.</div>`;
+  if(!S.preise) return viewSubBerichte("Für dich ist noch keine Preisliste hinterlegt. JD Brüder richtet sie ein – danach siehst du hier auch deine Beträge.");
   const monate=[...new Set(alle.map(x=>monatKey(x.am)))].sort((a,b)=>b-a);
   const k=monate.includes(S.subMonat)?S.subMonat:(monate[0]??monatKey(Date.now()));
   const liste=alle.filter(x=>monatKey(x.am)===k);
@@ -7189,6 +7225,8 @@ async function pickPerson(id){
       const neu=sel.filter(u=>!(o.monteure||[]).includes(u)); if(neu.some(u=>S.roles[u]==="sub")){ S.orders[id]={...S.orders[id],monteure:sel}; setTimeout(()=>subModusFragen(id,neu),300); } };
   });
 }
+// Nach einer Leerfahrt: Bestätigung und Versand der Leerfahrt gelten nicht für den neuen Bericht
+const leerWeg=o=>nurLeerfahrt(o)?{bestaetigtAm:null,bestaetigtVon:null,subGeprueftAm:null,subGeprueftVon:null,berichtGesendetAm:null}:{};
 async function abschluss(id,typ){
   const o=S.orders[id];
   const fk=k=>Object.values(S.fotos).filter(x=>x.kat===k);
@@ -7197,10 +7235,10 @@ async function abschluss(id,typ){
   const ok=await confirmBox(chef?"Montage abschließen?":"Bericht abgeben?", (f.length?`<b>Bitte prüfen:</b>${missList(f)}${hart.length&&chef?`<div style="margin-top:6px">Du kannst die fehlenden Angaben auch danach noch ergänzen.</div>`:""}`:"")+(chef?`<div style="margin-top:8px">Danach ist der Bericht bereit für den Versand.</div>`:`<div style="margin-top:8px"><b>Danach kannst du nichts mehr ändern.</b> JD Brüder prüft den Bericht und bestätigt ihn – du bekommst eine Nachricht.</div>`), hart.length?(chef?"Trotzdem abschließen":"Trotzdem abgeben"):(chef?"Abschließen":"Bericht abgeben"), hart.length?"warn":"ok");
   if(!ok) return false;
   const now=Date.now(); const z=[...(o.zeiten||[])].map(x=>({...x})); if(z.length&&!z[z.length-1].e) z[z.length-1].e=now;
-  const p={zeiten:z,abschluss:{typ,am:now,by:myId()},berichtStatus:chef?"bereit":"pruefung",berichtVonSub:can.sub()?myId():null,berichtVon:myId(),berichtTyp:typ};
+  const p={zeiten:z,abschluss:{typ,am:now,by:myId()},berichtStatus:chef?"bereit":"pruefung",berichtVonSub:can.sub()?myId():null,berichtVon:myId(),berichtTyp:typ,...leerWeg(o)};
   if(o.einsatz && !o.einsatz.fertigAm) p.einsatz={fertigAm:now};
   if(o.bericht?.arbeitszeitMin==null && z.length) p.bericht={arbeitszeitMin:Math.round(z.reduce((s,x)=>s+(x.e-x.s),0)/60000)};
-  await upd(orderPath(id),p); S.orders[id]={...S.orders[id],...p,einsatz:{...(o.einsatz||{}),...(p.einsatz||{})},bericht:{...(o.bericht||{}),...(p.bericht||{})}}; render();
+  await upd(orderPath(id),p); S.orders[id]={...S.orders[id],...p,einsatz:{...(o.einsatz||{}),...(p.einsatz||{})},bericht:{...(o.bericht||{}),...(p.bericht||{})}}; if(!chef) delete S.bearbeiten[id]; render();
   if(!chef) S.sync?.run({subBericht:id}).catch(()=>{}); // Chefs: Bericht zu prüfen
   toast(chef?"Montage abgeschlossen ✓":"Bericht abgegeben ✓ – JD Brüder prüft ihn jetzt",3500);
   return true;
@@ -7235,7 +7273,7 @@ function reklaBearbeiten(rid){
       const text=m.querySelector("#t").value.trim(); if(!text) return toast("Bitte Beschreibung eintragen");
       if(!fotos.length && (r.fotos||[]).length) return toast("Bitte mindestens ein Foto behalten");
       m.querySelector("#ok").disabled=true;
-      const neu={ursache:r.leerfahrt?r.ursache:m.querySelector("#u").value,text,fotos:fotos.map(f=>f.id),bearbeitetAm:Date.now(),bearbeitetVon:myId(),...(r.leerfahrt?{}:{verursacher:verursacherWert(m)})};
+      const neu={ursache:r.leerfahrt?r.ursache:m.querySelector("#u").value,text,fotos:fotos.map(f=>f.id),bearbeitetAm:Date.now(),bearbeitetVon:myId(),...vonVon(r),...(r.leerfahrt?{}:{verursacher:verursacherWert(m)})};
       try{ await upd("reklamationen/"+rid,neu); S.reklas[rid]={...r,...neu}; close(); render(); toast("Reklamation geändert ✓"); }catch(e){ m.querySelector("#ok").disabled=false; }
     };
   });
@@ -7274,7 +7312,7 @@ function reklaDialog(id,{abschluss:abs,leerfahrt}={}){
         await upd(orderPath(id),{leerfahrten:lf,zeiten:[],terminStatus:"zu_terminieren",berichtStatus:can.sub()?"pruefung":"bereit",berichtVonSub:can.sub()?myId():null,berichtTyp:"leerfahrt"});
       } else if(abs){
         const z=[...(o.zeiten||[])].map(x=>({...x})); if(z.length&&!z[z.length-1].e) z[z.length-1].e=Date.now();
-        await upd(orderPath(id),{zeiten:z,abschluss:{typ:"rekla",am:Date.now(),by:myId()},berichtStatus:can.planen()?"bereit":"pruefung",berichtVonSub:can.sub()?myId():null,berichtVon:myId(),berichtTyp:"rekla"});
+        await upd(orderPath(id),{zeiten:z,abschluss:{typ:"rekla",am:Date.now(),by:myId()},berichtStatus:can.planen()?"bereit":"pruefung",berichtVonSub:can.sub()?myId():null,berichtVon:myId(),berichtTyp:"rekla",...leerWeg(o)});
         if(!can.planen()) S.sync?.run({subBericht:id}).catch(()=>{});
       }
       close(); toast(leerfahrt?"Leerfahrt gespeichert":"Reklamation gespeichert");
@@ -7513,6 +7551,10 @@ async function pushEinschalten(){
   await setDoc("push/"+id,{uid:myId(),sub:sub.toJSON(),am:Date.now(),geraet:(navigator.userAgent.match(/\(([^)]+)\)/)||[])[1]||""});
   localStorage.setItem("jdPushId",id);
 }
+// Mitarbeiter und Subunternehmer: ohne Benachrichtigungen kommen Termine, Nachrichten und Bestätigungen nicht an
+function pushHinweis(){ if(pushAktiv()) return ""; let s=0; try{ s=+localStorage.getItem("jdPushSpaeter")||0; }catch(e){} if(Date.now()-s<7*864e5) return "";
+  return `<div class="banner warn" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0"><span style="flex:1;min-width:180px">🔔 <b>Benachrichtigungen sind aus.</b> Neue Termine und Nachrichten kommen so nicht auf dein Handy.</span><button class="btn sm pri" data-push="an">Einschalten</button><button class="btn sm ghost" data-push="spaeter">Später</button></div>`; }
+document.addEventListener("click",ev=>{ const b=ev.target.closest?.("[data-push]"); if(!b) return; if(b.dataset.push==="an") return pushDialog(); try{ localStorage.setItem("jdPushSpaeter",Date.now()); }catch(e){} render(); });
 async function pushAusschalten(){
   const id=localStorage.getItem("jdPushId");
   try{ const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if(sub) await sub.unsubscribe(); }catch(e){}
