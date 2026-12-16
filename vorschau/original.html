@@ -1022,7 +1022,7 @@ details.erf-sum{border:0;border-radius:0;border-bottom:1px solid var(--line);pad
 .mb-blatt{background:#dfe0e3;border-radius:16px;padding:18px 18px 10px;margin:12px 0 8px}
 .mb-blatt img{border:0!important;border-radius:3px!important;box-shadow:0 6px 24px rgba(0,0,0,.22)}
 /* ===================================================================
-   Startseiten des Chefs: Alle ‹ Jetzt › Fertig › Wartet (wischen oder unten antippen)
+   Startseiten des Chefs: Alle · Fertig · Jetzt · Wartet (wischen oder unten antippen)
    =================================================================== */
 #app .s-kopf .s-sub{flex:1 0 100%;margin-top:-4px;font-size:13.5px;color:#b4b7bd}
 #app.zieht{will-change:transform}
@@ -1133,6 +1133,27 @@ details.erf-sum{border:0;border-radius:0;border-bottom:1px solid var(--line);pad
 .kz b{flex:none;min-width:66px;font-size:14px;font-weight:800;letter-spacing:-.015em}
 .kz span{flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kz em{flex:none;max-width:42%;font-style:normal;font-size:12px;font-weight:600;color:var(--mute);text-align:right}.kz em.ok{color:var(--ok)}.kz em.bad{color:var(--bad)}.kz em.warn{color:var(--warn)}
+.bst{margin:22px 0 0;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.bst>header{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.bst>header .ic{flex:none;width:22px;height:22px;margin:0}.bst>header div{flex:1;min-width:0}
+#app .bst>header h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;color:inherit}.bst>header small{display:block;font-size:12.5px;margin-top:1px}
+.bst>header strong{flex:none;min-width:32px;height:32px;padding:0 8px;box-sizing:border-box;border-radius:9px;background:#fff;color:var(--schwarz);display:flex;align-items:center;justify-content:center;font-size:14.5px}
+.bst.fest{border-color:var(--schwarz)}.bst.fest>header{background:var(--schwarz);color:#fff}.bst.fest>header small{color:#c3c6cb}
+.bst.offen{border-color:var(--gold);margin-bottom:10px}.bst.offen>header{background:var(--gold);color:var(--schwarz)}
+.bst-in{padding:0 14px}.bst-in .kz:last-child{border-bottom:0}.bst-in .vk{margin:0 -14px;padding:12px 14px 6px}
+.bst.kal{margin:0 -12px}.bst.kal>header{background:var(--pill);padding:8px 8px 8px 14px;gap:8px}#app .bst.kal>header h3{font-size:18px}
+.bst.kal>header .btn{flex:none;min-height:42px;background:#fff;border:1px solid var(--line)}.bst.kal>header .gk-p{width:46px;padding:0;font-size:20px;line-height:1}
+.bst.kal .gk{margin:0;padding:8px 4px 2px 0}
+.bst:not(.fest):not(.offen):not(.kal)>header{background:var(--pill)}.bst>header small{color:var(--mute)}.bst.offen>header small{color:var(--schwarz)}
+.bst-in.mns{padding:12px 12px 4px;margin:0}
+.ia{margin:-18px -20px 20px;padding:2px 20px 18px;background:var(--schwarz);color:#fff;box-shadow:0 -1px 0 var(--schwarz)}
+.ia-h{font-size:13px;font-weight:650;color:var(--gold2);margin-bottom:8px}.ia-l{font-size:13.5px;color:#b4b7bd}
+.ia-z{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;box-sizing:border-box;border-radius:13px;background:rgba(255,255,255,.13);color:#fff;text-decoration:none}.ia-z+.ia-z{margin-top:8px}
+.ia-z.mein{background:var(--gold);color:var(--schwarz)}
+.ia-m{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ia-m b{font-size:16px;font-weight:800;letter-spacing:-.02em;margin-right:3px}.ia-m small{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+#app .ia-z .timer{flex:none;margin:0;font-size:14px;font-weight:750;letter-spacing:0;color:inherit;font-variant-numeric:tabular-nums}
+.ia-z i{flex:none;font-style:normal;font-size:13.5px;font-weight:750}
+@media(min-width:800px){.ia{border-radius:0 0 18px 18px}#app .s-kopf.jt-k{border-radius:0}.bst.kal{margin:0}}
 .kz-l{padding:14px 0;font-size:13.5px;color:var(--mute)}
 .vk{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:12px 20px 6px;scrollbar-width:none}.vk::-webkit-scrollbar{display:none}
 .vk button{flex:none;min-height:42px;padding:0 14px;border:0;border-radius:11px;background:var(--pill);color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
@@ -1150,6 +1171,12 @@ details.erf-sum{border:0;border-radius:0;border-bottom:1px solid var(--line);pad
 .mf-r{min-height:110px;width:100%}.mf-m{margin-top:14px;border-top:1px solid var(--line)}
 .ko-s{display:flex;gap:8px;margin:16px 0}.ko-s>div{flex:1 1 0;min-width:0;background:var(--pill);border-radius:12px;padding:10px 11px}.ko-s small{display:block;font-size:12px;color:var(--mute)}.ko-s b{font-size:14.5px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}.ko-s b.neu{color:var(--ok)}
 .modal{overflow-x:hidden}
+.modal-x{position:sticky;top:-6px;float:right;z-index:4;width:44px;height:44px;margin:-8px -8px 0 8px;border:0;border-radius:50%;background:var(--greybg);color:var(--ink);font:700 17px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.modal-x+.modal-back{width:auto;clear:none;margin-right:52px}
+td.korrigiert,.korrigiert-leiste{background:#ffe98a;color:#3d2f00}
+td.korrigiert small{display:block;font-size:11.5px;font-weight:500;color:#5c4700;white-space:nowrap}
+.korrigiert-leiste{border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px;line-height:1.4}
+.korrigiert-t{background:#ffe98a;color:#3d2f00;border-radius:5px;padding:1px 5px;font-weight:700}
 .ko-h{margin:18px 0 6px;font-size:15px}
 .ko-v td{vertical-align:top}.ko-v small{display:block;font-size:11.5px;font-weight:500;color:var(--mute)}.ko-v .plus{color:var(--ok);font-weight:700}.ko-v .minus{color:var(--bad);font-weight:700}
 .ko-g summary{cursor:pointer;min-height:42px;display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}.ko-g div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}.ko-g b{font-weight:600;white-space:nowrap}
@@ -1342,24 +1369,47 @@ const S = {
 function toast(msg,ms=2600){ msg=String(msg).replace(/Setup →/g,"Mehr →"); const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),ms); }
 
 /* ============ Modals ============ */
+/* Offene Fenster liegen als Schritt im Verlauf: Zurück-Geste und Zurück-Taste schließen das oberste Fenster statt die Seite zu verlassen. */
+const FENSTER=[]; let fensterSelbst=false;
+const fensterTiefe=()=>history.state?.jdFenster||0;
+function fensterAbgleich(){ setTimeout(()=>{ if(fensterSelbst) return; for(let i=FENSTER.length-1;i>=0;i--) if(FENSTER[i].el&&!FENSTER[i].el.isConnected) FENSTER.splice(i,1); const hat=fensterTiefe(), soll=FENSTER.length;
+  try{ for(let i=hat+1;i<=soll;i++) history.pushState({...(history.state||{}),jdFenster:i},""); if(hat>soll){ fensterSelbst=true; history.go(soll-hat); setTimeout(()=>{ if(fensterSelbst){ fensterSelbst=false; fensterAbgleich(); } },600); } }catch(e){ fensterSelbst=false; } },0); }
+function fensterAuf(zu,el){ const e={zu,el,hash:location.hash}; FENSTER.push(e); fensterAbgleich(); return ()=>{ const i=FENSTER.indexOf(e); if(i>=0){ FENSTER.splice(i,1); fensterAbgleich(); } }; }
+window.addEventListener("popstate",()=>{ if(fensterSelbst){ fensterSelbst=false; return fensterAbgleich(); }
+  const hat=fensterTiefe(); if(FENSTER.length&&FENSTER[FENSTER.length-1].hash===location.hash) while(FENSTER.length>hat){ const n=FENSTER.length; FENSTER[n-1].zu(); if(FENSTER.length>=n) FENSTER.pop(); }
+  else FENSTER.forEach(e=>e.hash=location.hash);
+  fensterAbgleich(); });
+try{ if(history.state?.jdFenster) history.replaceState(null,"",location.href); }catch(e){}
+const FENSTER_X=`<button type="button" class="modal-x" data-close aria-label="Schließen">✕</button>`;
 function modal(html, onMount, onClose){
   const root=$("#modalRoot");
   const bg=document.createElement("div"); bg.className="modalbg";
-  bg.innerHTML=`<div class="modal">${iconize(html)}</div>`;
+  bg.innerHTML=`<div class="modal">${/ data-no>/.test(html)?"":FENSTER_X}${iconize(html)}</div>`;
   root.appendChild(bg);
-  const close=()=>{ if(!bg.isConnected) return; bg.remove(); try{ onClose&&onClose(); }catch(e){} };
+  let frei=null;
+  const close=()=>{ if(!bg.isConnected) return; bg.remove(); frei&&frei(); try{ onClose&&onClose(); }catch(e){} };
+  frei=fensterAuf(close,bg);
   bg.addEventListener("click",e=>{ if(e.target===bg) close(); });
   bg.querySelectorAll("[data-close]").forEach(b=>b.onclick=close);
+  fensterWischen(bg,close);
   onMount && onMount(bg.firstElementChild, close);
   return close;
 }
-const ZURUECK=`<button type="button" class="back modal-back" data-close>‹ Zurück</button>`;
-function modalZurueck(html,onMount){
-  let zu=null; const pop=()=>{ if(zu) zu(); };
-  const close=modal(ZURUECK+html,(m,c)=>{ zu=c; onMount&&onMount(m,c); },()=>{ window.removeEventListener("popstate",pop); zu=null; if(history.state?.jdFenster) history.back(); });
-  try{ history.pushState({...(history.state||{}),jdFenster:1},""); window.addEventListener("popstate",pop); }catch(e){}
-  return close;
+// Fenster wegwischen: zur Seite, oder nach unten, wenn es ganz oben steht. Wer schon etwas eingetippt hat, schließt mit X oder Zurück.
+function fensterWischen(bg,close){
+  const m=bg.firstElementChild; let x0=0,y0=0,dx=0,dy=0,t0=0,art="",an=false,getippt=false;
+  const quer=el=>{ for(;el&&el!==m;el=el.parentElement) if(el.scrollWidth>el.clientWidth+4&&/auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
+  const ruhe=()=>{ m.style.transition="transform .18s"; m.style.transform=""; };
+  m.addEventListener("input",()=>getippt=true);
+  bg.addEventListener("touchstart",e=>{ const t=e.touches[0]; art=""; dx=dy=0; an=e.touches.length===1&&!getippt&&!e.target.closest("input,select,textarea,canvas,[contenteditable]")&&t.clientX>=22&&t.clientX<=innerWidth-22&&!quer(e.target); x0=t.clientX; y0=t.clientY; t0=Date.now(); },{passive:true});
+  bg.addEventListener("touchmove",e=>{ if(!an) return; if(e.touches.length!==1){ an=false; if(art) ruhe(); return; } const t=e.touches[0]; dx=t.clientX-x0; dy=t.clientY-y0;
+    if(!art){ if(Math.abs(dx)<12&&Math.abs(dy)<12) return; if(Math.abs(dx)>Math.abs(dy)*1.5) art="x"; else if(dy>0&&m.scrollTop<=0) art="y"; else { an=false; return; } m.style.transition="none"; }
+    if(e.cancelable) e.preventDefault(); m.style.transform=art==="x"?`translateX(${dx}px)`:`translateY(${Math.max(0,dy)}px)`; },{passive:false});
+  const los=e=>{ if(!an||!art){ an=false; return; } an=false; const w=art==="x"?Math.abs(dx):dy, schnell=Date.now()-t0<280; if(e.type!=="touchcancel"&&(w>110||w>60&&schnell)) close(); else ruhe(); };
+  bg.addEventListener("touchend",los,{passive:true}); bg.addEventListener("touchcancel",los,{passive:true});
 }
+const ZURUECK=`<button type="button" class="back modal-back" data-close>‹ Zurück</button>`;
+const modalZurueck=(html,onMount)=>modal(ZURUECK+html,onMount);
 function confirmBox(title, text, okLabel="Ja", cls="pri", noLabel="Abbrechen"){
   return new Promise(res=>{
     modal(`<h2>${esc(title)}</h2><div class="mute">${text}</div><div class="grid2" style="margin-top:14px"><button class="btn" data-no>${esc(noLabel)}</button><button class="btn ${cls}" data-yes>${esc(okLabel)}</button></div>`,(m,close)=>{
@@ -1476,7 +1526,8 @@ function dokViewer(src, art="bild", titel="", opt={}){
     rot.style.transform=r===90?`translate(${OH}px,0) rotate(90deg)`:r===180?`translate(${OW}px,${OH}px) rotate(180deg)`:r===270?`translate(0,${OW}px) rotate(270deg)`:"";
     W=r%180?OH:OW; H=r%180?OW:OH; inh.style.width=W+"px"; inh.style.height=H+"px"; einpassen(); };
   const bereit=(w,h,ganz)=>{ OW=w; OH=h; einpassenGanz=ganz; scanZeigen(); drehen(); };
-  const zu=()=>{ d.remove(); document.body.style.overflow=""; window.removeEventListener("resize",groesse); document.removeEventListener("keydown",taste); };
+  let frei=null; const zu=()=>{ frei&&frei(); d.remove(); document.body.style.overflow=""; window.removeEventListener("resize",groesse); document.removeEventListener("keydown",taste); };
+  frei=fensterAuf(zu,d);
   // Galerie: zum vorherigen/nächsten Bild – der Betrachter wird mit dem neuen Bild neu geöffnet
   const wechsel=dir=>{ if(!L) return false; const j=I+dir; if(j<0||j>=L.length) return false; const n=L[j]; zu(); dokViewer(n.src,n.art,n.titel,{...opt,sauber:n.sauber,liste:L,i:j}); return true; };
   const taste=e=>{ if(e.key==="ArrowRight"&&wechsel(1)) return; if(e.key==="ArrowLeft"&&wechsel(-1)) return; if(e.key==="Escape") zu(); if(e.key==="+"||e.key==="=") zoomUm(s*1.4,stage.clientWidth/2,stage.clientHeight/2); if(e.key==="-") zoomUm(s/1.4,stage.clientWidth/2,stage.clientHeight/2); };
@@ -2173,7 +2224,7 @@ function zeichnen(app,html){
   altTb.before(...vor); altTb.after(...nach);
 }
 function route(){ const h=location.hash.replace(/^#/,""); if(h.startsWith("a-")) return {v:"detail",id:h.slice(2)}; if(h.startsWith("buch~")) return {v:"buch",id:decodeURIComponent(h.slice(5))};
-  let v=h||(can.planen()?"jetzt":"auftraege"); if(!can.planen()&&["jetzt","fertig","wartet","gestellt"].includes(v)) v="auftraege"; if(can.mitarbeiter() && (!h || ["rekla","woche"].includes(v))) v="zeit"; // Mitarbeiter: Zeiterfassung ist die Startseite, Aufträge gleich daneben
+  let v=h||(can.planen()?"jetzt":"auftraege"); if(v==="kalender"&&can.planen()) v="jetzt"; if(!can.planen()&&["jetzt","fertig","wartet","gestellt"].includes(v)) v="auftraege"; if(can.mitarbeiter() && (!h || ["rekla","woche"].includes(v))) v="zeit"; // Mitarbeiter: Zeiterfassung ist die Startseite, Aufträge gleich daneben
   return {v}; }
 function go(h){ if(location.hash==="#"+h) render(true); else location.hash=h; }
 
@@ -2192,8 +2243,8 @@ function renderNav(){
   let tabs, mehr=[];
   if(can.mitarbeiter()) tabs=[z,auf,fahr];
   else if(can.sub()) tabs=[auf,fahr,["rekla","alert","Reklam.",meineR],["meine","euro","Abrechnung",0]];
-  else { const w=wartetZahl(); tabs=[["auftraege","list","Alle",0],["jetzt","home","Jetzt",0],["fertig","check","Fertig",0],["wartet","clock","Wartet",w]]; // gleiche Reihenfolge wie beim Wischen
-    mehr=[["kalender","calendar","Kalender",0],can.finanzen()?["gestellt","receipt","In Rechnung gestellt?",0]:null,can.finanzen()?["buch","euro","Geld",buchOffen()+Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length]:null,z,fahr,rek]; }
+  else { const w=wartetZahl(); tabs=[["auftraege","list","Alle",0],["fertig","check","Fertig",0],["jetzt","home","Jetzt",0],["wartet","clock","Wartet",w]]; // gleiche Reihenfolge wie beim Wischen
+    mehr=[can.finanzen()?["buch","euro","Geld",buchOffen()+Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length]:null,can.finanzen()?["gestellt","receipt","In Rechnung gestellt?",0]:null,z,fahr,rek]; }
   mehr=mehr.filter(Boolean); S._mehr=mehr;
   tabs=[...tabs.filter(Boolean),["setup","menu","Mehr",mehrZahl+mehr.reduce((a,x)=>a+(x[3]||0),0)]];
   { const oE=r==="detail"?S.orders[route().id]:null;
@@ -2228,12 +2279,11 @@ function render(scrollTop){
   else if(r.v==="buch" && can.finanzen()) html+=viewBuch();
   else if(r.v==="zeit" && can.zeit()) html+=viewZeit();
   else if(r.v==="meine" && can.sub()) html+=viewSubAbrechnung();
-  else if(r.v==="kalender" && can.planen()) html+=viewKalender();
-  else if(r.v==="jetzt") html+=viewJetzt();
+  else if(r.v==="jetzt") html+=viewKalender();
   else if(r.v==="fertig") html+=viewFertig();
   else if(r.v==="wartet") html+=viewWartet();
   else if(r.v==="gestellt" && can.finanzen()) html+=viewGestellt();
-  else if(r.v==="setup") html+=`${seitenKopf("Mehr")}${(S._mehr||[]).length?`<div class="setup-h">Bereiche</div><div class="mehr-l">${S._mehr.map(([h,i,l,n])=>`<a href="#${h}">${ic(i)}<b>${esc(l)}</b>${n?badge(n):""}</a>`).join("")}</div>`:""}<div class="setup-grid">${kontoKarte()}${can.setup()?viewSetup():""}</div>`;
+  else if(r.v==="setup") html+=`${seitenKopf("Mehr")}${[["Rechnungen",x=>["buch","gestellt"].includes(x[0])],[(S._mehr||[]).some(x=>x[0]==="buch")?"Arbeit":"Bereiche",x=>!["buch","gestellt"].includes(x[0])]].map(([t,fn])=>{ const l=(S._mehr||[]).filter(fn); return l.length?`<div class="setup-h">${t}</div><div class="mehr-l">${l.map(([h,i,l,n])=>`<a href="#${h}">${ic(i)}<b>${esc(l)}</b>${n?badge(n):""}</a>`).join("")}</div>`:""; }).join("")}<div class="setup-grid">${kontoKarte()}${can.setup()?viewSetup():""}</div>`;
   else html+=viewListe();
   zeichnen(app,iconize(html));
   if(S._rein){ const k=S._rein; S._rein=""; app.classList.remove("von-l","von-r"); void app.offsetWidth; app.classList.add(k); setTimeout(()=>app.classList.remove(k),300); }
@@ -2273,7 +2323,7 @@ function orderChips(o){
     if(t!=="ok") c.push(`<span class="chip warn">Montiert mit Reklamation</span>`);
     if(can.planen()){
       if(ph==="erledigt") c.push(`<span class="chip ok">✓ erledigt</span>`);
-      else if(ph==="rechnung"){ const g=geldStand(o); c.push(`<span class="chip ${g==="rot"?"bad":"warn"}">${GELD[g][0]} ${GELD[g][1]}</span>`); }
+      else if(ph==="rechnung"){ const g=geldStand(o); c.push(`<span class="chip ${g==="rot"?"bad":"warn"}">${GELD[g][0]} ${korrFin(o)?"Korrektur annehmen":GELD[g][1]}</span>`); }
       else if(o.berichtStatus==="pruefung") c.push(`<span class="chip warn">📥 Bericht prüfen</span>`);
       else if(!berichtVerschickt(o)&&!abgerechnet(o)) c.push(`<span class="chip warn">✉︎ Bericht senden</span>`);
       else if(wartetAufAbrechnung(o)) c.push(`<span class="chip">⏳ Bericht gesendet – wartet auf Abrechnung</span>`);
@@ -2561,6 +2611,7 @@ function korrekturDialog(fid){
    ${rg?`<div class="banner warn small" style="margin-top:12px">Zur alten Summe gibt es schon eine Rechnung${f.rechnungsNr?` (${esc(f.rechnungsNr)})`:""}. Beim Annehmen legt die App den Unterschied als Nachtrag an, den du extra berechnen kannst.</div>`:""}
    <button type="button" class="btn ok block" id="koJa" style="margin-top:16px">Korrektur annehmen</button>
    <div class="grid2" style="margin-top:8px"><button type="button" class="btn" id="koMail">Mail ansehen</button><button type="button" class="btn" id="koBer" ${o.abschluss?.by||o.bericht?"":"disabled"}>Montagebericht</button></div>
+   ${S.orders[id]&&abrGruppe(o)?.fid===fid?`<button type="button" class="btn block" id="koVgl" style="margin-top:8px">Mit unserem Bericht vergleichen</button>`:""}
    <button type="button" class="btn ghost block" id="koNein" style="margin-top:8px">Stimmt noch nicht</button>`,(m,close)=>{
     // Bild von meta gleich mit anzeigen, antippen macht es groß
     if(k.mailId&&k.threadId&&S.mcp&&S.isOwner){ const b=m.querySelector("#koBild"); b.innerHTML=`<h3 class="ko-h">Bild von meta</h3><span class="small mute">wird geladen …</span>`;
@@ -2568,6 +2619,7 @@ function korrekturDialog(fid){
         bl.filter(Boolean).forEach(x=>{ const u=URL.createObjectURL(x), t=document.createElement("button"); t.type="button"; t.className="mf-bild"; t.innerHTML=`<img src="${u}" alt="Korrektur von meta">`; t.onclick=()=>dokViewer(u,"bild","Korrektur von meta",{datei:{blob:x,name:"Korrektur_"+String(f.nr).replace(/\W+/g,"-")+".png"}}); b.append(t); }); if(!b.querySelector("img")) b.innerHTML=""; })
       .catch(()=>{ if(b.isConnected) b.innerHTML=`<div class="small mute">Das Bild konnte nicht geladen werden. Tipp auf „Mail ansehen“.</div>`; }); }
     m.querySelector("#koBer").onclick=()=>{ close(); setTimeout(()=>berichtAnsicht(id),80); };
+    const kv=m.querySelector("#koVgl"); if(kv) kv.onclick=()=>{ close(); setTimeout(()=>buchDialog(id),80); };
     m.querySelector("#koMail").onclick=()=>{ close(); setTimeout(()=>mailsDialog(id,k.mailId?"m_"+k.mailId:""),80); };
     m.querySelector("#koNein").onclick=async()=>{ const n={status:"abgelehnt",entschiedenAm:Date.now(),entschiedenVon:myId()}; await upd("finanzen/"+fid,{korrektur:n}); S.fin[fid]={...S.fin[fid],korrektur:{...k,...n}}; close(); render();
       if(!rg) setTimeout(()=>beanstandenDialog(fid,""),80); else toast("Nicht übernommen – antworte meta am besten direkt auf die Mail",4000); };
@@ -2617,23 +2669,25 @@ function viewKalender(){
   const jetztMonat=g.m[0]===h0.getFullYear()&&g.m[1]===h0.getMonth(), plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
   // ohne Auswahl: die aktuelle Woche (in anderen Monaten die erste)
   const wk=g.tag?0:g.kw||(()=>{ const w=jetztMonat?w0:isoWeek(plus(ab,3)); return wkKey(w.jahr,w.kw); })();
-  let h=`<div class="s-kopf gk-k"><h2 style="margin:0;font-size:17px">${m0.toLocaleDateString("de-DE",{month:"long"})}${g.m[0]!==h0.getFullYear()?" "+g.m[0]:""}</h2>${jetztMonat?"":`<button type="button" class="btn" data-gmon="0">Heute</button>`}<button type="button" class="btn gk-p" data-gmon="-1" aria-label="Voriger Monat">‹</button><button type="button" class="btn gk-p" data-gmon="1" aria-label="Nächster Monat">›</button></div>
+  let h=`<div class="s-kopf jt-k"><h2 style="margin:0;font-size:17px">Jetzt</h2><div class="s-sub">${h0.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})} · KW ${w0.kw}</div></div>${fahrtLeiste()}${arbeitBlock()}
+   <section class="bst kal"><header><div><h3>${m0.toLocaleDateString("de-DE",{month:"long"})}${g.m[0]!==h0.getFullYear()?" "+g.m[0]:""}</h3></div>${jetztMonat?"":`<button type="button" class="btn" data-gmon="0">Heute</button>`}<button type="button" class="btn gk-p" data-gmon="-1" aria-label="Voriger Monat">‹</button><button type="button" class="btn gk-p" data-gmon="1" aria-label="Nächster Monat">›</button></header>
    <div class="gk"><span class="gk-w"></span>${["Mo","Di","Mi","Do","Fr","Sa","So"].map(t=>`<span class="gk-w">${t}</span>`).join("")}`;
   for(let w=0;w<wochen;w++){ const mo=plus(ab,w*7), iw=isoWeek(mo), k=wkKey(iw.jahr,iw.kw);
     h+=`<button type="button" class="gk-kw ${k===wk?"on":""}" data-gkw="${k}" aria-label="KW ${iw.kw}">${iw.kw}</button>`;
     for(let i=0;i<7;i++){ const d=plus(mo,i), t=tagKey(d), l=amTag[t]||[];
       h+=`<button type="button" class="gk-t ${d.getMonth()!==g.m[1]?"aus":""} ${t===heute?"heute":""} ${t===g.tag?"on":""} ${k===wk?"wk":""}" data-gtag="${t}" aria-label="${d.getDate()}., ${l.length} Aufträge"><i>${d.getDate()}</i>${l.slice(0,l.length>3?2:3).map(o=>`<span class="${kalFertig(o)?"f":ueberfaellig(o)?"u":""}">${esc(String(o.nr).replace(/^R-/,"R"))}</span>`).join("")}${l.length>3?`<em>+${l.length-2}</em>`:""}</button>`; } }
-  h+=`</div>`;
+  h+=`</div></section>`;
   let liste=[], titel="";
   if(g.tag){ liste=amTag[g.tag]||[]; titel=new Date(g.tag+"T12:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"}); }
   else { const mo=mondayOf(Math.floor(wk/100),wk%100); for(let i=0;i<7;i++) liste.push(...(amTag[tagKey(plus(mo,i))]||[])); titel=`KW ${wk%100}${wk===wkKey(w0.jahr,w0.kw)?", diese Woche":""}`; }
-  h+=`<div class="jw-h">${titel} <span>${liste.length||""}</span></div>${liste.map(o=>{ const [c,t]=kalStand(o), d=new Date(kalTag(o)+"T12:00"); return `<a class="kz" href="#a-${esc(o.id)}">${g.tag?"":`<i>${d.toLocaleDateString("de-DE",{weekday:"short"}).replace(".","")} ${d.getDate()}.</i>`}<b>${esc(o.nr)}</b><span>${esc(ortVon(o))}</span><em class="${c}">${esc(t)}</em></a>`; }).join("")||`<div class="kz-l">Nichts eingetragen</div>`}`;
+  h+=`<section class="bst fest"><header>${ic("calendar")}<div><h3>Terminiert</h3><small>${titel}</small></div><strong>${liste.length}</strong></header><div class="bst-in">${liste.map(o=>{ const [c,t]=kalStand(o), d=new Date(kalTag(o)+"T12:00"); return `<a class="kz" href="#a-${esc(o.id)}">${g.tag?"":`<i>${d.toLocaleDateString("de-DE",{weekday:"short"}).replace(".","")} ${d.getDate()}.</i>`}<b>${esc(o.nr)}</b><span>${esc(ortVon(o))}</span><em class="${c}">${esc(t)}</em></a>`; }).join("")||`<div class="kz-l">Nichts eingetragen</div>`}</div></section>`;
   // Vorschläge: offene Aufträge ohne Termin, nach der KW von meta
   const ohne=alle.filter(o=>imEingang(o)&&!kalTag(o)), jetzt=wkKey(w0.jahr,w0.kw), gr={};
   ohne.forEach(o=>{ const k=+o.kw&&+o.jahr?wkKey(+o.jahr,+o.kw):0, s=!k?"ohne":k<jetzt?"vorbei":String(k); (gr[s]=gr[s]||[]).push(o); });
   const keys=[...(gr.vorbei?["vorbei"]:[]),...Object.keys(gr).filter(k=>/^\d+$/.test(k)).sort((a,b)=>a-b),...(gr.ohne?["ohne"]:[])], sel=gr[S.vkw]?S.vkw:wk&&gr[wk]?String(wk):gr[jetzt]?String(jetzt):keys.find(k=>/^\d+$/.test(k))||keys[0];
-  h+=`<div class="jw-h">Müssen terminiert werden <span>${ohne.length}</span></div>`;
+  h+=`<section class="bst offen"><header>${ic("clock")}<div><h3>Muss terminiert werden</h3><small>noch ohne Termin</small></div><strong>${ohne.length}</strong></header><div class="bst-in">`;
   h+=keys.length?`<div class="vk">${keys.map(k=>`<button type="button" data-vkw="${k}" class="${k===sel?"on":""} ${k==="vorbei"?"alt":""}">${k==="vorbei"?"Überfällig":k==="ohne"?"Ohne KW":"KW "+k%100} <b>${gr[k].length}</b></button>`).join("")}</div>${gr[sel].sort((a,b)=>wkKey(+a.jahr||0,+a.kw||0)-wkKey(+b.jahr||0,+b.kw||0)||nrSort(a,b)).map(o=>`<a class="kz" href="#a-${esc(o.id)}"><b>${esc(o.nr)}</b><span>${esc(ortVon(o))}</span><em class="${istProduziert(o)?"ok":""}">${sel==="vorbei"?`KW ${esc(o.kw)} · `:""}${istProduziert(o)?"produziert":"nicht produziert"}</em></a>`).join("")}`:`<div class="kz-l">Alles hat einen Termin</div>`;
+  h+=`</div></section>${metaBlock()}`;
   return h;
 }
 /* ---------- Aufträge (Chef): je KW ein Kästchen zum Aufklappen, darin Nummer, Ort und klein der Stand ---------- */
@@ -2648,39 +2702,25 @@ function viewEingang(list){
   return `<div class="kws">${keys.map(k=>{ const j=Math.floor(k/100), kw=k%100, mo=k?mondayOf(j,kw):null, fr=mo?new Date(mo.getFullYear(),mo.getMonth(),mo.getDate()+4):null, f="kw:"+k, auf=S.fold[f]??(k===erste), alt=k&&k<jetzt, l=gr[k].sort((a,b)=>String(a.termin||"9").localeCompare(String(b.termin||"9"))||nrSort(a,b)), ohne=l.filter(o=>!hatTermin(o)).length;
     return `<details class="kwb ${k===jetzt?"jetzt":""}" data-fold="${f}" ${auf?"open":""}><summary><b>${k?`KW ${kw}${j!==NOW.jahr?` <i>${j}</i>`:""}`:"Ohne KW"}</b><span>${k===jetzt?"diese Woche":mo?`${dm(mo)} – ${dm(fr)}`:""}${alt?` · <em>vorbei</em>`:""}</span>${ohne?`<u>${ohne} ohne Termin</u>`:""}<strong>${l.length}</strong></summary>${l.map(kwZeile).join("")}</details>`; }).join("")}</div>`;
 }
-/* ============ Startseiten des Chefs: Alle ‹ Jetzt › Fertig › Wartet ============
-   „Jetzt“ ist die Startseite (laufender Auftrag und aktuelle KW). Wischen oder unten antippen wechselt. */
-const HAUPTSEITEN=["auftraege","jetzt","fertig","wartet"];
+/* ============ Startseiten des Chefs: Alle · Fertig · Jetzt · Wartet ============
+   „Jetzt“ ist die Startseite: oben was gerade in Arbeit ist, darunter der Kalender. Wischen oder unten antippen wechselt. */
+const HAUPTSEITEN=["auftraege","fertig","jetzt","wartet"];
 const tage=t=>Math.max(0,Math.floor((Date.now()-(t||Date.now()))/864e5));
 const vorTagen=t=>{ const n=tage(t); return n===0?"seit heute":n===1?"seit 1 Tag":`seit ${n} Tagen`; };
 const imEinsatzJetzt=o=>!o.storniert&&!istFertig(o)&&phase(o)==="arbeit"&&!!(o.einsatz?.abfahrtAm||(o.zeiten||[]).length)&&(!istTest(o)||running(o)&&(o.monteure||[]).includes(myId()));
 const teamText=o=>[...new Set((o.monteure||[]).map(u=>u===myId()?"du":nameOf(u)))].join(", ");
-function jetztKarte(o,laeuft){
-  const st=schritt(o), idx=SCHRITTE.findIndex(s=>s[0]===st), heute=terminTag(o)===tagHeute();
-  return `<a class="jz" href="#a-${esc(o.id)}"><div class="jz-l"><span>${laeuft?"Gerade in Arbeit":heute?"Heute":"Als Nächstes"}</span>${laeuft&&(o.zeiten||[]).length?`<b class="timer" data-timer="${esc(o.id)}">${fmtDur(totalMs(o))}</b>`:!laeuft?`<span>${esc(langDatum(o.termin))}</span>`:""}</div>
-    <div class="jz-nr">${esc(o.nr)}</div><div class="jz-bv">${esc(o.bauvorhaben||"Bauvorhaben unbekannt")}</div><div class="jz-ort">${esc([o.plzOrt,teamText(o)].filter(Boolean).join(" · "))}</div>
-    ${laeuft?`<div class="steps">${SCHRITTE.map((s,i)=>`<div class="${i<idx?"on":i===idx?"cur":""}"></div>`).join("")}</div><div class="jz-s">Schritt ${idx+1} von ${SCHRITTE.length}: <b>${esc(SCHRITTE[idx]?.[1]||"")}</b></div>`:""}
-    <div class="jz-w">${laeuft?"Hier weitermachen":"Auftrag öffnen"}</div></a>`;
+// Ganz oben: was gerade in Arbeit ist. Chef sieht alle (eigene zuerst), Subunternehmer und Monteure nur ihre eigenen Aufträge
+function arbeitBlock(){
+  const mein=o=>(o.monteure||[]).includes(myId()), l=Object.values(S.orders).filter(o=>sichtbar(o)&&imEinsatzJetzt(o)&&(can.planen()||mein(o)))
+    .sort((a,b)=>(mein(b)?1:0)-(mein(a)?1:0)||(running(b)?1:0)-(running(a)?1:0)||(b.einsatz?.abfahrtAm||0)-(a.einsatz?.abfahrtAm||0));
+  if(!l.length) return can.planen()?`<div class="ia"><div class="ia-l">Gerade ist nichts in Arbeit</div></div>`:"";
+  return `<div class="ia"><div class="ia-h">Gerade in Arbeit</div>${l.map(o=>{ const i=SCHRITTE.findIndex(x=>x[0]===schritt(o)), m=mein(o);
+    return `<a class="ia-z ${m?"mein":""}" href="#a-${esc(o.id)}"><span class="ia-m"><b>${esc(o.nr)}</b> ${esc(ortVon(o))}<small>${esc([teamText(o),SCHRITTE[i]?.[1]].filter(Boolean).join(" · "))}</small></span>${(o.zeiten||[]).length?`<b class="timer" data-timer="${esc(o.id)}">${fmtDur(totalMs(o))}</b>`:""}<i>${m?"Weiter ›":"›"}</i></a>`; }).join("")}</div>`;
 }
-function viewJetzt(){
-  const heute=new Date(), w=isoWeek(heute), mo=montagVon(heute), so=new Date(mo); so.setDate(mo.getDate()+6);
-  const alle=Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert), dm=d=>d.toLocaleDateString("de-DE",{day:"numeric",month:"long"});
-  const meins=o=>(o.monteure||[]).includes(myId())?1:0;
-  const lauf=alle.filter(imEinsatzJetzt).sort((a,b)=>meins(b)-meins(a)||(running(b)?1:0)-(running(a)?1:0)||(b.einsatz?.abfahrtAm||0)-(a.einsatz?.abfahrtAm||0));
-  const naechster=lauf.length?null:alle.filter(o=>!istTest(o)&&!istFertig(o)&&phase(o)==="arbeit"&&o.termin&&terminTag(o)>=tagHeute()).sort((a,b)=>terminTag(a).localeCompare(terminTag(b)))[0];
-  let h=`<div class="s-kopf jz-k"><h2 style="margin:0;font-size:17px">KW ${w.kw}</h2><a class="btn" href="#kalender">${ic("calendar")}Kalender</a><div class="s-sub">${dm(mo)} bis ${dm(so)}</div></div>${fahrtLeiste()}`;
-  h+=lauf.length?lauf.map(o=>jetztKarte(o,true)).join(""):naechster?jetztKarte(naechster,false):`<div class="jz"><div class="jz-leer">Gerade läuft kein Auftrag und es steht kein Termin an.</div></div>`;
-  const kr=can.finanzen()?Object.keys(S.fin).filter(x=>korrNeu(S.fin[x])&&S.orders[S.fin[x].auftragId||x.replace(/~.*/,"")]).sort((a,b)=>S.fin[b].korrektur.am-S.fin[a].korrektur.am):[]; if(kr.length) h+=`<div class="mns">${kr.slice(0,4).map(x=>korrBanner(x,true)).join("")}</div>`;
-  const nm=mailAuftraege(); if(nm.length) h+=`<div class="mns">${nm.slice(0,3).map(mailNeuZeile).join("")}${nm.length>3?`<a class="small mute" href="#wartet">${nm.length-3} weitere unter „Wartet“</a>`:""}</div>`;
-  const inW=o=>{ const p=planWeek(o); return +p.kw===w.kw&&+p.jahr===w.jahr; };
-  const woche=alle.filter(o=>!istTest(o)&&inW(o)), mit=woche.filter(o=>o.termin).sort((a,b)=>terminTag(a).localeCompare(terminTag(b))||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true})), ohne=woche.filter(o=>!o.termin&&!istFertig(o)&&["offen","abholbereit","arbeit"].includes(phase(o)));
-  let vor="";
-  const zeile=o=>{ const d=new Date(o.termin), t=terminTag(o), neu=t!==vor; vor=t; const fertig=istFertig(o)||["fertig","rechnung","erledigt"].includes(phase(o));
-    const [c,txt]=fertig?["ok","Fertig"]:running(o)?["ok","Läuft"]:imEinsatzJetzt(o)?["warn","In Arbeit"]:!istProduziert(o)?["bad","Nicht produziert"]:!(o.monteure||[]).length?["warn","Team fehlt"]:ueberfaellig(o)?["bad","Überfällig"]:["",teamText(o)];
-    return `<a class="jw" href="#a-${esc(o.id)}"><span class="jw-t ${!neu?"leer":t===tagHeute()?"heute":""}">${neu?`${d.toLocaleDateString("de-DE",{weekday:"short"}).replace(".","")}<b>${d.getDate()}</b>`:""}</span><span class="jw-m"><b>${esc(o.nr)}</b><span>${esc(o.bauvorhaben||"Bauvorhaben unbekannt")}</span>${o.plzOrt?`<span class="o">${esc(o.plzOrt)}</span>`:""}</span><span class="jw-r ${c}">${esc(txt)}</span></a>`; };
-  h+=`<div class="jw-h">Diese Woche</div>${mit.length?mit.map(zeile).join(""):`<div class="empty">Diese Woche ist kein Termin eingetragen.</div>`}`;
-  if(ohne.length) h+=`<div class="jw-h">Für KW ${w.kw}, noch ohne Termin <span>${ohne.length}</span></div>${ohne.sort((a,b)=>String(a.nr).localeCompare(String(b.nr),"de",{numeric:true})).map(o=>eingangKarte(o,w.kw)).join("")}`;
-  return h;
+// Unter dem Kalender: Korrekturen von meta und neue Mails
+function metaBlock(){
+  const kr=can.finanzen()?Object.keys(S.fin).filter(x=>korrNeu(S.fin[x])&&S.orders[S.fin[x].auftragId||x.replace(/~.*/,"")]).sort((a,b)=>S.fin[b].korrektur.am-S.fin[a].korrektur.am):[], nm=mailAuftraege(); if(!kr.length&&!nm.length) return "";
+  return `<section class="bst"><header>${ic("mail")}<div><h3>Neu von meta</h3><small>Korrekturen und Nachrichten</small></div><strong>${kr.length+nm.length}</strong></header><div class="bst-in mns">${kr.map(x=>korrBanner(x,true)).join("")}${nm.slice(0,5).map(mailNeuZeile).join("")}${nm.length>5?`<a class="small mute" href="#wartet">${nm.length-5} weitere unter „Wartet“</a>`:""}</div></section>`;
 }
 // Abgeschlossen = Montage fertig oder von meta schon abgerechnet
 const abgeschlossen=o=>sichtbar(o)&&!o.storniert&&!istTest(o)&&["fertig","rechnung","erledigt"].includes(phase(o));
@@ -2726,9 +2766,9 @@ function viewFertig(){
 }
 // Montageabrechnung von meta: Positionen, Summe und die Mail dazu
 function metaAbrDialog(id){
-  const o=S.orders[id], g=abrGruppe(o), f=g?.f; if(!f) return location.hash="#a-"+id;
+  const o=S.orders[id], g=abrGruppe(o), f=g?.f; if(!f) return location.hash="#a-"+id; const ks=korrStand(f);
   modalZurueck(`<h2 style="margin-top:0">Abrechnung von meta</h2><div class="small mute">${esc(rgFinNr(f))} · ${esc(o.bauvorhaben||f.bauvorhaben||"")}${f.datum?` · ${new Date(f.datum).toLocaleDateString("de-DE")}`:""}</div>
-   ${(f.positionen||[]).length?`<table class="pos" style="margin-top:12px"><thead><tr><th>Artikel</th><th>Menge</th><th>Summe</th></tr></thead><tbody>${f.positionen.map(p=>`<tr><td>${esc(p.artikel)}</td><td>${esc(p.menge)}</td><td>${Number(p.gp||0).toFixed(2).replace(".",",")}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2">Summe netto</td><td>${fmtEUR(f.summe)}</td></tr></tfoot></table>`:`<div style="margin-top:12px"><b>${fmtEUR(f.summe)}</b> netto</div>`}
+   ${ks&&!ks.ohnePos&&ks.neu.length?(v=>`<div class="korrigiert-leiste"><b>Korrigiert</b> · geänderte Zahlen sind gelb</div><table class="pos" style="margin-top:12px"><thead><tr><th>Artikel</th><th>Menge</th><th>Summe</th></tr></thead><tbody>${[...v.anders.map(x=>[x,1]),...v.gleich.map(x=>[x,0])].map(([x,k])=>{ const t=(l,w)=>k&&Math.abs(l[0]-l[1])>.005?` class="korrigiert"><b>${l[1]?w(l[1]):"–"}</b><small>vorher ${l[0]?w(l[0]):"–"}</small>`:`>${w(l[1])}`; return `<tr><td>${esc(x.name)}</td><td${t(x.q,fmtZahl)}</td><td${t(x.g,n=>n.toFixed(2).replace(".",","))}</td></tr>`; }).join("")}</tbody><tfoot><tr><td colspan="2">Summe netto</td><td class="korrigiert">${ks.summe!=null?fmtEUR(ks.summe):"offen"}<small>vorher ${fmtEUR(ks.altSumme)}</small></td></tr></tfoot></table>`)(korrVergleich(ks.alt,ks.neu)):(f.positionen||[]).length?`<table class="pos" style="margin-top:12px"><thead><tr><th>Artikel</th><th>Menge</th><th>Summe</th></tr></thead><tbody>${f.positionen.map(p=>`<tr><td>${esc(p.artikel)}</td><td>${esc(p.menge)}</td><td>${Number(p.gp||0).toFixed(2).replace(".",",")}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="2">Summe netto</td><td>${fmtEUR(f.summe)}</td></tr></tfoot></table>`:`<div style="margin-top:12px"><b>${fmtEUR(f.summe)}</b> netto</div>`}
    ${f.mailId&&S.isOwner?`<button type="button" class="btn block" id="maMail" style="margin-top:14px">Mail von meta ansehen</button>`:""}
    <button type="button" class="btn ghost block" id="maBuch" style="margin-top:8px">Mit dem Bericht vergleichen</button>`,(m,close)=>{
     const dann=fn=>()=>{ close(); setTimeout(fn,80); };
@@ -2776,12 +2816,13 @@ function wartetListen(){
   const vorApp=o=>!o.abschluss?.by&&abgerechnet(o); // eingelesene Aufträge aus der Zeit vor der App, schon abgerechnet
   const post=[...mailAuftraege().map(o=>[o,"Mail von "+(String(o.mailEin.von||"").replace(/<.*>/,"").replace(/"/g,"").replace(/^\s*(Herr|Frau)\s+/,"").trim().split(/[\s@]/)[0]||"…"),"warn",`data-mailsauf="${esc(o.id)}"`]),...l.filter(o=>ungelesen(o.id)>0).map(o=>[o,"Nachricht vom Team","warn"])];
   const planen=l.filter(o=>["ueber","ohneTeam","unbest"].some(k=>SPEZIAL[k].f(o))).map(o=>[o,ueberfaellig(o)?"Termin vorbei":!(o.monteure||[]).length?"Team fehlt":"nicht bestätigt",ueberfaellig(o)?"bad":"warn"]);
-  return {post,planen,frei:[...korr.sort(zeit),...frei.sort(zeit)],senden:senden.sort(zeit),meta:meta.sort(zeit),abn:ohne.filter(o=>!vorApp(o)).map(abn).sort(zeit),abnAlt:ohne.filter(vorApp).map(abn).sort(zeit).reverse()};
+  return {post,planen,korr:korr.sort(zeit),frei:frei.sort(zeit),senden:senden.sort(zeit),meta:meta.sort(zeit),abn:ohne.filter(o=>!vorApp(o)).map(abn).sort(zeit),abnAlt:ohne.filter(vorApp).map(abn).sort(zeit).reverse()};
 }
-const wartetZahl=()=>{ if(!S.loaded||!can.planen()) return 0; const w=wartetListen(); return new Set([...w.post,...w.frei,...w.senden].map(x=>x[0].id)).size; };
+const wartetZahl=()=>{ if(!S.loaded||!can.planen()) return 0; const w=wartetListen(); return new Set([...w.korr,...w.post,...w.frei,...w.senden].map(x=>x[0].id)).size; };
 function viewWartet(){
   const w=wartetListen(), alt=w.abnAlt;
   return `<div class="s-kopf"><h2 style="margin:0;font-size:17px">Wartet</h2><div class="s-sub">Was noch offen ist</div></div>
+   ${w.korr.length?wtGruppe("korr","Korrekturen von meta","neue Zahlen ansehen und annehmen",w.korr,true):""}
    ${w.post.length?wtGruppe("post","Neue Nachrichten","Mails und Nachrichten zu Aufträgen",w.post,true):""}
    ${wtGruppe("frei","Warten auf deine Freigabe",can.finanzen()?"Berichte und Abrechnungen":"Berichte und Änderungen",w.frei,true)}
    ${wtGruppe("senden","Bericht noch nicht gesendet","fertig, aber noch nicht bei meta",w.senden,true)}
@@ -2839,7 +2880,7 @@ function viewListe(){
   const tests=chef&&!suche&&!spez&&S.filter==="alle"?list.filter(o=>istTest(o)&&!o.storniert&&["offen","abholbereit","arbeit"].includes(phase(o))):[];
   list=list.filter(imBereich);
   let h=`${listenKopf("Aufträge",proLand,anzahl.storniert)}${fahrtLeiste()}`;
-  if(!suche&&!chef) h+=`${tunDock(zuTun())}
+  if(!suche&&!chef) h+=`${arbeitBlock()}${tunDock(zuTun())}
   <div class="reiter" id="flt" role="tablist">${bereiche.map(([k,l])=>`<button data-f="${k}" role="tab" aria-selected="${S.filter===k}" class="${S.filter===k?"on":""}">${l==="Montagebereit"?"Bereit":l} <span class="n">${anzahl[k]||0}</span></button>`).join("")}</div>`;
   if(spez && !suche) h+=`<div class="spez-kopf"><b>${esc(SPEZIAL[S.filter].t)}</b><span class="mute">${list.length}</span><button class="btn sm ghost" data-f="zurueck" aria-label="Schließen">✕</button></div>`;
   if(S.filter==="storniert" && !suche) h+=`<div class="spez-kopf"><b>Von meta storniert</b><span class="mute">${list.length}</span><button class="btn sm ghost" data-f="zurueck" aria-label="Schließen">✕</button></div>`;
@@ -3426,7 +3467,7 @@ function viewDetail(id){
   // Finanzen (nur Chef/Admin)
   // Abrechnung nur bei erledigten Aufträgen zeigen
   if(can.finanzen() && erl && (!kompakt||f)){ const st=f?(f.rechnungStatus||"offen"):"";
-    h+=fold("abr","💶 Abrechnung",f?`${fmtEUR(f.summe)} · ${RECHNUNG[st][0]}`:"noch keine Abrechnung von meta",(korrFin(o)?korrBanner(korrFin(o)):"")+nachtragHtml(o)+finanzCard(o,f).replace(/^<div class="card"><h3>Abrechnung \(nur für dich sichtbar\)<\/h3>/,"<div>"),phase(o)==="rechnung"); }
+    h+=fold("abr","💶 Abrechnung",f?`${fmtEUR(f.summe)} · ${RECHNUNG[st][0]}`:"noch keine Abrechnung von meta",nachtragHtml(o)+finanzCard(o,f).replace(/^<div class="card"><h3>Abrechnung \(nur für dich sichtbar\)<\/h3>/,"<div>"),phase(o)==="rechnung"); }
   return h;
 }
 // Terminieren aus „Nicht verplant“ / „Abholbereit“: Datum + zuteilen (danach wandert der Auftrag nach „Terminiert“)
@@ -3651,7 +3692,7 @@ function abschlussStand(o,f,reklas){
       :ab==="versendet"?zeile("warn","Sichtabnahme beim Kunden – wartet",`Frist bis ${new Date(o.abnahmeAnfrage.frist).toLocaleDateString("de-DE")}`)
       :ab==="verzicht"?zeile("ok","Sichtabnahme nicht angefordert"):`<div class="ab-z ${abnahmeFaellig(o)?"bad":"warn"}"><span class="ab-i">${abnahmeFaellig(o)?"!":"•"}</span><div style="flex:1;min-width:0"><b>Sichtabnahme fehlt</b></div><button type="button" class="btn sm ghost" data-zur-abnahme style="min-height:32px;padding:4px 10px">Nachreichen ›</button></div>`; }
   const off=reklas.filter(r=>r.offen).length; if(reklas.length) z+=zeile(off?"warn":"ok",off?`${off} Reklamation${off>1?"en":""} offen`:"Reklamationen erledigt");
-  z+=abgerechnet(o)&&rechnungOffen(o)?zeile("warn","Montageabrechnung da – Rechnung schreiben",fmtEUR(f.summe)):abgerechnet(o)?zeile("ok","Vergütung von meta erhalten",[o.abgerechnetMit?"Abrechnung "+esc(o.abgerechnetMit):"",can.finanzen()&&f?fmtEUR(f.summe):""].filter(Boolean).join(" · ")):zeile("warn","Vergütung von meta steht noch aus");
+  z+=abgerechnet(o)&&korrFin(o)?zeile("warn","Korrektur von meta – bitte prüfen und annehmen",korrText(S.fin[korrFin(o)].korrektur)):abgerechnet(o)&&rechnungOffen(o)?zeile("warn","Montageabrechnung da – Rechnung schreiben",fmtEUR(f.summe)):abgerechnet(o)?zeile("ok","Vergütung von meta erhalten",[o.abgerechnetMit?"Abrechnung "+esc(o.abgerechnetMit):"",can.finanzen()&&f?fmtEUR(f.summe):""].filter(Boolean).join(" · ")):zeile("warn","Vergütung von meta steht noch aus");
   const ae=o.aenderung;
   if(ae?.status==="angefragt") z+=`<div class="ab-z warn"><span class="ab-i">✏️</span><div style="flex:1"><b>${chef?`${esc(nameOf(ae.von))} möchte ${ae.art==="anteil"?"den Anteil":"den Bericht"} ändern`:"Änderung angefragt – wartet auf Freigabe"}</b><div class="small mute">„${esc(ae.grund||"")}“ · ${fmtDT(ae.am)}</div>
     ${chef?`<div class="row" style="margin-top:6px;gap:6px"><button class="btn sm ok" id="aendFrei">✓ Freigeben</button><button class="btn sm ghost" id="aendNein">Ablehnen</button></div>`:""}</div></div>`;
@@ -3853,7 +3894,8 @@ function finanzCard(o,f){
    <button class="btn sm ghost" id="manFin" style="margin-top:8px">Summe von Hand eintragen</button></div>`;
   const st=f.rechnungStatus||"offen"; const order=["offen","freigegeben","erstellt","versendet","bezahlt"]; const idx=order.indexOf(st);
   let actions="";
-  if(st==="offen") actions=istLux(f)?luxKopierHtml(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id||idOf(o.nr),o):`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button><button class="btn sm ghost block" id="rgFrei" style="margin-top:6px">📑 Nur als Entwurf in Lexware anlegen</button>`;
+  if(st==="offen"&&korrNeu(f)) actions=`<button type="button" class="btn pri block" data-korr="${esc(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id)}">Korrektur ansehen und annehmen</button><div class="small mute" style="margin-top:6px">Danach kannst du die Rechnung mit der neuen Summe schreiben.</div>`;
+  else if(st==="offen") actions=istLux(f)?luxKopierHtml(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id||idOf(o.nr),o):`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button><button class="btn sm ghost block" id="rgFrei" style="margin-top:6px">📑 Nur als Entwurf in Lexware anlegen</button>`;
   // Abrechnung stimmt nicht: freundliche Mail an meta, bis die korrigierte kommt ist die Freigabe gesperrt
   const bean=f.beanstandet, darfBean=!f.lexId&&(st==="offen"||st==="freigegeben")&&can.senden();
   if(bean) actions=`<div class="banner warn small" style="margin:0 0 8px">⚠️ <b>Beanstandet am ${fmtDT(bean.am)}</b> – wartet auf die korrigierte Abrechnung von meta.<div style="margin-top:4px;white-space:pre-wrap">${esc(bean.grund||"")}</div></div>
@@ -3885,7 +3927,7 @@ function finanzCard(o,f){
 
 /* ---------- Buchhaltung: Montageberichte ↔ Montageabrechnungen von meta ---------- */
 // meta-Artikel → Position im Montagebericht (Reihenfolge zählt: Zulagen vor den Grundpositionen). null = nicht vergleichen (Zuschläge)
-const META_ART=[[/^AP$/i,"auftragspauschale"],[/^Stunden?$/i,"stunden"],[/^Z_VF_oF$/i,"vorderfront_ohne_fussluft"],[/^Z_TW_oF$/i,"trennwand_ohne_fussluft"],[/^Z_SF$/i,"schattenfuge"],[/^VF_\d+$/i,"vorderfront"],[/^TW_\d+$/i,"trennwand"],[/^SH-Zulage$/i,"sh_zulage"],[/^PASS$/i,"passschnitt"],[/^FV$/i,"fliesenversprung_schliessen"],[/^([1-5])\.\s*OG$/i,m=>`vertragen_${m[1]}og`],
+const META_ART=[[/^AP$/i,"auftragspauschale"],[/^Stunden?$/i,"stunden"],[/^Z_VF_oF$/i,"vorderfront_ohne_fussluft"],[/^Z_TW_oF$/i,"trennwand_ohne_fussluft"],[/^Z_SF$/i,"schattenfuge"],[/^VF_\d+$/i,"vorderfront"],[/^TW_\d+$/i,"trennwand"],[/^SH-Zulage$/i,"sh_zulage"],[/^PASS$/i,"passschnitt"],[/^FV$/i,"fliesenversprung_schliessen"],[/^(?:AMA\s*)?([1-5])\.\s*OG$/i,m=>`vertragen_${m[1]}og`],
  [/^D-KM$/i,"km"],[/LUX/i,null],[/Vorderfront.*ohne\s*Fu/i,"vorderfront_ohne_fussluft"],[/Vorderfront\s*h.ngend|h.ngende\s*Kab/i,"haengende_kabine"],[/Aufsatz.*Vorderfront/i,"aufsatz_vorderfront"],[/Aufsatz.*Trennwand/i,"aufsatz_trennwand"],[/Vorderfront/i,"vorderfront"],
  [/Trennwand.*geteilt.*ohne\s*Fu/i,"trennwand_geteilt_ohne_fussluft"],[/Trennwand.*geteilt/i,"trennwand_geteilt"],[/Trennwand.*(zw\.|zwischen).*(o\.\s*FL|ohne)/i,"trennwand_zwischen_mauerwerk_o_fl"],[/Trennwand.*(zw\.|zwischen)/i,"trennwand_zwischen_mauerwerk"],[/Trennwand.*ohne\s*Fu/i,"trennwand_ohne_fussluft"],[/Trennwand.*40/i,"trennwand_40_mm"],[/Trennwand/i,"trennwand"],
  [/Seitenwand.*ohne\s*Fu/i,"seitenwand_ohne_fussluft"],[/Seitenwand/i,"seitenwand"],[/Auftragspauschale/i,"auftragspauschale"],[/Montagestunde/i,"stunden"],[/Passschnitt/i,"passschnitt"],[/Aussparung/i,"aussparung"],[/Feinsteinzeug|FSZ/i,"bohrung_fsz"],[/^Abnahme/i,"abnahme"],[/Schamwand/i,"schamwand"],[/Aussteifung/i,"aussteifung_boden_decke"],[/Schattenfuge/i,"schattenfuge"],[/Sonderh/i,"sh_zulage"],[/BLENDE/i,"blende"],
@@ -3911,13 +3953,24 @@ function abrGruppe(o){
 }
 const posLabel=k=>k==="km"?"Kilometer":k==="stunden"?"Montagestunden":(S.lohnPos.find(p=>p.k===k)||{}).label||(k.charAt(0).toUpperCase()+k.slice(1)).replace(/_/g," ");
 const posEinheit=k=>k==="km"?"km":k==="stunden"?"Std.":String((S.lohnPos.find(p=>p.k===k)||{}).einheit||"").replace(/\s*\(.*\)$/,"");
+// Korrektur von meta: bisherige und neue Positionen (neu = noch nicht angenommen). Ohne Korrektur: null
+function korrStand(f){ const k=f?.korrektur;
+  if(k?.status==="neu") return {offen:true,am:k.am,altSumme:f.summe,summe:k.summe,alt:f.positionen||[],neu:k.positionen?.length?k.positionen:f.positionen||[],ohnePos:!k.positionen?.length,ersetzt:k.art!=="nachtrag"};
+  if(f?.korrigiertAus) return {am:k?.am||f.datum,altSumme:f.korrigiertAus.summe,summe:f.summe,alt:f.korrigiertAus.positionen||[],neu:f.positionen||[]};
+  if(k?.status==="angenommen"){ const ganz=k.art!=="nachtrag"&&k.positionen?.length; return {am:k.am,altSumme:f.summe,summe:k.summe,alt:f.positionen||[],neu:ganz?k.positionen:f.positionen||[],ersetzt:!!ganz}; }
+  return null; }
 function abgleich(g){
-  const ours={}, meta={}, fremd=[];
+  const ours={}, meta={}, fremd=[], ks=korrStand(g.f), vor={}, fr=new Map();
   g.ids.forEach(i=>{ const o=S.orders[i]; if(!o?.abschluss||o.berichtTyp==="leerfahrt") return; Object.entries(berichtMengen(o)).forEach(([k,v])=>{ if(nn(v)) ours[k]=r2((ours[k]||0)+nn(v)); }); });
-  [g.f,...g.ids.flatMap(i=>[S.fin[i+"~abnahme"],S.fin[i+"~nachtrag"],S.fin[i+"~nachtrag2"]])].filter(Boolean).forEach(f=>(f.positionen||[]).forEach(p=>{ const k=metaKey(p.artikel), q=nn(p.menge); if(k===null||!q) return; if(k===undefined) fremd.push(p); else meta[k]=r2((meta[k]||0)+q); }));
+  const zu=(l,ziel,j)=>(l||[]).forEach(p=>{ const k=metaKey(p.artikel), q=nn(p.menge); if(k===null||!q) return; if(k!==undefined){ ziel[k]=r2((ziel[k]||0)+q); return; }
+    if(j) fremd.push(p); const n=String(p.artikel||"").trim(), x=fr.get(n.toLowerCase())||{name:n,q:[0,0]}; x.q[j]=r2(x.q[j]+q); fr.set(n.toLowerCase(),x); });
+  zu(ks?ks.neu:g.f.positionen,meta,1); if(ks) zu(ks.alt,vor,0);
+  // ein Nachtrag aus der Korrektur steckt schon in den neuen Positionen
+  g.ids.flatMap(i=>[S.fin[i+"~abnahme"],S.fin[i+"~nachtrag"],S.fin[i+"~nachtrag2"]]).filter(Boolean).forEach(f=>{ const ausK=f.quelle==="korrektur"; if(!(ausK&&ks?.ersetzt)) zu(f.positionen,meta,1); if(ks&&!ausK) zu(f.positionen,vor,0); });
   const ok=g.f.abgleich?.ok||{}, reihe=["km",...S.lohnPos.map(p=>p.k)], ix=k=>{ const i=reihe.indexOf(k); return i<0?999:i; };
-  const zeilen=[...new Set([...Object.keys(ours),...Object.keys(meta)])].sort((a,b)=>ix(a)-ix(b)).map(k=>{ const a=ours[k]||0, m=meta[k]||0; return {k,a,m,st:m<a?(ok[k]?"quittiert":"fehlt"):m>a?"mehr":"gleich"}; });
-  return {zeilen,fremd,fehlt:zeilen.filter(z=>z.st==="fehlt"),ohnePos:!(g.f.positionen||[]).length,keinBericht:!g.ids.some(i=>S.orders[i]?.abschluss&&Object.values(S.lohn).some(l=>l.auftragId===i))};
+  const zeilen=[...new Set([...Object.keys(ours),...Object.keys(meta),...Object.keys(vor)])].sort((a,b)=>ix(a)-ix(b)).map(k=>{ const a=ours[k]||0, m=meta[k]||0, v=vor[k]||0; return {k,a,m,vor:v,korr:!!ks&&Math.abs(v-m)>.005,st:m<a?(ok[k]?"quittiert":"fehlt"):m>a?"mehr":"gleich"}; });
+  const fremdKorr=ks?[...fr.values()].filter(x=>Math.abs(x.q[0]-x.q[1])>.005):[], neuNamen=new Set(fremdKorr.map(x=>x.name.toLowerCase()));
+  return {ks,zeilen,fremdKorr,fremd:fremd.filter(p=>!neuNamen.has(String(p.artikel||"").trim().toLowerCase())),fehlt:zeilen.filter(z=>z.st==="fehlt"),ohnePos:!((ks?ks.neu:g.f.positionen)||[]).length,keinBericht:!g.ids.some(i=>S.orders[i]?.abschluss&&Object.values(S.lohn).some(l=>l.auftragId===i))};
 }
 const fehltText=z=>`${posLabel(z.k)}: im Montagebericht ${fmtZahl(z.a)}${posEinheit(z.k)?" "+posEinheit(z.k):""}, ${z.m?`abgerechnet nur ${fmtZahl(z.m)}`:"in der Abrechnung fehlt die Position"}`;
 const BUCH={bericht:["📝","Bericht noch nicht abgeschickt","warn"],wartet:["⏳","Wartet auf Montageabrechnung","info"],abweichung:["⚠️","Bericht nicht korrekt","bad"],pruefen:["🔎","Selbst prüfen","warn"],
@@ -3952,7 +4005,7 @@ function viewBuch(){
   if(!zeig.length) h+=`<div class="empty">Hier ist gerade nichts.</div>`;
   zeig.forEach(({o,s})=>{ const [ic,txt,cls]=BUCH[s.k], f2=s.g?.f;
     const info=[berichtVerschickt(o)?`Bericht abgeschickt ${tag(o.berichtGesendetAm||o.abschluss?.am)}`:o.abschluss?`fertig ${tag(o.abschluss.am)}, noch nicht abgeschickt`:"",
-      f2?`Abrechnung ${tag(f2.datum)} · ${fmtEUR(f2.summe)}${s.g.ids.length>1?` · Sammelabrechnung (${s.g.ids.length})`:""}`:s.k==="wartet"?`seit ${Math.max(0,Math.floor((Date.now()-(o.berichtGesendetAm||o.abschluss?.am||Date.now()))/864e5))} Tagen`:o.abgerechnetMit?esc(o.abgerechnetMit):""].filter(Boolean).join(" · ");
+      f2?`Abrechnung ${tag(f2.datum)} · ${(x=>x?.summe!=null?`<span class="korrigiert-t">${fmtEUR(x.summe)} korrigiert</span> (vorher ${fmtEUR(x.altSumme)})`:fmtEUR(f2.summe))(korrStand(f2))}${s.g.ids.length>1?` · Sammelabrechnung (${s.g.ids.length})`:""}`:s.k==="wartet"?`seit ${Math.max(0,Math.floor((Date.now()-(o.berichtGesendetAm||o.abschluss?.am||Date.now()))/864e5))} Tagen`:o.abgerechnetMit?esc(o.abgerechnetMit):""].filter(Boolean).join(" · ");
     h+=`<button class="order" data-buch="${esc(o.id)}" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer">
      <div class="row between" style="flex-wrap:nowrap;gap:8px"><span class="nr">${esc(o.nr)}</span><span class="chip ${cls}">${ic} ${txt}</span></div>
      <div class="small">${esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", "))}</div><div class="small mute">${info}</div>
@@ -4216,7 +4269,8 @@ async function berichtKorrigieren(id){ const c=S.orders[id]; if(!c) return;
 // Rechnung fertig schreiben (Lexware) und an meta senden – Kunde, Anschrift, Steuer aus Lexware; Luxemburg: Summe der Abrechnung + 17 % MwSt
 const rechnungAn=fid=>{ const o=S.orders[S.fin[fid]?.auftragId||fid]; return istTest(o||{nr:S.fin[fid]?.nr})?testAn():(S.settings.rechnungEmail||"rechnung-buha@meta.de"); };
 async function rechnungSenden(fid,fehlt=[]){
-  const f=S.fin[fid]; if(!f) return; const o=S.orders[f.auftragId||fid]||{nr:f.nr};
+  const f=S.fin[fid]; if(!f) return;
+  if(korrNeu(f)&&!f.lexId&&(f.rechnungStatus||"offen")==="offen"){ toast("Erst die Korrektur von meta annehmen oder ablehnen",4000); return korrekturDialog(fid); } const o=S.orders[f.auftragId||fid]||{nr:f.nr};
   if(istLux(f)) return toast("🇱🇺 Luxemburg wird von Hand in Lexware geschrieben und verschickt – Auftrag und Summe kopieren");
   const hatLex=!!f.lexId, lu=kundeVon(f)==="lu";
   const txt=`${fehlt.length?`<div class="banner bad small" style="margin-bottom:8px">⚠️ Laut Abgleich fehlt noch: ${esc(fehlt.join(", "))}</div>`:""}
@@ -4245,15 +4299,18 @@ function buchDialog(id){
   const SYM={fehlt:["✗","var(--bad)","fehlt"],quittiert:["✓","var(--mute)","ok so"],mehr:["＋","var(--ok)","mehr"],gleich:["✓","var(--ok)",""]};
   const offen=g&&(g.f.rechnungStatus||"offen")==="offen"&&!g.f.beanstandet;
   const tab=a&&!a.ohnePos?`<div style="overflow-x:auto"><table class="pos" style="margin-top:8px"><thead><tr><th>Position</th><th>Bericht</th><th>meta</th><th></th></tr></thead><tbody>${a.zeilen.map(z=>{ const [sy,col,t]=SYM[z.st];
-      return `<tr style="${z.st==="fehlt"?"background:rgba(220,38,38,.07)":""}"><td>${esc(posLabel(z.k))}</td><td>${z.a?fmtZahl(z.a):"–"}</td><td><b>${z.m?fmtZahl(z.m):"–"}</b></td><td style="color:${col};white-space:nowrap">${sy} ${t}${offen&&(z.st==="fehlt"||z.st==="quittiert")?` <button class="btn sm ghost" data-quitt="${esc(z.k)}" style="min-height:26px;padding:0 8px;font-size:11.5px">${z.st==="fehlt"?"ok so":"doch prüfen"}</button>`:""}</td></tr>`; }).join("")}</tbody></table></div>
+      return `<tr style="${z.st==="fehlt"?"background:rgba(220,38,38,.07)":""}"><td>${esc(posLabel(z.k))}</td><td>${z.a?fmtZahl(z.a):"–"}</td><td${z.korr?` class="korrigiert"`:""}><b>${z.m?fmtZahl(z.m):"–"}</b>${z.korr?`<small>vorher ${z.vor?fmtZahl(z.vor):"–"}</small>`:""}</td><td style="color:${col};white-space:nowrap">${sy} ${t}${offen&&(z.st==="fehlt"||z.st==="quittiert")?` <button class="btn sm ghost" data-quitt="${esc(z.k)}" style="min-height:26px;padding:0 8px;font-size:11.5px">${z.st==="fehlt"?"ok so":"doch prüfen"}</button>`:""}</td></tr>`; }).join("")}${a.fremdKorr.map(x=>`<tr><td>${esc(x.name)}</td><td>–</td><td class="korrigiert"><b>${x.q[1]?fmtZahl(x.q[1]):"–"}</b><small>vorher ${x.q[0]?fmtZahl(x.q[0]):"–"}</small></td><td class="mute" style="white-space:normal">nicht im Bericht</td></tr>`).join("")}</tbody></table></div>
     ${a.fremd.length?`<div class="small mute" style="margin-top:6px">Weitere Positionen von meta (keiner Berichtsposition zugeordnet): ${a.fremd.map(p=>`${esc(p.artikel)} ${fmtZahl(nn(p.menge))}×`).join(", ")}</div>`:""}`:"";
   const kopf=`<h2 style="margin-top:0">${esc(o.nr)} <span class="chip ${BUCH[s.k][2]}" style="font-size:12px;vertical-align:middle">${BUCH[s.k][0]} ${BUCH[s.k][1]}</span></h2>
     <div class="small mute">${esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", "))}</div>
     <div class="small" style="margin:8px 0">${berichtVerschickt(o)?`✓ Montagebericht abgeschickt am <b>${tag(o.berichtGesendetAm||o.abschluss?.am)}</b>`:o.abschluss?`📝 Bericht fertig am ${tag(o.abschluss.am)}, aber <b>noch nicht an meta abgeschickt</b>`:"Kein Montagebericht in der App"}<br>
      ${f?`✓ Montageabrechnung von meta vom <b>${tag(f.datum)}</b> · <b>${fmtEUR(f.summe)}</b> netto${f.nr&&f.nr!==o.nr?` (Nr. ${esc(f.nr)})`:""}`:o.abgerechnet?`💶 Abgerechnet: ${esc(o.abgerechnetMit||"")}`:"⏳ Noch keine Montageabrechnung von meta"}
      ${g&&g.ids.length>1?`<br>Gemeinsame Abrechnung für ${g.ids.map(i=>`<b>${esc(S.orders[i].nr)}</b>`).join(", ")} – verglichen wird mit allen Berichten zusammen.`:""}</div>`;
+  const ks=a?.ks, kOffen=!!ks?.offen;
+  const korrHinweis=ks?`<div class="korrigiert-leiste"><b>${kOffen?"Korrektur von meta ist da":"Von meta korrigiert"}</b>${ks.am?` · ${tag(ks.am)}`:""}<br>${ks.summe!=null?`${fmtEUR(ks.summe)} statt ${fmtEUR(ks.altSumme)}`:"Die neue Summe steht in der Mail"}${ks.ohnePos?"<br>Einzelne Positionen konnte die App nicht lesen. Bitte die Mail ansehen.":" · geänderte Zahlen sind gelb"}</div>`:"";
   let hinweis="";
-  if(s.k==="abweichung") hinweis=`<div class="banner bad small">⚠️ <b>Bericht nicht korrekt:</b> meta hat weniger abgerechnet, als im Montagebericht steht.<br>Stimmt der Bericht nicht → <b>Bericht korrigieren</b>. Stimmt er → <b>an meta zurückschicken</b>. Ist es so in Ordnung → bei der Zeile „ok so“.</div>`;
+  if(kOffen&&!ks.ohnePos&&a&&!a.keinBericht) hinweis=a.fehlt.length?`<div class="banner bad small"><b>Auch nach der Korrektur fehlt noch etwas:</b><br>${a.fehlt.map(z=>esc(fehltText(z))).join("<br>")}</div>`:`<div class="banner ok small"><b>Mit der Korrektur ist alles richtig.</b> Alles aus eurem Montagebericht ist abgerechnet.</div>`;
+  else if(s.k==="abweichung") hinweis=`<div class="banner bad small">⚠️ <b>Bericht nicht korrekt:</b> meta hat weniger abgerechnet, als im Montagebericht steht.<br>Stimmt der Bericht nicht → <b>Bericht korrigieren</b>. Stimmt er → <b>an meta zurückschicken</b>. Ist es so in Ordnung → bei der Zeile „ok so“.</div>`;
   else if(s.k==="passt") hinweis=`<div class="banner ok small">✓ Alles aus dem Montagebericht ist abgerechnet.</div>`;
   else if(s.k==="pruefen") hinweis=`<div class="banner warn small">🔎 ${a?.keinBericht?"Zu diesem Auftrag gibt es keinen Montagebericht mit Positionen in der App":"meta hat keine einzelnen Positionen geschickt"} – bitte selbst prüfen.</div>`;
   else if(s.k==="zurueck") hinweis=`<div class="banner warn small">↩︎ <b>Am ${fmtDT(f.beanstandet.am)} an meta zurückgeschickt</b> – die korrigierte Abrechnung ersetzt die alte, dann wird neu verglichen.<div style="margin-top:4px;white-space:pre-wrap">${esc(f.beanstandet.grund||"")}</div></div>`;
@@ -4262,8 +4319,9 @@ function buchDialog(id){
   else if(s.k==="rechnung") hinweis=`<div class="banner info small">💶 An die Rechnung übergeben – Stand: <b>${esc(RECHNUNG[f.rechnungStatus][0])}</b>${f.rechnungsNr?` · Rechnung ${esc(f.rechnungsNr)}`:""}</div>`;
   const kannZurueck=offen&&!!S.orders[g.fid]&&can.senden()&&!f.lexId;
   const knoepfe=`<div style="display:grid;gap:8px;margin-top:12px">
-    ${offen&&istLux(f)?`<div>${luxKopierHtml(g.fid,S.orders[g.f.auftragId||g.fid]||o)}</div>`:""}
-    ${offen&&!istLux(f)?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
+    ${kOffen?`<button class="btn pri block" id="bhKorrektur">Korrektur ansehen und annehmen</button>`:""}
+    ${offen&&!kOffen&&istLux(f)?`<div>${luxKopierHtml(g.fid,S.orders[g.f.auftragId||g.fid]||o)}</div>`:""}
+    ${offen&&!kOffen&&!istLux(f)?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
       <button class="btn sm ghost block" id="bhFrei">📑 Nur als Entwurf in Lexware anlegen</button>`:""}
     ${s.k==="rechnung"&&!istLux(f)&&["freigegeben","erstellt"].includes(f.rechnungStatus)&&!f.versand?`<button class="btn pri block" id="bhSenden">📨 Rechnung an meta senden</button>`:""}
     ${o.abschluss&&(offen||!g)?`<button class="btn block" id="bhKorr">✏️ Bericht korrigieren</button>`:""}
@@ -4271,7 +4329,8 @@ function buchDialog(id){
     ${s.k==="zurueck"?`<button class="btn sm ghost block" id="bhBeanWeg">Rücksendung zurücknehmen</button>`:""}
     <a class="btn ghost block" href="#a-${esc(id)}" data-close>Zum Auftrag ›</a></div>`;
   const notiz=g?`<label class="f">Notiz / Korrektur (nur intern)</label><textarea class="i" id="bhNotiz" style="min-height:54px" placeholder="z. B. km mit meta telefonisch geklärt">${esc(g.f.abgleich?.notiz||"")}</textarea>`:"";
-  modal(kopf+hinweis+tab+notiz+knoepfe,(m,close)=>{
+  modal(kopf+korrHinweis+hinweis+tab+notiz+knoepfe,(m,close)=>{
+    const kb=m.querySelector("#bhKorrektur"); if(kb) kb.onclick=()=>{ close(); setTimeout(()=>korrekturDialog(g.fid),80); };
     const FP="finanzen/"+g?.fid;
     const neu=()=>{ close(); render(); setTimeout(()=>buchDialog(id),0); };
     m.querySelectorAll("[data-quitt]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.quitt, ok={...(g.f.abgleich?.ok||{})}; ok[k]?delete ok[k]:ok[k]=true;
@@ -6580,7 +6639,7 @@ function bindKmKarte(){
 function viewZeit(){
   const chef=can.planen(), leute=azLeute(); if(!S.azUid||!leute.includes(S.azUid)) S.azUid=myId();
   const uid=S.azUid, heute=tagKey(new Date()), monat=S.azMonat||heute.slice(0,7), mo=azMonat(uid,monat), md=S.az[azMid(uid,monat)];
-  let h=`<div class="s-kopf"><h2 style="margin:0;font-size:17px">Zeit</h2>${can.mitarbeiter()||uid===myId()&&!chef?`<button class="btn sm ghost" id="sprWechsel" data-notr style="flex:none">${sprache()==="ro"?"🇩🇪 Deutsch":"🇲🇩 Română"}</button>`:""}</div>`;
+  let h=`<div class="s-kopf"><h2 style="margin:0;font-size:17px">Zeit</h2>${can.mitarbeiter()||uid===myId()&&!chef?`<button class="btn sm ghost" id="sprWechsel" data-notr style="flex:none">${sprache()==="ro"?"🇩🇪 Deutsch":"🇲🇩 Română"}</button>`:""}</div>${chef?"":arbeitBlock()}`;
   if(chef && leute.length>1){
     h+=`<div class="card"><h3>Heute im Team</h3>${leute.map(u=>{ const r=azRechnen(azTag(u,heute)), a=AZ_ABW[azTag(u,heute)?.abw];
       return `<button class="az-team ${u===uid?"on":""}" data-azwer="${esc(u)}"><span class="av">${esc(initials(u))}</span><b style="flex:1;text-align:left">${esc(nameOf(u))}</b><span class="small ${r.laeuft?"":"mute"}">${a?a[0]+" "+a[1]:r.laeuft?`● seit ${fmtUhr(r.bl.find(b=>!b.bis)?.von)}`:r.bl.length?`${fmtMin(r.netto)} Std.`:"–"}</span></button>`; }).join("")}</div>`;
@@ -7921,7 +7980,7 @@ function setupKnoepfe(app){
     d.appendChild(inn); d.style.cssText=card.style.cssText; card.replaceWith(d);
   });
   // Nach Themen sortieren (nur wenn es mehrere Bereiche gibt)
-  const gruppen=[["Ich",["Mein Konto"]],["Team",["Neue Anmeldungen","Team","Zugänge"]],["Geld & Abrechnung",["Preislisten","Fahrtkosten","Lexware Office"]],["Firma & Mails",["Betrieb","Terminanfrage automatisch","Erinnerung an meta","Hinweise"]]];
+  const gruppen=[["Team",["Neue Anmeldungen","Team","Zugänge"]],["Preise & Lexware",["Preislisten","Fahrtkosten","Lexware Office"]],["Firma & Mails",["Betrieb","Terminanfrage automatisch","Erinnerung an meta","Hinweise"]],["Ich",["Mein Konto"]]];
   const sks=[...grid.querySelectorAll(":scope>details.sk")];
   if(sks.length>2){ const name=d=>d.dataset.fold.replace(/^setup:/,""); const rest=new Set(sks);
     gruppen.forEach(([titel,namen])=>{ const teil=namen.map(n=>sks.find(d=>name(d)===n)).filter(Boolean); if(!teil.length) return;
