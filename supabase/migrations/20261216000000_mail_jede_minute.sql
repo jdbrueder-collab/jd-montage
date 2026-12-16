@@ -9,6 +9,6 @@ select cron.schedule('jd-mail-schnell', '* * * * *', $job$
       'x-sync-secret', (select value from public.app_secrets where name = 'sync')
     ),
     body := '{"schnell":1}'::jsonb,
-    timeout_milliseconds := 2000
+    timeout_milliseconds := 10000
   );
 $job$);
