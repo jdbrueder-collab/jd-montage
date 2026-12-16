@@ -1021,6 +1021,78 @@ details.erf-sum{border:0;border-radius:0;border-bottom:1px solid var(--line);pad
 /* Bericht abschicken: das Blatt wie auf dem Tisch */
 .mb-blatt{background:#dfe0e3;border-radius:16px;padding:18px 18px 10px;margin:12px 0 8px}
 .mb-blatt img{border:0!important;border-radius:3px!important;box-shadow:0 6px 24px rgba(0,0,0,.22)}
+/* ===================================================================
+   Startseiten des Chefs: Alle ‹ Jetzt › Fertig › Wartet (wischen oder unten antippen)
+   =================================================================== */
+#app .s-kopf .s-sub{flex:1 0 100%;margin-top:-4px;font-size:15px;color:#b4b7bd}
+#app.zieht{will-change:transform}
+#app.von-r{animation:vonR .24s ease-out}#app.von-l{animation:vonL .24s ease-out}
+@keyframes vonR{from{transform:translateX(70px);opacity:.25}to{transform:none;opacity:1}}
+@keyframes vonL{from{transform:translateX(-70px);opacity:.25}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#app.von-r,#app.von-l{animation:none}}
+/* Jetzt: der laufende oder nächste Auftrag */
+.jz{display:block;margin:-18px -20px 22px;padding:4px 20px 24px;background:var(--schwarz);color:#fff;text-decoration:none}
+.jz+.jz{margin-top:-22px;border-top:1px solid rgba(255,255,255,.16);padding-top:18px}
+.jz-l{display:flex;justify-content:space-between;gap:10px;color:var(--gold2);font-size:15px;font-weight:650}
+.jz-l b{color:#fff;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.jz-nr{font-size:40px;font-weight:800;letter-spacing:-.035em;line-height:1.1;margin-top:4px}
+.jz-bv{font-size:17px;font-weight:650;margin-top:2px;overflow-wrap:anywhere}
+.jz-ort{font-size:15px;color:#b4b7bd;margin-top:2px}
+.jz .steps{margin:18px 0 8px}
+.jz .steps div{background:rgba(255,255,255,.2)}.jz .steps div.on{background:#fff}.jz .steps div.cur{background:var(--gold)}
+.jz-s{font-size:14.5px;color:#b4b7bd}.jz-s b{color:#fff}
+.jz-w{display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;margin-top:16px;border-radius:14px;background:var(--gold);color:var(--schwarz);font-size:17px;font-weight:750}
+.jz-leer{font-size:17px;color:#b4b7bd;padding-top:4px}
+@media(min-width:800px){#app .s-kopf.jz-k{border-radius:0}.jz:last-of-type{border-radius:0 0 18px 18px}}
+/* Woche als Tagesplan: links der Tag, rechts der Stand */
+.jw-h{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 0;padding-bottom:8px;border-bottom:1.5px solid var(--ink);font-size:20px;font-weight:800;letter-spacing:-.025em}
+.jw-h a,.jw-h span{font-size:14.5px;font-weight:600;letter-spacing:0;color:var(--mute);text-decoration:none}
+.jw{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.jw:active{background:var(--greybg)}
+.jw-t{flex:none;width:48px;text-align:center;border-radius:12px;padding:7px 0 8px;background:var(--pill);font-size:13px;font-weight:650;line-height:1.2;color:var(--mute)}
+.jw-t b{display:block;font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.jw-t.heute{background:var(--gold);color:var(--schwarz)}.jw-t.heute b{color:var(--schwarz)}
+.jw-t.leer{background:none}
+.jw-m{flex:1;min-width:0}
+.jw-m b{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.jw-m span{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jw-m .o{font-size:14px;color:var(--mute)}
+.jw-r{flex:none;max-width:104px;text-align:right;font-size:13.5px;font-weight:650;line-height:1.3;color:var(--mute)}
+.jw-r.ok{color:var(--ok)}.jw-r.bad{color:var(--bad)}.jw-r.warn{color:var(--warn)}
+/* Fertig: je Auftrag auf einen Blick, was erledigt ist */
+.ft{display:block;padding:16px 0 15px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.ft:active{background:var(--greybg)}
+.ft-k{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ft-k b{font-size:19px;font-weight:800;letter-spacing:-.02em}.ft-k span{font-size:14px;color:var(--mute)}
+.ft-b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st4{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:12px}
+.st4 span{font-size:12.5px;font-weight:600;line-height:1.25;color:var(--mute)}
+.st4 span i{display:block;font-style:normal;font-size:14px;font-weight:750;color:var(--ink);margin-top:1px}
+.st4 span::before{content:"";display:block;height:5px;border-radius:3px;background:var(--line);margin-bottom:7px}
+.st4 .ok::before{background:var(--ok)}.st4 .ok i{color:var(--ok)}
+.st4 .halb::before{background:var(--gold)}.st4 .halb i{color:var(--warn)}
+.st4 .bad::before{background:var(--bad)}.st4 .bad i{color:var(--bad)}
+/* Wartet: große Knöpfe, die aufklappen */
+.wt{border-bottom:1px solid var(--line)}
+.wt>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;padding:18px 0;-webkit-tap-highlight-color:transparent}
+.wt>summary::-webkit-details-marker{display:none}
+.wt-n{flex:none;min-width:52px;height:52px;padding:0 8px;border-radius:15px;background:var(--pill);display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:800;letter-spacing:-.03em}
+.wt.du .wt-n{background:var(--gold);color:var(--schwarz)}
+.wt.null .wt-n{color:#9a9da3}
+.wt-t{flex:1;min-width:0}.wt-t b{display:block;font-size:18px;font-weight:750;letter-spacing:-.02em;line-height:1.25}
+.wt-t span{font-size:14px;color:var(--mute)}
+.wt>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 5px 4px 0;border:solid #8b8f96;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s}
+.wt[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.wt-in{padding:0 0 12px 68px}
+.wt-z{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:left;color:var(--ink);text-decoration:none;cursor:pointer}
+.wt-z>span:first-child{min-width:0}.wt-z b{font-size:16.5px;font-weight:800;letter-spacing:-.015em}
+.wt-z small{display:block;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wt-z em{flex:none;max-width:45%;font-style:normal;font-size:13.5px;font-weight:650;text-align:right;color:var(--mute)}
+.wt-z em.bad{color:var(--bad)}.wt-z em.warn{color:var(--warn)}.wt-z em.ok{color:var(--ok)}
+.wt-in .wt{border-bottom:0;border-top:1px solid var(--line)}.wt-in .wt>summary{padding:14px 0;font-size:15px;font-weight:650}
+.wt-in .wt .wt-in{padding:0}
+.alle-fertig{display:flex;justify-content:space-between;align-items:center;min-height:60px;margin-top:26px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line);color:var(--ink);font-size:16.5px;font-weight:750;text-decoration:none}
+.alle-fertig span{color:var(--mute);font-weight:600}
 /* iOS 15 kennt overflow:clip nicht – dort verhindert das hier das seitliche Verrutschen */
 @supports not (overflow:clip){html{overflow-x:hidden}}
 </style>
@@ -1049,7 +1121,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="68b20263ce8f";</script>
+<script>window.JD_BUILD="739f18495b1f";</script>
 </head>
 <body><div class="vorschau-band"><span>Neue Ansicht</span><a href="../" onclick="this.href='../'+location.hash">Zur alten Ansicht</a></div>
 <header class="top">
@@ -1602,7 +1674,7 @@ function ansichtAnwenden(){
 function ansichtWechseln(a){
   S.ansicht=a; try{ const u=new URL(location.href); if(a==="chef") u.searchParams.delete("ansicht"); else u.searchParams.set("ansicht",a); history.replaceState(null,"",u.pathname+u.search+u.hash); }catch(e){}
   ansichtAnwenden(); S.filter="alle"; S.q="";
-  if(location.hash!=="#auftraege") location.hash="auftraege"; else render(true);
+  const start=a==="chef"?"jetzt":"auftraege"; if(location.hash!=="#"+start) location.hash=start; else render(true);
   toast(a==="chef"?"Zurück in der Chef-Ansicht":`Ansicht: ${ANSICHTEN.find(x=>x[0]===a)[1]}${a==="sub"&&S.me?.name?" ("+S.me.name+")":""}`,2500);
 }
 function vorschauLeiste(){
@@ -1971,8 +2043,11 @@ async function boot(){
   document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content="#111214"); // Statusleiste passend zum schwarzen Kopf
   // App wieder öffnen (auch nach Hintergrund/Neustart): letzte Seite + Bereich + Scrollstand wiederherstellen
   try{ const l=JSON.parse(localStorage.getItem("jdLetzte")||"null");
+    if(l && l.c===undefined){ if(l.h==="#auftraege") l.h=""; l.f="alle"; } // gemerkt von der alten Ansicht
+    if(l?.c && Date.now()-(l.t||0)>18e5){ l.h=""; l.f="alle"; if(!/[?&]/.test(location.search)&&HAUPTSEITEN.includes(location.hash.slice(1))) history.replaceState(null,"",location.pathname); }
+    if(/\/vorschau\/?$/.test(location.pathname) && ["","#","#auftraege"].includes(location.hash) && document.referrer && !/\/vorschau\//.test(document.referrer)){ history.replaceState(null,"",location.pathname+location.search+"#jetzt"); if(l) l.f="alle"; }
     if(l){ if(!location.hash && l.h && l.h!=="#") history.replaceState(null,"",location.pathname+location.search+l.h); if(l.f) S.filter=l.f; if(l.k) S.kal=l.k; S._scrollZiel=l.h===location.hash?l.y:0; } }catch(e){}
-  const merken=()=>{ try{ localStorage.setItem("jdLetzte",JSON.stringify({h:location.hash,f:S.filter,k:S.kal||null,y:Math.round(window.scrollY)})); }catch(e){} };
+  const merken=()=>{ try{ localStorage.setItem("jdLetzte",JSON.stringify({h:location.hash,f:S.filter,k:S.kal||null,y:Math.round(window.scrollY),t:Date.now(),c:can.planen()?1:0})); }catch(e){} };
   window.addEventListener("pagehide",merken); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") merken(); });
   { let t=null; window.addEventListener("scroll",()=>{ clearTimeout(t); t=setTimeout(merken,400); },{passive:true}); }
   window.addEventListener("hashchange", ()=>{ S._scrollZiel=0; render(true); merken(); });
@@ -2062,7 +2137,7 @@ function zeichnen(app,html){
   altTb.before(...vor); altTb.after(...nach);
 }
 function route(){ const h=location.hash.replace(/^#/,""); if(h.startsWith("a-")) return {v:"detail",id:h.slice(2)}; if(h.startsWith("buch~")) return {v:"buch",id:decodeURIComponent(h.slice(5))};
-  let v=h||"auftraege"; if(can.mitarbeiter() && (!h || ["rekla","woche"].includes(v))) v="zeit"; // Mitarbeiter: Zeiterfassung ist die Startseite, Aufträge gleich daneben
+  let v=h||(can.planen()?"jetzt":"auftraege"); if(!can.planen()&&["jetzt","fertig","wartet","gestellt"].includes(v)) v="auftraege"; if(can.mitarbeiter() && (!h || ["rekla","woche"].includes(v))) v="zeit"; // Mitarbeiter: Zeiterfassung ist die Startseite, Aufträge gleich daneben
   return {v}; }
 function go(h){ if(location.hash==="#"+h) render(true); else location.hash=h; }
 
@@ -2081,15 +2156,19 @@ function renderNav(){
   let tabs, mehr=[];
   if(can.mitarbeiter()) tabs=[z,auf,fahr];
   else if(can.sub()) tabs=[auf,fahr,["rekla","alert","Reklam.",meineR],["meine","euro","Abrechnung",0]];
-  else { tabs=[auf,["kalender","calendar","Kalender",0],z]; mehr=[can.finanzen()?["buch","euro","Geld",buchOffen()+Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length]:null,fahr,rek]; }
+  else { const w=wartetZahl(); tabs=[["auftraege","list","Alle",0],["jetzt","home","Jetzt",S.loaded?zuTun().filter(([k])=>k!=="abnahme"&&k!=="pruefung").reduce((n,[,c])=>n+c,0):0],["fertig","check","Fertig",0],["wartet","clock","Wartet",w]]; // gleiche Reihenfolge wie beim Wischen
+    mehr=[["kalender","calendar","Kalender",0],can.finanzen()?["gestellt","receipt","In Rechnung gestellt?",0]:null,can.finanzen()?["buch","euro","Geld",buchOffen()+Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length]:null,z,fahr,rek]; }
   mehr=mehr.filter(Boolean); S._mehr=mehr;
   tabs=[...tabs.filter(Boolean),["setup","menu","Mehr",mehrZahl+mehr.reduce((a,x)=>a+(x[3]||0),0)]];
   { const oE=r==="detail"?S.orders[route().id]:null;
     const imEinsatz=!!oE && !istFertig(oE) && phase(oE)==="arbeit" && !!(oE.einsatz?.abfahrtAm||(oE.zeiten||[]).length) && can.einsatz();
     document.body.classList.toggle("nav-aus",imEinsatz); }
-  const akt=r==="detail"?"auftraege":tabs.some(([h])=>h===r)?r:"setup";
+  if(tabs.some(([h])=>h===r&&h!=="setup")) S._vonSeite=r;
+  const akt=r==="detail"?(tabs.some(([h])=>h===S._vonSeite)?S._vonSeite:can.planen()?"jetzt":"auftraege"):tabs.some(([h])=>h===r)?r:"setup";
   $("#nav").innerHTML=tabs.map(([h,i,l,n])=>`<a href="#${h}" class="${akt===h?"on":""}" ${akt===h?'aria-current="page"':""}><span class="tb-i">${ic(i)}${n?badge(n):""}</span><span class="tb-l">${esc(l)}</span></a>`).join("");
-  $("#nav").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{ if(a.getAttribute("href")===location.hash) render(true); })); // nochmal antippen: nach oben
+  $("#nav").querySelectorAll("a").forEach(a=>a.addEventListener("click",e=>{ const h=a.getAttribute("href").slice(1);
+    if(can.planen()&&HAUPTSEITEN.includes(h)){ e.preventDefault(); return zurHauptseite(h); }
+    if("#"+h===location.hash) render(true); })); // nochmal antippen: nach oben
 }
 
 function render(scrollTop){
@@ -2114,9 +2193,14 @@ function render(scrollTop){
   else if(r.v==="zeit" && can.zeit()) html+=viewZeit();
   else if(r.v==="meine" && can.sub()) html+=viewSubAbrechnung();
   else if(r.v==="kalender" && can.planen()) html+=viewKalender();
+  else if(r.v==="jetzt") html+=viewJetzt();
+  else if(r.v==="fertig") html+=viewFertig();
+  else if(r.v==="wartet") html+=viewWartet();
+  else if(r.v==="gestellt" && can.finanzen()) html+=viewGestellt();
   else if(r.v==="setup") html+=`${seitenKopf("Mehr")}${(S._mehr||[]).length?`<div class="setup-h">Bereiche</div><div class="mehr-l">${S._mehr.map(([h,i,l,n])=>`<a href="#${h}">${ic(i)}<b>${esc(l)}</b>${n?badge(n):""}</a>`).join("")}</div>`:""}<div class="setup-grid">${kontoKarte()}${can.setup()?viewSetup():""}</div>`;
   else html+=viewListe();
   zeichnen(app,iconize(html));
+  if(S._rein){ const k=S._rein; S._rein=""; app.classList.remove("von-l","von-r"); void app.offsetWidth; app.classList.add(k); setTimeout(()=>app.classList.remove(k),300); }
   if(S._scrollZiel && S.loaded){ const y=S._scrollZiel; S._scrollZiel=0; requestAnimationFrame(()=>window.scrollTo(0,y)); setTimeout(()=>window.scrollTo(0,y),120); }
   if(r.v==="setup") setupKnoepfe(app);
   bind(r);
@@ -2430,10 +2514,124 @@ function viewKalender(){
   if((S.land||"alle")!=="alle") list=list.filter(o=>landOf(o)===S.land);
   return listenKopf("Kalender",proLand,0,false)+kalender(list);
 }
+/* ============ Startseiten des Chefs: Alle ‹ Jetzt › Fertig › Wartet ============
+   „Jetzt“ ist die Startseite (laufender Auftrag und aktuelle KW). Wischen oder unten antippen wechselt. */
+const HAUPTSEITEN=["auftraege","jetzt","fertig","wartet"];
+const tage=t=>Math.max(0,Math.floor((Date.now()-(t||Date.now()))/864e5));
+const vorTagen=t=>{ const n=tage(t); return n===0?"seit heute":n===1?"seit 1 Tag":`seit ${n} Tagen`; };
+const imEinsatzJetzt=o=>!o.storniert&&!istFertig(o)&&phase(o)==="arbeit"&&!!(o.einsatz?.abfahrtAm||(o.zeiten||[]).length)&&(!istTest(o)||running(o)&&(o.monteure||[]).includes(myId()));
+const teamText=o=>[...new Set((o.monteure||[]).map(u=>u===myId()?"du":nameOf(u)))].join(", ");
+function jetztKarte(o,laeuft){
+  const st=schritt(o), idx=SCHRITTE.findIndex(s=>s[0]===st), heute=terminTag(o)===tagHeute();
+  return `<a class="jz" href="#a-${esc(o.id)}"><div class="jz-l"><span>${laeuft?"Gerade in Arbeit":heute?"Heute":"Als Nächstes"}</span>${laeuft&&(o.zeiten||[]).length?`<b class="timer" data-timer="${esc(o.id)}">${fmtDur(totalMs(o))}</b>`:!laeuft?`<span>${esc(langDatum(o.termin))}</span>`:""}</div>
+    <div class="jz-nr">${esc(o.nr)}</div><div class="jz-bv">${esc(o.bauvorhaben||"Bauvorhaben unbekannt")}</div><div class="jz-ort">${esc([o.plzOrt,teamText(o)].filter(Boolean).join(" · "))}</div>
+    ${laeuft?`<div class="steps">${SCHRITTE.map((s,i)=>`<div class="${i<idx?"on":i===idx?"cur":""}"></div>`).join("")}</div><div class="jz-s">Schritt ${idx+1} von ${SCHRITTE.length}: <b>${esc(SCHRITTE[idx]?.[1]||"")}</b></div>`:""}
+    <div class="jz-w">${laeuft?"Hier weitermachen":"Auftrag öffnen"}</div></a>`;
+}
+function viewJetzt(){
+  const heute=new Date(), w=isoWeek(heute), mo=montagVon(heute), so=new Date(mo); so.setDate(mo.getDate()+6);
+  const alle=Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert), dm=d=>d.toLocaleDateString("de-DE",{day:"numeric",month:"long"});
+  const meins=o=>(o.monteure||[]).includes(myId())?1:0;
+  const lauf=alle.filter(imEinsatzJetzt).sort((a,b)=>meins(b)-meins(a)||(running(b)?1:0)-(running(a)?1:0)||(b.einsatz?.abfahrtAm||0)-(a.einsatz?.abfahrtAm||0));
+  const naechster=lauf.length?null:alle.filter(o=>!istTest(o)&&!istFertig(o)&&phase(o)==="arbeit"&&o.termin&&terminTag(o)>=tagHeute()).sort((a,b)=>terminTag(a).localeCompare(terminTag(b)))[0];
+  let h=`<div class="s-kopf jz-k"><h2 style="margin:0;font-size:20px">KW ${w.kw}</h2><div class="s-sub">${dm(mo)} bis ${dm(so)}</div></div>${fahrtLeiste()}`;
+  h+=lauf.length?lauf.map(o=>jetztKarte(o,true)).join(""):naechster?jetztKarte(naechster,false):`<div class="jz"><div class="jz-leer">Gerade läuft kein Auftrag und es steht kein Termin an.</div></div>`;
+  // Prüfen und Sichtabnahme stehen gebündelt unter „Wartet“
+  const tun=zuTun().filter(([k])=>k!=="pruefung"&&k!=="abnahme");
+  if(tun.length) h+=`<div class="tun" aria-label="Zu tun"><span class="tun-t">Zu tun</span>${tun.map(([k,n])=>`<button class="tun-p ${SPEZIAL[k].cls}" data-spez="${k}" title="${esc(SPEZIAL[k].t)}">${esc(SPEZIAL[k].p(n))} <b>${n}</b></button>`).join("")}</div>`;
+  const inW=o=>{ const p=planWeek(o); return +p.kw===w.kw&&+p.jahr===w.jahr; };
+  const woche=alle.filter(o=>!istTest(o)&&inW(o)), mit=woche.filter(o=>o.termin).sort((a,b)=>terminTag(a).localeCompare(terminTag(b))||String(a.nr).localeCompare(String(b.nr),"de",{numeric:true})), ohne=woche.filter(o=>!o.termin&&!istFertig(o)&&["offen","abholbereit","arbeit"].includes(phase(o)));
+  let vor="";
+  const zeile=o=>{ const d=new Date(o.termin), t=terminTag(o), neu=t!==vor; vor=t; const fertig=istFertig(o)||["fertig","rechnung","erledigt"].includes(phase(o));
+    const [c,txt]=fertig?["ok","Fertig"]:running(o)?["ok","Läuft"]:imEinsatzJetzt(o)?["warn","In Arbeit"]:!istProduziert(o)?["bad","Nicht produziert"]:!(o.monteure||[]).length?["warn","Team fehlt"]:ueberfaellig(o)?["bad","Überfällig"]:["",teamText(o)];
+    return `<a class="jw" href="#a-${esc(o.id)}"><span class="jw-t ${!neu?"leer":t===tagHeute()?"heute":""}">${neu?`${d.toLocaleDateString("de-DE",{weekday:"short"}).replace(".","")}<b>${d.getDate()}</b>`:""}</span><span class="jw-m"><b>${esc(o.nr)}</b><span>${esc(o.bauvorhaben||"Bauvorhaben unbekannt")}</span>${o.plzOrt?`<span class="o">${esc(o.plzOrt)}</span>`:""}</span><span class="jw-r ${c}">${esc(txt)}</span></a>`; };
+  h+=`<div class="jw-h">Diese Woche <a href="#kalender">Kalender ›</a></div>${mit.length?mit.map(zeile).join(""):`<div class="empty">Diese Woche ist kein Termin eingetragen.</div>`}`;
+  if(ohne.length) h+=`<div class="jw-h">Für KW ${w.kw}, noch ohne Termin <span>${ohne.length}</span></div>${ohne.sort((a,b)=>String(a.nr).localeCompare(String(b.nr),"de",{numeric:true})).map(o=>eingangKarte(o,w.kw)).join("")}`;
+  return h;
+}
+// Abgeschlossen = Montage fertig oder von meta schon abgerechnet
+const abgeschlossen=o=>sichtbar(o)&&!o.storniert&&!istTest(o)&&["fertig","rechnung","erledigt"].includes(phase(o));
+const fertigZeit=o=>{ const t=o.abschluss?.am||o.berichtGesendetAm||(o.termin?new Date(o.termin).getTime():0); if(t) return t; const w=planWeek(o); return w.kw&&w.jahr?mondayOf(+w.jahr,+w.kw).getTime():0; };
+const berichtDa=o=>berichtVerschickt(o)||abgerechnet(o); // hat meta abgerechnet, lag der Bericht vor
+// Bericht · Sichtabnahme · Abrechnung · Rechnung: Farbe und Wort
+function standVon(o){
+  const ab=abnahmeStatus(o), g=geldStand(o);
+  const r=[["Bericht",...(berichtDa(o)?["ok","Gesendet"]:["bad","Offen"])],
+    ["Sichtabnahme",...(ab==="ok"?["ok","Ja"]:ab==="versendet"?["halb","Beim Kunden"]:ab==="verzicht"?["","Entfällt"]:["bad","Nein"])],
+    ["Abrechnung",...(abgerechnet(o)?["ok","Ja"]:["","Nein"])]];
+  if(can.finanzen()) r.push(["Rechnung",...(g==="gruen"?["ok","Bezahlt"]:g==="rot"?["ok","Gestellt"]:g==="orange"?["halb","Entwurf"]:["","Nein"])]);
+  return r;
+}
+function viewFertig(){
+  const list=Object.values(S.orders).filter(abgeschlossen).map(o=>[fertigZeit(o),o]).sort((a,b)=>b[0]-a[0]||String(b[1].nr).localeCompare(String(a[1].nr),"de",{numeric:true}));
+  let h=`<div class="s-kopf"><h2 style="margin:0;font-size:20px">Fertig</h2><div class="s-sub">${list.length} abgeschlossene Aufträge</div></div>`;
+  if(!list.length) return h+`<div class="empty">Noch kein Auftrag abgeschlossen.</div>`;
+  const gr=new Map(); list.forEach(([t,o])=>{ const k=t?new Date(t).toLocaleDateString("de-DE",{month:"long",year:"numeric"}):"Ohne Datum"; if(!gr.has(k)) gr.set(k,[]); gr.get(k).push([t,o]); });
+  gr.forEach((l,k)=>{ h+=`<div class="jw-h">${esc(k)} <span>${l.length}</span></div>${l.map(([t,o])=>`<a class="ft" href="#a-${esc(o.id)}"><div class="ft-k"><b>${esc(o.nr)}</b><span>${t?kurzDatum(t):""}</span></div><div class="ft-b">${esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", ")||"Bauvorhaben unbekannt")}</div><div class="st4">${standVon(o).map(([l,c,w])=>`<span class="${c}">${l}<i>${w}</i></span>`).join("")}</div></a>`).join("")}`; });
+  return h;
+}
+// Aufklappbare Gruppe: große Zahl, Titel, darin die Aufträge
+const wtZeile=([o,txt,cls="",buch])=>{ const t=`<span><b>${esc(o.nr)}</b><small>${esc(o.bauvorhaben||o.plzOrt||"")}</small></span><em class="${cls}">${esc(txt)}</em>`;
+  return buch?`<button type="button" class="wt-z" data-wbuch="${esc(o.id)}">${t}</button>`:`<a class="wt-z" href="#a-${esc(o.id)}">${t}</a>`; };
+const wtGruppe=(key,titel,sub,l,du,extra="")=>`<details class="wt ${l.length?du?"du":"":"null"}" data-fold="wt:${key}" ${S.fold["wt:"+key]?"open":""}><summary><span class="wt-n">${l.length}</span><span class="wt-t"><b>${titel}</b><span>${sub}</span></span></summary><div class="wt-in">${l.map(wtZeile).join("")||(extra?"":`<div class="small mute" style="padding:4px 0 10px">Hier ist nichts offen.</div>`)}${extra}</div></details>`;
+function wartetListen(){
+  const l=Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert&&!istTest(o)), zeit=(a,b)=>fertigZeit(a[0])-fertigZeit(b[0]);
+  const pruef=o=>o.berichtStatus==="pruefung"&&istFertig(o)||anteilOffen(o)||o.aenderung?.status==="angefragt";
+  const frei=l.filter(pruef).map(o=>[o,o.aenderung?.status==="angefragt"?"Änderung freigeben":"Bericht prüfen","warn"]);
+  const meta=[];
+  if(can.finanzen()) l.filter(o=>!pruef(o)&&o.berichtTyp!=="leerfahrt"&&(o.abschluss||abrGruppe(o))).forEach(o=>{ const k=buchStand(o).k;
+    if(k==="passt") frei.push([o,"Abrechnung freigeben","ok",1]); else if(k==="abweichung") frei.push([o,"Abrechnung stimmt nicht","bad",1]); else if(k==="pruefen") frei.push([o,"Abrechnung prüfen","warn",1]);
+    else if(k==="zurueck") meta.push([o,"Korrektur bei meta","warn",1]); });
+  const senden=l.filter(o=>istFertig(o)&&!pruef(o)&&!berichtDa(o)).map(o=>[o,"fertig "+vorTagen(o.abschluss.am),"warn"]);
+  l.filter(wartetAufAbrechnung).forEach(o=>meta.push([o,vorTagen(o.berichtGesendetAm||o.abschluss?.am),tage(o.berichtGesendetAm||o.abschluss?.am)>30?"bad":""]));
+  const ohne=l.filter(o=>abgeschlossen(o)&&!["ok","verzicht"].includes(abnahmeStatus(o)));
+  const abn=o=>[o,abnahmeStatus(o)==="versendet"?"liegt beim Kunden":"fehlt "+vorTagen(fertigZeit(o)),abnahmeStatus(o)==="versendet"?"":abnahmeFaellig(o)?"bad":"warn"];
+  const vorApp=o=>!o.abschluss?.by&&abgerechnet(o); // eingelesene Aufträge aus der Zeit vor der App, schon abgerechnet
+  return {frei:frei.sort(zeit),senden:senden.sort(zeit),meta:meta.sort(zeit),abn:ohne.filter(o=>!vorApp(o)).map(abn).sort(zeit),abnAlt:ohne.filter(vorApp).map(abn).sort(zeit).reverse()};
+}
+const wartetZahl=()=>{ if(!S.loaded||!can.planen()) return 0; const w=wartetListen(); return new Set([...w.frei,...w.senden].map(x=>x[0].id)).size; };
+function viewWartet(){
+  const w=wartetListen(), alt=w.abnAlt;
+  return `<div class="s-kopf"><h2 style="margin:0;font-size:20px">Wartet</h2><div class="s-sub">Fertige Berichte, bei denen noch etwas fehlt</div></div>
+   ${wtGruppe("frei","Warten auf deine Freigabe",can.finanzen()?"Berichte und Abrechnungen":"Berichte und Änderungen",w.frei,true)}
+   ${wtGruppe("senden","Bericht noch nicht gesendet","fertig, aber noch nicht bei meta",w.senden,true)}
+   ${wtGruppe("meta","Warten auf Montageabrechnung","Bericht liegt bei meta",w.meta)}
+   ${wtGruppe("abn","Noch keine Sichtabnahme","vom Kunden nicht bestätigt",w.abn,false,alt.length?`<details class="wt" data-fold="wt:abnAlt" ${S.fold["wt:abnAlt"]?"open":""}><summary><span class="wt-t">${alt.length} ältere aus der Zeit vor der App</span></summary><div class="wt-in">${alt.map(wtZeile).join("")}</div></details>`:"")}`;
+}
+// Unter „Mehr“: schon in Rechnung gestellt oder nicht
+function viewGestellt(){
+  const gr={gelb:[],orange:[],rot:[],gruen:[]}; Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert&&!istTest(o)).forEach(o=>{ const g=geldStand(o); if(g) gr[g].push([o,fmtEUR(S.fin[o.id].summe)]); });
+  Object.values(gr).forEach(l=>l.sort((a,b)=>fertigZeit(b[0])-fertigZeit(a[0])));
+  return `${seitenKopf("In Rechnung gestellt?")}${wtGruppe("rg1","Noch nicht gestellt","Abrechnung ist da, Rechnung fehlt",gr.gelb,true)}${wtGruppe("rg2","Geschrieben, nicht versendet","liegt als Entwurf bereit",gr.orange,true)}${wtGruppe("rg3","Gestellt, noch nicht bezahlt","Rechnung ist verschickt",gr.rot)}${wtGruppe("rg4","Bezahlt","erledigt",gr.gruen)}`;
+}
+/* Zwischen den Startseiten wischen. Nicht beim Schreiben, in Fenstern, in seitlich scrollbaren Leisten oder am Bildschirmrand (Zurück-Geste des iPhones). */
+{ let x0=0,y0=0,dx=0,an=false,quer=false,t0=0;
+  const app=()=>$("#app"), seite=()=>{ const v=route().v; return can.planen()&&S.loaded?HAUPTSEITEN.indexOf(v):-1; };
+  const scrollbar=el=>{ for(;el&&el.id!=="app";el=el.parentElement) if(el.scrollWidth>el.clientWidth+4&&/auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
+  const ruhe=()=>{ const a=app(); a.classList.remove("zieht"); a.style.transform=""; a.style.opacity=""; };
+  document.addEventListener("touchstart",e=>{ an=false; quer=false; dx=0; const t=e.touches[0];
+    if(e.touches.length!==1||seite()<0||!e.target.closest?.("#app")||document.querySelector(".modalbg,.dv")||e.target.closest("input,select,textarea,[contenteditable]")||t.clientX<22||t.clientX>innerWidth-22||scrollbar(e.target)) return;
+    an=true; x0=t.clientX; y0=t.clientY; t0=Date.now(); },{passive:true});
+  document.addEventListener("touchmove",e=>{ if(!an) return; const t=e.touches[0]; dx=t.clientX-x0; const dy=t.clientY-y0;
+    if(e.touches.length!==1){ an=false; if(quer) ruhe(); return; }
+    if(!quer){ if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){ an=false; return; } if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5) return; quer=true; app().classList.add("zieht"); }
+    if(e.cancelable) e.preventDefault();
+    const i=seite(), ende=dx>0?i===0:i===HAUPTSEITEN.length-1, zug=ende?dx*.18:dx*.75; app().style.transform=`translateX(${zug}px)`; app().style.opacity=String(1-Math.min(.5,Math.abs(zug)/innerWidth)); },{passive:false});
+  const los=e=>{ if(!an||!quer){ an=false; return; } an=false; const i=seite(), z=i+(dx>0?-1:1), weit=Math.abs(dx)>innerWidth*.24||Math.abs(dx)>45&&Date.now()-t0<280;
+    ruhe(); if(e.type!=="touchcancel"&&i>=0&&weit&&HAUPTSEITEN[z]) zurHauptseite(HAUPTSEITEN[z]); };
+  document.addEventListener("touchend",los,{passive:true}); document.addEventListener("touchcancel",los,{passive:true}); }
+// App nach längerer Pause wieder geöffnet: zurück zu „Jetzt“ (nur von einer Startseite aus, nie aus einem Auftrag heraus)
+{ let weg=0; document.addEventListener("visibilitychange",()=>{ if(document.hidden){ weg=Date.now(); return; }
+  if(weg&&Date.now()-weg>18e5&&S.loaded&&can.planen()&&HAUPTSEITEN.includes(route().v)&&!S.q&&!document.querySelector(".modalbg,.dv")) zurHauptseite("jetzt"); }); }
+function zurHauptseite(h){
+  const von=HAUPTSEITEN.indexOf(route().v), nach=HAUPTSEITEN.indexOf(h);
+  if(h==="auftraege"){ S.filter="alle"; S.letzterBereich="alle"; S.q=""; }
+  S._rein=von>=0&&nach>=0&&von!==nach?(nach>von?"von-r":"von-l"):""; go(h);
+}
 function viewListe(){
   const chef=can.planen(), spez=SPEZIAL[S.filter];
   // Chef: „Offen“ zeigt alles vor der Montage auf einen Blick (nach KW), Termine stehen im Kalender
-  const bereiche=chef?[["alle","Offen"],["fertig","Montiert"],...(can.finanzen()?[["rechnung","Rechnung"]]:[]),["erledigt","Erledigt"]]:meinePhasen();
+  const bereiche=chef?[["alle","Offen"]]:meinePhasen();
   if(!spez && S.filter!=="storniert" && !bereiche.some(([k])=>k===S.filter)) S.filter=bereiche[0][0];
   let list=Object.values(S.orders).filter(inListe);
   // Mitarbeiter/Subunternehmer: stornierte nur, wenn sie eingeteilt waren
@@ -2450,7 +2648,7 @@ function viewListe(){
   const tests=chef&&!suche&&!spez&&S.filter==="alle"?list.filter(o=>istTest(o)&&!o.storniert&&["offen","abholbereit","arbeit"].includes(phase(o))):[];
   list=list.filter(imBereich);
   let h=`${listenKopf("Aufträge",proLand,anzahl.storniert)}${fahrtLeiste()}`;
-  if(!suche) h+=`${tunDock(zuTun())}
+  if(!suche&&!chef) h+=`${tunDock(zuTun())}
   <div class="reiter" id="flt" role="tablist">${bereiche.map(([k,l])=>`<button data-f="${k}" role="tab" aria-selected="${S.filter===k}" class="${S.filter===k?"on":""}">${l==="Montagebereit"?"Bereit":l} <span class="n">${anzahl[k]||0}</span></button>`).join("")}</div>`;
   if(spez && !suche) h+=`<div class="spez-kopf"><b>${esc(SPEZIAL[S.filter].t)}</b><span class="mute">${list.length}</span><button class="btn sm ghost" data-f="zurueck" aria-label="Schließen">✕</button></div>`;
   if(S.filter==="storniert" && !suche) h+=`<div class="spez-kopf"><b>Von meta storniert</b><span class="mute">${list.length}</span><button class="btn sm ghost" data-f="zurueck" aria-label="Schließen">✕</button></div>`;
@@ -2464,6 +2662,7 @@ function viewListe(){
   if(S.filter==="arbeit" && !suche && !spez) return h+`<div style="margin-top:14px">${kalender(list)}</div>`; // Terminiert: als Kalender
   if(chef && S.filter==="alle" && !suche && !spez){ h+=viewEingang(list);
     if(tests.length) h+=`<div class="eg-kw"><span>Testaufträge</span><span>${tests.length}</span></div>${tests.map(o=>eingangKarte(o)).join("")}`;
+    const fertige=Object.values(S.orders).filter(abgeschlossen).length; if(fertige) h+=`<a class="alle-fertig" href="#fertig">Abgeschlossene Aufträge <span>${fertige} ›</span></a>`;
     return h; }
   if(!list.length) h+=`<div class="empty">${spez?"Alles erledigt 👍":"Keine Aufträge in dieser Ansicht."}</div>`;
   if(S.filter==="alle" && !suche && !spez){ h+=`<div style="margin-top:6px">${alleBereiche(list)}</div>`; return h; }
@@ -6714,6 +6913,8 @@ function bind(r){
     if(f==="zurueck" || (S.filter===f && !normal)) S.filter=S.letzterBereich||"alle";
     else { if(!SPEZIAL[S.filter] && S.filter!=="storniert") S.letzterBereich=S.filter; S.filter=f; if(normal) S.letzterBereich=f; }
     render(true); try{ const l=JSON.parse(localStorage.getItem("jdLetzte")||"{}"); localStorage.setItem("jdLetzte",JSON.stringify({...l,f:S.filter})); }catch(e){} });
+  app.querySelectorAll("[data-spez]").forEach(b=>b.onclick=()=>{ S.letzterBereich="alle"; S.q=""; S.filter=b.dataset.spez; go("auftraege"); });
+  app.querySelectorAll("[data-wbuch]").forEach(b=>b.onclick=()=>buchDialog(b.dataset.wbuch));
   $("#nurMeine") && ($("#nurMeine").onclick=()=>{ S.nurMeine=!S.nurMeine; render(); });
   app.querySelectorAll(".fzeile [data-land]").forEach(b=>b.onclick=()=>{ S.land=b.dataset.land; render(); });
   app.querySelectorAll(".ampel-f [data-ampel]").forEach(b=>b.onclick=()=>{ S.ampelF=S.ampelF===b.dataset.ampel?"alle":b.dataset.ampel; render(); });
