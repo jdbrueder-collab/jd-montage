@@ -62,10 +62,13 @@ body{padding-top:calc(40px + env(safe-area-inset-top))!important}
 header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
 @media(min-width:1000px){nav.tabs{margin-top:40px}}
 </style>""", 1)
-    # nach dem Übernehmen sind Vorschau und App gleich: dann nur noch der Weg zur normalen App
+    # Vorschau und App gleich (nach dem Übernehmen): keine Leiste, es gibt nur noch die eine App
     gleich = (here / "original-claude.html").read_text(encoding="utf-8") == (here / "vorschau/original.html").read_text(encoding="utf-8")
-    html = html.replace("<body>", f'<body><div class="vorschau-band"><span>{"Ist jetzt die normale App" if gleich else "Vorschau"}</span><a href="../" onclick="this.href=\'../\'+location.hash">Zur App</a></div>', 1)
-    assert 'class="vorschau-band"' in html, "body-Tag nicht gefunden"
+    if gleich:
+        i = html.index("<style>\n/* Leiste „Neue Ansicht“"); html = html[:i] + html[html.index("</style>", i) + 8:]
+    else:
+        html = html.replace("<body>", '<body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>', 1)
+        assert 'class="vorschau-band"' in html, "body-Tag nicht gefunden"
 # Versionskennung: ändert sich mit App, Anmelde-Hülle und Service Worker → App zeigt „neue Version da“
 import hashlib, json
 build = hashlib.sha1((html + (here / "claude-shim.js").read_text(encoding="utf-8") + (here / "sw.js").read_text(encoding="utf-8")).encode("utf-8")).hexdigest()[:12]
