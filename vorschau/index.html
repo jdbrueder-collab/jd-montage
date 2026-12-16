@@ -861,7 +861,14 @@ body.nav-weg nav.tabs{transform:translateY(110%);pointer-events:none}
 <script src="../config.js"></script>
 <script>if(navigator.serviceWorker){const r=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=(u,o)=>r(u==="sw.js"?"../sw.js":u,{...(o||{}),scope:"../"});}</script>
 <script src="../claude-shim.js"></script>
-
+<style>
+/* Leiste „Neue Ansicht“: fest oben, der Kopf der App rutscht darunter; Fenster und Fotos liegen darüber */
+.vorschau-band{position:fixed;left:0;right:0;top:0;z-index:30;box-sizing:border-box;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 20px;display:flex;align-items:center;justify-content:space-between;background:#b49759;color:#111214;font:700 14px/1.2 system-ui,-apple-system,sans-serif}
+.vorschau-band a{display:flex;align-items:center;min-height:32px;padding:0 14px;border-radius:9px;background:#111214;color:#fff;text-decoration:none}
+body{padding-top:calc(40px + env(safe-area-inset-top))!important}
+header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
+@media(min-width:1000px){nav.tabs{margin-top:40px}}
+</style>
 <style>
 /* Fest wie eine App: kein Zoomen, kein seitliches Verrutschen, kein Gummiband-Effekt */
 html,body{overflow-x:clip;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -870,9 +877,9 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="f5512cd03c33";</script>
+<script>window.JD_BUILD="a072f80a8df3";</script>
 </head>
-<body>
+<body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
   <div class="logo">JD Brüder<small>Montage</small></div>
   <div class="sp"></div>
@@ -1067,6 +1074,38 @@ function fahrtenBinden(id){
     if((nn(f.km)||fahrtWer(f)) && !await confirmBox("Fahrt entfernen?",`${nn(f.km)?fmtZahl(f.km)+" km ":""}${esc(fahrzeugText(f))}${fahrtWer(f)?" – "+esc(fahrtWer(f)):""}`,"Entfernen","bad")) return; neu(l.filter((_,x)=>x!==i)); });
   $("#fahrtNeu").onclick=()=>{ const l=lesen(); if(l.length>=12) return toast("Mehr als 12 Fahrten gehen nicht"); neu([...l,{id:"f"+Date.now().toString(36),fahrzeug:"auto",fahrzeugText:null,km:"",wer:"",mit:""}]); };
 }
+// Samstagzuschlag: je Samstag Datum + Personen (bericht.samstage); leere Liste = „Nein“, fehlt = noch nicht gefragt
+const samstage=o=>(o?.bericht||{}).samstage||[];
+const samstagPers=o=>samstage(o).reduce((a,x)=>a+(nn(x.personen)||0),0);
+const istSamstag=d=>new Date(d+"T12:00:00").getDay()===6;
+const samstagText=o=>{ const l=samstage(o); return l.length?`Samstagzuschlag: ${l.map(x=>`${x.datum?"Sa "+new Date(x.datum+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):"Datum ?"} ${x.personen||"?"} Pers.`).join(", ")}`:""; };
+// Samstage, an denen laut Zeiterfassung (sonst laut Termin) gearbeitet wurde
+function samstageGearbeitet(o){ const t=new Set(); (o.zeiten||[]).forEach(z=>{ if(z.s) t.add(isoTag(z.s)); if(z.e) t.add(isoTag(z.e)); }); if(!t.size&&o.termin) t.add(isoTag(o.termin)); return [...t].filter(istSamstag).sort(); }
+function samstagTeil(o){ const l=samstage(o), gefragt=Array.isArray((o.bericht||{}).samstage), da=l.map(x=>x.datum), neu=samstageGearbeitet(o).filter(d=>!da.includes(d));
+  return `<div id="samstagBox"><label class="f" style="margin-top:14px">Samstagzuschlag</label>
+    ${neu.length&&!gefragt?`<div class="banner warn small" style="margin:0 0 8px">Am ${neu.map(d=>nachtTag(d)).join(" und ")} war Samstagsarbeit – Zuschlag eintragen?</div>`:""}
+    <div class="seg"><button data-sams="nein" class="${gefragt&&!l.length?"on":""}">Nein</button><button data-sams="ja" class="${l.length?"on":""}">Ja, samstags gearbeitet</button></div>
+    ${l.length?`<div style="margin-top:8px;background:var(--greybg);border-radius:10px;padding:10px">
+      <div class="small mute" style="display:flex;gap:6px;padding:0 2px 4px"><span style="flex:1">Samstag</span><span style="width:96px">Personen</span><span style="width:36px"></span></div>
+      ${l.map((x,i)=>`<div class="row" style="flex-wrap:nowrap;gap:6px;margin-bottom:6px"><input type="date" class="i" data-samd="${i}" aria-label="Samstag" value="${esc(x.datum||"")}" style="flex:1;min-width:0"><input class="i" data-samp="${i}" aria-label="Personen" inputmode="numeric" value="${esc(x.personen??"")}" placeholder="Pers." style="width:96px"><button class="btn sm ghost" data-samdel="${i}" aria-label="Samstag entfernen" style="width:36px">✕</button></div>`).join("")}
+      <button class="btn sm" id="samNeu">＋ Weiterer Samstag</button></div>`:""}</div>`; }
+function samstagBinden(id){
+  const box=$("#samstagBox"); if(!box) return;
+  const l=()=>samstage(S.orders[id]).map(x=>({...x})), sichern=n=>upd(orderPath(id),{bericht:{samstage:n.sort((a,c)=>String(a.datum||"9").localeCompare(String(c.datum||"9")))}});
+  const leerZeile=datum=>{ const o=S.orders[id]; return {datum:datum||"",personen:String((o.bericht||{}).personen??o.einsatz?.personenVorOrt??"")}; };
+  box.querySelectorAll("[data-sams]").forEach(b=>b.onclick=async()=>{ const alt=l();
+    if(b.dataset.sams==="nein"){ if(alt.length&&!await confirmBox("Samstagzuschlag entfernen?",esc(samstagText(S.orders[id])),"Entfernen","bad")) return; return sichern([]); }
+    if(alt.length) return; const d=samstageGearbeitet(S.orders[id]); sichern(d.length?d.map(leerZeile):[leerZeile("")]); });
+  box.querySelectorAll("[data-samd],[data-samp]").forEach(i=>i.onchange=()=>{ const n=l(), x=n[+(i.dataset.samd??i.dataset.samp)]; if(!x) return;
+    if(i.dataset.samd!=null){ if(i.value&&!istSamstag(i.value)){ toast("Das ist kein Samstag – bitte das Datum prüfen"); i.value=x.datum||""; return; }
+      if(i.value&&n.some(y=>y!==x&&y.datum===i.value)){ toast("Dieser Samstag ist schon eingetragen"); i.value=x.datum||""; return; } x.datum=i.value; }
+    else { if(i.value.trim()&&!(nn(i.value)>0)){ toast("Bitte bei den Personen eine Zahl eintragen"); i.value=x.personen||""; return; } x.personen=i.value.trim(); }
+    sichern(n); });
+  box.querySelectorAll("[data-samdel]").forEach(b=>b.onclick=()=>sichern(l().filter((_,i)=>i!==+b.dataset.samdel)));
+  const neu=$("#samNeu"); if(neu) neu.onclick=()=>sichern([...l(),leerZeile("")]);
+}
+// Satz je Person und Samstag – nur für den Chef
+const samstagSatz=()=>nn(S.preise?.samstagSatz??80);
 // km-Sätze nur für den Chef (stehen in lohn/preise, das sieht sonst niemand)
 const kmSatz=x=>{ const P=S.preise||{}; return mitAnhaenger(x)?nn(P.fahrtSatzAnhaenger??1.10):nn(P.fahrtSatzAuto??0.80); };
 const LEERFAHRT_NMB = "Leerfahrt – Baustelle nicht montagefertig";
@@ -3196,7 +3235,7 @@ function pruefDialog(id,key){
       if(!jd.some(l=>l.uid===myId())) jd.push({uid:myId(),mengen:{}});
       const b=o.bericht||{}, lab=k=>(S.lohnPos.find(p=>p.k===k)||{}).label||k, ein=k=>(S.lohnPos.find(p=>p.k===k)||{}).einheit||"";
       h=`<h2>${(o.berichtVon||o.abschluss?.by)&&(o.berichtVon||o.abschluss?.by)!==myId()&&!istSubUid(o.berichtVon||o.abschluss?.by)&&!jd.some(l=>l.uid===myId()&&Object.values(l.mengen||{}).some(v=>nn(v)))?"Montagebericht JD Brüder":"Mein Montagebericht"}</h2>
-       <div class="ber-fakten" style="margin-bottom:8px">${[b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(fmtZahl(b.istKm))+" km":"",...fahrtenDetail(o).map(esc),b.geschosse?"🏢 "+esc(b.geschosse):"",naechteText(b)&&naechteText(b)!=="keine"?"🛏 "+esc(naechteText(b)):""].filter(Boolean).map(x=>`<span>${x}</span>`).join("")}</div>
+       <div class="ber-fakten" style="margin-bottom:8px">${[b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(fmtZahl(b.istKm))+" km":"",...fahrtenDetail(o).map(esc),esc(samstagText(o)),b.geschosse?"🏢 "+esc(b.geschosse):"",naechteText(b)&&naechteText(b)!=="keine"?"🛏 "+esc(naechteText(b)):""].filter(Boolean).map(x=>`<span>${x}</span>`).join("")}</div>
        ${jd.map(l=>{ const keys=S.lohnPos.map(p=>p.k).filter(k=>k!==PAUSCHALE).filter(k=>nn(l.mengen?.[k])||(l.uid===myId()&&(S.eigenNeu?.[id]||[]).includes(k)));
          return `<div class="small" style="font-weight:700;margin:10px 0 2px">${esc(l.uid===myId()?"Ich":nameOf(l.uid))}</div>${keys.map(k=>`<div class="kt-z"><div class="kt-l"><b>${esc(lab(k))}</b><span class="small mute">${esc(ein(k))}</span></div><input class="i kt-q" inputmode="decimal" data-eq="${esc(l.uid)}|${esc(k)}" value="${esc(String(l.mengen?.[k]??"").replace(".",","))}" placeholder="0"></div>`).join("")||`<div class="small mute">nichts eingetragen</div>`}`; }).join("")}
        ${o.berichtStatus!=="gesendet"?`<select class="i" id="eigNeu" style="margin-top:10px"><option value="">＋ Position dazu …</option>${posListe(o).map(x=>`<option value="${esc(x.k)}">${esc(x.label)}</option>`).join("")}</select>
@@ -3360,7 +3399,7 @@ function berichtAnsicht(id,opt={}){
   const rk=Object.values(S.reklas).filter(r=>r.auftragId===id&&istMeins(r));
   const darfBearb=can.einsatz() && !berichtGesperrt(o) && (can.planen() || !berichtAbgegeben(o));
   modalZurueck(`<h2>${titel} ${esc(o.nr)}</h2><div class="small mute" style="margin-bottom:10px">${esc(o.bauvorhaben||"")}${o.abschluss?` · abgeschlossen ${fmtDT(o.abschluss.am)}`:""}${o.berichtGesendetAm?` · an meta ${fmtDT(o.berichtGesendetAm)}`:""}</div>
-   ${(()=>{ const nt=naechteText(b); const fa=[rek&&az?"⏱ "+fmtHMin(az)+" Std.":"",b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(fmtZahl(b.istKm))+" km":"",...fahrtenDetail(o).map(esc),nt&&nt!=="keine"?"🛏 "+esc(nt):"",b.geschosse?"🏢 "+esc(b.geschosse):""].filter(Boolean);
+   ${(()=>{ const nt=naechteText(b); const fa=[rek&&az?"⏱ "+fmtHMin(az)+" Std.":"",b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(fmtZahl(b.istKm))+" km":"",...fahrtenDetail(o).map(esc),esc(samstagText(o)),nt&&nt!=="keine"?"🛏 "+esc(nt):"",b.geschosse?"🏢 "+esc(b.geschosse):""].filter(Boolean);
      return fa.length?`<div class="ber-fakten">${fa.map(x=>`<span>${x}</span>`).join("")}</div>`:""; })()}
    <dl class="kv">
     ${z("Tätigkeit",esc(b.taetigkeit||"").replace(/\n/g,"<br>"))}
@@ -3431,9 +3470,10 @@ function fahrtZeile(o){
   const fahrten=[];
   montageFahrten(o).forEach(f=>fahrten.push({km:nn(f.km),x:f,was:fahrtWer(f)?esc(fahrtWer(f)):"Montage"}));
   (o.leerfahrten||[]).forEach(l=>{ if(nn(l.km)) fahrten.push({km:nn(l.km),x:l,was:"Leerfahrt"}); });
-  if(!fahrten.length) return "";
+  const sam=samstagPers(o)?`<div class="small" style="margin-top:8px;background:var(--greybg);border-radius:10px;padding:8px 10px"><b>Samstagzuschlag ${fmtEUR(r2(samstagPers(o)*samstagSatz()))}</b> – ${fmtZahl(samstagPers(o))} × ${fmtEUR(samstagSatz())} (${esc(samstagText(o).replace("Samstagzuschlag: ",""))})</div>`:"";
+  if(!fahrten.length) return sam;
   const summe=r2(fahrten.reduce((a,f)=>a+f.km*kmSatz(f.x),0)), anh=fahrten.some(f=>mitAnhaenger(f.x));
-  return `<div class="small" style="margin-top:8px;background:var(--greybg);border-radius:10px;padding:8px 10px">🚐 <b>Fahrtkosten ${fmtEUR(summe)}</b> – ${fahrten.map(f=>`${f.was}: ${String(f.km).replace(".",",")} km × ${fmtEUR(kmSatz(f.x))} (${esc(fahrzeugText(f.x)||"Fahrzeug unbekannt")})`).join(" · ")}${anh?`<div style="color:var(--warn);font-weight:700;margin-top:3px">⚠ Bitte beachten: Anhängerfahrt</div>`:""}</div>`;
+  return `<div class="small" style="margin-top:8px;background:var(--greybg);border-radius:10px;padding:8px 10px">🚐 <b>Fahrtkosten ${fmtEUR(summe)}</b> – ${fahrten.map(f=>`${f.was}: ${String(f.km).replace(".",",")} km × ${fmtEUR(kmSatz(f.x))} (${esc(fahrzeugText(f.x)||"Fahrzeug unbekannt")})`).join(" · ")}${anh?`<div style="color:var(--warn);font-weight:700;margin-top:3px">⚠ Bitte beachten: Anhängerfahrt</div>`:""}</div>${sam}`;
 }
 // Zwei verschiedene Kunden in Lexware: meta Luxemburg (Abrechnung enthält den Zuschlag „+20%LUX“) oder meta Deutschland
 const kundeVon=f=>f?.kunde||(/lux/i.test([f?.bemerkung,...(f?.positionen||[]).map(p=>p.artikel)].join(" "))?"lu":"de");
@@ -3547,7 +3587,7 @@ function finanzCard(o,f){
 /* ---------- Buchhaltung: Montageberichte ↔ Montageabrechnungen von meta ---------- */
 // meta-Artikel → Position im Montagebericht (Reihenfolge zählt: Zulagen vor den Grundpositionen). null = nicht vergleichen (Zuschläge)
 const META_ART=[[/^AP$/i,"auftragspauschale"],[/^Stunden?$/i,"stunden"],[/^Z_VF_oF$/i,"vorderfront_ohne_fussluft"],[/^Z_TW_oF$/i,"trennwand_ohne_fussluft"],[/^Z_SF$/i,"schattenfuge"],[/^VF_\d+$/i,"vorderfront"],[/^TW_\d+$/i,"trennwand"],[/^SH-Zulage$/i,"sh_zulage"],[/^PASS$/i,"passschnitt"],[/^FV$/i,"fliesenversprung_schliessen"],[/^(?:AMA\s*)?([1-5])\.\s*OG$/i,m=>`vertragen_${m[1]}og`],
- [/^D-KM$/i,"km"],[/LUX/i,null],[/Vorderfront.*ohne\s*Fu/i,"vorderfront_ohne_fussluft"],[/Vorderfront\s*h.ngend|h.ngende\s*Kab/i,"haengende_kabine"],[/Aufsatz.*Vorderfront/i,"aufsatz_vorderfront"],[/Aufsatz.*Trennwand/i,"aufsatz_trennwand"],[/Vorderfront/i,"vorderfront"],
+ [/^D-KM$/i,"km"],[/^D-SAZU|Samstag/i,"samstag"],[/LUX/i,null],[/Vorderfront.*ohne\s*Fu/i,"vorderfront_ohne_fussluft"],[/Vorderfront\s*h.ngend|h.ngende\s*Kab/i,"haengende_kabine"],[/Aufsatz.*Vorderfront/i,"aufsatz_vorderfront"],[/Aufsatz.*Trennwand/i,"aufsatz_trennwand"],[/Vorderfront/i,"vorderfront"],
  [/Trennwand.*geteilt.*ohne\s*Fu/i,"trennwand_geteilt_ohne_fussluft"],[/Trennwand.*geteilt/i,"trennwand_geteilt"],[/Trennwand.*(zw\.|zwischen).*(o\.\s*FL|ohne)/i,"trennwand_zwischen_mauerwerk_o_fl"],[/Trennwand.*(zw\.|zwischen)/i,"trennwand_zwischen_mauerwerk"],[/Trennwand.*ohne\s*Fu/i,"trennwand_ohne_fussluft"],[/Trennwand.*40/i,"trennwand_40_mm"],[/Trennwand/i,"trennwand"],
  [/Seitenwand.*ohne\s*Fu/i,"seitenwand_ohne_fussluft"],[/Seitenwand/i,"seitenwand"],[/Auftragspauschale/i,"auftragspauschale"],[/Montagestunde/i,"stunden"],[/Passschnitt/i,"passschnitt"],[/Aussparung/i,"aussparung"],[/Feinsteinzeug|FSZ/i,"bohrung_fsz"],[/^Abnahme/i,"abnahme"],[/Schamwand/i,"schamwand"],[/Aussteifung/i,"aussteifung_boden_decke"],[/Schattenfuge/i,"schattenfuge"],[/Sonderh/i,"sh_zulage"],[/BLENDE/i,"blende"],
  [/^D-([1-5])\.?\s*OG/i,m=>`vertragen_${m[1]}og`],[/^D-.[NB]$|bernachtung/i,"hotel_uebernachtung"],[/REKLPAU|R-PAUSCH/i,"reklapauschale_bei_fremdverschulden"],[/^D-UZV|Unterbankzentral/i,"unterbankzentralverriegelung"],[/^D-SPW|Spritzwand/i,"spritzwand"],[/^D-GA0?[12]\b/i,"sitzbank_ga01_ga02"],[/^D-GA0?7/i,"sitzbank_ga07"],[/^D-GA0?9/i,"sitzbank_ga09"],
@@ -3557,6 +3597,7 @@ function metaKey(artikel){ const a=String(artikel||"").trim(); for(const [re,k] 
 // Was im Montagebericht steht – so, wie meta es abrechnet: Positionen, km (inkl. Leer- und Hotelfahrten), Stunden (Sonderarbeiten Personen × Dauer)
 function berichtMengen(o){ const t={...summeMengen(o)}, b=o.bericht||{};
   const km=r2(nn(b.istKm)+leerKm(o)+hotelKm(o)); if(km) t.km=km;
+  if(samstagPers(o)) t.samstag=samstagPers(o);
   const sh=r2(sonderFertig(b).reduce((a,s)=>a+(nn(s.personen)||1)*nn(s.min)/60,0)); if(sh>(t.stunden||0)) t.stunden=sh;
   return t; }
 // Montageabrechnung zu einem Auftrag: eigene, Sammelabrechnung („/1 + /2 …“) oder Abrechnung unter anderer Nummer
@@ -3570,8 +3611,8 @@ function abrGruppe(o){
     :[hid,...Object.values(S.orders).filter(x=>x.id!==hid&&x.abgerechnetMit&&x.abgerechnetMit===f.nr).map(x=>x.id)];
   return {fid,f,ids:[...new Set(ids)].filter(i=>S.orders[i])};
 }
-const posLabel=k=>k==="km"?"Kilometer":k==="stunden"?"Montagestunden":(S.lohnPos.find(p=>p.k===k)||{}).label||(k.charAt(0).toUpperCase()+k.slice(1)).replace(/_/g," ");
-const posEinheit=k=>k==="km"?"km":k==="stunden"?"Std.":String((S.lohnPos.find(p=>p.k===k)||{}).einheit||"").replace(/\s*\(.*\)$/,"");
+const posLabel=k=>k==="km"?"Kilometer":k==="samstag"?"Samstagzuschlag":k==="stunden"?"Montagestunden":(S.lohnPos.find(p=>p.k===k)||{}).label||(k.charAt(0).toUpperCase()+k.slice(1)).replace(/_/g," ");
+const posEinheit=k=>k==="km"?"km":k==="samstag"?"Pers.":k==="stunden"?"Std.":String((S.lohnPos.find(p=>p.k===k)||{}).einheit||"").replace(/\s*\(.*\)$/,"");
 // Korrektur von meta: bisherige und neue Positionen (neu = noch nicht angenommen). Ohne Korrektur: null
 function korrStand(f){ const k=f?.korrektur;
   if(k?.status==="neu") return {offen:true,am:k.am,altSumme:f.summe,summe:k.summe,alt:f.positionen||[],neu:k.positionen?.length?k.positionen:f.positionen||[],ohnePos:!k.positionen?.length,ersetzt:k.art!=="nachtrag"};
@@ -4621,6 +4662,7 @@ function reklaBerichtCard(o,fk){
      <div><label class="f">Personen</label><input class="i" data-b="personen" inputmode="numeric" value="${esc(b.personen??e.personenVorOrt??"")}"></div>
    </div>
    ${fahrtenTeil(o)}
+   ${samstagTeil(o)}
    <label class="f">Was wurde gemacht?</label>
    <textarea class="i" data-b="taetigkeit" id="fTaet" placeholder="z. B. Tür Kabine 3 neu eingestellt, Scharnier getauscht, Abdeckkappen ersetzt">${esc(b.taetigkeit??"")}</textarea>
    <div style="margin-top:14px">${klapp(o.id,"sonder","⏱ Mehraufwand",sonderFertig(b).length?`${sonderFertig(b).length} eingetragen${sonderFertig(b).some(x=>!x.min)?" · ⚠ Stunden fehlen":""}`:"keiner – antippen zum Ergänzen",`
@@ -4650,7 +4692,8 @@ function berichtCard(o,fk){
    <div class="card" id="bz-basis"><h3>Kilometer &amp; Geschosse</h3>
      <div class="small mute" style="margin:4px 0 6px">${einfachBericht(o)?"Die ganze Strecke: hin und zurück zusammen.":"Kommt aus dem Einsatz – nur ändern, wenn etwas nicht stimmt."}</div>
      ${fahrtenTeil(o)}
-     ${geschTeil(o)}</div>
+     ${geschTeil(o)}
+     ${samstagTeil(o)}</div>
    <div class="card" id="bz-fotos"><h3>Fotos</h3>
      <label class="f" style="margin-top:0">Nach der Montage</label>${kameraKnopf("nachher",nN?"Weiteres Foto nach der Montage":"Foto nach der Montage machen",!nN)}${thumbs(fk("nachher"),"nachher",true)}
      <label class="f">Vorher</label>${thumbs(fk("vorher"),"vorher",true)}
@@ -4775,7 +4818,7 @@ function bindEinsatz(o){
     return true;
   };
   // Bericht bearbeiten: Fahrzeug nachträglich ändern (ohne den Einsatz-Ablauf anzufassen)
-  fahrtenBinden(id);
+  fahrtenBinden(id); samstagBinden(id);
   document.querySelectorAll("#einsatzCard [data-fz]").forEach(b=>b.onclick=()=>{ S.fzWahl[id]={fahrzeug:b.dataset.fz,fahrzeugText:null}; render(); });
   $("#fzTextOk") && ($("#fzTextOk").onclick=()=>{ const t=($("#fzText").value||"").trim(); if(!t) return toast("Bitte eintragen, womit gefahren wird"); S.fzWahl[id]={fahrzeug:"sonst",fahrzeugText:t}; render(); });
   $("#eFz") && S.fzWahl[id] && ($("#eFz").onchange=()=>{ S.fzWahl[id].fzId=$("#eFz").value; if($("#eFz").value) $("#eKm").value=kmStand($("#eFz").value); });
@@ -5506,6 +5549,7 @@ function vdDefaults(o){
   else if(lk) ab.push(`${fmtZahl(lk)} km Leerfahrt (${ld})`);
   if(hotelKm(o)) ab.push(`Hotelfahrten ${fmtZahl(hotelKm(o))} km`);
   if(anhaengerFahrt(o)) ab.push("Bitte beachten: Anhängerfahrt");
+  if(samstage(o).length) ab.push(samstagText(o));
   const g=leer(b.geschosse)?"":b.geschosse; if(g) ab.push(`Geschosse: ${g}`);
   if((b.naechte||[]).length && uebernachtet(b)==="ja") ab.push(`Übernachtung: ${b.naechte.map(x=>`${x.datum?new Date(x.datum+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):"?"} ${x.personen||"?"} Pers.`).join(", ")}`);
   // Stunden-Bereich: Sonderleistungen mit Personen und Dauer
@@ -6709,7 +6753,9 @@ function viewSetup(){
     <div class="small mute" style="margin-top:4px">Holt Wochenübersichten, Montagezusagen, Montageabrechnungen und Mails der Disposition mit Unterlagen (z. B. „Auftrag Nr. 16872“ mit Dokumente.pdf).</div>
     <div class="small mute" style="margin-top:6px">Automatischer Abruf alle 15 Minuten: Aufträge, PDFs/Unterlagen und Deckblätter von meta.${s.autoAbruf?` ${s.autoAbruf.postfach?` Postfach: <b>${esc(s.autoAbruf.postfach)}</b>.`:""} Zuletzt ${fmtDT(s.autoAbruf.am)} (${s.autoAbruf.quelle==="zeitplan"?"automatisch":"von Hand"}): ${s.autoAbruf.neu||0} neu, ${s.autoAbruf.aktualisiert||0} aktualisiert, ${s.autoAbruf.dateien||0} Unterlagen${s.autoAbruf.fehler?`, <span style="color:var(--bad)">${s.autoAbruf.fehler} Fehler</span>`:""}.`:s.letzterAbruf?` Letzter Abruf: ${fmtDT(s.letzterAbruf)}`:""}</div>
   </div>
-  ${S.isOwner?`<div class="card"><h3>Fahrtkosten je km (nur für dich sichtbar)</h3>
+  ${S.isOwner?`<div class="card"><h3>Samstagzuschlag (nur für dich sichtbar)</h3>
+    <div class="small mute">€ je Person und Samstag</div><input class="i" data-fs="samstagSatz" inputmode="decimal" value="${esc(samstagSatz().toFixed(2).replace(".",","))}"></div>
+  <div class="card"><h3>Fahrtkosten je km (nur für dich sichtbar)</h3>
     <div class="grid2"><div><div class="small mute">Auto €/km</div><input class="i" data-fs="fahrtSatzAuto" inputmode="decimal" value="${esc(nn(S.preise?.fahrtSatzAuto??0.8).toFixed(2).replace(".",","))}"></div>
     <div><div class="small mute">Auto mit Anhänger €/km</div><input class="i" data-fs="fahrtSatzAnhaenger" inputmode="decimal" value="${esc(nn(S.preise?.fahrtSatzAnhaenger??1.1).toFixed(2).replace(".",","))}"></div></div>
     <div class="small mute" style="margin-top:6px">Wird in der Abrechnung des Auftrags verwendet. Selbst eingetragene Fahrzeuge mit „Anhänger“ im Text zählen als Anhängerfahrt.</div></div>`:""}
