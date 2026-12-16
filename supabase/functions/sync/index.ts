@@ -91,6 +91,7 @@ Deno.serve(async (req) => {
       if (body?.mailText) return json(await mailText(db, String(body.mailText)));
       if (body?.mailZuordnen) return json(await mailZuordnen(db, body.mailZuordnen));
       if (body?.lexAbgleich) return json(await lexAbgleich(db, String(body.lexAbgleich)));
+      if (body?.lexDatei) { try { return json({ pdf: await lexPdf(encodeURIComponent(String(body.lexDatei))) }); } catch (e: any) { return json({ fehler: e.message || String(e) }); } } // unsere Rechnung ansehen
       if (body?.lexSuche) return json(await lexSuche(db));
       if (body?.lexStorno) return json(await lexStorno(db, String(body.lexStorno), String(body.grund || "").slice(0, 300)));
       // Admin: Unterlagen eines Auftrags komplett neu auslesen

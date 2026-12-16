@@ -9,7 +9,7 @@ VORSCHAU = "--vorschau" in sys.argv
 html = (here / ("vorschau/original.html" if VORSCHAU else "original-claude.html")).read_text(encoding="utf-8")
 
 HEAD = """<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1d3a5f">
+<meta name="theme-color" content="#111214">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JD Montage">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -62,7 +62,9 @@ body{padding-top:calc(40px + env(safe-area-inset-top))!important}
 header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
 @media(min-width:1000px){nav.tabs{margin-top:40px}}
 </style>""", 1)
-    html = html.replace("<body>", '<body><div class="vorschau-band"><span>Neue Ansicht</span><a href="../" onclick="this.href=\'../\'+location.hash">Zur alten Ansicht</a></div>', 1)
+    # nach dem Übernehmen sind Vorschau und App gleich: dann nur noch der Weg zur normalen App
+    gleich = (here / "original-claude.html").read_text(encoding="utf-8") == (here / "vorschau/original.html").read_text(encoding="utf-8")
+    html = html.replace("<body>", f'<body><div class="vorschau-band"><span>{"Ist jetzt die normale App" if gleich else "Vorschau"}</span><a href="../" onclick="this.href=\'../\'+location.hash">Zur App</a></div>', 1)
     assert 'class="vorschau-band"' in html, "body-Tag nicht gefunden"
 # Versionskennung: ändert sich mit App, Anmelde-Hülle und Service Worker → App zeigt „neue Version da“
 import hashlib, json
