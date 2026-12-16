@@ -54,8 +54,15 @@ if VORSCHAU:
         html = html.replace(old, new)
     html = html.replace('<script src="../claude-shim.js"></script>', """<script>if(navigator.serviceWorker){const r=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=(u,o)=>r(u==="sw.js"?"../sw.js":u,{...(o||{}),scope:"../"});}</script>
 <script src="../claude-shim.js"></script>
-<style>.vorschau-band{position:fixed;left:0;right:0;top:0;z-index:9999;background:#7c3aed;color:#fff;font:700 12px/1.2 system-ui,sans-serif;text-align:center;padding:4px 8px calc(4px);padding-top:max(4px,env(safe-area-inset-top))}.vorschau-band a{color:#fff;margin-left:8px}body{padding-top:22px}</style>""", 1)
-    html = html.replace("<body>", '<body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>', 1)
+<style>
+/* Leiste „Neue Ansicht“: fest oben, der Kopf der App rutscht darunter; Fenster und Fotos liegen darüber */
+.vorschau-band{position:fixed;left:0;right:0;top:0;z-index:30;box-sizing:border-box;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 20px;display:flex;align-items:center;justify-content:space-between;background:#b49759;color:#111214;font:700 14px/1.2 system-ui,-apple-system,sans-serif}
+.vorschau-band a{display:flex;align-items:center;min-height:32px;padding:0 14px;border-radius:9px;background:#111214;color:#fff;text-decoration:none}
+body{padding-top:calc(40px + env(safe-area-inset-top))!important}
+header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
+@media(min-width:1000px){nav.tabs{margin-top:40px}}
+</style>""", 1)
+    html = html.replace("<body>", '<body><div class="vorschau-band"><span>Neue Ansicht</span><a href="../" onclick="this.href=\'../\'+location.hash">Zur alten Ansicht</a></div>', 1)
     assert 'class="vorschau-band"' in html, "body-Tag nicht gefunden"
 # Versionskennung: ändert sich mit App, Anmelde-Hülle und Service Worker → App zeigt „neue Version da“
 import hashlib, json

@@ -523,6 +523,9 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 .kopf-btn.neu{background:var(--infobg);color:var(--info)}
 .kopf-btn.neu::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #fff}
 
+.na-l{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#111214;color:#c9ccd1;border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:12px;font-size:13px;line-height:1.35}
+.na-l b{display:block;color:#fff;font-size:15px}
+.na-l a{flex:none;display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;background:#b49759;color:#111214;font-weight:750;font-size:14.5px;text-decoration:none}
 /* ===== Vorschau (Ansicht wechseln) ===== */
 .vorschau{background:#1d2939;color:#fff;border-radius:14px;padding:10px 12px;margin-bottom:12px}
 .vorschau-k{display:flex;gap:4px;margin-top:8px;background:rgba(255,255,255,.1);border-radius:10px;padding:3px}
@@ -782,7 +785,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="3fd9231943ef";</script>
+<script>window.JD_BUILD="9be9cb376077";</script>
 </head>
 <body>
 <header class="top">
@@ -1337,6 +1340,8 @@ function ansichtWechseln(a){
   if(location.hash!=="#auftraege") location.hash="auftraege"; else render(true);
   toast(a==="chef"?"Zurück in der Chef-Ansicht":`Ansicht: ${ANSICHTEN.find(x=>x[0]===a)[1]}${a==="sub"&&S.me?.name?" ("+S.me.name+")":""}`,2500);
 }
+// Chef: zur neuen Optik springen (gleiche Daten, gleiche Seite); zurück geht es dort über die Leiste oben
+const neueAnsichtLeiste=()=>S.echt.isOwner||S.echt.role==="chef"?`<div class="na-l"><span><b>Neue Ansicht</b>zum Anschauen, gleiche Daten</span><a href="vorschau/" onclick="this.href='vorschau/'+location.hash">Anschauen</a></div>`:"";
 function vorschauLeiste(){
   if(!S.echt.isOwner || S.ansicht==="chef") return "";
   const subs=vorschauSubs();
@@ -1834,7 +1839,7 @@ function render(scrollTop){
   if(!S.loaded){ app.innerHTML=`<div class="empty"><span class="spin"></span><br><br>Aufträge werden geladen …</div>`; return; }
   const r=route();
   if(r.v!=="detail" && S.fotoUnsub){ S.fotoUnsub(); S.fotoUnsub=null; S.fotoFor=null; }
-  let html=vorschauLeiste();
+  let html=neueAnsichtLeiste()+vorschauLeiste();
   if(S.loadErr) html+=`<div class="banner bad">${esc(S.loadErr)}</div>`;
   if(S.role==="pending"){ app.innerHTML=S.rolesLoaded?viewPending()+`<div style="margin-top:16px">${kontoKarte()}</div>`:`<div class="empty"><span class="spin"></span></div>`; bindPending(); bindKonto(); return; }
   if(S.role==="hersteller" && !S.isOwner){ zeichnen(app,iconize(html+viewMeta())); bindMeta(); bind({v:"meta"}); if(scrollTop) window.scrollTo(0,0); return; }
