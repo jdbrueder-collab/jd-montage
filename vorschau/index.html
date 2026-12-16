@@ -756,6 +756,7 @@ body.nav-aus nav.tabs{display:none}
 .s-neu .ic{margin:0;width:20px;height:20px}
 /* Knöpfe */
 .btn{border-radius:12px;font-weight:650;min-height:46px;background:var(--pill);color:var(--ink);font-size:15px}
+.grid2 .btn{padding-left:8px;padding-right:8px}
 .btn.pri,html[data-geraet=ios] .btn.pri,html[data-geraet=android] .btn.pri{background:var(--ink);color:#fff}
 .btn.ok{background:var(--ok);color:#fff}
 .btn.bad{background:var(--bad);color:#fff}
@@ -828,7 +829,7 @@ label.f{font-size:13.5px;font-weight:600;color:var(--ink);margin:14px 0 6px}
 .eg-kw-v{font-size:13px}
 .eg-kw>span:last-child,.kal-kopf>span:last-child:not(:first-child){font-size:14px;font-weight:600;color:var(--mute)}
 .li-gr,.kal-tag,.li-gr.heute{margin:0;border:0}
-.kal-tag.frei{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line)!important;margin-top:14px!important}
+.kal-tag.frei{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line)!important;border-radius:0;margin-top:14px!important}
 .kal-tag.frei .kal-kopf{border:0;margin:0;font-weight:600;color:var(--mute)}
 .kal-nav{margin:0 0 10px}
 .kal-nav .t{font-size:18px;font-weight:750}
@@ -910,7 +911,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="b36eed786ea4";</script>
+<script>window.JD_BUILD="a902d57f941c";</script>
 </head>
 <body><div class="vorschau-band">VORSCHAU – zum Ausprobieren, gleiche Daten wie die App <a href="../">zur normalen App ›</a></div>
 <header class="top">
@@ -6270,12 +6271,12 @@ function lexErgebnisHtml(){ const x=S.lexSuche||{}; if(x.fehler) return `<div cl
       <div class="row" style="gap:6px;margin-top:5px;flex-wrap:wrap">${au.map(o=>`<a class="chip info" href="#a-${esc(o.id)}">Auftrag ${esc(o.nr)} ›</a>`).join("")}<a class="chip" href="${lxLink(b)}" target="_blank" rel="noopener">In Lexware ›</a></div></div>`; }).join("")||`<div class="small mute" style="margin-top:6px">Nichts gefunden.</div>`}
    ${alle.length>zeig.length?`<div class="small mute" style="margin-top:6px">… ${alle.length-zeig.length} weitere – Suche genauer eingeben.</div>`:""}`; }
 function lexSucheCard(){ const x=S.lexSuche||{};
-  return `<div class="card" id="lexSucheCard"><div class="row between"><h3 style="margin:0">Rechnung suchen</h3><button class="btn sm ghost" id="lexNeuLaden" ${x.laedt?"disabled":""}>🔄</button></div>
+  return `<div class="card" id="lexSucheCard"><div class="row between"><h3 style="margin:0">Rechnung suchen</h3></div>
    <input class="i" id="lexQ" style="margin-top:10px" placeholder="Rechnungsnr., Auftrag, Ort, Betrag …" value="${esc(x.q||"")}" autocomplete="off">
    <div class="fzeile" style="margin-top:8px">${LX_FILTER.map(([k,l])=>`<button class="fp ${(x.f||"alle")===k?"on":""}" data-lxf="${k}">${l}</button>`).join("")}</div>
    <div id="lexErg">${lexErgebnisHtml()}</div></div>`; }
 async function lexSucheLaden(){ const x=S.lexSuche=S.lexSuche||{}; if(x.laedt) return; x.laedt=true; x.fehler="";
-  const zeige=()=>{ const e=$("#lexErg"); if(e) e.innerHTML=lexErgebnisHtml(); const b=$("#lexNeuLaden"); if(b) b.disabled=!!x.laedt; };
+  const zeige=()=>{ const e=$("#lexErg"); if(e) e.innerHTML=iconize(lexErgebnisHtml()); };
   zeige();
   try{ for(let runde=0;runde<6;runde++){ const r=await S.sync.run({lexSuche:1});
       if(r?.fehler){ x.fehler=r.fehler; break; }
@@ -6284,10 +6285,9 @@ async function lexSucheLaden(){ const x=S.lexSuche=S.lexSuche||{}; if(x.laedt) r
   catch(e){ x.fehler="Lexware: "+(e.message||e); }
   x.laedt=false; zeige(); }
 function bindLexSuche(){ const q=$("#lexQ"); if(!q) return; const x=S.lexSuche=S.lexSuche||{};
-  q.oninput=()=>{ x.q=q.value; clearTimeout(q._t); q._t=setTimeout(()=>{ const e=$("#lexErg"); if(e) e.innerHTML=lexErgebnisHtml(); },150); };
-  document.querySelectorAll("[data-lxf]").forEach(b=>b.onclick=()=>{ x.f=b.dataset.lxf; document.querySelectorAll("[data-lxf]").forEach(c=>c.classList.toggle("on",c===b)); const e=$("#lexErg"); if(e) e.innerHTML=lexErgebnisHtml(); });
-  $("#lexNeuLaden").onclick=()=>lexSucheLaden();
-  if(!x.belege && !x.laedt && !x.fehler) lexSucheLaden(); }
+  q.oninput=()=>{ x.q=q.value; clearTimeout(q._t); q._t=setTimeout(()=>{ const e=$("#lexErg"); if(e) e.innerHTML=iconize(lexErgebnisHtml()); },150); };
+  document.querySelectorAll("[data-lxf]").forEach(b=>b.onclick=()=>{ x.f=b.dataset.lxf; document.querySelectorAll("[data-lxf]").forEach(c=>c.classList.toggle("on",c===b)); const e=$("#lexErg"); if(e) e.innerHTML=iconize(lexErgebnisHtml()); });
+  if(!x.belege && !x.laedt && !x.fehler && route().v!=="buch") lexSucheLaden(); } // unter „Geld“ lädt rgLaden beide Listen
 function viewGeld(){
   const rows=Object.values(S.fin).map(f=>({f,o:S.orders[f.auftragId||f.id]||{nr:f.nr||f.id,id:f.auftragId||f.id}})).sort((a,b)=>(b.f.datum||0)-(a.f.datum||0));
   const m=new Date(); const thisMonth=rows.filter(r=>{ const d=new Date(r.f.datum||0); return d.getMonth()===m.getMonth()&&d.getFullYear()===m.getFullYear(); });
