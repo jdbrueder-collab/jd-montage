@@ -324,6 +324,8 @@ details.mini-f .thumbs .t,details.mini-f .thumbs .add{width:64px;height:64px}
 .umsatz-t b{color:var(--ink)}
 .umsatz-b{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
 .umsatz-b>div{height:100%;border-radius:999px;background-image:linear-gradient(90deg,#d92d20 0%,#f59e0b 50%,#16a34a 100%);background-repeat:no-repeat;transition:width .6s}
+.fahrt-z{margin-top:10px}
+.fahrt-z + .fahrt-z{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
 .ber-fakten{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .ber-fakten span{background:var(--greybg);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
 .ab-z{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
@@ -1011,6 +1013,41 @@ function naechteBauen(o,anzahl,liste){
   while(out.length<soll){ d=d?naechsterTag(d):ersteNacht(o); out.push({datum:d,personen:pers}); }
   return out;
 }
+// Gefahrene Kilometer im Bericht: eine Zeile je Fahrt (Fahrzeug, km, wer, mit wem). bericht.istKm bleibt immer die Summe.
+function fahrtenZeilen(o){ const b=o.bericht||{}, e=o.einsatz||{}, l=b.fahrten||[];
+  if(l.length && r2(l.reduce((a,f)=>a+nn(f.km),0))===r2(nn(b.istKm))) return l;
+  return [{id:"f1",fahrzeug:e.fahrzeug||null,fahrzeugText:e.fahrzeugText||null,km:leer(b.istKm)?"":String(b.istKm),wer:"",mit:""}]; }
+const montageFahrten=o=>fahrtenZeilen(o).filter(f=>nn(f.km));
+const anhaengerFahrt=o=>{ const l=montageFahrten(o); return l.length?l.some(mitAnhaenger):mitAnhaenger(o.einsatz); };
+const fahrtWer=f=>[f.wer,f.mit?"mit "+f.mit:""].filter(Boolean).join(" ");
+// intern, mit Namen: „85 km Auto mit Anhänger (Jonathan)“
+const fahrtenDetail=o=>{ const l=montageFahrten(o); return l.length>1||l.some(fahrtWer)?l.map(f=>`${fmtZahl(f.km)} km ${fahrzeugText(f)}${fahrtWer(f)?` (${fahrtWer(f)})`:""}`.trim()):[]; };
+// für meta, ohne Namen, je Fahrzeug zusammengezählt
+function kmFuerMeta(o){ const l=montageFahrten(o), s={}; l.forEach(f=>{ const k=fahrzeugText(f)||"Auto"; s[k]=r2((s[k]||0)+nn(f.km)); });
+  return `${fmtZahl(o.bericht.istKm)} km${Object.keys(s).length>1?` (${Object.entries(s).map(([k,v])=>`${fmtZahl(v)} km ${k}`).join(" + ")})`:""}`; }
+function fahrtenTeil(o){ const l=fahrtenZeilen(o), mehr=l.length>1;
+  return `<div id="fahrtenBox">${l.map((f,i)=>`<div class="fahrt-z" data-fahrt-z="${i}">
+     <div class="row between" style="flex-wrap:nowrap"><b>${mehr?`Fahrt ${i+1}`:"Gefahrene Kilometer"}</b>${mehr?`<button class="btn sm ghost" data-fahrt-weg="${i}" aria-label="Fahrt ${i+1} entfernen">✕ Entfernen</button>`:""}</div>
+     <label class="f">Gefahren mit</label><div class="seg">${Object.entries(FAHRZEUGE).map(([k,t])=>`<button data-fahrt-art="${i}|${k}" class="${f.fahrzeug===k?"on":""}">🚐 ${esc(t)}</button>`).join("")}</div>
+     ${f.fahrzeug&&!FAHRZEUGE[f.fahrzeug]?`<div class="small mute" style="margin-top:4px">Bisher: ${esc(fahrzeugText(f))}</div>`:""}
+     <label class="f">Kilometer <span class="mute" style="font-weight:500">(hin + zurück)</span></label><input class="i" data-ff="km" inputmode="decimal" value="${esc(f.km??"")}">
+     <div class="grid2"><div><label class="f">Wer ist gefahren?</label><input class="i" data-ff="wer" value="${esc(f.wer||"")}" placeholder="Name" autocomplete="off"></div><div><label class="f">Mit wem?</label><input class="i" data-ff="mit" value="${esc(f.mit||"")}" placeholder="optional" autocomplete="off"></div></div></div>`).join("")}
+     <button class="btn block" id="fahrtNeu" style="margin-top:10px">＋ Weitere Fahrt / Person</button>
+     <div class="small" id="fahrtSumme" style="margin-top:8px;font-weight:700;${mehr?"":"display:none"}">Zusammen ${fmtZahl(nn(o.bericht?.istKm))} km</div></div>`; }
+function fahrtenBinden(id){
+  const box=$("#fahrtenBox"); if(!box) return;
+  const lesen=()=>{ const l=fahrtenZeilen(S.orders[id]).map(f=>({...f})); box.querySelectorAll("[data-fahrt-z]").forEach(z=>{ const f=l[+z.dataset.fahrtZ]; if(f) z.querySelectorAll("[data-ff]").forEach(i=>{ f[i.dataset.ff]=i.value.trim(); }); }); return l; };
+  const sichern=async(l,ein)=>{ const s=r2(l.reduce((a,f)=>a+nn(f.km),0)), b={fahrten:l,istKm:l.some(f=>!leer(f.km))?String(s):null}, o=S.orders[id];
+    S.orders[id]={...o,bericht:{...(o.bericht||{}),...b},...(ein?{einsatz:{...(o.einsatz||{}),...ein}}:{})};
+    const x=$("#fahrtSumme"); if(x) x.textContent=`Zusammen ${fmtZahl(s)} km`;
+    await upd(orderPath(id),{bericht:b,...(ein?{einsatz:ein}:{})}); };
+  const neu=async(l,ein)=>{ document.activeElement?.blur?.(); const w=sichern(l,ein); render(); await w; };
+  box.querySelectorAll("[data-ff]").forEach(i=>i.onchange=()=>{ if(i.dataset.ff==="km"&&i.value.trim()&&!nn(i.value)) return toast("Bitte bei den Kilometern nur eine Zahl eintragen"); sichern(lesen()); });
+  box.querySelectorAll("[data-fahrt-art]").forEach(b=>b.onclick=()=>{ const [i,k]=b.dataset.fahrtArt.split("|"), l=lesen(), f=l[+i]; if(!f||f.fahrzeug===k) return; f.fahrzeug=k; f.fahrzeugText=null; neu(l,+i===0?{fahrzeug:k,fahrzeugText:null}:null); });
+  box.querySelectorAll("[data-fahrt-weg]").forEach(b=>b.onclick=async()=>{ const i=+b.dataset.fahrtWeg, l=lesen(), f=l[i]; if(!f) return;
+    if((nn(f.km)||fahrtWer(f)) && !await confirmBox("Fahrt entfernen?",`${nn(f.km)?fmtZahl(f.km)+" km ":""}${esc(fahrzeugText(f))}${fahrtWer(f)?" – "+esc(fahrtWer(f)):""}`,"Entfernen","bad")) return; neu(l.filter((_,x)=>x!==i)); });
+  $("#fahrtNeu").onclick=()=>{ const l=lesen(); if(l.length>=12) return toast("Mehr als 12 Fahrten gehen nicht"); neu([...l,{id:"f"+Date.now().toString(36),fahrzeug:"auto",fahrzeugText:null,km:"",wer:"",mit:""}]); };
+}
 // km-Sätze nur für den Chef (stehen in lohn/preise, das sieht sonst niemand)
 const kmSatz=x=>{ const P=S.preise||{}; return mitAnhaenger(x)?nn(P.fahrtSatzAnhaenger??1.10):nn(P.fahrtSatzAuto??0.80); };
 const LEERFAHRT_NMB = "Leerfahrt – Baustelle nicht montagefertig";
@@ -1320,7 +1357,7 @@ const RO=new Map(Object.entries({
 "Alles, was noch nicht erledigt ist – von neu bis montiert. Tipp auf eine Überschrift, um nur diesen Bereich zu sehen.":"Tot ce nu e încă gata – de la nou până la montat. Atinge un titlu ca să vezi doar acea secțiune.",
 "Blau umrandet: deine Aufträge (du bist eingeteilt) – nur dort kannst du Einsatz, Bericht und Unterlagen öffnen. Graue Karten: noch nicht freigeschaltet – antippen und um Freischaltung bitten.":"Chenar albastru: comenzile tale (ești programat) – doar acolo poți deschide lucrarea, raportul și documentele. Carduri gri: nu sunt pentru tine.",
 "NEU":"NOU","Terminiert":"Programat","Termi­niert":"Programat","Montagebereit":"Gata de montaj","Montage­bereit":"Gata de montaj","Montagebereit – Termin folgt":"Gata de montaj – urmează programarea","Montiert":"Montat","Montiert – warten auf Montageabrechnung":"Montat – se așteaptă decontul de montaj","✓ Abholbereit":"✓ Gata de ridicat","✓ abholbereit":"✓ gata de ridicat","🆕 Neu – Ware noch nicht fertig":"🆕 Nou – marfa nu e încă gata","Bericht offen":"Raport deschis","Bericht bestätigt":"Raport confirmat","Montage vorbei – Bericht noch offen":"Montaj terminat – raportul e încă deschis","Nicht für dich freigegeben":"Nu este pentru tine",
-"Womit wird gefahren?":"Cu ce mergeți?","Losfahren":"Plecăm","Auto":"Mașină","Auto mit Anhänger":"Mașină cu remorcă","Gefahren mit":"Mers cu","Neues Fahrzeug":"Vehicul nou","＋ Auto":"＋ Mașină","Kennzeichen *":"Număr de înmatriculare *","Kilometerstand jetzt *":"Kilometrajul acum *","Noch kein Fahrzeug angelegt.":"Niciun vehicul adăugat încă.","Erst ein Fahrzeug anlegen (Fahrten → ＋ Auto)":"Mai întâi adaugă un vehicul (Drumuri → ＋ Mașină)","Tippe auf „＋ Auto“ und trage Kennzeichen und aktuellen Kilometerstand ein.":"Atinge „＋ Mașină“ și scrie numărul de înmatriculare și kilometrajul actual.","Fahrtenbuch":"Foaie de parcurs","Gehört zu / fährt":"Aparține de / conduce",
+"Womit wird gefahren?":"Cu ce mergeți?","Wer ist gefahren?":"Cine a condus?","Mit wem?":"Cu cine?","＋ Weitere Fahrt / Person":"＋ Altă cursă / persoană","✕ Entfernen":"✕ Șterge","Kilometer":"Kilometri","Losfahren":"Plecăm","Auto":"Mașină","Auto mit Anhänger":"Mașină cu remorcă","Gefahren mit":"Mers cu","Neues Fahrzeug":"Vehicul nou","＋ Auto":"＋ Mașină","Kennzeichen *":"Număr de înmatriculare *","Kilometerstand jetzt *":"Kilometrajul acum *","Noch kein Fahrzeug angelegt.":"Niciun vehicul adăugat încă.","Erst ein Fahrzeug anlegen (Fahrten → ＋ Auto)":"Mai întâi adaugă un vehicul (Drumuri → ＋ Mașină)","Tippe auf „＋ Auto“ und trage Kennzeichen und aktuellen Kilometerstand ein.":"Atinge „＋ Mașină“ și scrie numărul de înmatriculare și kilometrajul actual.","Fahrtenbuch":"Foaie de parcurs","Gehört zu / fährt":"Aparține de / conduce",
 "Auf der Baustelle angekommen?":"Ați ajuns pe șantier?","✓ Ja, wir sind angekommen":"✓ Da, am ajuns","Angekommen":"Am ajuns","Wie viele Kilometer hin?":"Câți kilometri dus?","(einfache Strecke, je Fahrzeug – nicht je Person)":"(doar dus, pe vehicul – nu pe persoană)","Die Rückfahrt rechnet die App dazu (hin + zurück). Wer mitfährt, zählt nicht extra.":"Întoarcerea o adaugă aplicația (dus + întors). Cine merge ca pasager nu se numără separat.","(hin + zurück)":"(dus + întors)",
 "Angekommen ✓ – bitte die gefahrenen km eintragen":"Ați ajuns ✓ – te rog scrie km parcurși","Gute Fahrt 🚗 – Kilometerstand gespeichert":"Drum bun 🚗 – kilometrajul a fost salvat","Gute Fahrt 🚗 – beim Ankommen „Angekommen“ tippen":"Drum bun 🚗 – când ajungeți, atinge „Am ajuns“","Gute Fahrt 🚗 – wenn du zurück in die App kommst, fragt sie nach der Ankunft":"Drum bun 🚗 – când revii în aplicație, te întreabă de sosire","Fahrt gespeichert ✓":"Drum salvat ✓",
 "Baustelle montagebereit?":"Șantierul e gata pentru montaj?","Wie viele Personen sind vor Ort?":"Câte persoane sunteți la fața locului?","Montage beginnen?":"Începeți montajul?","Ja, beginnen":"Da, începem","✓ Ja – Montage los":"✓ Da – începe montajul","Montage läuft ⏱ – jetzt Vorher-Fotos machen 📷":"Montajul rulează ⏱ – acum fă pozele „înainte“ 📷","Montagestart":"Început montaj",
@@ -3140,7 +3177,7 @@ function pruefDialog(id,key){
       if(!jd.some(l=>l.uid===myId())) jd.push({uid:myId(),mengen:{}});
       const b=o.bericht||{}, lab=k=>(S.lohnPos.find(p=>p.k===k)||{}).label||k, ein=k=>(S.lohnPos.find(p=>p.k===k)||{}).einheit||"";
       h=`<h2>${(o.berichtVon||o.abschluss?.by)&&(o.berichtVon||o.abschluss?.by)!==myId()&&!istSubUid(o.berichtVon||o.abschluss?.by)&&!jd.some(l=>l.uid===myId()&&Object.values(l.mengen||{}).some(v=>nn(v)))?"Montagebericht JD Brüder":"Mein Montagebericht"}</h2>
-       <div class="ber-fakten" style="margin-bottom:8px">${[b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(b.istKm)+" km":"",b.geschosse?"🏢 "+esc(b.geschosse):"",naechteText(b)&&naechteText(b)!=="keine"?"🛏 "+esc(naechteText(b)):""].filter(Boolean).map(x=>`<span>${x}</span>`).join("")}</div>
+       <div class="ber-fakten" style="margin-bottom:8px">${[b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(fmtZahl(b.istKm))+" km":"",...fahrtenDetail(o).map(esc),b.geschosse?"🏢 "+esc(b.geschosse):"",naechteText(b)&&naechteText(b)!=="keine"?"🛏 "+esc(naechteText(b)):""].filter(Boolean).map(x=>`<span>${x}</span>`).join("")}</div>
        ${jd.map(l=>{ const keys=S.lohnPos.map(p=>p.k).filter(k=>k!==PAUSCHALE).filter(k=>nn(l.mengen?.[k])||(l.uid===myId()&&(S.eigenNeu?.[id]||[]).includes(k)));
          return `<div class="small" style="font-weight:700;margin:10px 0 2px">${esc(l.uid===myId()?"Ich":nameOf(l.uid))}</div>${keys.map(k=>`<div class="kt-z"><div class="kt-l"><b>${esc(lab(k))}</b><span class="small mute">${esc(ein(k))}</span></div><input class="i kt-q" inputmode="decimal" data-eq="${esc(l.uid)}|${esc(k)}" value="${esc(String(l.mengen?.[k]??"").replace(".",","))}" placeholder="0"></div>`).join("")||`<div class="small mute">nichts eingetragen</div>`}`; }).join("")}
        ${o.berichtStatus!=="gesendet"?`<select class="i" id="eigNeu" style="margin-top:10px"><option value="">＋ Position dazu …</option>${posListe(o).map(x=>`<option value="${esc(x.k)}">${esc(x.label)}</option>`).join("")}</select>
@@ -3304,7 +3341,7 @@ function berichtAnsicht(id,opt={}){
   const rk=Object.values(S.reklas).filter(r=>r.auftragId===id&&istMeins(r));
   const darfBearb=can.einsatz() && !berichtGesperrt(o) && (can.planen() || !berichtAbgegeben(o));
   modalZurueck(`<h2>${titel} ${esc(o.nr)}</h2><div class="small mute" style="margin-bottom:10px">${esc(o.bauvorhaben||"")}${o.abschluss?` · abgeschlossen ${fmtDT(o.abschluss.am)}`:""}${o.berichtGesendetAm?` · an meta ${fmtDT(o.berichtGesendetAm)}`:""}</div>
-   ${(()=>{ const nt=naechteText(b); const fa=[rek&&az?"⏱ "+fmtHMin(az)+" Std.":"",b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(b.istKm)+" km":"",nt&&nt!=="keine"?"🛏 "+esc(nt):"",b.geschosse?"🏢 "+esc(b.geschosse):""].filter(Boolean);
+   ${(()=>{ const nt=naechteText(b); const fa=[rek&&az?"⏱ "+fmtHMin(az)+" Std.":"",b.personen?"👷 "+esc(b.personen)+" Pers.":"",b.istKm?"🚗 "+esc(fmtZahl(b.istKm))+" km":"",...fahrtenDetail(o).map(esc),nt&&nt!=="keine"?"🛏 "+esc(nt):"",b.geschosse?"🏢 "+esc(b.geschosse):""].filter(Boolean);
      return fa.length?`<div class="ber-fakten">${fa.map(x=>`<span>${x}</span>`).join("")}</div>`:""; })()}
    <dl class="kv">
     ${z("Tätigkeit",esc(b.taetigkeit||"").replace(/\n/g,"<br>"))}
@@ -3373,7 +3410,7 @@ const kostenLohn=oid=>Object.values(S.lohn).filter(l=>l.auftragId===oid&&bezahlt
 function kostenAuftrag(oid){ let k=0; kostenLohn(oid).forEach(l=>{ const c=calcLohn(l,S.preise); if(c) k+=c.total; }); return r2(k); }
 function fahrtZeile(o){
   const fahrten=[];
-  if(!leer(o.bericht?.istKm)) fahrten.push({km:nn(o.bericht.istKm),x:o.einsatz,was:"Montage"});
+  montageFahrten(o).forEach(f=>fahrten.push({km:nn(f.km),x:f,was:fahrtWer(f)?esc(fahrtWer(f)):"Montage"}));
   (o.leerfahrten||[]).forEach(l=>{ if(nn(l.km)) fahrten.push({km:nn(l.km),x:l,was:"Leerfahrt"}); });
   if(!fahrten.length) return "";
   const summe=r2(fahrten.reduce((a,f)=>a+f.km*kmSatz(f.x),0)), anh=fahrten.some(f=>mitAnhaenger(f.x));
@@ -4177,7 +4214,7 @@ async function montageBeenden(id){
 }
 function montageFertigDialog(id){
   const o=S.orders[id]; const nx=naechsteAuftraege(o), fzs=meineFahrzeuge(), fz=einsatzFz(o);
-  const zl=(o.zeiten||[]).slice(-1)[0], pVor=String(nn(zl?.p)||nn(o.einsatz?.personenVorOrt)||nn(o.bericht?.personen)||""), anh=mitAnhaenger(o.einsatz);
+  const zl=(o.zeiten||[]).slice(-1)[0], pVor=String(nn(zl?.p)||nn(o.einsatz?.personenVorOrt)||nn(o.bericht?.personen)||""), anh=mitAnhaenger(o.einsatz)||!!o.einsatz?.anhaengerDabei; // auch wenn er zuletzt nicht berechnet wurde
   const zeile=x=>`<option value="${esc(x.id)}">${esc(x.nr)} · ${esc(x.bauvorhaben||"")}${x.plzOrt?" · "+esc(x.plzOrt):""}${x.termin?" · "+kurzDatum(x.termin):""}</option>`;
   modal(`<h2>✓ Montage fertig – wie geht's weiter?</h2><div class="small mute">Der Timer wird gestoppt. Übernachtungen aus „ab ins Hotel“ sind schon eingetragen.</div>
    <div class="los-k" style="margin-top:12px">
@@ -4560,11 +4597,11 @@ function reklaBerichtCard(o,fk){
    <div id="bz-ueb">${uebernachtungFold(o)}</div>
    <div class="card" id="berichtCard"><h3>🛠 Reklamationsbericht</h3>
    <div class="small mute" style="margin-bottom:6px">Bei Reklamationen zählen nur Arbeitszeit, Personen, Fahrt und Übernachtung – dazu, was gemacht wurde.</div>
-   <div class="grid3">
+   <div class="grid2">
      <div><label class="f">Arbeitszeit</label><input class="i" id="rkAz" value="${az!=null?fmtHMin(az):""}" placeholder="z. B. 3:30">${gest!=null?`<div class="small mute">gestoppt: ${fmtHMin(gest)} Std.</div>`:""}</div>
      <div><label class="f">Personen</label><input class="i" data-b="personen" inputmode="numeric" value="${esc(b.personen??e.personenVorOrt??"")}"></div>
-     <div><label class="f">Gefahrene km <span class="mute" style="font-weight:500">(hin + zurück)</span></label><input class="i" data-b="istKm" inputmode="decimal" value="${esc(b.istKm??"")}"></div>
    </div>
+   ${fahrtenTeil(o)}
    <label class="f">Was wurde gemacht?</label>
    <textarea class="i" data-b="taetigkeit" id="fTaet" placeholder="z. B. Tür Kabine 3 neu eingestellt, Scharnier getauscht, Abdeckkappen ersetzt">${esc(b.taetigkeit??"")}</textarea>
    <div style="margin-top:14px">${klapp(o.id,"sonder","⏱ Mehraufwand",sonderFertig(b).length?`${sonderFertig(b).length} eingetragen${sonderFertig(b).some(x=>!x.min)?" · ⚠ Stunden fehlen":""}`:"keiner – antippen zum Ergänzen",`
@@ -4592,10 +4629,8 @@ function berichtCard(o,fk){
    <div id="bz-pos">${S.lohnPos.length?lohnCard(o,{montagebericht:true}):""}</div>
    <div class="card" id="bz-erfassen">${erfassenTeil(o,fk,true)}</div>
    <div class="card" id="bz-basis"><h3>Kilometer &amp; Geschosse</h3>
-     <div><label class="f" style="margin-top:0">Gefahrene km <span class="mute" style="font-weight:500">(hin + zurück)</span></label><input class="i" data-b="istKm" inputmode="decimal" value="${esc(b.istKm??"")}"></div>
      <div class="small mute" style="margin:4px 0 6px">${einfachBericht(o)?"Die ganze Strecke: hin und zurück zusammen.":"Kommt aus dem Einsatz – nur ändern, wenn etwas nicht stimmt."}</div>
-     <label class="f">Gefahren mit</label><div class="seg" id="bzFz">${Object.entries(FAHRZEUGE).map(([k,l])=>`<button data-bfz="${k}" class="${o.einsatz?.fahrzeug===k?"on":""}">🚐 ${esc(l)}</button>`).join("")}</div>
-     ${o.einsatz?.fahrzeug&&!FAHRZEUGE[o.einsatz.fahrzeug]?`<div class="small mute" style="margin-top:4px">Bisher: ${esc(fahrzeugText(o.einsatz))}</div>`:""}
+     ${fahrtenTeil(o)}
      ${geschTeil(o)}</div>
    <div class="card" id="bz-fotos"><h3>Fotos</h3>
      <label class="f" style="margin-top:0">Nach der Montage</label>${kameraKnopf("nachher",nN?"Weiteres Foto nach der Montage":"Foto nach der Montage machen",!nN)}${thumbs(fk("nachher"),"nachher",true)}
@@ -4642,6 +4677,7 @@ function fehlendeAngaben(o,fk){
   const b=o.bericht||{}, r=[], rk=istReklaAuftrag(o), zB=rk?"#berichtCard":"#bz-basis", zF=rk?"#berichtCard":"#bz-fotos";
   if(rk && leer(b.personen)) r.push({t:"Personen fehlen",soft:true,z:zB});
   if(leer(b.istKm)) r.push({t:"Kilometer fehlen",soft:true,z:zB});
+  else fahrtenZeilen(o).forEach((f,i)=>{ if(!nn(f.km)) r.push({t:`Kilometer fehlen bei Fahrt ${i+1}${f.wer?` (${f.wer})`:""}`,soft:true,z:zB}); });
   if(leer(b.geschosse) && !rk) r.push({t:"Geschosse fehlen",z:zB});
   if(sonderFertig(b).some(x=>!nn(x.personen)||!x.min)) r.push({t:"Mehraufwand: Personen und Stunden angeben",z:rk?"#berichtCard":"#bz-erfassen"});
   { const ohne=sonderFertig(b).filter(x=>!fk("sonder:"+x.id).length); if(ohne.length) r.push({t:`Foto zum Mehraufwand fehlt: ${ohne.map(x=>String(x.arbeit||"").slice(0,40)).join(", ")}`,soft:true,z:rk?"#berichtCard":"#bz-erfassen"}); }
@@ -4716,11 +4752,11 @@ function bindEinsatz(o){
       if(!fid) return false; extra={fahrtId:fid,fahrtFz:fzW}; startGeoMerken(fid); }
     const mon=team||((o.monteure||[]).includes(myId())?null:[...(o.monteure||[]),myId()]);
     const tOk=terminOffenFuer(o,myId())?{terminOk:{[myId()]:terminKey(o)}}:{}; // wer losfährt, für den passt der Termin
-    await upd(P,{einsatz:{...patch,abfahrtAm:Date.now(),von:myId(),...extra},...(mon?{monteure:mon}:{}),...tOk}); if(team) teamNeuMelden(o,team); if(fzW) toast("Gute Fahrt 🚗 – Kilometerstand gespeichert",3000);
+    await upd(P,{einsatz:{anhaengerDabei:null,...patch,abfahrtAm:Date.now(),von:myId(),...extra},...(mon?{monteure:mon}:{}),...tOk}); if(team) teamNeuMelden(o,team); if(fzW) toast("Gute Fahrt 🚗 – Kilometerstand gespeichert",3000);
     return true;
   };
   // Bericht bearbeiten: Fahrzeug nachträglich ändern (ohne den Einsatz-Ablauf anzufassen)
-  document.querySelectorAll("#bzFz [data-bfz]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.bfz; if(S.orders[id]?.einsatz?.fahrzeug===k) return; await upd(P,{einsatz:{fahrzeug:k,fahrzeugText:null}}); toast(`🚐 ${FAHRZEUGE[k]} gespeichert ✓`,1800); render(); });
+  fahrtenBinden(id);
   document.querySelectorAll("#einsatzCard [data-fz]").forEach(b=>b.onclick=()=>{ S.fzWahl[id]={fahrzeug:b.dataset.fz,fahrzeugText:null}; render(); });
   $("#fzTextOk") && ($("#fzTextOk").onclick=()=>{ const t=($("#fzText").value||"").trim(); if(!t) return toast("Bitte eintragen, womit gefahren wird"); S.fzWahl[id]={fahrzeug:"sonst",fahrzeugText:t}; render(); });
   $("#eFz") && S.fzWahl[id] && ($("#eFz").onchange=()=>{ S.fzWahl[id].fzId=$("#eFz").value; if($("#eFz").value) $("#eKm").value=kmStand($("#eFz").value); });
@@ -4890,7 +4926,7 @@ function leerfahrtDialog(id){
         const z=[...(o.zeiten||[])].map(x=>({...x})); if(z.length&&!z[z.length-1].e) z[z.length-1].e=now;
         const ms=z.reduce((s,x)=>s+(x.e-x.s),0)||(e.abfahrtAm?now-e.abfahrtAm:0);
         const lf=[...(o.leerfahrten||[]),{am:now,status:LEERFAHRT_NMB,km:m.querySelector("#km").value.trim(),personen:m.querySelector("#pp").value.trim(),personenMit:m.querySelector("#pm").value.trim(),fahrzeug:e.fahrzeug||"",fahrzeugText:e.fahrzeugText||"",minuten:Math.round(ms/60000),grund:text,schreibenAm:e.nmb?.schreibenAm||null,schreibenAn:e.nmb?.an||"",von:myId()}];
-        await upd(orderPath(id),{leerfahrten:lf,einsatz:null,zeiten:[],terminStatus:"zu_terminieren",termin:null,prodStatus:"abholbereit",bericht:{istKm:null,arbeitszeitMin:null},berichtStatus:can.sub()?"pruefung":"bereit",berichtVonSub:can.sub()?myId():null,berichtTyp:"leerfahrt"});
+        await upd(orderPath(id),{leerfahrten:lf,einsatz:null,zeiten:[],terminStatus:"zu_terminieren",termin:null,prodStatus:"abholbereit",bericht:{istKm:null,fahrten:null,arbeitszeitMin:null},berichtStatus:can.sub()?"pruefung":"bereit",berichtVonSub:can.sub()?myId():null,berichtTyp:"leerfahrt"});
         for(const f of vorher){ try{ await S.db.doc("fotos/"+f.id).update({kat:"leerfahrt",...vonVon(f)}); }catch(err){} }
         close(); toast("Gespeichert als „"+LEERFAHRT_NMB+"“",3500);
       }catch(err){ btn.disabled=false; }
@@ -5269,6 +5305,7 @@ function zeigeVorschlag(m,o,r,text,close){
     });
     if(sonder.length) b.sonder=[...sonderListe(cur),...sonder];
     if(b.personen) l.personen=b.personen;
+    if(b.istKm && (cur.fahrten||[]).length){ const fl=fahrtenZeilen(S.orders[o.id]||o); if(fl.length===1) b.fahrten=[{...fl[0],km:b.istKm}]; else { delete b.istKm; setTimeout(()=>toast("Kilometer bitte direkt bei den einzelnen Fahrten eintragen",4000),3600); } }
     if(b.istKm && !S.lohn[lohnDocId(o.id,myId())]?.kmSelbst) l.kmSelbst=b.istKm;
     try{
       if(Object.keys(b).length) await upd(orderPath(o.id),{bericht:b});
@@ -5446,10 +5483,10 @@ function vdDefaults(o){
   // Montage-Abrechnung ganz unten: ausschließlich gefahrene km und Geschosse
   const ab=[];
   const lk=leerKm(o), ld=(o.leerfahrten||[]).filter(l=>nn(l.km)).map(leerDatum).join(", ");
-  if(!leer(b.istKm)) ab.push(`${fmtZahl(b.istKm)} km${lk?` + ${fmtZahl(lk)} km Leerfahrt (${ld})`:""}`);
+  if(!leer(b.istKm)) ab.push(`${kmFuerMeta(o)}${lk?` + ${fmtZahl(lk)} km Leerfahrt (${ld})`:""}`);
   else if(lk) ab.push(`${fmtZahl(lk)} km Leerfahrt (${ld})`);
   if(hotelKm(o)) ab.push(`Hotelfahrten ${fmtZahl(hotelKm(o))} km`);
-  if(mitAnhaenger(o.einsatz)) ab.push("Bitte beachten: Anhängerfahrt");
+  if(anhaengerFahrt(o)) ab.push("Bitte beachten: Anhängerfahrt");
   const g=leer(b.geschosse)?"":b.geschosse; if(g) ab.push(`Geschosse: ${g}`);
   if((b.naechte||[]).length && uebernachtet(b)==="ja") ab.push(`Übernachtung: ${b.naechte.map(x=>`${x.datum?new Date(x.datum+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}):"?"} ${x.personen||"?"} Pers.`).join(", ")}`);
   // Stunden-Bereich: Sonderleistungen mit Personen und Dauer
@@ -5955,7 +5992,7 @@ function fahrtDialog(oid){
       const ende=m.querySelector("#ende").value.trim(), stand=kmStand(fzId);
       await setDoc("fahrten/"+neueFahrtId(),{fahrzeugId:fzId,datum:m.querySelector("#dt").value,von:m.querySelector("#von").value.trim(),nach:m.querySelector("#nach").value.trim(),km,startKm:stand,endKm:ende?nn(ende):stand+km,auftragId:au||null,zweck:m.querySelector("#zw").value.trim(),fahrer:myId(),am:Date.now(),nachtrag:true});
       const x=S.orders[au];
-      if(x && !istFertig(x)){ const sum=Object.values(S.fahrten).filter(f=>f.auftragId===au).reduce((a,f)=>a+nn(f.km),0)+km; await upd(orderPath(au),{bericht:{istKm:String(sum)}}); }
+      if(x && !istFertig(x)){ const sum=Object.values(S.fahrten).filter(f=>f.auftragId===au).reduce((a,f)=>a+nn(f.km),0)+km; if((x.bericht?.fahrten||[]).length) toast("Im Bericht bleiben die einzeln eingetragenen Fahrten stehen",3500); else await upd(orderPath(au),{bericht:{istKm:String(sum)}}); }
       close(); toast("Fahrt gespeichert ✓");
     };
   });
