@@ -815,6 +815,14 @@ details.sk>summary b{white-space:normal}
 .mns{margin-bottom:14px}
 .mn-mehr>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:650;color:var(--brand2);list-style:none}.mn-mehr>summary::-webkit-details-marker{display:none}
 a.mn{text-decoration:none}
+/* ---------- Anmeldung Luxemburg ---------- */
+.lux.rot{border-left:5px solid var(--bad)}.lux.gut{border-left:5px solid var(--ok)}
+.lux-s{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.lux-s:first-child{border-top:0;padding-top:4px}.lux-s>div{flex:1;min-width:0}.lux-s b{font-size:14.5px}
+.lux-p{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--bad);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff}.lux-s.ok .lux-p{background:var(--ok);border-color:var(--ok)}
+.lux-kn{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lux-kn:empty{display:none}
+.lux-z{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}.lux-z label{flex:1;min-width:0;display:flex;gap:12px;align-items:center;padding:11px 0;cursor:pointer}.lux-z input{width:24px;height:24px;flex:none;margin:0}.lux-z b{display:block;font-size:14.5px}.lux-z small{display:block;font-size:12.5px;color:var(--mute)}
+.lux-a{border:1px solid var(--line);border-radius:12px;overflow:hidden}.lux-a>*{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:var(--card);font:inherit;color:var(--ink);text-align:left}.lux-a>*:last-child{border-bottom:0}.lux-a button{cursor:pointer}
+.lux-a small{flex:none;width:118px;font-size:12.5px;color:var(--mute)}.lux-a span{flex:1;min-width:0;font-size:14.5px;overflow-wrap:anywhere}.lux-a .da{background:#e8f5ec}.lux-a .weg span{color:var(--bad);font-weight:650}
 .eg-mail .ic{width:15px;height:15px;color:var(--brand2);vertical-align:-2px}
 .mf-l{margin-top:12px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:0 14px}.mf-l .mf-z:last-child{border-bottom:0}
 .mf-z{display:block;width:100%;padding:13px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
@@ -1361,7 +1369,7 @@ const RO=new Map(Object.entries({
 "Montage-Abrechnung (nur gefahrene km und Geschosse)":"Decont de montaj (doar km parcurși și etaje)","Monteur / Monteursnummer / Anteil %":"Montator / număr montator / cotă %",
 "– Geschosse, Aufbau, Hinweise, Anlagen …":"– etaje, montaj, indicații, anexe …","– antippen, dann springst du hin:":"– atinge și ajungi acolo:","– die Positionen setzt die App automatisch untereinander davor":"– pozițiile le pune aplicația automat una sub alta, înainte","– kreuzt der Abnehmende an –":"– bifează cel care face recepția –",
 "Wird automatisch aus dem Auftrag und dem Montagebericht ausgefüllt: oben die Kopfdaten, unter Bemerkungen Positionen, Tätigkeiten und weitere Bemerkungen, Sonderarbeiten bei den Stunden (was dort nicht mehr passt, ganz unten bei der Montage-Abrechnung), ganz unten km und Geschosse. Du kannst alles überschreiben. Preise stehen hier nie drin.":"Se completează automat din comandă și din raportul de montaj: sus datele de bază, la observații pozițiile, activitățile și alte observații, lucrările speciale la ore (ce nu mai încape acolo, jos la decontul de montaj), jos de tot km și etajele. Poți modifica orice. Prețuri nu apar niciodată aici.",
-"Trennwand":"Perete despărțitor (Trennwand)","Vorderfront":"Front (Vorderfront)","Seitenwand":"Perete lateral (Seitenwand)","Urinaltrennwand":"Paravan pisoar (Urinaltrennwand)","WC-Trennwände":"Pereți despărțitori WC","Schränke":"Dulapuri (Schränke)","Ablage montieren":"Montare poliță (Ablage)","Spiegel montieren":"Montare oglindă (Spiegel)","Kabine demontieren":"Demontare cabină","Feinsteinzeugfliesen bohren":"Găurire gresie porțelanată","Ausklinkung Sockel schließen":"Închidere decupaj plintă (Ausklinkung Sockel)","Fliesenversprung schließen":"Închidere denivelare faianță (Fliesenversprung)","Sonderdrücker":"Mâner special (Sonderdrücker)","Passschnitt":"Tăiere pe măsură (Passschnitt)","Aussparung":"Decupaj (Aussparung)","Vorhangschiene":"Șină de perdea (Vorhangschiene)","Art":"Tip","Notiz":"Notiță","Bemerkungen":"Observații","Bemerkung (optional)":"Observație (opțional)","Adresse":"Adresă","Foto":"Poză","Fotos":"Poze","Navi":"Navigație","Anrufen":"Sună","Abmelden":"Deconectare","Abmelden?":"Te deconectezi?","Du musst dich danach mit deiner E-Mail-Adresse neu anmelden.":"După aceea trebuie să te conectezi din nou cu adresa de e-mail.","Keine.":"Niciuna.","– keine –":"– niciuna –","läuft":"în curs","aus":"oprit","Stück":"bucăți","Std.":"ore","Min.":"min.","Monteur":"Montator","Monteur(e)":"Montator(i)","Termin":"Programare","Planung":"Planificare","Baustelle":"Șantier","Unterlagen":"Documente","Einsatz":"Lucrare","Montage":"Montaj","Lieferung":"Livrare","Reklamation":"Reclamație","Reklamationen":"Reclamații","Sichtabnahme":"Recepție vizuală","Montagebericht":"Raport de montaj","Auftraggeber":"Beneficiar","Bauleiter":"Șef de șantier","Land":"Țara","Deutschland":"Germania",
+"Trennwand":"Perete despărțitor (Trennwand)","Vorderfront":"Front (Vorderfront)","Seitenwand":"Perete lateral (Seitenwand)","Urinaltrennwand":"Paravan pisoar (Urinaltrennwand)","WC-Trennwände":"Pereți despărțitori WC","Schränke":"Dulapuri (Schränke)","Ablage montieren":"Montare poliță (Ablage)","Spiegel montieren":"Montare oglindă (Spiegel)","Kabine demontieren":"Demontare cabină","Feinsteinzeugfliesen bohren":"Găurire gresie porțelanată","Für Kontrollen in Luxemburg":"Pentru controale în Luxemburg","Bei einer Kontrolle zeigen. Ausweis nicht vergessen.":"Arată-le la un control. Nu uita actul de identitate.","A1-Bescheinigung":"Formularul A1","Ausklinkung Sockel schließen":"Închidere decupaj plintă (Ausklinkung Sockel)","Fliesenversprung schließen":"Închidere denivelare faianță (Fliesenversprung)","Sonderdrücker":"Mâner special (Sonderdrücker)","Passschnitt":"Tăiere pe măsură (Passschnitt)","Aussparung":"Decupaj (Aussparung)","Vorhangschiene":"Șină de perdea (Vorhangschiene)","Art":"Tip","Notiz":"Notiță","Bemerkungen":"Observații","Bemerkung (optional)":"Observație (opțional)","Adresse":"Adresă","Foto":"Poză","Fotos":"Poze","Navi":"Navigație","Anrufen":"Sună","Abmelden":"Deconectare","Abmelden?":"Te deconectezi?","Du musst dich danach mit deiner E-Mail-Adresse neu anmelden.":"După aceea trebuie să te conectezi din nou cu adresa de e-mail.","Keine.":"Niciuna.","– keine –":"– niciuna –","läuft":"în curs","aus":"oprit","Stück":"bucăți","Std.":"ore","Min.":"min.","Monteur":"Montator","Monteur(e)":"Montator(i)","Termin":"Programare","Planung":"Planificare","Baustelle":"Șantier","Unterlagen":"Documente","Einsatz":"Lucrare","Montage":"Montaj","Lieferung":"Livrare","Reklamation":"Reclamație","Reklamationen":"Reclamații","Sichtabnahme":"Recepție vizuală","Montagebericht":"Raport de montaj","Auftraggeber":"Beneficiar","Bauleiter":"Șef de șantier","Land":"Țara","Deutschland":"Germania",
 "Mein Konto":"Contul meu","Mein Gerät":"Telefonul meu","Die App passt Ansicht und Benachrichtigungen daran an.":"Aplicația adaptează afișarea și notificările.","Benachrichtigungen":"Notificări","Einschalten":"Activează","Einschalten, damit du Termine, Nachrichten und Bestätigungen sofort aufs Handy bekommst.":"Activează, ca să primești imediat pe telefon programări, mesaje și confirmări.","Du bekommst eine Nachricht aufs Handy bei":"Primești un mesaj pe telefon la","neuen Terminen":"programări noi","von JD Brüder und sobald dein":"de la JD Brüder și de îndată ce","Benachrichtigungen ausgeschaltet":"Notificări dezactivate",
 // Zeiterfassung
 "Kommen":"Încep lucrul","Pause":"Pauză","■ Gehen":"■ Plec","✓ Feierabend":"✓ Gata pe azi","Nochmal einstempeln":"Pontează din nou","Nicht eingestempelt":"Nepontat","○ aus":"○ oprit","● arbeitet":"● lucrează","⏸ Pause":"⏸ Pauză","Eingestempelt ✓":"Pontat ✓","Pause ⏸":"Pauză ⏸",
@@ -1910,6 +1918,9 @@ async function boot(){
   db.doc("einstellungen/lohnpositionen").onSnapshot(d=>{ S.lohnPos=(d.exists?d.data().items:null)||[]; scheduleRender(); },()=>{});
   db.collection("lohnberichte").onSnapshot(snap=>{ const l={}; snap.docs.forEach(d=>l[d.id]={id:d.id,...d.data()}); S.lohn=l; loadProfiles(Object.values(l).map(x=>x.uid)); scheduleRender(); },()=>{});
   if(S.isOwner) db.doc("lohn/mailinfo").onSnapshot(d=>{ S.mailInfo=d.exists?d.data():null; scheduleRender(); },()=>{});
+  if(S.isOwner) db.doc("lohn/lux").onSnapshot(d=>{ S.lux=d.exists?d.data():{}; scheduleRender(); },()=>{});
+  db.collection("luxausweis").onSnapshot(snap=>{ const a={}; snap.docs.forEach(d=>a[d.id]={id:d.id,...d.data()}); S.luxA=a; scheduleRender();
+    if(!S.isOwner) Object.values(a).forEach(d=>{ if(d.uid===myId()) fetch("/_blob/"+d.assetId).catch(()=>{}); }); },()=>{}); // Badge und A1 gleich aufs Handy holen
   if(S.isOwner) db.doc("lohn/rgabgleich").onSnapshot(d=>{ S.rgAbgl=d.exists?d.data():{}; scheduleRender(); },()=>{});
   if(S.isOwner) db.doc("lohn/preise").onSnapshot(d=>{ S.preise=d.exists?d.data():null; scheduleRender();
     if(S.preise && (S.preise.subStand||0)<2 && !S._subNeu){ S._subNeu=1; setTimeout(()=>savePreise({subStand:2}).catch(e=>console.error(e)),2500); } },()=>{});
@@ -2039,7 +2050,7 @@ function bindPending(){
 function orderChips(o){
   const c=[];
   if(o.storniert){ if(landOf(o)==="lu") c.push(`<span class="chip info">🇱🇺 Luxemburg</span>`); c.push(`<span class="chip bad">❌ Storniert${o.storniert.am?" am "+new Date(o.storniert.am).toLocaleDateString("de-DE"):""}</span>`); if(o.monteure?.length) c.push(`<span class="chip">👷 ${o.monteure.map(nameOf).map(esc).join(", ")}</span>`); return c.join(""); }
-  if(landOf(o)==="lu") c.push(`<span class="chip info">🇱🇺 Luxemburg</span>`);
+  if(landOf(o)==="lu"){ const n=S.isOwner&&S.lux&&luxNoetig(o)?luxOffen(o):-1; c.push(`<span class="chip ${n>0?"bad":n===0?"ok":"info"}">🇱🇺 ${n>0?"Anmeldung offen":n===0?"Angemeldet":"Luxemburg"}</span>`); }
   if(o.erstelltAm && Date.now()-o.erstelltAm<3*86400000 && (can.planen()?["offen","abholbereit"].includes(phase(o)):!istFertig(o)&&phase(o)!=="erledigt")) c.push(`<span class="chip gold">NEU</span>`);
   if(can.planen() && SERIEN().length && !serieId(o) && !istReklaAuftrag(o) && !istFertig(o) && phase(o)!=="erledigt") c.push(`<span class="chip warn">Serie fehlt</span>`);
   if(o.abschluss){
@@ -2411,7 +2422,7 @@ function neuesBlock(){
   if(!can.planen()) return "";
   const frs=Object.values(S.orders).filter(sichtbar).flatMap(o=>frsAnfragen(o).map(x=>`<a class="mn" href="#a-${esc(o.id)}">${ic("lock")}<span><b>${esc(nameOf(x.u))} bittet um Freischaltung</b><small>${esc(o.nr)} · ${esc(o.bauvorhaben||ortVon(o))}</small></span></a>`));
   const kr=can.finanzen()?Object.keys(S.fin).filter(x=>korrNeu(S.fin[x])&&S.orders[S.fin[x].auftragId||x.replace(/~.*/,"")]).sort((x,y)=>S.fin[y].korrektur.am-S.fin[x].korrektur.am).map(x=>korrBanner(x,true)):[];
-  const l=[...frs,...kr,...mailAuftraege().map(mailNeuZeile)]; if(!l.length) return "";
+  const l=[...luxBald().map(luxZeile),...frs,...kr,...mailAuftraege().map(mailNeuZeile)]; if(!l.length) return "";
   return `<div class="mns">${l.slice(0,3).join("")}${l.length>3?`<details class="mn-mehr" data-fold="neues" ${S.fold.neues?"open":""}><summary>${l.length-3} weitere anzeigen</summary>${l.slice(3).join("")}</details>`:""}</div>`;
 }
 function viewEingang(){
@@ -2934,6 +2945,7 @@ function viewDetail(id){
   if(kompakt) h+=abschlussStand(o,f,reklas);
   if(!kompakt&&(!nurAnsehen||can.planen())&&!imEinsatz) h+=terminAnfrageKarte(o);
   if(!kompakt) h+=subModusKarte(o);
+  if(!kompakt&&(!nurAnsehen||can.planen())) h+=luxKarte(o);
   if(can.planen()&&!kompakt&&!imEinsatz&&!o.storniert&&!istFertig(o)&&hatTermin(o)&&!bauherrOk(o)) h+=`<div class="banner warn small" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="flex:1;min-width:180px"><span class="dot y"></span> Termin noch nicht vom Bauleiter bestätigt.</span><button class="btn sm ok" id="bauherrOk">✓ Bauleiter hat bestätigt</button></div>`;
   else if(can.planen()&&o.bauherrOk&&!istFertig(o)&&!o.storniert) h+=`<div class="small mute" style="margin:0 2px 10px"><span class="dot g"></span> Termin vom Bauleiter bestätigt (vermerkt ${fmtDT(o.bauherrOk.am)}) · <a href="#" id="bauherrZurueck">zurücknehmen</a></div>`;
   // Eingeteilte: Termin bestätigen
@@ -6777,6 +6789,263 @@ function viewSetup(){
   return h;
 }
 
+/* ============ Luxemburg: Anmeldung (e-Détachement), Ausweise, Sicherheitsplan ============ */
+// Personendaten liegen in lohn/lux (sehen nur die Inhaber). Am Auftrag (o.lux) stehen nur Kennungen und der Stand.
+const LUX_PORTAL="https://edetach.itm.lu/edetach/";
+const LUX_ART={an:"Arbeitnehmer",selbst:"Inhaber / Selbstständig",sub:"Subunternehmer"};
+const LUX_FIRMA={name:"JD Brüder GbR",adresse:"Auf der Held 14, 56305 Puderbach",mail:"jd.brueder@gmail.com",tel:"02684 9572269",taetigkeit:"Montage von Trennwandanlagen (WC- und Duschkabinen)"};
+const luxFirma=()=>({...LUX_FIRMA,...(S.lux?.firma||{})});
+const luxPersonen=()=>Object.entries(S.lux?.personen||{}).filter(([,p])=>p).map(([id,p])=>({id,...p}));
+const luxName=p=>[p.vorname,p.nachname].filter(Boolean).join(" ")||"Ohne Namen";
+// Wer fährt mit: ausgewählt am Auftrag, sonst Vorschlag aus den Eingeteilten
+const luxLeute=o=>{ const alle=luxPersonen(), w=o.lux?.leute; return w?alle.filter(p=>w.includes(p.id)):alle.filter(p=>p.uid&&(o.monteure||[]).includes(p.uid)); };
+const luxVon=o=>terminTag(o);
+const luxBis=o=>{ const v=luxVon(o), b=o.lux?.bis||""; return b>v?b:v; };
+const luxTag=t=>t?t.split("-").reverse().join("."):"";
+const luxStichtag=o=>luxBis(o)||tagKey(new Date());
+const LUX_FELD={vorname:"Vorname",nachname:"Nachname",geb:"Geburtsdatum",staat:"Staatsangehörigkeit",adresse:"Wohnadresse"};
+const luxFehlt=p=>(p.art==="an"?Object.keys(LUX_FELD):["vorname","nachname"]).filter(k=>!p[k]);
+// Dateien (Badge, A1) erst, wenn die Zugriffsregel in der Datenbank an ist
+const luxDateien=()=>S.settings.luxDateien===true;
+const luxDatei=(pid,art,oid)=>Object.values(S.luxA||{}).filter(d=>d.person===pid&&d.art===art&&(art==="a1"||d.auftragId===oid)).sort((a,c)=>c.am-a.am)[0];
+const luxNoetig=o=>!!o&&landOf(o)==="lu"&&!o.storniert&&!istFertig(o)&&["offen","abholbereit","arbeit"].includes(phase(o));
+function luxSchritte(o){
+  const l=luxLeute(o), an=l.filter(p=>p.art==="an"), von=luxVon(o), bis=luxBis(o), tag=luxStichtag(o), f=luxFirma(), x=o.lux||{}, g=x.gemeldet, s=[];
+  const namen=a=>a.map(luxName).join(", ");
+  const unvoll=l.filter(p=>luxFehlt(p).length), ohne=(o.monteure||[]).filter(u=>["sub","monteur"].includes(S.roles[u])&&!l.some(p=>p.uid===u));
+  s.push({k:"leute",t:"Wer fährt mit?",ok:l.length>0&&!unvoll.length&&!ohne.length,i:!l.length?"Noch niemand ausgewählt":unvoll.length?`Angaben fehlen bei ${namen(unvoll)}`:ohne.length?`Eingeteilt, aber hier nicht ausgewählt: ${ohne.map(nameOf).join(", ")}`:namen(l)});
+  s.push({k:"zeit",t:"Zeitraum",ok:!!von,i:von?(bis>von?`${luxTag(von)} bis ${luxTag(bis)}`:luxTag(von)):"Termin fehlt noch"});
+  const passt=!!g&&g.start===von&&g.ende===bis&&an.every(p=>(g.leute||[]).includes(p.id));
+  s.push({k:"meldung",t:"Meldung bei der Arbeitsinspektion",ok:l.length>0&&(!an.length||passt),i:!l.length?"Erst auswählen, wer mitfährt":!an.length?"Nicht nötig, es fährt kein Arbeitnehmer mit":passt?`Gemeldet am ${new Date(g.am).toLocaleDateString("de-DE")}${g.nr?" · Nr. "+g.nr:""}`:g?"Termin oder Team hat sich geändert. Bitte die Meldung im Portal anpassen":`Für ${namen(an)}, spätestens bei Arbeitsbeginn`});
+  if(an.length){ const da=an.filter(p=>luxDatei(p.id,"badge",o.id)); s.push({k:"badge",t:"Sozialausweis (Badge social)",ok:passt&&(!!x.badgeAm||da.length===an.length),i:x.badgeAm?"Ausgedruckt und verteilt":da.length?`Hinterlegt für ${da.length} von ${an.length}`:"Nach der Meldung im Portal herunterladen. Jeder braucht seinen dabei"}); }
+  const eig=l.filter(p=>p.art!=="sub"), a1=eig.filter(p=>!(p.a1Bis&&p.a1Bis>=tag));
+  if(eig.length) s.push({k:"a1",t:"A1-Bescheinigung",ok:!a1.length,i:a1.length?`Fehlt oder läuft ab bei ${namen(a1)}`:"Gültig für alle"});
+  const su=l.filter(p=>p.art==="sub"), suF=su.filter(p=>!x.subOk?.[p.id]);
+  if(su.length) s.push({k:"sub",t:"Meldung des Subunternehmers",ok:!suF.length,i:suF.length?`Kopie der eigenen Meldung fehlt von ${namen(suF)}`:"Liegt vor oder nicht nötig",offen:suF});
+  s.push({k:"betrieb",t:"Betrieb beim Wirtschaftsministerium angezeigt",ok:!!f.betriebEgal||!!(f.betriebBis&&f.betriebBis>=tag),i:f.betriebEgal?"Laut Handwerkskammer nicht nötig":f.betriebBis?`${f.betriebBis>=tag?"Gültig bis":"Reicht nicht, gilt nur bis"} ${luxTag(f.betriebBis)}`:"Noch nicht eingetragen"});
+  const p=x.ppss?.stand; s.push({k:"ppss",t:"Sicherheitsplan (PPSS)",ok:p==="nein"||p==="verschickt",i:p==="nein"?"Von der Baustelle nicht verlangt":p==="verschickt"?`Verschickt am ${new Date(x.ppss.am).toLocaleDateString("de-DE")}`:p==="erstellt"?"Erstellt, noch nicht verschickt":"Bei der Bauleitung nachfragen, ob sie einen verlangt"});
+  return s;
+}
+const luxOffen=o=>luxSchritte(o).filter(s=>!s.ok).length;
+// Erinnerung ab 7 Tage vor dem Termin, bis alles erledigt ist
+const luxBald=()=>{ if(!S.isOwner||!S.lux) return []; const heute=tagKey(new Date()), bald=tagKey(new Date(Date.now()+7*864e5));
+  return Object.values(S.orders).filter(o=>luxNoetig(o)&&!istTest(o)&&o.termin&&luxBis(o)>=heute&&luxVon(o)<=bald&&luxOffen(o)).sort((a,c)=>luxVon(a).localeCompare(luxVon(c))); };
+const luxZeile=o=>{ const n=luxOffen(o); return `<a class="mn" href="#a-${esc(o.id)}">${ic("lock")}<span><b>Luxemburg-Anmeldung offen</b><small>${esc(kurzDatum(o.termin))} · ${esc(o.nr)} · ${n} ${n===1?"Punkt":"Punkte"}</small></span></a>`; };
+function luxKarte(o){
+  if(landOf(o)!=="lu") return "";
+  if(!S.isOwner){
+    const m=Object.values(S.luxA||{}).filter(d=>d.uid===myId()&&(d.art==="a1"||d.auftragId===o.id)).sort((a,c)=>c.art.localeCompare(a.art));
+    return (m.length?`<div class="card"><b>🇱🇺 Für Kontrollen in Luxemburg</b><div class="small mute" style="margin:2px 0 10px">Bei einer Kontrolle zeigen. Ausweis nicht vergessen.</div>
+      <div class="lux-kn">${m.map(d=>`<button class="btn" data-luxauf="${esc(d.id)}">📄 ${d.art==="badge"?"Badge social":"A1-Bescheinigung"}</button>`).join("")}</div></div>`:"")
+      +(can.planen()&&luxNoetig(o)?`<div class="card small"><b>🇱🇺 Anmeldung Luxemburg</b><div class="mute">${o.lux?.gemeldet?`Gemeldet am ${new Date(o.lux.gemeldet.am).toLocaleDateString("de-DE")}`:"Noch nicht gemeldet. Das macht der Inhaber der App."}</div></div>`:"");
+  }
+  if(!S.lux||!luxNoetig(o)) return "";
+  const s=luxSchritte(o), n=s.filter(x=>!x.ok).length, l=luxLeute(o), an=l.filter(p=>p.art==="an"), x=o.lux||{};
+  const zurueck=k=>`<button class="btn sm ghost" data-lux="${k}">Ändern</button>`;
+  const kn={
+    leute:()=>`<button class="btn sm ${l.length?"ghost":""}" data-lux="leute">${l.length?"Ändern":"Auswählen"}</button>`,
+    zeit:()=>luxVon(o)?zurueck("zeit"):"",
+    meldung:()=>an.length?`<button class="btn sm pri" data-lux="angaben">📋 Angaben kopieren</button><button class="btn sm" data-lux="gemeldet">${x.gemeldet?"Meldung ändern":"✓ Gemeldet"}</button>`:"",
+    badge:()=>`${luxDateien()?an.map(p=>{ const d=luxDatei(p.id,"badge",o.id); return d?`<button class="btn sm" data-luxauf="${esc(d.id)}">📄 ${esc(luxName(p))}</button>`:`<label class="btn sm">＋ ${esc(luxName(p))}<input type="file" accept="image/*,application/pdf" hidden data-luxbadge="${esc(p.id)}"></label>`; }).join(""):""}<button class="btn sm ${x.badgeAm?"ghost":""}" data-lux="badge">${x.badgeAm?"Doch nicht verteilt":"✓ Verteilt"}</button>`,
+    a1:ok=>ok?"":`<button class="btn sm" data-lux="leute">Eintragen</button>`,
+    sub:()=>(s.find(y=>y.k==="sub")?.offen||[]).map(p=>`<button class="btn sm" data-luxsub="${esc(p.id)}">✓ ${esc(luxName(p))} geklärt</button>`).join(""),
+    betrieb:ok=>ok?zurueck("firma"):`<button class="btn sm" data-lux="firma">Eintragen</button>`,
+    ppss:ok=>ok?`<button class="btn sm ghost" data-luxppss="">Zurücksetzen</button>`:`<button class="btn sm" data-lux="ppss">📄 Plan erstellen</button>${x.ppss?.stand==="erstellt"?`<button class="btn sm" data-luxppss="verschickt">✓ Verschickt</button>`:`<button class="btn sm ghost" data-luxppss="nein">Nicht verlangt</button>`}`
+  };
+  return `<details class="card fold lux ${n?"rot":"gut"}" data-fold="${esc(o.id)}:lux" ${S.fold[o.id+":lux"]??n>0?"open":""}><summary><b>🇱🇺 Anmeldung Luxemburg</b><span class="small" style="font-weight:700;color:var(--${n?"bad":"ok"})">${n?`${n} offen`:"✓ alles erledigt"}</span></summary><div class="foldin">
+    ${s.map(y=>`<div class="lux-s ${y.ok?"ok":""}"><span class="lux-p">${y.ok?"✓":""}</span><div><b>${esc(y.t)}</b><div class="small mute">${esc(y.i)}</div><div class="lux-kn">${kn[y.k](y.ok)}</div></div></div>`).join("")}
+    <div class="lux-kn" style="margin-top:12px"><button class="btn sm ghost" data-lux="firma">Firma &amp; Ansprechpartner</button><a class="btn sm ghost" href="${LUX_PORTAL}" target="_blank" rel="noopener">Portal öffnen ↗</a></div>
+  </div></details>`;
+}
+// Sofort auch in der Anzeige übernehmen, damit das nächste Fenster schon mit dem neuen Stand öffnet
+const luxMisch=(a,b)=>{ const z={...(a||{})}; Object.entries(b).forEach(([k,v])=>z[k]=v&&typeof v==="object"&&!Array.isArray(v)?luxMisch(z[k]&&typeof z[k]==="object"&&!Array.isArray(z[k])?z[k]:{},v):v); return z; };
+async function luxSpeichern(patch){ S.lux=luxMisch(S.lux,patch); await upd("lohn/lux",patch); S.lux=luxMisch(S.lux,patch); scheduleRender(); }
+async function luxAuftrag(id,lux){ const neu=()=>{ if(S.orders[id]) S.orders[id]={...S.orders[id],lux:luxMisch(S.orders[id].lux,lux)}; }; neu(); await upd(orderPath(id),{lux}); neu(); scheduleRender(); }
+function bindLux(id){
+  const o=S.orders[id]; if(!o) return;
+  const tun={leute:()=>luxLeuteDialog(id),firma:()=>luxFirmaDialog(),angaben:()=>luxAngabenDialog(id),ppss:()=>luxPpssDialog(id),zeit:()=>luxZeitDialog(id),gemeldet:()=>luxGemeldetDialog(id),
+    badge:()=>luxAuftrag(id,{badgeAm:S.orders[id].lux?.badgeAm?null:Date.now()})};
+  document.querySelectorAll("[data-lux]").forEach(b=>b.onclick=()=>tun[b.dataset.lux]());
+  document.querySelectorAll("[data-luxppss]").forEach(b=>b.onclick=()=>luxAuftrag(id,{ppss:{stand:b.dataset.luxppss||null,am:Date.now()}}));
+  document.querySelectorAll("[data-luxsub]").forEach(b=>b.onclick=async()=>{ if(await confirmBox("Subunternehmer geklärt?","Nur bestätigen, wenn dir eine <b>Kopie seiner eigenen Meldung</b> vorliegt oder er ohne Arbeitnehmer kommt und deshalb keine braucht.","Ja, geklärt","ok")) luxAuftrag(id,{subOk:{[b.dataset.luxsub]:Date.now()}}); });
+  document.querySelectorAll("[data-luxbadge]").forEach(i=>i.onchange=()=>{ const f=i.files[0], p=luxPersonen().find(x=>x.id===i.dataset.luxbadge); if(f&&p) luxHochladen(f,p,"badge",id); });
+  document.querySelectorAll("[data-luxauf]").forEach(b=>b.onclick=()=>luxZeigen(b.dataset.luxauf));
+}
+async function luxHochladen(file,p,art,oid){
+  if(!S.assets||!luxDateien()) return toast("Hochladen ist noch nicht eingeschaltet");
+  toast("Wird hochgeladen …");
+  try{
+    const b=await shrink(file,2000,.8), a=await S.assets.upload(b), alt=luxDatei(p.id,art,oid);
+    await S.db.collection("luxausweis").doc().set({uid:p.uid||"",person:p.id,art,auftragId:art==="badge"?oid:"",assetId:a.id,typ:b.type,name:file.name||"",am:Date.now(),von:myId()});
+    if(alt) await luxDateiWeg(alt);
+    toast(p.uid?`✓ Gespeichert. ${luxName(p)} sieht es auf dem Handy`:"✓ Gespeichert",3000);
+  }catch(e){ console.error(e); toast("Hochladen fehlgeschlagen: "+(e.message||e.code||"")); }
+}
+// Erst die Datei löschen, dann den Eintrag, der sie schützt
+async function luxDateiWeg(d){ await S.assets.delete(d.assetId); await S.db.doc("luxausweis/"+d.id).delete(); }
+function luxZeigen(did){ const d=S.luxA?.[did]; if(!d) return; dokViewer("/_blob/"+d.assetId,/pdf/i.test(d.typ||"")?"pdf":"bild",d.art==="badge"?"Badge social":"A1-Bescheinigung",{sauber:false}); }
+function luxLeuteDialog(id){
+  const o=S.orders[id], alle=luxPersonen(), wahl=new Set(luxLeute(o).map(p=>p.id));
+  modal(`<h2>Wer fährt mit nach Luxemburg?</h2>
+   ${alle.length?`<div class="lux-l">${alle.map(p=>{ const f=luxFehlt(p); return `<div class="lux-z"><label><input type="checkbox" data-lw="${esc(p.id)}" ${wahl.has(p.id)?"checked":""}><span><b>${esc(luxName(p))}</b><small>${esc(LUX_ART[p.art]||"")}${p.art!=="sub"?` · ${p.a1Bis?"A1 bis "+luxTag(p.a1Bis):"A1 fehlt"}`:""}${f.length?` · <span style="color:var(--bad)">es fehlt: ${f.map(k=>LUX_FELD[k]).join(", ")}</span>`:""}</small></span></label><button class="btn sm ghost" data-lp="${esc(p.id)}" aria-label="Bearbeiten">✏️</button></div>`; }).join("")}</div>`:`<div class="small mute">Leg zuerst jede Person einmal an. Danach musst du sie nur noch antippen.</div>`}
+   <button class="btn block" data-lp="" style="margin-top:10px">＋ Person anlegen</button>
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,(m,close)=>{
+    m.querySelectorAll("[data-lw]").forEach(c=>c.onchange=()=>c.checked?wahl.add(c.dataset.lw):wahl.delete(c.dataset.lw));
+    const merk=()=>luxAuftrag(id,{leute:[...wahl]});
+    m.querySelectorAll("[data-lp]").forEach(b=>b.onclick=async()=>{ if(alle.length) await merk(); close(); luxPersonDialog(b.dataset.lp,id); });
+    m.querySelector("#ok").onclick=async()=>{ if(alle.length) await merk(); close(); };
+  });
+}
+function luxPersonDialog(pid,oid){
+  const p=luxPersonen().find(x=>x.id===pid)||{art:"an"}, neu=!p.id, konten=Object.keys(S.roles).filter(u=>["sub","monteur","chef"].includes(S.roles[u]));
+  if(myId()&&!konten.includes(myId())) konten.unshift(myId());
+  const a1=p.id&&luxDatei(p.id,"a1"); let art=p.art||"an";
+  modal(`<h2>${neu?"Person anlegen":esc(luxName(p))}</h2><div class="small mute">Diese Angaben sehen nur die Inhaber der App.</div>
+   <label class="f">Was ist die Person?</label><div class="erf-wahl">${Object.entries(LUX_ART).map(([k,t])=>`<button type="button" class="fp ${art===k?"on":""}" data-la="${k}">${t}</button>`).join("")}</div>
+   <div class="small mute" id="laT" style="margin-top:6px"></div>
+   <div class="grid2"><div><label class="f">Vorname</label><input class="i" data-l="vorname" value="${esc(p.vorname||"")}" autocomplete="off"></div><div><label class="f">Nachname</label><input class="i" data-l="nachname" value="${esc(p.nachname||"")}" autocomplete="off"></div></div>
+   <div data-nur="an"><div class="grid2"><div><label class="f">Geburtsdatum</label><input class="i" type="date" data-l="geb" value="${esc(p.geb||"")}"></div><div><label class="f">Staatsangehörigkeit</label><input class="i" data-l="staat" value="${esc(p.staat||"")}" placeholder="z. B. deutsch" autocomplete="off"></div></div>
+   <label class="f">Wohnadresse</label><input class="i" data-l="adresse" value="${esc(p.adresse||"")}" placeholder="Straße Nr., PLZ Ort, Land" autocomplete="off"></div>
+   <div data-nur="an selbst"><label class="f">A1-Bescheinigung gültig bis</label><input class="i" type="date" data-l="a1Bis" value="${esc(p.a1Bis||"")}">
+   ${luxDateien()&&!neu?`<div class="lux-kn">${a1?`<button type="button" class="btn sm" data-luxauf="${esc(a1.id)}">📄 A1 ansehen</button>`:""}<label class="btn sm">${a1?"A1 austauschen":"＋ A1 hochladen"}<input type="file" accept="image/*,application/pdf" hidden id="lA1"></label></div>`:""}</div>
+   <label class="f">Zugang in der App</label><select class="i" id="lU"><option value="">– keiner –</option>${konten.map(u=>`<option value="${esc(u)}" ${p.uid===u?"selected":""}>${esc(u===myId()?"Mein Zugang":nameOf(u))}</option>`).join("")}</select>
+   <div class="small mute" style="margin-top:4px">Damit schlägt die App die Person vor, wenn sie eingeteilt ist.</div>
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>
+   ${neu?"":`<button class="btn ghost block" id="lWeg" style="margin-top:8px;color:var(--bad)">Person löschen</button>`}`,(m,close)=>{
+    const zeig=()=>{ m.querySelectorAll("[data-nur]").forEach(d=>d.style.display=d.dataset.nur.split(" ").includes(art)?"":"none"); m.querySelector("#laT").textContent={an:"Bei euch angestellt. Muss vor jedem Einsatz in Luxemburg gemeldet werden.",selbst:"Arbeitet auf eigene Rechnung oder ist Gesellschafter. Im Zweifel bei der Handwerkskammer nachfragen.",sub:"Arbeitet für ein anderes Unternehmen. Das meldet seine Arbeitnehmer selbst."}[art]; };
+    zeig(); m.querySelectorAll("[data-la]").forEach(b=>b.onclick=()=>{ art=b.dataset.la; m.querySelectorAll("[data-la]").forEach(x=>x.classList.toggle("on",x===b)); zeig(); });
+    m.querySelectorAll("[data-luxauf]").forEach(b=>b.onclick=()=>luxZeigen(b.dataset.luxauf));
+    if(m.querySelector("#lA1")) m.querySelector("#lA1").onchange=e=>{ const f=e.target.files[0]; if(f) luxHochladen(f,p,"a1"); };
+    m.querySelector("#ok").onclick=async()=>{
+      const d={art,uid:m.querySelector("#lU").value}; m.querySelectorAll("[data-l]").forEach(i=>d[i.dataset.l]=i.value.trim());
+      if(!d.vorname||!d.nachname) return toast("Bitte Vor- und Nachname eintragen");
+      m.querySelector("#ok").disabled=true;
+      const k=p.id||"p"+Date.now().toString(36); await luxSpeichern({personen:{[k]:d}});
+      if(neu&&oid){ const o=S.orders[oid]; await luxAuftrag(oid,{leute:[...new Set([...(o.lux?.leute||luxLeute(o).map(x=>x.id)),k])]}); }
+      // Dateien gehören zum Zugang: bei geändertem Zugang mitziehen
+      for(const x of Object.values(S.luxA||{}).filter(x=>x.person===k&&x.uid!==d.uid)) await upd("luxausweis/"+x.id,{uid:d.uid}).catch(()=>{});
+      close(); if(oid) luxLeuteDialog(oid);
+    };
+    if(m.querySelector("#lWeg")) m.querySelector("#lWeg").onclick=async()=>{ if(!await confirmBox("Person löschen?",`${esc(luxName(p))} wird mit allen Angaben und hinterlegten Dateien gelöscht.`,"Löschen","bad")) return;
+      try{ for(const x of Object.values(S.luxA||{}).filter(x=>x.person===p.id)) await luxDateiWeg(x); await luxSpeichern({personen:{[p.id]:null}}); }catch(e){ console.error(e); return toast("Löschen fehlgeschlagen: "+(e.message||e.code||"")); }
+      close(); if(oid) luxLeuteDialog(oid); };
+  });
+}
+function luxFirmaDialog(){
+  const f=luxFirma(), F=(k,t,x="")=>`<label class="f">${t}</label><input class="i" data-l="${k}" value="${esc(f[k]||"")}" autocomplete="off" ${x}>`;
+  modal(`<h2>Firma &amp; Ansprechpartner</h2><div class="small mute">Einmal eintragen, gilt für alle Aufträge in Luxemburg.</div>
+   ${F("name","Firma")}${F("adresse","Adresse")}<div class="grid2"><div>${F("mail","E-Mail",'inputmode="email"')}</div><div>${F("tel","Telefon",'inputmode="tel"')}</div></div>${F("taetigkeit","Tätigkeit in Luxemburg")}
+   <h3 style="margin:18px 0 0">Ansprechpartner in Luxemburg</h3><div class="small mute">Muss während der Arbeit in Luxemburg sein, zum Beispiel wer die Montage leitet.</div>
+   ${F("refName","Name")}${F("refAdresse","Adresse")}<div class="grid2"><div>${F("refMail","E-Mail",'inputmode="email"')}</div><div>${F("refTel","Telefon",'inputmode="tel"')}</div></div>
+   ${F("ablage","Wo liegen die Unterlagen in Luxemburg?",'placeholder="leer = auf der Baustelle"')}
+   <h3 style="margin:18px 0 0">Anzeige beim Wirtschaftsministerium</h3><label class="f">Bestätigung gültig bis</label><input class="i" type="date" data-l="betriebBis" value="${esc(f.betriebBis||"")}">
+   <label class="row" style="gap:10px;flex-wrap:nowrap;margin-top:10px"><input type="checkbox" id="lEgal" ${f.betriebEgal?"checked":""} style="width:22px;height:22px;flex:none"><span class="small">Laut Handwerkskammer für uns nicht nötig</span></label>
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,(m,close)=>{
+    m.querySelector("#ok").onclick=async()=>{ const d={betriebEgal:m.querySelector("#lEgal").checked}; m.querySelectorAll("[data-l]").forEach(i=>d[i.dataset.l]=i.value.trim()); await luxSpeichern({firma:d}); close(); toast("Gespeichert ✓"); };
+  });
+}
+function luxZeitDialog(id){
+  const o=S.orders[id], von=luxVon(o);
+  modal(`<h2>Zeitraum in Luxemburg</h2><div>Erster Tag: <b>${luxTag(von)}</b> <span class="small mute">(Termin des Auftrags)</span></div>
+   <label class="f">Letzter Tag</label><input class="i" type="date" id="lB" min="${von}" value="${luxBis(o)}"><label class="f">Unterkunft in Luxemburg (nur bei Übernachtung)</label><input class="i" id="lU" value="${esc(S.lux?.unterkunft?.[id]||"")}" placeholder="Name, Straße, Ort" autocomplete="off">
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,(m,close)=>{
+    m.querySelector("#ok").onclick=async()=>{ const b=m.querySelector("#lB").value; if(b&&b<von) return toast("Der letzte Tag liegt vor dem ersten"); const u=m.querySelector("#lU").value.trim(); await luxAuftrag(id,{bis:b||null}); if(u!==(S.lux?.unterkunft?.[id]||"")) await luxSpeichern({unterkunft:{[id]:u}}); close(); };
+  });
+}
+function luxAngaben(o){
+  const f=luxFirma(), l=luxLeute(o), an=l.filter(p=>p.art==="an"), su=l.filter(p=>p.art==="sub"), b=[], unt=S.lux?.unterkunft?.[o.id];
+  b.push(["Entsendendes Unternehmen",[["Firma",f.name],["Adresse",f.adresse],["E-Mail",f.mail],["Telefon",f.tel]]]);
+  b.push(["Ansprechpartner in Luxemburg",[["Name",f.refName],["Adresse",f.refAdresse],["E-Mail",f.refMail],["Telefon",f.refTel],["Ort der Unterlagen",f.ablage||adresseOf(o)]]]);
+  const tage=luxVon(o)?Math.round((new Date(luxBis(o))-new Date(luxVon(o)))/864e5)+1:0;
+  b.push(["Einsatz",[["Beginn",luxTag(luxVon(o))],["Ende",luxTag(luxBis(o))],["Dauer",tage?`${tage} ${tage===1?"Tag":"Tage"}`:""],["Baustelle",adresseOf(o)],["Bauvorhaben",o.bauvorhaben],["Tätigkeit",f.taetigkeit],...(unt?[["Unterkunft",unt]]:[])]]);
+  an.forEach(p=>b.push([`Arbeitnehmer: ${luxName(p)}`,[["Nachname",p.nachname],["Vorname",p.vorname],["Geburtsdatum",luxTag(p.geb)],["Staatsangehörigkeit",p.staat],["Wohnadresse",p.adresse]]]));
+  if(su.length) b.push(["Subunternehmer",su.map(p=>["Name",luxName(p)])]);
+  return b;
+}
+async function luxKopie(t){ try{ await navigator.clipboard.writeText(t); toast("📋 Kopiert",1200); }catch(e){ toast("Kopieren ging nicht. Bitte markieren und kopieren"); } }
+function luxAngabenDialog(id){
+  const o=S.orders[id], b=luxAngaben(o), fehlt=b.flatMap(([,z])=>z).filter(([,v])=>!v).length;
+  modal(`<h2>Angaben fürs Portal</h2><div class="small mute">Antippen kopiert das Feld. Im Portal einfügen und dort selbst absenden.</div>
+   ${fehlt?`<div class="banner warn small" style="margin-top:10px">${fehlt} ${fehlt===1?"Angabe fehlt":"Angaben fehlen"} noch.</div>`:""}
+   ${b.map(([t,z])=>`<label class="f">${esc(t)}</label><div class="lux-a">${z.map(([k,v])=>v?`<button type="button" data-lk="${esc(v)}"><small>${esc(k)}</small><span data-notr>${esc(v)}</span></button>`:`<div class="weg"><small>${esc(k)}</small><span>fehlt</span></div>`).join("")}</div>`).join("")}
+   <div class="grid2" style="margin-top:14px"><button class="btn" id="lAlle">📋 Alles kopieren</button><a class="btn pri" href="${LUX_PORTAL}" target="_blank" rel="noopener">Portal öffnen ↗</a></div>`,m=>{
+    m.querySelectorAll("[data-lk]").forEach(x=>x.onclick=()=>{ luxKopie(x.dataset.lk); x.classList.add("da"); });
+    m.querySelector("#lAlle").onclick=()=>luxKopie(b.map(([t,z])=>t.toUpperCase()+"\n"+z.map(([k,v])=>`${k}: ${v||"–"}`).join("\n")).join("\n\n"));
+  });
+}
+function luxGemeldetDialog(id){
+  const o=S.orders[id], g=o.lux?.gemeldet, an=luxLeute(o).filter(p=>p.art==="an");
+  if(!luxVon(o)) return toast("Erst einen Termin eintragen");
+  modal(`<h2>Im Portal gemeldet?</h2><div>${esc(an.map(luxName).join(", "))}<br>${luxTag(luxVon(o))}${luxBis(o)>luxVon(o)?" bis "+luxTag(luxBis(o)):""}</div>
+   <label class="f">Nummer der Meldung (wenn vorhanden)</label><input class="i" id="lN" value="${esc(g?.nr||"")}" autocomplete="off">
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn ok" id="ok">✓ Ja, gemeldet</button></div>${g?`<button class="btn ghost block" id="lZ" style="margin-top:8px">Doch nicht gemeldet</button>`:""}`,(m,close)=>{
+    m.querySelector("#ok").onclick=async()=>{ await luxAuftrag(id,{gemeldet:{am:Date.now(),von:myId(),nr:m.querySelector("#lN").value.trim(),start:luxVon(o),ende:luxBis(o),leute:an.map(p=>p.id)},...(g&&g.start===luxVon(o)&&g.ende===luxBis(o)?{}:{badgeAm:null})}); close(); toast("✓ Vermerkt. Jetzt für jeden den Badge herunterladen",3000); };
+    if(m.querySelector("#lZ")) m.querySelector("#lZ").onclick=async()=>{ await luxAuftrag(id,{gemeldet:null}); close(); };
+  });
+}
+// Sicherheitsplan: Gliederung nach der Liste der Luxemburger Arbeitsinspektion (ITM). Die Texte sind Vorschläge, der Betrieb prüft sie.
+const LUX_GEFAHR=[
+  ["Platten und Bauteile tragen","Quetschungen, Rückenbelastung, herabfallende Teile","Große Teile zu zweit tragen, Transportwagen nutzen, Handschuhe und Sicherheitsschuhe, Wege vorher freiräumen"],
+  ["Noch nicht befestigte Wände und Türen","Umkippen, Quetschungen","Zu zweit aufstellen, gegen Umfallen sichern, erst loslassen, wenn befestigt"],
+  ["Bohren in Wand, Boden und Fliesen","Staub, Lärm, Splitter","Absaugung am Bohrer, Schutzbrille, Gehörschutz, Atemschutz (mindestens FFP2)"],
+  ["Leitungen in Wand und Boden","Stromschlag, Wasserschaden","Vor dem Bohren Leitungen orten und bei der Bauleitung nach Plänen fragen"],
+  ["Elektrowerkzeuge","Stromschlag, Schnittverletzungen","Nur geprüfte Geräte, Sichtprüfung vor Gebrauch, Anschluss über Fehlerstromschutz"],
+  ["Platten und Profile zuschneiden","Schnittverletzungen, Staub, Lärm","Werkstück festspannen, Schutzvorrichtungen nutzen, Schutzbrille, Gehörschutz, Absaugung"],
+  ["Arbeiten auf Leitern und Tritten","Absturz","Geprüfte Leitern, standsicher aufstellen, nicht hinauslehnen"],
+  ["Kabel, Verpackung und Werkzeug am Boden","Stolpern, Rutschen","Arbeitsplatz aufräumen, Kabel an der Wand führen, Abfall sofort entsorgen"],
+  ["Silikon, Kleber und Reiniger","Reizung von Haut, Augen und Atemwegen","Sicherheitsdatenblätter beachten, lüften, Handschuhe"],
+  ["Andere Firmen im selben Bereich","Gegenseitige Gefährdung","Mit Bauleitung und Sicherheitskoordinator absprechen, Arbeitsbereich absperren"]];
+function luxPpssDialog(id){
+  const o=S.orders[id], f=luxFirma(), v=S.lux?.ppss||{}, l=luxLeute(o), aus=new Set(v.aus||[]);
+  modal(`<h2>Sicherheitsplan (PPSS)</h2><div class="small mute">Die Texte sind ein Vorschlag. Prüf, ob sie zu eurer Arbeit passen. Änderungen merkt sich die App fürs nächste Mal.</div>
+   <div class="grid2"><div><label class="f">Wer leitet die Montage?</label><input class="i" id="pN" value="${esc(v.leiter||f.refName||"")}" autocomplete="off"></div><div><label class="f">Funktion</label><input class="i" id="pF" value="${esc(v.funktion||"")}" placeholder="z. B. Inhaber"></div></div>
+   <div class="grid2"><div><label class="f">Personen vor Ort</label><input class="i" id="pA" inputmode="numeric" value="${l.length||""}"></div><div><label class="f">Ersthelfer</label><input class="i" id="pE" value="${esc(v.ersthelfer||"")}" autocomplete="off"></div></div>
+   <label class="f">Arbeiten und Ablauf</label><textarea class="i" id="pT" style="min-height:130px">${esc(v.ablauf||"Bauteile anliefern und zum Einbauort bringen. Maße prüfen, Platten und Profile bei Bedarf anpassen. Löcher in Wand und Boden bohren, Trennwände, Vorderfronten und Türen aufstellen und befestigen. Türen einstellen, Arbeitsplatz reinigen.")}</textarea>
+   <label class="f">Erste Hilfe</label><textarea class="i" id="pH" style="min-height:110px">${esc(v.hilfe||"Notruf 112 (Rettungsdienst und Feuerwehr), Polizei 113. Verletzte versorgen und nicht allein lassen. Verbandkasten ist im Fahrzeug. Jeden Unfall sofort der Bauleitung und JD Brüder melden.")}</textarea>
+   <label class="f">Gefahren und Schutzmaßnahmen</label><div class="lux-l">${LUX_GEFAHR.map((g,i)=>`<div class="lux-z"><label><input type="checkbox" data-pg="${i}" ${aus.has(i)?"":"checked"}><span><b>${esc(g[0])}</b><small>${esc(g[2])}</small></span></label></div>`).join("")}</div>
+   <label class="f">Weitere Gefahren dieser Baustelle</label><textarea class="i" id="pW" style="min-height:70px" placeholder="z. B. Vorgaben der Bauleitung">${esc(o.lux?.ppss?.extra||"")}</textarea>
+   <label class="row" style="gap:10px;flex-wrap:nowrap;margin-top:14px"><input type="checkbox" id="pOk" style="width:24px;height:24px;flex:none"><span><b>Ich habe den Plan geprüft</b></span></label>
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">📄 PDF erstellen</button></div>`,(m,close)=>{
+    const w=s=>m.querySelector(s).value.trim();
+    m.querySelector("#ok").onclick=async()=>{
+      if(!luxVon(o)) return toast("Erst einen Termin eintragen");
+      if(!w("#pN")) return toast("Bitte eintragen, wer die Montage leitet");
+      if(!(parseInt(w("#pA"),10)>0)) return toast("Bitte die Anzahl der Personen eintragen");
+      if(!m.querySelector("#pOk").checked) return toast("Bitte den Plan prüfen und den Haken setzen");
+      const d={leiter:w("#pN"),funktion:w("#pF"),ersthelfer:w("#pE"),ablauf:w("#pT"),hilfe:w("#pH"),aus:[...m.querySelectorAll("[data-pg]")].filter(c=>!c.checked).map(c=>+c.dataset.pg)}, extra=w("#pW");
+      const bt=m.querySelector("#ok"); bt.disabled=true;
+      try{ const blob=await luxPpssPdf(o,{...d,extra,anzahl:parseInt(w("#pA"),10)}), name=`Sicherheitsplan_${String(o.nr||o.id).replace(/[^\w-]+/g,"-")}.pdf`;
+        await luxSpeichern({ppss:d}); await luxAuftrag(id,{ppss:{stand:"erstellt",am:Date.now(),extra}}); close(); dokViewer(URL.createObjectURL(blob),"pdf","Sicherheitsplan "+(o.nr||o.id),{sauber:false,datei:{blob,name}});
+      }catch(e){ console.error(e); bt.disabled=false; toast("PDF konnte nicht erstellt werden: "+(e.message||e)); }
+    };
+  });
+}
+async function luxPpssPdf(o,v){
+  const jsPDF=await loadJsPDF(), pdf=new jsPDF({unit:"mm",format:"a4",compress:true}), X=18, B=174, f=luxFirma(); let y=20;
+  const platz=h=>{ if(y+h>280){ pdf.addPage(); y=20; } };
+  const schrift=(g,fett,farbe=[25,25,25])=>{ pdf.setFont("helvetica",fett?"bold":"normal"); pdf.setFontSize(g); pdf.setTextColor(...farbe); };
+  const text=t=>{ schrift(10); String(t||"").split("\n").forEach(a=>pdf.splitTextToSize(pdfTxt(a),B).forEach(z=>{ platz(5); pdf.text(z,X,y); y+=4.8; })); y+=1; };
+  const titel=t=>{ platz(18); y+=4; schrift(11.5,true,[28,52,88]); pdf.text(pdfTxt(t),X,y); pdf.setDrawColor(190,200,215); pdf.line(X,y+1.8,X+B,y+1.8); y+=7.5; };
+  const zeile=(k,w)=>{ if(!w) return; schrift(10); const l=pdf.splitTextToSize(pdfTxt(w),B-52); platz(l.length*4.8+1); schrift(10,false,[105,105,105]); pdf.text(pdfTxt(k),X,y); schrift(10); pdf.text(l,X+52,y); y+=l.length*4.8+1; };
+  schrift(17,true); pdf.text(pdfTxt("Besonderer Sicherheits- und Gesundheitsschutzplan"),X,y); y+=6.5;
+  schrift(10,false,[105,105,105]); pdf.text(pdfTxt("Plan particulier de sécurité et de santé (PPSS)"),X,y); y+=4;
+  titel("1. Unternehmen"); zeile("Firma",f.name); zeile("Adresse",f.adresse); zeile("Telefon",f.tel); zeile("E-Mail",f.mail);
+  titel("2. Baustelle"); zeile("Bauvorhaben",o.bauvorhaben); zeile("Adresse",adresseOf(o)); zeile("Auftrag",o.nr); zeile("Bauleitung",[o.bauleiterName,o.bauleiterTel].filter(Boolean).join(", "));
+  titel("3. Personal und Zeitraum"); zeile("Leitung der Montage",[v.leiter,v.funktion].filter(Boolean).join(", ")); zeile("Personen vor Ort",String(v.anzahl)); zeile("Beginn",luxTag(luxVon(o))); zeile("Ende",luxTag(luxBis(o)));
+  titel("4. Arbeiten und Ablauf"); zeile("Tätigkeit",f.taetigkeit); text(v.ablauf);
+  titel("5. Erste Hilfe"); zeile("Ersthelfer",v.ersthelfer); text(v.hilfe);
+  titel("6. Gefahren und Schutzmaßnahmen");
+  const sp=[[X,48],[X+51,46],[X+100,74]], KOPF=["Arbeit / Gefahr","Mögliche Folgen","Schutzmaßnahmen"];
+  const reihe=(z,kopf)=>{ schrift(9,true); const l=z.map((t,i)=>{ schrift(9,kopf||i===0); return pdf.splitTextToSize(pdfTxt(t),sp[i][1]); }), h=Math.max(...l.map(a=>a.length))*4.2+3;
+    if(y+h>280){ pdf.addPage(); y=20; if(!kopf) reihe(KOPF,true); }
+    l.forEach((a,i)=>{ schrift(9,kopf||i===0); pdf.text(a,sp[i][0],y); }); pdf.setDrawColor(215); pdf.line(X,y+h-4.4,X+B,y+h-4.4); y+=h; };
+  reihe(KOPF,true); LUX_GEFAHR.filter((g,i)=>!v.aus.includes(i)).forEach(g=>reihe(g));
+  if(v.extra){ titel("7. Besonderheiten dieser Baustelle"); text(v.extra); }
+  platz(34); y+=16; pdf.setDrawColor(120); pdf.line(X,y,X+70,y); pdf.line(X+88,y,X+B,y); schrift(8.5,false,[105,105,105]); pdf.text("Ort, Datum",X,y+4); pdf.text(pdfTxt("Unterschrift "+v.leiter),X+88,y+4);
+  const N=pdf.getNumberOfPages(); for(let i=1;i<=N;i++){ pdf.setPage(i); schrift(8,false,[140,140,140]); pdf.text(pdfTxt(`${f.name} · Auftrag ${o.nr||o.id} · Seite ${i} von ${N}`),X,290); }
+  return pdf.output("blob");
+}
+
 /* ============ Ereignisse ============ */
 function bindNachrichten(id){
   const o=S.orders[id]; if(!o) return;
@@ -6866,7 +7135,7 @@ function bind(r){
 function bindDetail(id){
   const o=S.orders[id]; if(!o) return;
   const P=orderPath(id);
-  bindLohn(o); bindVordruck(o); bindEinsatz(o);
+  bindLohn(o); bindVordruck(o); bindEinsatz(o); bindLux(id);
   document.querySelectorAll("[data-fold]").forEach(d=>d.ontoggle=()=>{ S.fold[d.dataset.fold]=d.open; });
   // Knöpfe Planung / Baustelle / Unterlagen: immer nur einer offen
   document.querySelectorAll(".det-grid>details.sk").forEach(d=>d.addEventListener("toggle",()=>{ if(!d.open) return;
