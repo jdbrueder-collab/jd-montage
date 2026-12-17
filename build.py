@@ -60,7 +60,7 @@ if VORSCHAU:
 .vorschau-band a{display:flex;align-items:center;min-height:32px;padding:0 14px;border-radius:9px;background:#111214;color:#fff;text-decoration:none}
 body{padding-top:calc(40px + env(safe-area-inset-top))!important}
 header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
-@media(min-width:1000px){nav.tabs{margin-top:40px}}
+html .tun-dock{top:calc(env(safe-area-inset-top) + 44px)!important}
 </style>""", 1)
     # Vorschau und App gleich (nach dem Übernehmen): keine Leiste, es gibt nur noch die eine App
     gleich = (here / "original-claude.html").read_text(encoding="utf-8") == (here / "vorschau/original.html").read_text(encoding="utf-8")
