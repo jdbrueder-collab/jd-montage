@@ -50,7 +50,8 @@ Deno.serve(async (req) => {
       if (body?.nachholen) return json(await abruf(db, "nachholen", String(body.nachholen)));
       // Unterlagen/Zusagen für vorhandene Aufträge aus älteren Mails nachladen – legt keine neuen Aufträge an
       if (body?.ergaenzen) return json(await abruf(db, "ergaenzen", "", { abfrage: String(body.ergaenzen), nurBestehende: true }));
-      if (body?.erinnerung) return json(await metaErinnerung(db, false));
+      // Stündlich: Erinnerungs-Mail an meta (zur eingestellten Uhrzeit) und um 6, 7, 17 und 18 Uhr „Berichte prüfen“ an die Chefs
+      if (body?.erinnerung) { const r: any = await metaErinnerung(db, false); try { r.berichte = await berichtErinnerung(db); } catch (e: any) { r.berichte = { fehler: e.message || String(e) }; } return json(r); }
       // Jede Minute: hat sich im Postfach etwas getan? Nur dann laufen Abruf und Zuordnung
       if (body?.schnell) return json(await schnell(db));
       // Fertige Aufträge mit Lexware-Rechnungen abgleichen (lexFertig: "probe" = nur auflisten, "anwenden" = eindeutige → erledigt)
@@ -302,8 +303,8 @@ async function pushSubBericht(db: any, id: string) {
   const { data: prof } = await db.from("profiles").select("name").eq("id", wer || "00000000-0000-0000-0000-000000000000").maybeSingle();
   const von = rollen.info?.[wer]?.firma || rollen.info?.[wer]?.name || prof?.name || (o.berichtVonSub ? "Subunternehmer" : "Mitarbeiter");
   return await pushSenden(db, await chefIds(db), {
-    titel: `Montage fertig – bitte prüfen: ${o.nr}`,
-    text: `${von} hat die Montage abgeschlossen und den Bericht abgegeben${o.bauvorhaben ? " – " + o.bauvorhaben : ""}. Antippen, prüfen und bestätigen.`,
+    titel: `📝 Bericht kontrollieren: ${o.nr}`,
+    text: `${von} hat den Bericht fertig geschrieben${o.bauvorhaben ? " – " + o.bauvorhaben : ""}. Antippen, kontrollieren und bestätigen.`,
     url: APP_URL + "#a-" + id,
   });
 }
@@ -464,11 +465,33 @@ async function pushNachricht(db: any, nid: string, von: string) {
   const rollen = (await getDoc(db, "einstellungen", "rollen")) || {};
   const { data: prof } = await db.from("profiles").select("name").eq("id", von).maybeSingle();
   const wer = rollen.info?.[von]?.firma || rollen.info?.[von]?.name || prof?.name || "JD Brüder";
+  // Sub hat seinen Anteil (oder eine Änderung) abgegeben → als „Bericht kontrollieren“ melden, nicht als normale Nachricht
+  const fertig = /^(🤝 Meine Montageabrechnung ist fertig|✏️ Meine Änderung ist fertig)/.test(String(n.text || ""));
   return await pushSenden(db, an, {
-    titel: `💬 ${o.nr} · ${wer}`,
-    text: String(n.text || "").slice(0, 180),
+    titel: fertig ? `📝 Bericht kontrollieren: ${o.nr}` : `💬 ${o.nr} · ${wer}`,
+    text: fertig ? `${wer} hat den Bericht fertig geschrieben${o.bauvorhaben ? " – " + o.bauvorhaben : ""}. Antippen, kontrollieren und bestätigen.` : String(n.text || "").slice(0, 180),
     url: APP_URL + "#a-" + n.auftragId,
   });
+}
+/** Morgens um 6 und 7 Uhr, abends um 17 und 18 Uhr (deutsche Zeit): Chefs erinnern, die Berichte zu prüfen – jeden Tag, je Stunde höchstens einmal */
+const BERICHT_STUNDEN = [6, 7, 17, 18];
+async function berichtErinnerung(db: any) {
+  const jetzt = berlin();
+  if (!BERICHT_STUNDEN.includes(jetzt.stunde)) return { gesendet: 0, grund: "nicht die Uhrzeit" };
+  const settings = (await getDoc(db, "einstellungen", "allgemein")) || {};
+  const schluessel = `${jetzt.datum} ${jetzt.stunde}`;
+  if (settings.berichtErinnerung?.zuletzt === schluessel) return { gesendet: 0, grund: "schon gesendet" };
+  await updDoc(db, "einstellungen", "allgemein", { berichtErinnerung: { zuletzt: schluessel, am: Date.now() } });
+  // Montage vorbei (morgens: bis gestern, abends: bis heute), aber noch nicht erledigt
+  const tag = (t: number) => berlin(new Date(t)).datum;
+  const abends = jetzt.stunde >= 12;
+  const fehlt = Object.values(await getCol(db, "auftraege")).filter((o: any) => o.termin && !o.storniert && !o.abschluss && !o.test && !/^TEST/i.test(String(o.nr || "")) && (abends ? tag(+o.termin) <= jetzt.datum : tag(+o.termin) < jetzt.datum))
+    .sort((x: any, y: any) => +x.termin - +y.termin).map((o: any) => String(o.nr || ""));
+  const text = fehlt.length
+    ? `Bitte prüfen, ob alle Berichte geschrieben sind. Montage vorbei, noch nicht erledigt (${fehlt.length}): ${fehlt.slice(0, 8).join(", ")}${fehlt.length > 8 ? " …" : ""}`
+    : "Bitte prüfen, ob alle Berichte geschrieben sind. Laut App ist gerade nichts offen.";
+  const r = await pushSenden(db, await chefIds(db), { titel: "📝 Berichte prüfen", text, url: APP_URL });
+  return { ...r, offen: fehlt.length };
 }
 async function pushTest(db: any, uid: string) {
   return await pushSenden(db, new Set([uid]), { titel: "Benachrichtigungen sind an ✓", text: "Du bekommst Bescheid, sobald meta einen Auftrag als abholbereit meldet.", url: APP_URL });
