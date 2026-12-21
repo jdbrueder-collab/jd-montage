@@ -8249,10 +8249,16 @@ async function jetztAktualisieren(){
   location.reload();
 }
 // Gibt es eine neuere Version? (version.json wird beim Bauen geschrieben) → roter Punkt am Knopf
-async function versionPruefen(){
+// Beim Öffnen und Schließen: neue Version von selbst laden – nur wenn kein Fenster offen ist und gerade kein Feld bearbeitet wird
+let dateiWahlAm=0; document.addEventListener("click",e=>{ if(e.target?.matches?.('input[type="file"]')) dateiWahlAm=Date.now(); },true); // Kamera/Fotoauswahl: App ist kurz „weg“, dann nicht neu laden
+const appRuhig=()=>Date.now()-dateiWahlAm>5*60000 && !document.querySelector("#modalRoot .modalbg, .dv, .lightbox, body.tun-auf") && !document.activeElement?.matches?.("input,textarea,select");
+try{ if(window.JD_BUILD && sessionStorage.getItem("jdAutoUpd")===window.JD_BUILD){ sessionStorage.removeItem("jdAutoUpd"); setTimeout(()=>toast("App aktualisiert ✓",2500),1500); } }catch(e){}
+async function versionPruefen(auto){
   if(!window.JD_BUILD) return;
   try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.json()).build;
-    if(v && v!==window.JD_BUILD){ $("#aktualisieren")?.classList.add("neu"); if(!S.versionGemeldet){ S.versionGemeldet=true; toast("Neue Version da – oben rechts auf ↻ tippen",4500); } } }catch(e){}
+    if(v && v!==window.JD_BUILD){ let schon=""; try{ schon=sessionStorage.getItem("jdAutoUpd")||""; }catch(e){}
+      if(auto===true && schon!==v && appRuhig()){ try{ sessionStorage.setItem("jdAutoUpd",v); }catch(e){} return jetztAktualisieren(); }
+      $("#aktualisieren")?.classList.add("neu"); if(!S.versionGemeldet){ S.versionGemeldet=true; toast("Neue Version da – oben rechts auf ↻ tippen",4500); } } }catch(e){}
 }
 $("#aktualisieren").onclick=jetztAktualisieren;
 // Fußleiste („Insel“): beim Runterscrollen und beim Tippen in Felder ausblenden, beim Hochscrollen wieder zeigen
@@ -8264,8 +8270,8 @@ $("#aktualisieren").onclick=jetztAktualisieren;
   document.addEventListener("focusin",e=>{ if(e.target.matches?.("input,textarea,select")) setze(true); });
   document.addEventListener("focusout",()=>setTimeout(()=>{ if(!document.activeElement?.matches?.("input,textarea,select")) setze(false); },120));
   window.addEventListener("hashchange",()=>{ setze(false); document.body.classList.remove("menu-auf","tun-auf"); }); }
-setTimeout(versionPruefen,8000); setInterval(versionPruefen,10*60000);
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ versionPruefen(); setTimeout(ankunftPruefen,800); } });
+setTimeout(()=>versionPruefen(true),3000); setInterval(versionPruefen,10*60000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ versionPruefen(true); setTimeout(ankunftPruefen,800); } else versionPruefen(true); });
 setInterval(()=>{ if(S.user&&document.visibilityState==="visible") ankunftPruefen(); },45000);
 
 boot();

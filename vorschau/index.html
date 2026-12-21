@@ -862,7 +862,14 @@ td.korrigiert small{display:block;font-size:11.5px;font-weight:500;color:#5c4700
 <script src="../config.js"></script>
 <script>if(navigator.serviceWorker){const r=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=(u,o)=>r(u==="sw.js"?"../sw.js":u,{...(o||{}),scope:"../"});}</script>
 <script src="../claude-shim.js"></script>
-
+<style>
+/* Leiste „Neue Ansicht“: fest oben, der Kopf der App rutscht darunter; Fenster und Fotos liegen darüber */
+.vorschau-band{position:fixed;left:0;right:0;top:0;z-index:30;box-sizing:border-box;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 20px;display:flex;align-items:center;justify-content:space-between;background:#b49759;color:#111214;font:700 14px/1.2 system-ui,-apple-system,sans-serif}
+.vorschau-band a{display:flex;align-items:center;min-height:32px;padding:0 14px;border-radius:9px;background:#111214;color:#fff;text-decoration:none}
+body{padding-top:calc(40px + env(safe-area-inset-top))!important}
+header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
+html .tun-dock{top:calc(env(safe-area-inset-top) + 44px)!important}
+</style>
 <style>
 /* Fest wie eine App: kein Zoomen, kein seitliches Verrutschen, kein Gummiband-Effekt */
 html,body{overflow-x:clip;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -871,9 +878,9 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="d2c46d3abfd8";</script>
+<script>window.JD_BUILD="0ea23793833c";</script>
 </head>
-<body>
+<body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
   <div class="logo">JD Brüder<small>Montage</small></div>
   <div class="sp"></div>
@@ -8268,10 +8275,16 @@ async function jetztAktualisieren(){
   location.reload();
 }
 // Gibt es eine neuere Version? (version.json wird beim Bauen geschrieben) → roter Punkt am Knopf
-async function versionPruefen(){
+// Beim Öffnen und Schließen: neue Version von selbst laden – nur wenn kein Fenster offen ist und gerade kein Feld bearbeitet wird
+let dateiWahlAm=0; document.addEventListener("click",e=>{ if(e.target?.matches?.('input[type="file"]')) dateiWahlAm=Date.now(); },true); // Kamera/Fotoauswahl: App ist kurz „weg“, dann nicht neu laden
+const appRuhig=()=>Date.now()-dateiWahlAm>5*60000 && !document.querySelector("#modalRoot .modalbg, .dv, .lightbox, body.tun-auf") && !document.activeElement?.matches?.("input,textarea,select");
+try{ if(window.JD_BUILD && sessionStorage.getItem("jdAutoUpd")===window.JD_BUILD){ sessionStorage.removeItem("jdAutoUpd"); setTimeout(()=>toast("App aktualisiert ✓",2500),1500); } }catch(e){}
+async function versionPruefen(auto){
   if(!window.JD_BUILD) return;
   try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.json()).build;
-    if(v && v!==window.JD_BUILD){ $("#aktualisieren")?.classList.add("neu"); if(!S.versionGemeldet){ S.versionGemeldet=true; toast("Neue Version da – oben rechts auf ↻ tippen",4500); } } }catch(e){}
+    if(v && v!==window.JD_BUILD){ let schon=""; try{ schon=sessionStorage.getItem("jdAutoUpd")||""; }catch(e){}
+      if(auto===true && schon!==v && appRuhig()){ try{ sessionStorage.setItem("jdAutoUpd",v); }catch(e){} return jetztAktualisieren(); }
+      $("#aktualisieren")?.classList.add("neu"); if(!S.versionGemeldet){ S.versionGemeldet=true; toast("Neue Version da – oben rechts auf ↻ tippen",4500); } } }catch(e){}
 }
 $("#aktualisieren").onclick=jetztAktualisieren;
 // Fußleiste („Insel“): beim Runterscrollen und beim Tippen in Felder ausblenden, beim Hochscrollen wieder zeigen
@@ -8283,8 +8296,8 @@ $("#aktualisieren").onclick=jetztAktualisieren;
   document.addEventListener("focusin",e=>{ if(e.target.matches?.("input,textarea,select")) setze(true); });
   document.addEventListener("focusout",()=>setTimeout(()=>{ if(!document.activeElement?.matches?.("input,textarea,select")) setze(false); },120));
   window.addEventListener("hashchange",()=>{ setze(false); document.body.classList.remove("menu-auf","tun-auf"); }); }
-setTimeout(versionPruefen,8000); setInterval(versionPruefen,10*60000);
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ versionPruefen(); setTimeout(ankunftPruefen,800); } });
+setTimeout(()=>versionPruefen(true),3000); setInterval(versionPruefen,10*60000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ versionPruefen(true); setTimeout(ankunftPruefen,800); } else versionPruefen(true); });
 setInterval(()=>{ if(S.user&&document.visibilityState==="visible") ankunftPruefen(); },45000);
 
 boot();
