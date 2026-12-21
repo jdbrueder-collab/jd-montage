@@ -1080,7 +1080,10 @@ async function lexKunden(db: any) {
     if (r.last !== false) break;
   }
   const fest = (await getDoc(db, "lohn", "lexware")) || {};
-  const wahl = (k: string, land: string) => alle.find((c) => c.id === fest[k]) || (alle.filter((c) => c.land === land).length === 1 ? alle.find((c) => c.land === land) : null);
+  // Nur die beiden bestehenden meta-Kunden (Deutschland und Luxemburg) – nie einen neuen anlegen oder einen später angelegten nehmen:
+  // fest zugeordnet, sonst je Land der älteste (kleinste Kundennummer)
+  const wahl = (k: string, land: string) => alle.find((c) => c.id === fest[k])
+    || alle.filter((c) => c.land === land && /meta\s*trennwand/i.test(c.name)).sort((a, b) => (Number(a.nr) || 1e9) - (Number(b.nr) || 1e9))[0] || null;
   return { de: wahl("de", "DE"), lu: wahl("lu", "LU"), alle };
 }
 // Dienstleistung „Bauleistung Meta“ aus Lexware (Artikel → Dienstleistungen) – steht auf jeder Rechnung an meta

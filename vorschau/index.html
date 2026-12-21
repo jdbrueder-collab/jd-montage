@@ -880,7 +880,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="4710270a2108";</script>
+<script>window.JD_BUILD="9e45e6352e49";</script>
 </head>
 <body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
@@ -2483,7 +2483,7 @@ function korrekturDialog(fid){
   });
 }
 // Nachtrag zu einer schon geschriebenen Rechnung: eigene Rechnung
-const nachtragHtml=o=>[o.id+"~nachtrag",o.id+"~nachtrag2"].filter(k=>S.fin[k]).map(k=>{ const f=S.fin[k], st=f.rechnungStatus||"offen"; return `<div class="card"><h3>Nachtrag ${fmtEUR(f.summe)}</h3><div class="small mute">${esc(f.bemerkung||"")} · ${RECHNUNG[st][0]}</div>${st==="offen"?istLux(f)?`<div data-luxnt>${luxKopierHtml(k,o)}</div>`:`<button type="button" class="btn pri block" data-ntsenden="${esc(k)}" style="margin-top:10px">Rechnung schreiben und senden</button>`:""}</div>`; }).join("");
+const nachtragHtml=o=>[o.id+"~nachtrag",o.id+"~nachtrag2"].filter(k=>S.fin[k]).map(k=>{ const f=S.fin[k], st=f.rechnungStatus||"offen"; return `<div class="card"><h3>Nachtrag ${fmtEUR(f.summe)}</h3><div class="small mute">${esc(f.bemerkung||"")} · ${RECHNUNG[st][0]}</div>${st==="offen"?`<button type="button" class="btn pri block" data-ntsenden="${esc(k)}" style="margin-top:10px">Rechnung schreiben und senden</button>`:""}</div>`; }).join("");
 // Knöpfe der neuen Bausteine (auf jeder Seite)
 function bindNeu(){
   const jeder=(q,fn)=>document.querySelectorAll("#app "+q).forEach(b=>b.onclick=()=>fn(b));
@@ -3614,17 +3614,16 @@ function finanzCard(o,f){
   const st=f.rechnungStatus||"offen"; const order=["offen","freigegeben","erstellt","versendet","bezahlt"]; const idx=order.indexOf(st);
   let actions="";
   if(st==="offen"&&korrNeu(f)) actions=`<button type="button" class="btn pri block" data-korr="${esc(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id)}">Korrektur ansehen und annehmen</button><div class="small mute" style="margin-top:6px">Danach kannst du die Rechnung mit der neuen Summe schreiben.</div>`;
-  else if(st==="offen") actions=istLux(f)?luxKopierHtml(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id||idOf(o.nr),o):`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button><button class="btn sm ghost block" id="rgFrei" style="margin-top:6px">📑 Nur als Entwurf in Lexware anlegen</button>`;
+  else if(st==="offen") actions=`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button>`; // auch Luxemburg (Layout „Luxemburg“)
   // Abrechnung stimmt nicht: freundliche Mail an meta, bis die korrigierte kommt ist die Freigabe gesperrt
   const bean=f.beanstandet, darfBean=!f.lexId&&(st==="offen"||st==="freigegeben")&&can.senden();
   if(bean) actions=`<div class="banner warn small" style="margin:0 0 8px">⚠️ <b>Beanstandet am ${fmtDT(bean.am)}</b> – wartet auf die korrigierte Abrechnung von meta.<div style="margin-top:4px;white-space:pre-wrap">${esc(bean.grund||"")}</div></div>
     <button class="btn sm ghost block" id="beanZurueck">Beanstandung zurücknehmen</button>`;
   else if(darfBean) actions+=`<button class="btn ghost block" id="beanstanden" style="margin-top:8px;color:var(--warn)">⚠️ Stimmt nicht – an meta zurückschicken</button>`;
-  if(st==="freigegeben"&&istLux(f)) actions=(f.lexId?`<a class="btn block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener" style="margin-bottom:6px">📄 Entwurf in Lexware öffnen</a>`:"")+luxKopierHtml(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id||idOf(o.nr),o);
-  else if(st==="freigegeben") actions=(f.lexId?`<button class="btn pri block" id="rgSenden" style="margin-bottom:8px">📨 Rechnung an meta senden</button><a class="btn block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener">📄 Entwurf in Lexware öffnen</a><button class="btn block" id="lexAbgl" style="margin-top:8px">🔄 Mit Lexware abgleichen (Betrag &amp; Nummer)</button>`
-    :`<button class="btn pri block" id="lexNeu">📑 Entwurf in Lexware anlegen</button>`)
+  if(st==="freigegeben") actions=(f.lexId?`<button class="btn pri block" id="rgSenden" style="margin-bottom:8px">📨 Rechnung an meta senden</button><a class="btn block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener">📄 Entwurf in Lexware öffnen</a><button class="btn block" id="lexAbgl" style="margin-top:8px">🔄 Mit Lexware abgleichen (Betrag &amp; Nummer)</button>`
+    :`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button>`)
     +`<details style="margin-top:10px"><summary class="small mute" style="cursor:pointer">Von Hand in Lexware schreiben …</summary><button class="btn block" id="rgCopy" style="margin-top:8px">📋 Rechnungsdaten für Lexware kopieren</button><label class="f">Rechnungsnummer aus Lexware</label><input class="i" id="rgNr" placeholder="z. B. RE261105"><button class="btn block" id="rgErstellt" style="margin-top:8px">In Lexware erstellt ✓</button></details>`;
-  if(st==="erstellt") actions=`${istLux(f)?"":`<button class="btn pri block" id="rgSenden">📨 Rechnung an meta senden</button>`}<button class="btn ${istLux(f)?"pri":"sm ghost"} block" id="rgSend" style="margin-top:6px">${istLux(f)?"Aus Lexware verschickt → als versendet markieren":"Schon selbst verschickt → als versendet markieren"}</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Betrag mit Lexware abgleichen</button>`:""}`;
+  if(st==="erstellt") actions=`<button class="btn pri block" id="rgSenden">📨 Rechnung an meta senden</button><button class="btn sm ghost block" id="rgSend" style="margin-top:6px">Schon selbst verschickt → als versendet markieren</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Betrag mit Lexware abgleichen</button>`:""}`;
   if(st==="versendet") actions=`<button class="btn ghost block" id="rgPaid">Zahlung eingegangen ✓</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Zahlung in Lexware prüfen</button>`:""}`;
   // Rechnung (oder Freigabe) zurücknehmen: kleiner Link ganz unten
   if(st!=="offen"&&!bean) actions+=`<button class="btn sm ghost block" id="rgStorno" style="margin-top:8px;color:var(--bad)">↩︎ ${st==="freigegeben"?"Freigabe zurücknehmen":"Rechnung stornieren"}</button>`;
@@ -3991,11 +3990,10 @@ const rechnungAn=fid=>{ const o=S.orders[S.fin[fid]?.auftragId||fid]; return ist
 async function rechnungSenden(fid,fehlt=[]){
   const f=S.fin[fid]; if(!f) return;
   if(korrNeu(f)&&!f.lexId&&(f.rechnungStatus||"offen")==="offen"){ toast("Erst die Korrektur von meta annehmen oder ablehnen",4000); return korrekturDialog(fid); } const o=S.orders[f.auftragId||fid]||{nr:f.nr};
-  if(istLux(f)) return toast("🇱🇺 Luxemburg wird von Hand in Lexware geschrieben und verschickt – Auftrag und Summe kopieren");
   const hatLex=!!f.lexId, lu=kundeVon(f)==="lu";
   const txt=`${fehlt.length?`<div class="banner bad small" style="margin-bottom:8px">⚠️ Laut Abgleich fehlt noch: ${esc(fehlt.join(", "))}</div>`:""}
    <div class="small" style="line-height:1.6">Auftrag <b>${esc(o.nr||f.nr)}</b><br>
-    An <b>${esc(kundeText(f))}</b>${f.lexKunde?` <span class="mute">(${esc(f.lexKunde)})</span>`:""} – Anschrift aus Lexware Office<br>
+    An <b>${esc(kundeText(f))}</b>${f.lexKunde?` <span class="mute">(${esc(f.lexKunde)})</span>`:""} – Anschrift aus Lexware Office${lu?", Layout „Luxemburg“":""}<br>
     Netto <b>${fmtEUR(f.summe)}</b>${lu?` + 17 % MwSt Luxemburg = <b>${fmtEUR(bruttoVon(f))} brutto</b>`:` · Steuer wie bei euren bisherigen Rechnungen an meta Deutschland`}<br>
     Mail an <b>${esc(rechnungAn(fid))}</b> · Betreff „Rechnung RE… von JD Brüder GbR“, PDF im Anhang</div>
    ${testHinweis(o)}
@@ -4040,10 +4038,9 @@ function buchDialog(id){
   const kannZurueck=offen&&!!S.orders[g.fid]&&can.senden()&&!f.lexId;
   const knoepfe=`<div style="display:grid;gap:8px;margin-top:12px">
     ${kOffen?`<button class="btn pri block" id="bhKorrektur">Korrektur ansehen und annehmen</button>`:""}
-    ${offen&&!kOffen&&istLux(f)?`<div>${luxKopierHtml(g.fid,S.orders[g.f.auftragId||g.fid]||o)}</div>`:""}
-    ${offen&&!kOffen&&!istLux(f)?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
-      <button class="btn sm ghost block" id="bhFrei">📑 Nur als Entwurf in Lexware anlegen</button>`:""}
-    ${s.k==="rechnung"&&!istLux(f)&&["freigegeben","erstellt"].includes(f.rechnungStatus)&&!f.versand?`<button class="btn pri block" id="bhSenden">📨 Rechnung an meta senden</button>`:""}
+    ${offen&&!kOffen?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
+`:""}
+    ${s.k==="rechnung"&&["freigegeben","erstellt"].includes(f.rechnungStatus)&&!f.versand?`<button class="btn pri block" id="bhSenden">📨 Rechnung an meta senden</button>`:""}
     ${o.abschluss&&(offen||!g)?`<button class="btn block" id="bhKorr">✏️ Bericht korrigieren</button>`:""}
     ${kannZurueck?`<button class="btn ghost block" id="bhZurueck" style="color:var(--warn)">⚠️ An meta zurückschicken${a?.fehlt.length?" – mit allem, was fehlt":""}</button>`:""}
     ${s.k==="zurueck"?`<button class="btn sm ghost block" id="bhBeanWeg">Rücksendung zurücknehmen</button>`:""}
