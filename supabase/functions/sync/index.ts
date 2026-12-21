@@ -53,7 +53,8 @@ Deno.serve(async (req) => {
       // Stündlich: Erinnerungs-Mail an meta (zur eingestellten Uhrzeit) und um 6, 7, 17 und 18 Uhr „Berichte prüfen“ an die Chefs
       if (body?.erinnerung) { const r: any = await metaErinnerung(db, false); try { r.berichte = await berichtErinnerung(db); } catch (e: any) { r.berichte = { fehler: e.message || String(e) }; } return json(r); }
       // Jede Minute: hat sich im Postfach etwas getan? Nur dann laufen Abruf und Zuordnung
-      if (body?.schnell) return json(await schnell(db));
+      // „Berichte prüfen“ auch hier: der Aufruf jede Minute kommt zuverlässiger durch als der stündliche (je Stunde trotzdem nur einmal)
+      if (body?.schnell) { try { await berichtErinnerung(db); } catch (_) { /* nächste Minute erneut */ } return json(await schnell(db)); }
       // Fertige Aufträge mit Lexware-Rechnungen abgleichen (lexFertig: "probe" = nur auflisten, "anwenden" = eindeutige → erledigt)
       // Mailverkehr je Auftrag: {mailArchiv:"probe"} nur zählen, {mailArchiv:1} ablegen
       if (body?.mailArchiv) { try { return json(await mailArchiv(db, 100_000, body.mailArchiv === "probe")); } catch (e: any) { return json({ fehler: e.message || String(e) }); } }
