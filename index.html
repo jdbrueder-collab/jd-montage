@@ -869,7 +869,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="0352b463c66c";</script>
+<script>window.JD_BUILD="7cb94c87b03b";</script>
 </head>
 <body>
 <header class="top">
@@ -1582,6 +1582,38 @@ const orderPath = id => "auftraege/"+id;
 const vonVon = x => x?.von?{von:x.von}:{};
 
 function adresseOf(o){ return o.adresse || [o.bauvorhaben, o.plzOrt].filter(Boolean).join(", "); }
+// Erwarteter Umsatz (nur Chef): Grundpositionen von meta aus den ausgelesenen Zeichnungen (sonst aus der Kabinenzahl) + km ab meta Rengsdorf,
+// einmal hin und zurück. Preise wie in den bisherigen meta-Abrechnungen. Mindestwert: ohne Bohrungen, Passschnitte, Abnahmen, Stunden und Übernachtung.
+const META_EP={ap:58,vf13:43.75,vf30:41.20,tw13:21.90,tw30:19.40,sch:16.80,og:3,km:0.80}, META_ADR="Metastraße 2, 56579 Rengsdorf";
+const zahlVon=v=>{ const m=String(v??"").match(/\d+/); return m?+m[0]:0; };
+const ogVon=s=>{ const m=String(s||"").match(/(\d)\s*\.?\s*OG/i); return m?+m[1]:0; };
+function umsatzMin(o){
+  if(!o||o.storniert||/^R-/i.test(String(o.nr||""))) return null;
+  const anl=Array.isArray(o.dokInfo?.anlagen)?o.dokInfo.anlagen:[]; let kab=zahlVon(o.kabinen), tw, sch, stock;
+  const s30=serieId(o)==="s30"||/\b30\s*(RW|NR|FT|FN)\b/.test(o.aufbau||"");
+  if(anl.length){ const kA=anl.reduce((n,x)=>n+zahlVon(x.kabinen),0); kab=Math.max(kab,kA); tw=Math.max(0,kA-anl.length);
+    sch=anl.reduce((n,x)=>n+[...String(x.besonderes||"").matchAll(/(\d+)\s*x\s*Schamw/gi)].reduce((t,m)=>t+ +m[1],0),0);
+    stock=anl.reduce((n,x)=>n+zahlVon(x.kabinen)*ogVon(x.geschoss),0); }
+  else { tw=Math.round(kab*0.45); sch=zahlVon((String(o.aufbau||"").match(/(\d+)\s*Urinal/)||[])[1]); stock=kab*ogVon(o.geschosse); }
+  if(!kab) return null;
+  let mont=META_EP.ap+kab*(s30?META_EP.vf30:META_EP.vf13)+tw*(s30?META_EP.tw30:META_EP.tw13)+sch*META_EP.sch+stock*META_EP.og;
+  if(landOf(o)==="lu") mont*=1.2;
+  return {kab,tw,sch,mont:Math.round(mont),zeichnung:anl.length>0};
+}
+async function umsatzKmHolen(id){
+  const o=S.orders[id]; let km=0;
+  try{ const [a,b]=[await geoAdresse(META_ADR),await geoAdresse(adresseOf(o))]; if(a&&b) km=await strasseKm(a,b)||0; }catch(e){}
+  S._umsKm[id]=km; scheduleRender();
+}
+const euroGanz=n=>`${Math.round(n).toLocaleString("de-DE")} €`;
+function umsatzTeil(o,id){
+  if(!can.preise()||S.fin?.[id]) return ""; const u=umsatzMin(o); if(!u) return "";
+  S._umsKm=S._umsKm||{};
+  if(S._umsKm[id]===undefined){ S._umsKm[id]=null; umsatzKmHolen(id); }
+  const k=S._umsKm[id];
+  const km=k?2*k*META_EP.km:0;
+  return `<div class="banner info small" style="margin:10px 0 0">💶 <b>Erwarteter Umsatz: mindestens ${euroGanz(u.mont+km)}</b><div class="mute" style="margin-top:2px">Montage ${euroGanz(u.mont)} (${u.kab} Kab.${u.tw?`, ${u.tw} Trennw.`:""}${u.sch?`, ${u.sch} Schamw.`:""}${u.zeichnung?"":", nur aus der Kabinenzahl"})${k?` + km ${euroGanz(km)} (${Math.round(k)} km ab meta Rengsdorf, hin und zurück)`:k===null?" + km wird berechnet …":""}. Ohne Bohrungen, Passschnitte, Stunden und Übernachtung.</div></div>`;
+}
 function planWeek(o){ if(o.termin){ const w=isoWeek(new Date(o.termin)); return w; } return {kw:o.kw, jahr:o.jahr}; }
 function totalMs(o){ return (o.zeiten||[]).reduce((s,z)=>s+((z.e||Date.now())-z.s),0); }
 function running(o){ const z=(o.zeiten||[]); return z.length && !z[z.length-1].e; }
@@ -3002,6 +3034,7 @@ function viewDetail(id){
   const bauInhalt=`${can.planen()?`<div style="text-align:right;margin-bottom:6px"><button class="btn sm ghost" id="editBau">Bearbeiten</button></div>`:""}
    ${adresseKontakte(o)}
    ${achtungTeil(o)}
+   ${umsatzTeil(o,id)}
    <details class="bau-mehr" data-fold="${id}:baumehr" ${S.fold[id+":baumehr"]?"open":""}><summary>Mehr zur Baustelle <span class="mute">– Geschosse, Aufbau, Hinweise, Anlagen …</span></summary>
    <dl class="kv">
    ${kv("Land",`${LAENDER[landOf(o)].join(" ")}${o.land?"":` <span class="mute small">(erkannt)</span>`}`)}
@@ -8266,10 +8299,16 @@ async function jetztAktualisieren(){
   location.reload();
 }
 // Gibt es eine neuere Version? (version.json wird beim Bauen geschrieben) → roter Punkt am Knopf
-async function versionPruefen(){
+// Beim Öffnen und Schließen: neue Version von selbst laden – nur wenn kein Fenster offen ist und gerade kein Feld bearbeitet wird
+let dateiWahlAm=0; document.addEventListener("click",e=>{ if(e.target?.matches?.('input[type="file"]')) dateiWahlAm=Date.now(); },true); // Kamera/Fotoauswahl: App ist kurz „weg“, dann nicht neu laden
+const appRuhig=()=>Date.now()-dateiWahlAm>5*60000 && !document.querySelector("#modalRoot .modalbg, .dv, .lightbox, body.tun-auf") && !document.activeElement?.matches?.("input,textarea,select");
+try{ if(window.JD_BUILD && sessionStorage.getItem("jdAutoUpd")===window.JD_BUILD){ sessionStorage.removeItem("jdAutoUpd"); setTimeout(()=>toast("App aktualisiert ✓",2500),1500); } }catch(e){}
+async function versionPruefen(auto){
   if(!window.JD_BUILD) return;
   try{ const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"}); if(!r.ok) return; const v=(await r.json()).build;
-    if(v && v!==window.JD_BUILD){ $("#aktualisieren")?.classList.add("neu"); if(!S.versionGemeldet){ S.versionGemeldet=true; toast("Neue Version da – oben rechts auf ↻ tippen",4500); } } }catch(e){}
+    if(v && v!==window.JD_BUILD){ let schon=""; try{ schon=sessionStorage.getItem("jdAutoUpd")||""; }catch(e){}
+      if(auto===true && schon!==v && appRuhig()){ try{ sessionStorage.setItem("jdAutoUpd",v); }catch(e){} return jetztAktualisieren(); }
+      $("#aktualisieren")?.classList.add("neu"); if(!S.versionGemeldet){ S.versionGemeldet=true; toast("Neue Version da – oben rechts auf ↻ tippen",4500); } } }catch(e){}
 }
 $("#aktualisieren").onclick=jetztAktualisieren;
 // Fußleiste („Insel“): beim Runterscrollen und beim Tippen in Felder ausblenden, beim Hochscrollen wieder zeigen
@@ -8281,8 +8320,8 @@ $("#aktualisieren").onclick=jetztAktualisieren;
   document.addEventListener("focusin",e=>{ if(e.target.matches?.("input,textarea,select")) setze(true); });
   document.addEventListener("focusout",()=>setTimeout(()=>{ if(!document.activeElement?.matches?.("input,textarea,select")) setze(false); },120));
   window.addEventListener("hashchange",()=>{ setze(false); document.body.classList.remove("menu-auf","tun-auf"); }); }
-setTimeout(versionPruefen,8000); setInterval(versionPruefen,10*60000);
-document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ versionPruefen(); setTimeout(ankunftPruefen,800); } });
+setTimeout(()=>versionPruefen(true),3000); setInterval(versionPruefen,10*60000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ versionPruefen(true); setTimeout(ankunftPruefen,800); } else versionPruefen(true); });
 setInterval(()=>{ if(S.user&&document.visibilityState==="visible") ankunftPruefen(); },45000);
 
 boot();
