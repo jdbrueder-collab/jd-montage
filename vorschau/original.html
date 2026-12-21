@@ -1591,8 +1591,9 @@ async function umsatzKmHolen(id){
 const euroGanz=n=>`${Math.round(n).toLocaleString("de-DE")} €`;
 function umsatzTeil(o,id){
   if(!can.preise()||S.fin?.[id]) return ""; const u=umsatzMin(o); if(!u) return "";
-  S._umsKm=S._umsKm||{}; const k=S._umsKm[id];
-  if(k===undefined){ S._umsKm[id]=null; umsatzKmHolen(id); }
+  S._umsKm=S._umsKm||{};
+  if(S._umsKm[id]===undefined){ S._umsKm[id]=null; umsatzKmHolen(id); }
+  const k=S._umsKm[id];
   const km=k?2*k*META_EP.km:0;
   return `<div class="banner info small" style="margin:10px 0 0">💶 <b>Erwarteter Umsatz: mindestens ${euroGanz(u.mont+km)}</b><div class="mute" style="margin-top:2px">Montage ${euroGanz(u.mont)} (${u.kab} Kab.${u.tw?`, ${u.tw} Trennw.`:""}${u.sch?`, ${u.sch} Schamw.`:""}${u.zeichnung?"":", nur aus der Kabinenzahl"})${k?` + km ${euroGanz(km)} (${Math.round(k)} km ab meta Rengsdorf, hin und zurück)`:k===null?" + km wird berechnet …":""}. Ohne Bohrungen, Passschnitte, Stunden und Übernachtung.</div></div>`;
 }
