@@ -814,6 +814,21 @@ details.sk>summary b{white-space:normal}
 .mn small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mn.korr{background:#ffe98a;color:#3d2f00}.mn.korr small,.mn.korr .ic{color:#5c4700}
 .kc-rg{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--greybg,#f3f4f6)}.kc-rg.warn{background:#fff7e0;border-left:4px solid #f5b301}.kc-rg.ok{background:#eaf7ee;border-left:4px solid var(--ok)}
+.tacho-k{margin-top:6px;display:inline-flex}
+.vl{max-height:360px;overflow:auto;font-size:13px}.vl-z{padding:5px 0;border-bottom:1px solid var(--line);line-height:1.35}.vl-t{color:#8a93a3;font-size:12px;margin-right:6px}
+.t .geo-w{position:absolute;left:3px;bottom:3px;background:rgba(196,48,43,.92);color:#fff;font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:6px;pointer-events:none}
+.km-ab{color:var(--warn)}
+.frb{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;font-size:13px;display:grid;gap:8px}
+.frb-k{display:flex;justify-content:space-between;align-items:baseline}.frb-k b{font-size:17px;letter-spacing:.5px}.frb-k span{color:var(--mute);font-size:12px}
+.frb-g{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 8px;align-items:center}.frb-g b{border:1px solid var(--line);border-radius:6px;padding:3px 6px;min-height:24px;font-weight:600}
+.frb-a{display:flex;justify-content:space-between;align-items:center;gap:8px}.frb-a b{border:1px solid var(--line);border-radius:6px;padding:3px 10px;min-width:110px;text-align:right}
+.frb-t{width:100%;border-collapse:collapse;font-size:12.5px}.frb-t th,.frb-t td{border:1px solid var(--line);padding:4px 5px;text-align:left}.frb-t th{background:var(--greybg);font-weight:600}.frb-t td:last-child,.frb-t th:last-child{text-align:right;white-space:nowrap}
+.frb-tk{border:1px solid var(--line);border-radius:6px;padding:6px 8px;display:grid;gap:3px;font-size:12.5px}
+.kwv{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg2,#f4f6f9);display:grid;gap:3px}
+.ein-s{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--greybg,#eef0f3);color:#8a93a3;font-weight:800;font-size:12px;margin-right:8px}.ein-s.ok{background:var(--ok);color:#fff}.ein-s.bad{background:var(--bad);color:#fff}
+details.ein>summary{display:flex;align-items:center;cursor:pointer;list-style:none}details.ein>summary::-webkit-details-marker{display:none}
+.ein-tipp{background:#f2f6ff;border-left:4px solid var(--accent,#1d4ed8);border-radius:8px;padding:10px 12px;margin:6px 0 8px;font-size:13px;line-height:1.5}
+.ein-bar{height:8px;border-radius:4px;background:var(--greybg,#eef0f3);overflow:hidden}.ein-bar i{display:block;height:100%;background:var(--ok)}
 .abl{display:flex;gap:3px;margin:7px 0 4px}.abl-s{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:10px;line-height:1.15;color:var(--mute);position:relative}
 .abl-s i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--greybg,#eef0f3);color:#8a93a3;margin-bottom:3px;border:1px solid var(--line,#e2e5ea)}
 .abl-s em{font-style:normal;font-weight:700;font-size:9.5px}.abl-s.ok i{background:var(--ok);border-color:var(--ok);color:#fff}.abl-s.ok em{color:var(--ok)}
@@ -907,7 +922,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="d673657b17f7";</script>
+<script>window.JD_BUILD="64372ab9ac7d";</script>
 </head>
 <body>
 <header class="top">
@@ -1012,10 +1027,13 @@ const EMOJI_IC=[["🇩🇪",'<span class="cc">DE</span>'],["🇱🇺",'<span cla
 // Ein Durchgang statt einer Schleife je Emoji (schneller bei großen Seiten)
 const EMOJI_HTML=Object.fromEntries(EMOJI_IC.map(([e,r])=>[e,r.startsWith("<")?r:ic(r)]));
 const EMOJI_RE=new RegExp([...EMOJI_IC.map(x=>x[0])].sort((a,b)=>b.length-a.length).map(e=>e.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"gu");
+// Firmenname: jede Firma hat ihre eigene Kopie der App – überall steht ihr Name statt „JD Brüder“
+const FIRMA=()=>String(S.settings?.firmaName||window.JD_CONFIG?.firma||"JD Brüder").trim()||"JD Brüder";
+const firmaText=t=>{ const f=FIRMA(); return f==="JD Brüder"?t:String(t).replace(/JD Brüder GbR/g,S.settings?.monteurName||f).replace(/JD Brüder/g,f); };
 function iconize(html){
   return String(html).split(/(<textarea[\s\S]*?<\/textarea>|<option[\s\S]*?<\/option>|<[^>]*>)/).map((part,i)=>{
     if(i%2) return part; // Tags, Textfelder und Auswahllisten unverändert lassen
-    return part.replace(EMOJI_RE,e=>EMOJI_HTML[e]).replace(/[\uFE0E\uFE0F]/g,"");
+    return firmaText(part).replace(EMOJI_RE,e=>EMOJI_HTML[e]).replace(/[\uFE0E\uFE0F]/g,"");
   }).join("");
 }
 
@@ -1157,7 +1175,7 @@ const S = {
   echt:{isOwner:false,me:null,role:"pending"},ansicht:new URLSearchParams(location.search).get("ansicht")||"chef"
 };
 
-function toast(msg,ms=2600){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),ms); }
+function toast(msg,ms=2600){ const t=document.createElement("div"); t.className="toast"; t.textContent=firmaText(msg); document.body.appendChild(t); setTimeout(()=>t.remove(),ms); }
 
 /* ============ Modals ============ */
 /* Offene Fenster liegen als Schritt im Verlauf: Zurück-Geste und Zurück-Taste schließen das oberste Fenster statt die Seite zu verlassen. */
@@ -1204,6 +1222,19 @@ function fensterWischen(bg,close){
 }
 const ZURUECK=`<button type="button" class="back modal-back" data-close>‹ Zurück</button>`;
 const modalZurueck=(html,onMount)=>modal(ZURUECK+html,onMount);
+// Änderung beim Sub: Grund ist Pflicht; bei „mehr“ wählt der Chef, ob es auch in die Abrechnung des Subs kommt
+function aenderGrund(titel,text,mehr){
+  return new Promise(res=>{ let wahl="meta", fertig=false;
+    modal(`<h2>${esc(titel)}</h2><div class="mute">${text}</div>
+      ${mehr?`<label class="f">Wohin?</label><div class="seg" id="agW"><button data-agw="meta" class="on">Nur Bericht an meta – er sieht nichts</button><button data-agw="sub">Auch in seine Abrechnung + Bescheid</button></div>`:""}
+      <label class="f">Grund *</label><input class="i" id="agG" placeholder="${mehr?"z. B. Passschnitt vergessen":"z. B. nur 5 statt 6 Kabinen montiert"}">
+      <div class="grid2" style="margin-top:14px"><button class="btn" data-no>Abbrechen</button><button class="btn pri" data-yes>Speichern</button></div>`,(m,close)=>{
+      m.querySelectorAll("[data-agw]").forEach(b=>b.onclick=()=>{ wahl=b.dataset.agw; m.querySelectorAll("[data-agw]").forEach(x=>x.classList.toggle("on",x===b)); });
+      m.querySelector("[data-no]").onclick=()=>{ fertig=true; close(); res(null); };
+      m.querySelector("[data-yes]").onclick=()=>{ const g=m.querySelector("#agG").value.trim(); if(!g) return toast("Bitte einen Grund angeben"); fertig=true; close(); res({grund:g.slice(0,300),wahl}); };
+    },()=>{ if(!fertig) res(null); });
+  });
+}
 function confirmBox(title, text, okLabel="Ja", cls="pri", noLabel="Abbrechen"){
   return new Promise(res=>{
     modal(`<h2>${esc(title)}</h2><div class="mute">${text}</div><div class="grid2" style="margin-top:14px"><button class="btn" data-no>${esc(noLabel)}</button><button class="btn ${cls}" data-yes>${esc(okLabel)}</button></div>`,(m,close)=>{
@@ -1914,7 +1945,8 @@ function phase(o){
 }
 // Bereiche – für alle Rollen gleich wie beim Chef: Alle · Montagebereit · Terminiert · Montiert · (Rechnung nur Chef/Admin) · Erledigt
 // („Neu“ steht unter „Alle“). Mitarbeiter und Subunternehmer sehen alle Aufträge, Berichte schreiben sie nur bei freigegebenen (eingeteilten).
-const meinePhasen=()=>HAUPT_PHASEN.filter(([k])=>k!=="offen" && (k!=="rechnung"||can.finanzen()));
+// „Rechnung“ steht nicht mehr auf der Startseite – Rechnungen laufen über das Kontrollcenter
+const meinePhasen=()=>HAUPT_PHASEN.filter(([k])=>k!=="offen" && k!=="rechnung");
 
 /* ---------- Nachrichten pro Auftrag (Chef ↔ Eingeteilte) ---------- */
 // „gelesen“ merkt sich das Gerät; Nachrichten von vor dem ersten Öffnen gelten als gelesen
@@ -2106,13 +2138,14 @@ function renderNav(){
 
 function render(scrollTop){
   { const r0=route(); if(r0.v==="detail" && S.orders[r0.id]) alsGelesen(r0.id); }
+  { const f=FIRMA(), lg=document.querySelector(".logo"); if(lg && lg.firstChild?.nodeValue!==f) lg.firstChild.nodeValue=f; const t=/montage/i.test(f)?f:f+" Montage"; if(document.title!==t) document.title=t; }
   renderNav();
   const app=$("#app");
   if(S.loadErr && !S.loaded){ app.innerHTML=`<div class="empty">${esc(S.loadErr)}</div>`; return; }
   if(!S.loaded){ app.innerHTML=`<div class="empty"><span class="spin"></span><br><br>Aufträge werden geladen …</div>`; return; }
   const r=route();
   if(r.v==="kontrolle"&&!r.id){ S.buchAnsicht="sub"; history.replaceState(null,"","#buch"); r.v="buch"; } // Kontrollcenter und Buchhaltung sind eine Seite
-  app.dataset.v=["detail","fahrten","woche","rekla","geld","buch","zeit","meine","setup","statistik","kontrolle"].includes(r.v)?r.v:"liste"; // für die Computer-Ansicht
+  app.dataset.v=["detail","fahrten","woche","rekla","geld","buch","zeit","meine","setup","statistik","kontrolle","einrichtung"].includes(r.v)?r.v:"liste"; // für die Computer-Ansicht
   if(r.v!=="detail" && r.v!=="kontrolle" && S.fotoUnsub){ S.fotoUnsub(); S.fotoUnsub=null; S.fotoFor=null; }
   let html=vorschauLeiste();
   if(S.loadErr) html+=`<div class="banner bad">${esc(S.loadErr)}</div>`;
@@ -2128,7 +2161,8 @@ function render(scrollTop){
   else if(r.v==="buch" && can.finanzen()) html+=viewBuch();
   else if(r.v==="zeit" && can.zeit()) html+=viewZeit();
   else if(r.v==="meine" && can.sub()) html+=viewSubAbrechnung();
-  else if(r.v==="setup") html+=`<h2 style="margin:0 0 10px;font-size:20px">Setup</h2><div class="setup-grid">${kontoKarte()}${can.setup()?viewSetup():""}</div>`;
+  else if(r.v==="einrichtung" && S.isOwner) html+=viewEinrichtung();
+  else if(r.v==="setup") html+=`<h2 style="margin:0 0 10px;font-size:20px">Setup</h2>${S.isOwner?`<a class="card" href="#einrichtung" style="display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;margin-bottom:12px"><span style="font-size:22px">🧭</span><span style="flex:1"><b>Einrichtungs-Assistent</b><span class="small mute" style="display:block">Firma, meta-Postfach, Lexware, Team – alles Schritt für Schritt prüfen</span></span><span class="chip ${einrichtungOffen()?"warn":"ok"}">${einrichtungOffen()?einrichtungOffen()+" offen":"✓ fertig"}</span></a>`:""}<div class="setup-grid">${kontoKarte()}${can.setup()?viewSetup():""}</div>`;
   else html+=viewListe();
   zeichnen(app,iconize(html));
   if(S._scrollZiel && S.loaded){ const y=S._scrollZiel; S._scrollZiel=0; requestAnimationFrame(()=>window.scrollTo(0,y)); setTimeout(()=>window.scrollTo(0,y),120); }
@@ -2427,8 +2461,10 @@ function tunDock(tun){
     <div class="tun">${tun.map(([k,n])=>`<button class="tun-p ${SPEZIAL[k].cls} ${S.filter===k?"on":""}" data-f="${k}"><span class="tp-t"><b>${SPEZIAL[k].p(n)}</b>${SPEZIAL[k].t!==SPEZIAL[k].p(n)?`<small>${esc(SPEZIAL[k].t)}</small>`:""}</span>${badge(n)}</button>`).join("")}</div></div>`;
 }
 /* ---------- Zwei Seiten für den Chef: „Eingang“ (alle offenen Aufträge mit Ampel) und „Planung“ (Bereiche, Kalender) ---------- */
-function seite(){ if(!can.planen()) return "planung"; if(!S.seite){ try{ S.seite=localStorage.getItem("jdSeite")||"eingang"; }catch(e){ S.seite="eingang"; } } return S.seite; }
-const seitenUmschalter=()=>can.planen()?`<div class="seiten" id="seiten"><button data-seite="eingang" class="${seite()==="eingang"?"on":""}">📥 Eingang</button><button data-seite="kalender" class="${seite()==="kalender"?"on":""}">📅 Kalender</button><button data-seite="planung" class="${seite()==="planung"?"on":""}">📋 Planung</button></div>`:"";
+// „Eingang“ ist weg (Wunsch 22.12.): die Auftragsliste unten zeigt schon, was produziert und terminiert ist
+function seite(){ if(!can.planen()) return "planung"; if(!S.seite){ try{ S.seite=localStorage.getItem("jdSeite")||"planung"; }catch(e){ S.seite="planung"; } } if(S.seite!=="planung") S.seite="planung"; return S.seite; }
+// Kalender und Eingang sind keine eigenen Seiten mehr (Wunsch 22.12.): der Kalender steht unter „Terminiert“
+const seitenUmschalter=()=>"";
 // Bauleiter/Bauherr hat den Termin bzw. die Woche bestätigt (Antwortseite oder von Hand vermerkt)
 const bauherrOk=o=>["zugesagt","uebernommen","kw_zugesagt","kw_wunsch"].includes(o.terminAnfrage?.status)||o.terminQuelle==="bauleiter"||!!o.bauherrOk;
 const istAbh=o=>abhBereit(o)||!!o.abholbereitBestaetigt;
@@ -2567,7 +2603,7 @@ const kalFertig=o=>istFertig(o)||["fertig","rechnung","erledigt"].includes(phase
 const ortVon=o=>String(o.plzOrt||"").replace(/^\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+/,"").trim()||o.bauvorhaben||"Ort unbekannt";
 const nrSort=(a,b)=>String(a.nr).localeCompare(String(b.nr),"de",{numeric:true});
 function kalStand(o){ return kalFertig(o)?["ok",(berichtVerschickt(o)||abgerechnet(o))?"Montagebericht fertig":o.berichtStatus==="pruefung"?"Bericht prüfen":"Bericht noch senden"]:running(o)?["ok","Läuft"]:ueberfaellig(o)?["bad","Überfällig"]:!istProduziert(o)?["bad","Nicht produziert"]:!(o.monteure||[]).length?["warn","Team fehlt"]:["",teamText(o)]; }
-function viewKalender(){
+function viewKalender(inListe){
   const h0=new Date(), heute=tagKey(h0), w0=isoWeek(h0), g=S.gk||(S.gk={m:[h0.getFullYear(),h0.getMonth()],tag:"",kw:0});
   const alle=Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert&&!istTest(o)), amTag={};
   alle.forEach(o=>{ const t=kalTag(o); if(t) (amTag[t]=amTag[t]||[]).push(o); }); Object.values(amTag).forEach(l=>l.sort(nrSort));
@@ -2575,7 +2611,7 @@ function viewKalender(){
   const jetztMonat=g.m[0]===h0.getFullYear()&&g.m[1]===h0.getMonth(), plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
   // ohne Auswahl: die aktuelle Woche (in anderen Monaten die erste)
   const wk=g.tag?0:g.kw||(()=>{ const w=jetztMonat?w0:isoWeek(plus(ab,3)); return wkKey(w.jahr,w.kw); })();
-  let h=`${fahrtLeiste()}
+  let h=`${inListe?"":fahrtLeiste()}
    <section class="bst kal"><header><div><h3>${m0.toLocaleDateString("de-DE",{month:"long"})}${g.m[0]!==h0.getFullYear()?" "+g.m[0]:""}</h3></div>${jetztMonat?"":`<button type="button" class="btn" data-gmon="0">Heute</button>`}<button type="button" class="btn gk-p" data-gmon="-1" aria-label="Voriger Monat">‹</button><button type="button" class="btn gk-p" data-gmon="1" aria-label="Nächster Monat">›</button></header>
    <div class="gk"><span class="gk-w"></span>${["Mo","Di","Mi","Do","Fr","Sa","So"].map(t=>`<span class="gk-w">${t}</span>`).join("")}`;
   for(let w=0;w<wochen;w++){ const mo=plus(ab,w*7), iw=isoWeek(mo), k=wkKey(iw.jahr,iw.kw);
@@ -2601,6 +2637,7 @@ function viewListe(){
   if(can.planen() && seite()==="kalender") return seitenUmschalter()+viewKalender();
   if(can.planen() && seite()==="eingang") return seitenUmschalter()+viewEingang();
   if(!can.planen()&&["frs","korr"].includes(S.filter)) S.filter="alle"; // nur für den Chef
+  if(S.filter==="rechnung") S.filter="alle";
   const erlaubt=meinePhasen().map(([k])=>k), spez=SPEZIAL[S.filter];
   if(!spez && S.filter!=="storniert" && !erlaubt.includes(S.filter)) S.filter=erlaubt[0];
   let list=Object.values(S.orders).filter(inListe);
@@ -2640,7 +2677,7 @@ function viewListe(){
   if(S.filter==="arbeit" && !suche && !spez){
     const tests=list.filter(istTest);
     if(tests.length) h+=`<section class="li-gr" style="margin-top:12px"><div class="kal-kopf"><span>🧪 Testaufträge</span><span>${tests.length}</span></div><div class="li-grid">${tests.map(o=>`<div class="li-w">${liKarte(o)}</div>`).join("")}</div></section>`;
-    h+=kalender(list.filter(o=>!istTest(o))); return h; } // Terminiert: als Kalender
+    h+=can.planen()?viewKalender(true):kalender(list.filter(o=>!istTest(o))); return h; } // Terminiert: der Kalender (Monat, KW, Tage)
   if(!list.length) h+=`<div class="empty">${spez?"Alles erledigt 👍":"Keine Aufträge in dieser Ansicht."}</div>`;
   if(S.filter==="alle" && !suche && !spez){ h+=`<div style="margin-top:6px">${alleBereiche(list)}</div>`; return h; }
   const stufen=!suche&&!spez&&can.planen()?STUFEN[S.filter]:null;
@@ -2853,10 +2890,12 @@ function anteilKarte(o){
   if(zu) return h+`</div>`;
   h+=posBloecke(P?posFuer(P):posListe(o),o,x=>zeile(x.label,x.einheit,P?nn(pr[x.k]):"","data-lq",x.k,d.mengen?.[x.k]));
   // Fahrt: Kilometer zählen nur einmal je Fahrzeug. Wer bei JD Brüder mitgefahren ist, trägt keine km ein.
-  const fa=d.fahrtArt||(nn(d.kmSelbst)?"eigen":"");
+  const fa=d.fahrtArt||(nn(d.kmSelbst)?"eigen":""), ref=fahrerKmFuer(o,me);
+  const refTxt=ref?`Laut Fahrtenbuch von ${ref.fahrer.map(nameOf).map(esc).join(", ")}: <b>${kmFmt(ref.km)} km</b>`:"";
+  const kmWarn=ref&&fa==="eigen"&&d.kmSelbst!==""&&d.kmSelbst!=null&&nn(d.kmSelbst)!==ref.km?`<div class="small" style="color:var(--bad);grid-column:1/-1;margin-top:4px">⚠️ Deine km passen nicht zum Fahrtenbuch (${kmFmt(ref.km)} km) – bitte mit dem Chef absprechen. Es zählen die km des Fahrers.</div>`:"";
   h+=`<div class="pl-z pl-etage"><div class="pl-l">Fahrt<span>Kilometer zählen nur einmal je Fahrzeug</span></div>
     <div class="grid2" style="gap:6px;grid-column:1/-1"><button type="button" class="btn sm ${fa==="mit"?"on":""}" data-fahrt="mit" ${zu?"disabled":""}>🚗 Bei JD Brüder mitgefahren</button><button type="button" class="btn sm ${fa==="eigen"?"on":""}" data-fahrt="eigen" ${zu?"disabled":""}>🚐 Eigenes Fahrzeug</button></div>
-    ${fa==="mit"?`<div class="small mute" style="grid-column:1/-1">Keine eigenen Kilometer – die Fahrt zählt beim Fahrer.</div>`:fa==="eigen"?`<div style="grid-column:1/-1"><div class="small mute">km hin + zurück${P?" · "+fmtEUR(nn(P.kmSelbst))+" je km":""}</div>${inp("data-lf","kmSelbst",d.kmSelbst)}</div>`:""}</div>`;
+    ${fa==="mit"?`<div class="small mute" style="grid-column:1/-1">${ref?`${refTxt} – gelten auch für dich als „km mitgefahren“.`:"Keine eigenen Kilometer – die Fahrt zählt beim Fahrer."}</div>`:fa==="eigen"?`<div style="grid-column:1/-1"><div class="small mute">km hin + zurück${P?" · "+fmtEUR(nn(P.kmSelbst))+" je km":""}${ref?" · "+refTxt+" – nie mehr":""}</div>${inp("data-lf","kmSelbst",d.kmSelbst)}</div>${kmWarn}`:""}</div>`;
   h+=`<div class="pl-z pl-etage"><div class="pl-l">Etagengeld<span>${P?fmtEUR(nn(P.stockSatz))+" je Stockwerk":""}</span></div>
       <div class="grid3" style="gap:6px;grid-column:1/-1">${[["stockwerke","Stockwerke"],["etagenAnzahl","Anzahl"],["personen","Personen"]].map(([k,l])=>`<div><div class="small mute">${l}</div>${inp("data-lf",k,d[k])}</div>`).join("")}</div></div>
     </div>
@@ -2914,8 +2953,9 @@ function anteilChefKarte(o){
   return `<div class="card" ${anteilOffen(o)?'style="border-left:5px solid var(--accent)"':""}><h3>🤝 Anteile der Mitmonteure</h3>${subs.map(u=>{ const a=o.subAnteil?.[u]||{}, l=S.lohn[lohnDocId(o.id,u)];
     return `<div class="anteil"><div class="row between" style="flex-wrap:nowrap;gap:8px;margin-bottom:6px"><b>${esc(nameOf(u))}</b>${a.bestaetigtAm?`<span class="chip ok">✓ bestätigt</span>`:a.abgegebenAm?`<span class="chip warn">📥 zu prüfen</span>`:`<span class="chip">noch nicht abgegeben</span>`}</div>
       ${a.abgegebenAm||a.bestaetigtAm?(istSubUid(u)&&!spaetDazu(o,u)&&o.berichtStatus!=="gesendet"?kontrolleTeil(o,u)+`<div class="small mute" style="margin:8px 0 4px">Abrechnung von ${esc(nameOf(u))} – seine Mengen:</div>`:"")+abrechnungTabelle(l?{...l,uid:u}:null,can.preise()&&(!istSubUid(u)||subPreiseAn())?preisFuer(u,S.preise,serieId(o)):null):`<div class="row between" style="gap:8px;flex-wrap:wrap"><div class="small mute" style="flex:1;min-width:140px">${o.berichtFehlt?.[u]?`📣 angefordert am ${fmtDT(o.berichtFehlt[u].am)}`:`${esc(nameOf(u))} trägt die Positionen gerade ein.`}</div>${!o.storniert&&(o.termin||istFertig(o))?`<button class="btn sm ${subBerichtFehlt(o,u)?"pri":"ghost"}" data-bfehlt="${esc(u)}">📣 ${o.berichtFehlt?.[u]?"Nochmal erinnern":"Anteil anfordern"}</button>`:""}</div>`}
+      ${a.abgegebenAm||a.bestaetigtAm?`<button class="btn sm ghost" data-abzug="${esc(u)}" style="margin-top:8px">➖ Abzug eintragen</button>${(l?.abzuege||[]).filter(x=>!x.weg).map(x=>`<div class="small" style="color:var(--bad);margin-top:4px">➖ ${esc(ABZUG_ART[x.art]||"")}: ${esc(x.text)} −${fmtEUR(x.betrag)} · ${x.gesehenAm?"gesehen ✓":"noch nicht gesehen"}</div>`).join("")}`:""}
       ${a.abgegebenAm&&!a.bestaetigtAm?`<button class="btn ok block" data-anteil-ok="${esc(u)}" style="margin-top:8px">✓ Kontrolliert – genehmigen</button>`:a.bestaetigtAm?`<div class="small" style="color:var(--ok);margin-top:6px">✓ Kontrolliert und genehmigt am ${fmtDT(a.bestaetigtAm)}</div>`:""}
-      ${o.aenderung?.status==="angefragt"&&o.aenderung.von===u?`<div class="banner warn small" style="margin:8px 0 0">✏️ Änderungswunsch: „${esc(o.aenderung.grund||"")}“<div class="row" style="margin-top:6px;gap:6px"><button class="btn sm ok" id="aendFrei">✓ Freigeben</button><button class="btn sm ghost" id="aendNein">Ablehnen</button></div></div>`:""}</div>`; }).join("")}
+      ${o.aenderung?.status==="angefragt"&&o.aenderung.von===u?`<div class="banner warn small" style="margin:8px 0 0">✏️ Änderungswunsch: „${esc(o.aenderung.grund||"")}“<div class="row" style="margin-top:6px;gap:6px">${aendKnoepfe(o)}</div></div>`:""}</div>`; }).join("")}
     <div class="small mute" style="margin-top:6px">${subs.every(u=>spaetDazu(o,u))?"Nachträglich dazugenommen: nur für die interne Abrechnung – geht nicht an meta.":"Die Positionen zählen mit in den Bericht an meta (siehe „Alle Positionen zusammen“)."}</div></div>`;
 }
 // Kontrolle eines Sub-Berichts binden (auf der Seite oder im Prüf-Fenster)
@@ -2927,15 +2967,21 @@ function bindKontrolle(root,id,nachher=render){
     const [u,k]=i.dataset.kq.split("|"), c=S.orders[id], key=lohnDocId(id,u), l=S.lohn[key]; if(!l) return toast("Kein Bericht von "+nameOf(u));
     const kz={...(l.kuerzung||{})}, orig=kz[k]?nn(kz[k].alt):nn(l.mengen?.[k]), neu=nn(String(i.value).replace(",","."))||0, lab=(S.lohnPos.find(p=>p.k===k)||{}).label||k;
     const mengen={...(l.mengen||{})};
+    let ag=null;
     if(neu<orig){
-      if(!await confirmBox("Menge verringern?",`<b>${esc(lab)}</b>: ${fmtZahl(orig)} → ${fmtZahl(neu)}<br>${esc(nameOf(u))} bekommt Bescheid, seine Abrechnung wird angepasst.`,"Verringern","warn")){ nachher(); return; }
+      ag=await aenderGrund("Menge verringern?",`<b>${esc(lab)}</b>: ${fmtZahl(orig)} → ${fmtZahl(neu)}<br>${esc(nameOf(u))} bekommt Bescheid, seine Abrechnung wird angepasst.`,false); if(!ag){ nachher(); return; }
       if(neu) mengen[k]=neu; else delete mengen[k];
-      kz[k]={alt:orig,neu,am:Date.now(),von:myId()};
+      kz[k]={alt:orig,neu,am:Date.now(),von:myId(),grund:ag.grund};
+    } else if(neu>orig){
+      ag=await aenderGrund("Menge erhöhen?",`<b>${esc(lab)}</b>: ${fmtZahl(orig)} → ${fmtZahl(neu)}`,true); if(!ag){ nachher(); return; }
+      if(kz[k]) delete kz[k];
+      if(ag.wahl==="sub") mengen[k]=neu;
     } else { if(kz[k]){ mengen[k]=orig; delete kz[k]; } }
     const next={...l,mengen,kuerzung:kz}; delete next.id; S.lohn[key]={id:key,...next}; await setDoc("lohnberichte/"+key,next);
-    const plus=neu>orig?neu:null; await upd(orderPath(id),{kontrolle:{[u]:{plus:{[k]:plus},am:Date.now(),von:myId()}}});
+    const plus=neu>orig&&ag?.wahl!=="sub"?neu:null; await upd(orderPath(id),{kontrolle:{[u]:{plus:{[k]:plus},am:Date.now(),von:myId(),...(ag?{grund:{[k]:ag.grund}}:{})}}});
     S.orders[id]={...c,kontrolle:{...(c.kontrolle||{}),[u]:{...(c.kontrolle?.[u]||{}),plus:{...(c.kontrolle?.[u]?.plus||{}),[k]:plus}}}};
-    if(neu<orig){ nachrichtSenden(id,`📉 ${nameOf(u)}: In deinem Bericht wurde eine Menge angepasst – ${lab}: ${fmtZahl(orig)} → ${fmtZahl(neu)}. Sie hat nicht gestimmt; deine Abrechnung ist entsprechend geändert.`,u); toast(`Verringert ✓ – ${nameOf(u)} bekommt Bescheid`,3000); }
+    if(neu>orig&&ag?.wahl==="sub"){ nachrichtSenden(id,`📈 ${nameOf(u)}: In deinem Bericht kam etwas dazu – ${lab}: ${fmtZahl(orig)} → ${fmtZahl(neu)}. Grund: ${ag.grund}. Deine Abrechnung ist entsprechend erhöht.`,u); toast("Erhöht ✓ – auch in seiner Abrechnung, er bekommt Bescheid",3000); }
+    else if(neu<orig){ nachrichtSenden(id,`📉 ${nameOf(u)}: In deinem Bericht wurde eine Menge angepasst – ${lab}: ${fmtZahl(orig)} → ${fmtZahl(neu)}. Grund: ${ag?.grund||"hat nicht gestimmt"}. Deine Abrechnung ist entsprechend geändert.`,u); toast(`Verringert ✓ – ${nameOf(u)} bekommt Bescheid`,3000); }
     else toast(neu>orig?"Ergänzt ✓ – nur im Bericht an meta":"Gespeichert ✓",2400);
     nachher(); });
 }
@@ -2990,7 +3036,7 @@ function bindAnteil(id){
     const mitPreis=!!S.preise&&(!istSubUid(myId())||subPreiseAn());
     const l=S.lohn[lohnDocId(id,myId())], c=l?calcLohn({...l,uid:myId()},mitPreis?preisFuer(myId(),S.preise,serieId(o)):{preise:Object.fromEntries(S.lohnPos.map(x=>[x.k,0]))}):null;
     if(!l||!Object.values(l.mengen||{}).some(v=>nn(v))) return toast("Bitte mindestens eine Position mit Menge eintragen",3000);
-    if(!await confirmBox("Abrechnung abgeben?",`${c.lines.length} Position${c.lines.length>1?"en":""}${mitPreis?` · <b>${fmtEUR(c.total)}</b>`:""}<br>JD Brüder prüft und bestätigt sie – danach kannst du deine Rechnung schreiben. Ändern geht nach dem Abgeben nicht mehr.`,"Abgeben","ok")) return;
+    if(!await confirmBox("Alles eingetragen?",`${c.lines.length} Position${c.lines.length>1?"en":""}${mitPreis?` · <b>${fmtEUR(c.total)}</b>`:""}<br>JD Brüder prüft und bestätigt sie – danach kannst du deine Rechnung schreiben.<br><br><b>Nach dem Abgeben sind keine Änderungen mehr möglich.</b> Hast du etwas vergessen, geht das nur noch über „Korrektur anfragen“ mit Foto.`,"Ja, abgeben","ok")) return;
     const a={...(o.subAnteil?.[myId()]||{}),summe:c.total};
     const neu={...a,abgegebenAm:Date.now()}; const ae=S.orders[id]?.aenderung, ap=ae?.status==="frei"&&ae.von===myId()?{aenderung:{...ae,status:"erledigt",fertigAm:Date.now()}}:{};
     await upd(P,{subAnteil:{[myId()]:neu},...ap}); S.orders[id]={...S.orders[id],...ap,subAnteil:{...(o.subAnteil||{}),[myId()]:neu}}; delete S.bearbeiten[id];
@@ -3031,6 +3077,7 @@ function viewDetail(id){
   const fold=(key,titel,info,inhalt,offen=false)=>`<details class="card fold" data-fold="${id}:${key}" ${(S.fold[id+":"+key]??offen)?"open":""}><summary><b>${titel}</b><span class="small mute">${info||""}</span></summary><div class="foldin">${inhalt}</div></details>`;
   let h=`<button class="back" data-back>‹ ${can.mitarbeiter()?"Zurück":"Alle Aufträge"}</button>${kompakt||schritt(o)==="ankunft"&&S.fahrten[o.einsatz?.fahrtId]?.offen?"":fahrtLeiste()}`;
   if(S.bearbeiten[id]) h+=`<div class="banner warn" style="display:flex;align-items:center;gap:10px"><span style="flex:1">✏️ Bericht bearbeiten${o.aenderung?.status==="frei"&&o.aenderung.grund?`<br><span class="small">Änderung: ${esc(o.aenderung.grund)}</span>`:""}</span><button class="btn sm ok" id="bearbFertig">✓ ${o.aenderung?.status==="frei"&&!can.planen()?"Änderung abgeben":"Fertig"}</button></div>`;
+  if(can.sub()) h+=abzugBanner(o);
   if(o.storniert) h+=`<div class="banner bad"><b>❌ Auftrag storniert</b>${o.storniert.am?" am "+fmtDT(o.storniert.am):""}${o.storniert.quelle==="mail"?" (laut Mail von meta)":o.storniert.von?" von "+esc(nameOf(o.storniert.von)):""}.${o.storniert.grund?`<div class="small" style="margin-top:4px;white-space:pre-wrap">${esc(o.storniert.grund)}</div>`:""}${can.planen()?`<div style="margin-top:8px"><button class="btn sm" id="stornoAuf">Storno aufheben</button></div>`:""}</div>`;
 
   // Kopf
@@ -3087,6 +3134,7 @@ function viewDetail(id){
     ${can.planen()&&o.terminStatus==="fest"&&o.termin?`<button class="btn sm ghost" id="kalBtn" style="margin-top:10px">📅 ${o.kalender?.termin===o.termin?"Im Google Kalender ✓ – erneut senden":"In Google Kalender eintragen"}</button>`:""}
     ${can.planen()&&SERIEN().length&&!o.einsatz?.fertigAm?serieWahl(o,true):""}
     ${can.planen()&&(o.monteure||[]).some(m=>S.roles[m]==="sub")?`<label class="gem-k"><input type="checkbox" id="gemeinsam" ${gem(o)?"checked":""}><span><b>🤝 Zusammen mit dem Subunternehmer</b><span class="small mute" style="display:block">Jeder trägt nur ein, was er selbst montiert hat – der Sub unter „Mein Anteil“. Im Bericht an meta wird alles zusammengezählt; den schickst du.</span></span></label>`:""}
+    ${S.isOwner&&!o.storniert?`<button class="btn sm ghost" id="kwSchieben" style="margin-top:12px">↔ In andere KW verschieben${o.kw?` (jetzt KW ${o.kw})`:""}</button>${kwVerschobenHtml(o)}`:""}
     ${can.planen()&&!o.storniert?`<button class="btn sm ghost" id="stornoSetzen" style="margin-top:12px;color:var(--bad)">❌ Auftrag als storniert markieren</button>`:""}
   `));
 
@@ -3218,6 +3266,7 @@ function viewDetail(id){
   // Abrechnung nur bei erledigten Aufträgen zeigen
   if(can.finanzen() && erl && (!kompakt||f)){ const st=f?(f.rechnungStatus||"offen"):"";
     h+=fold("abr","💶 Abrechnung",f?`${fmtEUR(f.summe)} · ${RECHNUNG[st][0]}`:"noch keine Abrechnung von meta",nachtragHtml(o)+finanzCard(o,f).replace(/^<div class="card"><h3>Abrechnung \(nur für dich sichtbar\)<\/h3>/,"<div>"),phase(o)==="rechnung"); }
+  if(S.isOwner&&!o.storniert) h+=verlaufKarte(id);
   return h;
 }
 // Terminieren aus „Nicht verplant“ / „Abholbereit“: Datum + zuteilen (danach wandert der Auftrag nach „Terminiert“)
@@ -3446,7 +3495,7 @@ function abschlussStand(o,f,reklas){
   z+=abgerechnet(o)&&korrFin(o)?zeile("warn","Korrektur von meta – bitte prüfen und annehmen",korrText(S.fin[korrFin(o)].korrektur)):abgerechnet(o)&&rechnungOffen(o)?zeile("warn","Montageabrechnung da – Rechnung schreiben",fmtEUR(f.summe)):abgerechnet(o)?zeile("ok","Vergütung von meta erhalten",[o.abgerechnetMit?"Abrechnung "+esc(o.abgerechnetMit):"",can.finanzen()&&f?fmtEUR(f.summe):""].filter(Boolean).join(" · ")):zeile("warn","Vergütung von meta steht noch aus");
   const ae=o.aenderung;
   if(ae?.status==="angefragt") z+=`<div class="ab-z warn"><span class="ab-i">✏️</span><div style="flex:1"><b>${chef?`${esc(nameOf(ae.von))} möchte ${ae.art==="anteil"?"den Anteil":"den Bericht"} ändern`:"Änderung angefragt – wartet auf Freigabe"}</b><div class="small mute">„${esc(ae.grund||"")}“ · ${fmtDT(ae.am)}</div>
-    ${chef?`<div class="row" style="margin-top:6px;gap:6px"><button class="btn sm ok" id="aendFrei">✓ Freigeben</button><button class="btn sm ghost" id="aendNein">Ablehnen</button></div>`:""}</div></div>`;
+    ${chef?`<div class="row" style="margin-top:6px;gap:6px">${aendKnoepfe(o)}</div>`:""}</div></div>`;
   else if(ae?.status==="frei" && ae.von===myId() && aenderungFrei(o)) z+=`<div class="ab-z ok"><span class="ab-i">✏️</span><div style="flex:1"><b>Änderung freigegeben</b><div class="small mute">Du kannst jetzt bearbeiten.</div><button class="btn sm ok" id="aendLos" style="margin-top:6px">✏️ Jetzt bearbeiten</button></div></div>`;
   // Sobald die Abrechnung von meta da ist: unser Bericht, meta und Abgleich gleich hier sichtbar
   return `<div class="card ab-k"><div class="ab-liste">${z}</div>${chef&&can.finanzen()&&f&&abgerechnet(o)?vergleichHtml(o):""}${chef&&can.einsatz()&&berichtGesperrt(o)&&o.aenderung?.status!=="frei"?`<button class="btn sm ghost block" id="chefAendern" style="margin-top:8px">✏️ Bericht / Positionen nachträglich ändern</button>`:""}${chef?`<button class="btn sm ghost block" id="mitDazu" style="margin-top:8px">👷 Mitmonteur / Subunternehmer dazunehmen</button>`:""}</div>`;
@@ -3454,6 +3503,7 @@ function abschlussStand(o,f,reklas){
 // Bericht kurz zusammengefasst – mit allen Bildern (antippen = groß)
 // Sub/Monteur: Änderung am abgegebenen/bestätigten Bericht oder Anteil anfragen – der Chef gibt frei
 function aenderungAnfragen(id,art){
+  if(istSubUid(myId())) return korrekturAnfragen(id,art);
   modal(`<h2>✏️ Änderung anfragen</h2><div class="small mute">JD Brüder bekommt eine Nachricht und gibt ${art==="anteil"?"deinen Anteil":"den Bericht"} zum Ändern frei.</div>
    <label class="f">Was soll geändert werden? *</label><textarea class="i" id="ag" placeholder="z. B. 2 Türen vergessen, Kilometer falsch …"></textarea>
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Anfrage senden</button></div>`,(m,close)=>{
@@ -3462,6 +3512,77 @@ function aenderungAnfragen(id,art){
       nachrichtSenden(id,`✏️ Änderungsanfrage zum ${art==="anteil"?"Anteil":"Bericht"}: ${g}`); close(); toast("Anfrage gesendet ✓ – du bekommst Bescheid",3500); };
   });
 }
+/* ---------- Sub: Korrektur anfragen (Grund + Pflicht-Foto) · Chef: übernehmen, ablehnen, Abzüge ---------- */
+const KORR_ART={position:"Position vergessen / zu wenig",km:"Kilometer",mehr:"Mehraufwand",sonst:"Etwas anderes"};
+const ABZUG_ART={foto:"Kein Beweisfoto",zuviel:"Zu viel abgerechnet",schaden:"Schaden",sonst:"Sonstiges"};
+function korrekturAnfragen(id,art){ const o=S.orders[id]; let wahl="position";
+  const pos=posListe(o).filter(p=>p.k!==PAUSCHALE);
+  modal(`<h2>✏️ Korrektur anfragen</h2><div class="small mute">Dein Bericht ist abgegeben und gesperrt. Was fehlt, prüft JD Brüder – mit Foto als Beweis. Wird es bestätigt, fließt es in deine Abrechnung.</div>
+   <label class="f">Was fehlt? *</label><div class="seg" id="kArt">${Object.entries(KORR_ART).map(([k,l])=>`<button data-ka="${k}" class="${k===wahl?"on":""}">${l}</button>`).join("")}</div>
+   <div id="kPos"><label class="f">Position</label><select class="i" id="kP"><option value="">– wählen –</option>${pos.map(p=>`<option value="${esc(p.k)}">${esc(p.label)}</option>`).join("")}</select>
+     <label class="f">Menge dazu</label><input class="i" id="kM" inputmode="decimal" placeholder="z. B. 1"></div>
+   <div id="kKm" hidden><label class="f">Kilometer dazu</label><input class="i" id="kK" inputmode="decimal" placeholder="z. B. 24"></div>
+   <label class="f">Warum? *</label><textarea class="i" id="ag" placeholder="z. B. Passschnitt an Kabine 3 vergessen"></textarea>
+   <label class="f">Foto als Beweis *</label>${S.assets?fotoWahlHtml():`<div class="small mute">Fotos sind hier nicht verfügbar.</div>`}
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Anfrage senden</button></div>`,(m,close)=>{
+    const fotos=[]; if(S.assets) fotoWahlBinden(m,fotos,o);
+    const zeig=()=>{ m.querySelectorAll("[data-ka]").forEach(b=>b.classList.toggle("on",b.dataset.ka===wahl)); m.querySelector("#kPos").hidden=wahl!=="position"; m.querySelector("#kKm").hidden=wahl!=="km"; };
+    m.querySelectorAll("[data-ka]").forEach(b=>b.onclick=e=>{ e.preventDefault(); wahl=b.dataset.ka; zeig(); });
+    m.querySelector("#ok").onclick=async()=>{ const g=m.querySelector("#ag").value.trim(); if(!g) return toast("Bitte kurz schreiben, warum");
+      if(S.assets&&!fotos.length) return toast("Bitte ein Foto als Beweis hinzufügen");
+      const k=wahl==="position"?m.querySelector("#kP").value:"", menge=nn(String(m.querySelector("#kM").value).replace(",",".")), km=nn(String(m.querySelector("#kK").value).replace(",","."));
+      if(wahl==="position"&&(!k||!menge)) return toast("Bitte Position und Menge angeben"); if(wahl==="km"&&!km) return toast("Bitte die Kilometer angeben");
+      const b=m.querySelector("#ok"); b.disabled=true; b.textContent="Wird gesendet …";
+      const fotoIds=[]; for(const f of fotos){ try{ const blob=await shrink(f.file); const a=await S.assets.upload(blob); const ref=S.db.collection("fotos").doc(); await ref.set({auftragId:id,kat:"korrektur",assetId:a.id,name:f.file.name||"",typ:blob.type,am:Date.now(),von:myId(),position:"Korrektur: "+g.slice(0,80)}); fotoIds.push(a.id); }catch(e){ console.error(e); } }
+      if(S.assets&&!fotoIds.length){ b.disabled=false; b.textContent="Anfrage senden"; return toast("Foto konnte nicht hochgeladen werden – bitte nochmal"); }
+      const lab=k?(S.lohnPos.find(p=>p.k===k)||{}).label||k:"";
+      await upd(orderPath(id),{aenderung:{von:myId(),am:Date.now(),art,grund:g.slice(0,500),status:"angefragt",korr:{wahl,k,menge,km,fotoIds}}});
+      nachrichtSenden(id,`✏️ Korrektur angefragt (${KORR_ART[wahl]}${lab?": "+fmtZahl(menge)+" × "+lab:""}${km?": +"+fmtZahl(km)+" km":""}): ${g} – mit ${fotoIds.length} Foto${fotoIds.length===1?"":"s"}`); close(); toast("Anfrage gesendet ✓ – du bekommst Bescheid",3500); };
+  });
+}
+// Knöpfe zur Anfrage: Korrektur mit Menge/km → übernehmen; sonst zum Ändern freigeben
+function aendKnoepfe(o){ const a=o.aenderung||{}, kr=a.korr, lab=kr?.k?(S.lohnPos.find(p=>p.k===kr.k)||{}).label||kr.k:"";
+  const info=kr?`<div class="small" style="margin-top:4px">${esc(KORR_ART[kr.wahl]||"")}${lab?`: <b>${fmtZahl(kr.menge)} × ${esc(lab)}</b>`:""}${kr.km?`: <b>+${fmtZahl(kr.km)} km</b>`:""} · 📷 ${(kr.fotoIds||[]).length} Foto${(kr.fotoIds||[]).length===1?"":"s"} <button class="btn sm ghost" data-korr-fotos="${esc(o.id)}">ansehen</button></div>`:"";
+  const ueb=kr&&(kr.wahl==="position"&&kr.k||kr.wahl==="km"&&kr.km);
+  return `${info}<div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">${ueb?`<button class="btn sm ok" id="aendUeb">✓ Übernehmen</button>`:""}<button class="btn sm ${ueb?"ghost":"ok"}" id="aendFrei">${ueb?"Zum Ändern freigeben":"✓ Freigeben"}</button><button class="btn sm ghost" id="aendNein">Ablehnen</button></div>`; }
+function korrFotosZeigen(id){ const ids=new Set(S.orders[id]?.aenderung?.korr?.fotoIds||[]), l=Object.values(S.fotos||{}).filter(f=>f.auftragId===id&&f.kat==="korrektur"&&(!ids.size||ids.has(f.assetId)));
+  if(!l.length) return toast(S.fotosGeladen===id?"Keine Fotos gefunden":"Fotos werden geladen – bitte gleich nochmal");
+  modal(`<h2>📷 Fotos zur Korrektur</h2><div class="thumbs" id="kfL"></div><button class="btn block" data-close style="margin-top:10px">Schließen</button>`,async m=>{ const L=m.querySelector("#kfL");
+    for(const f of l){ const u="_blob/"+f.assetId; L.insertAdjacentHTML("beforeend",`<div class="t"><img src="${esc(u)}" alt="" data-gross="${esc(u)}"></div>`); }
+    L.querySelectorAll("[data-gross]").forEach(i=>i.onclick=()=>window.open(i.dataset.gross,"_blank")); }); }
+// Chef übernimmt eine Korrektur: Menge bzw. km kommen in die Abrechnung des Subs, er bekommt Bescheid
+async function korrekturUebernehmen(id){ const o=S.orders[id], a=o.aenderung, kr=a?.korr; if(!kr) return;
+  const key=lohnDocId(id,a.von), l=S.lohn[key]||{auftragId:id,uid:a.von,mengen:{}}, lab=kr.k?(S.lohnPos.find(p=>p.k===kr.k)||{}).label||kr.k:"";
+  const was=kr.wahl==="position"?`${fmtZahl(kr.menge)} × ${lab}`:kr.wahl==="km"?`${fmtZahl(kr.km)} km`:"";
+  if(!await confirmBox("Korrektur übernehmen?",`<b>${esc(nameOf(a.von))}</b>: „${esc(a.grund)}“${was?`<br>Kommt dazu: <b>${esc(was)}</b>`:""}<br><br>Das fließt in den Bericht und in seine Abrechnung, er bekommt Bescheid.`,"Übernehmen","ok")) return;
+  const next={...l,mengen:{...(l.mengen||{})},korrekturen:[...(l.korrekturen||[]),{am:Date.now(),von:myId(),grund:a.grund,wahl:kr.wahl,k:kr.k||"",menge:kr.menge||0,km:kr.km||0}]}; delete next.id;
+  if(kr.wahl==="position"&&kr.k) next.mengen[kr.k]=r2(nn(next.mengen[kr.k])+nn(kr.menge));
+  if(kr.wahl==="km") next[nn(l.kmSelbst)||!nn(l.kmMit)?"kmSelbst":"kmMit"]=r2(nn(l[nn(l.kmSelbst)||!nn(l.kmMit)?"kmSelbst":"kmMit"])+nn(kr.km));
+  S.lohn[key]={id:key,...next}; await setDoc("lohnberichte/"+key,next);
+  await upd(orderPath(id),{aenderung:{...a,status:"uebernommen",am2:Date.now(),von2:myId()}});
+  nachrichtSenden(id,`✅ Deine Korrektur ist bestätigt${was?" – "+was+" kommt dazu":""}.`,a.von); toast("Übernommen ✓"); }
+function abzugDialog(id,u){ let art="schaden";
+  modal(`<h2>➖ Abzug bei ${esc(nameOf(u))}</h2><div class="small mute">Wird von seiner Abrechnung zu diesem Auftrag abgezogen. Er sieht den Abzug mit Grund und muss ihn als gesehen bestätigen.</div>
+   <label class="f">Grund *</label><div class="seg" id="zArt">${Object.entries(ABZUG_ART).map(([k,l])=>`<button data-za="${k}" class="${k===art?"on":""}">${l}</button>`).join("")}</div>
+   <label class="f">Was genau? *</label><input class="i" id="zT" placeholder="z. B. Tür an Kabine 2 beschädigt">
+   <label class="f">Betrag in € *</label><input class="i" id="zB" inputmode="decimal" placeholder="z. B. 120">
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn bad" id="ok">Abzug eintragen</button></div>`,(m,close)=>{
+    m.querySelectorAll("[data-za]").forEach(b=>b.onclick=e=>{ e.preventDefault(); art=b.dataset.za; m.querySelectorAll("[data-za]").forEach(x=>x.classList.toggle("on",x===b)); });
+    m.querySelector("#ok").onclick=async()=>{ const t=m.querySelector("#zT").value.trim(), betrag=nn(String(m.querySelector("#zB").value).replace(",","."));
+      if(!t) return toast("Bitte kurz beschreiben, was war"); if(!(betrag>0)) return toast("Bitte einen Betrag eintragen");
+      const key=lohnDocId(id,u), l=S.lohn[key]||{auftragId:id,uid:u,mengen:{}}, ab={id:Date.now().toString(36),art,text:t.slice(0,200),betrag:r2(betrag),am:Date.now(),von:myId()};
+      const next={...l,abzuege:[...(l.abzuege||[]),ab]}; delete next.id; S.lohn[key]={id:key,...next}; await setDoc("lohnberichte/"+key,next);
+      nachrichtSenden(id,`➖ Abzug in deiner Abrechnung: ${ABZUG_ART[art]} – ${t}: −${fmtEUR(betrag)}. Bitte in der App als gesehen bestätigen.`,u); close(); toast("Abzug eingetragen ✓"); render(true); };
+  });
+}
+// Sub sieht offene Abzüge und Korrekturen oben im Auftrag
+function abzugBanner(o){ const me=myId(), l=S.lohn[lohnDocId(o.id,me)]; if(!l) return "";
+  const ab=(l.abzuege||[]).filter(a=>!a.weg), neu=ab.filter(a=>!a.gesehenAm);
+  return ab.length?`<div class="banner ${neu.length?"bad":"info"} small">➖ <b>Abzüge in deiner Abrechnung</b>${ab.map(a=>`<div style="margin-top:4px">${esc(ABZUG_ART[a.art]||"Abzug")}: ${esc(a.text||"")} – <b>−${fmtEUR(a.betrag)}</b>${a.gesehenAm?` <span class="mute">· gesehen ${fmtDT(a.gesehenAm)}</span>`:""}</div>`).join("")}
+    ${neu.length?`<button class="btn sm ok" data-abz-ok style="margin-top:8px">✓ Gesehen</button>`:""}</div>`:""; }
+async function abzugGesehen(id){ const key=lohnDocId(id,myId()), l=S.lohn[key]; if(!l) return;
+  const next={...l,abzuege:(l.abzuege||[]).map(a=>a.gesehenAm?a:{...a,gesehenAm:Date.now()})}; delete next.id; S.lohn[key]={id:key,...next}; await setDoc("lohnberichte/"+key,next);
+  nachrichtSenden(id,`✓ ${nameOf(myId())} hat die Abzüge gesehen.`); toast("Bestätigt ✓"); render(true); }
 // Chef öffnet einen fertigen (bestätigten / gesendeten) Bericht zum Ändern – Mengen je Person werden vorher gemerkt
 const lohnStand=id=>Object.fromEntries(Object.values(S.lohn).filter(l=>l.auftragId===id&&l.uid).map(l=>[l.uid,{...(l.mengen||{})}]));
 async function chefBerichtOeffnen(id){ const o=S.orders[id];
@@ -3533,7 +3654,7 @@ function berichtAnsicht(id,opt={}){
 const kameraKnopf=(kat,text,haupt=true)=>S.assets?`<label class="btn ${haupt?"pri":""} block foto-los">📷 ${esc(text)}<input type="file" accept="image/*" capture="environment" hidden data-upload="${esc(kat)}"></label>`:"";
 function thumbs(list, kat, canAdd){
   const sc=kat==="unterlagen"?' data-scan="1"':"";
-  return `<div class="thumbs">${list.map(f=>`${/pdf/i.test(f.typ||"")?`<a class="t pdf" href="_blob/${esc(f.assetId)}" data-pdf="_blob/${esc(f.assetId)}"${sc} target="_blank" rel="noopener" title="${esc(f.name||"PDF")}"><span>📄</span><small>${esc(f.name||"PDF")}</small>`:`<div class="t" data-zoom="_blob/${esc(f.assetId)}"${sc}><img loading="lazy" src="_blob/${esc(f.assetId)}" alt="">`}${(f.von===myId()||can.planen())?`<button class="x" data-delfoto="${esc(f.id)}" title="Löschen">✕</button>${/^(montage$|nachweis:|sonder:)/.test(f.kat||"")?`<button class="x u" data-umfoto="${esc(f.id)}" title="Umstellen">↔</button>`:""}`:""}${/pdf/i.test(f.typ||"")?"</a>":"</div>"}`).join("")}
+  return `<div class="thumbs">${list.map(f=>`${/pdf/i.test(f.typ||"")?`<a class="t pdf" href="_blob/${esc(f.assetId)}" data-pdf="_blob/${esc(f.assetId)}"${sc} target="_blank" rel="noopener" title="${esc(f.name||"PDF")}"><span>📄</span><small>${esc(f.name||"PDF")}</small>`:`<div class="t" data-zoom="_blob/${esc(f.assetId)}"${sc}><img loading="lazy" src="_blob/${esc(f.assetId)}" alt="">${can.planen()?fotoOrtTag(f):""}`}${(f.von===myId()||can.planen())?`<button class="x" data-delfoto="${esc(f.id)}" title="Löschen">✕</button>${/^(montage$|nachweis:|sonder:)/.test(f.kat||"")?`<button class="x u" data-umfoto="${esc(f.id)}" title="Umstellen">↔</button>`:""}`:""}${/pdf/i.test(f.typ||"")?"</a>":"</div>"}`).join("")}
   ${canAdd&&S.assets?`<label class="add"><span>＋</span>Foto<input type="file" accept="image/*,application/pdf" multiple hidden data-upload="${kat}"></label>`:""}</div>
   ${canAdd&&!S.assets?`<div class="small mute">Fotos hochladen ist für dich gerade nicht freigeschaltet (Zugriff als „Bearbeiter“ nötig).</div>`:""}`;
 }
@@ -4271,6 +4392,10 @@ function subPruefpunkte(e,fotos){
     add(abnahmeOk(o)?true:"warn",o.unterschrift?`Sichtabnahme unterschrieben (${o.unterschrift.name||""})`:o.abnahmePapier?"Sichtabnahme auf Papier":o.abnahmeMail?"Sichtabnahme per Mail zurück":o.abnahmeDatei?"Sichtabnahme als Foto/Datei":"Sichtabnahme fehlt noch");
     const pa=fotos.filter(f=>f.kat==="papier").length; if(pa) add(true,`Papierbericht: ${pa} Seite${pa>1?"n":""}`); }
   rk.forEach(r=>add(r.verursacher?((r.fotos||[]).length?true:"warn"):"warn",`Reklamation: ${r.text||URSACHEN[r.ursache]||""}`,[r.verursacher?`Verursacher: ${verursacherText(r)}`:"Verursacher fehlt",(r.fotos||[]).length?`${r.fotos.length} Foto${r.fotos.length>1?"s":""}`:"kein Foto"].join(" · ")));
+  const sf=fotos.filter(f=>seine(f)&&f.kat!=="unterlagen"&&f.kat!=="papier"), weit=sf.filter(fotoWeit), mitOrt=sf.filter(f=>f.geo);
+  if(sf.length) add(weit.length?"warn":mitOrt.length?true:"info",weit.length?`${weit.length} Foto${weit.length>1?"s":""} nicht an der Baustelle hochgeladen`:mitOrt.length?`Fotos an der Baustelle hochgeladen (${mitOrt.length} mit Standort)`:"Fotos ohne Standort (Standort am Handy aus)",weit.map(f=>`${kmFmt(f.abstandKm)} km entfernt, ${fmtDT(f.am)}`).join(" · "));
+  const fa=Object.values(S.fahrten||{}).filter(f=>f.auftragId===o.id&&f.fahrer===u&&!f.offen&&f.art!=="privat"), fw=fa.filter(fahrtAbweichung);
+  if(fa.length) add(fw.length?"warn":true,fw.length?`${fw.length} Fahrt${fw.length>1?"en":""} deutlich länger als die Route`:`Fahrten passen zur Route (${fa.length})`,fw.map(f=>`${kmFmt(f.km)} km gefahren, Route ${kmFmt(f.routeKm)} km`).join(" · "));
   const g=abrGruppe(o); if(g){ const a=abgleich(g); if(!a.ohnePos&&!a.keinBericht) add(a.fehlt.length?false:true,a.fehlt.length?"meta hat weniger abgerechnet":"meta-Abrechnung passt",a.fehlt.map(fehltText).join(" · ")); }
   return {P,men,nw,so,rk,fk,seine};
 }
@@ -4286,7 +4411,7 @@ function kontrolleDetail(e){
   const {P,rk,fk}=subPruefpunkte(e,fotos), b=o.bericht||{};
   const fehler=P.filter(x=>x.ok===false).length, warn=P.filter(x=>x.ok==="warn").length;
   const sym=x=>x.ok===true?`<span class="kc-ok">✓</span>`:x.ok===false?`<span class="kc-bad">✗</span>`:x.ok==="warn"?`<span class="kc-warn">!</span>`:`<span class="kc-info">i</span>`;
-  const daum=f=>`<div class="t" data-z="_blob/${esc(f.assetId)}"><img loading="lazy" src="_blob/${esc(f.assetId)}" alt=""></div>`;
+  const daum=f=>`<div class="t" data-z="_blob/${esc(f.assetId)}"><img loading="lazy" src="_blob/${esc(f.assetId)}" alt="">${fotoOrtTag(f)}</div>`;
   const gruppe=(t,l)=>l.length?`<div class="kc-fg"><div class="small" style="font-weight:600">${t} <span class="mute">(${l.length})</span></div><div class="thumbs">${l.map(daum).join("")}</div></div>`:"";
   const gr={}; fk("montage").forEach(f=>{ const k=f.position||"ohne Position"; (gr[k]=gr[k]||[]).push(f); });
   const nwF=(o.nachweise||[]).filter(x=>x.von===u).map(x=>gruppe("Nachweis · "+esc(x.label||nwLabel(x.k)),fotos.filter(f=>f.kat==="nachweis:"+x.id))).join("");
@@ -4513,11 +4638,12 @@ function einsatzCard(o,fk){
   }
   if(st==="fahrzeug"){
     if((o.leerfahrten||[]).length) h+=`<div class="banner warn small">${vorleistungZeilen(o).map(esc).join("<br>")}</div>`;
-    const fzE=meineFahrzeuge(), fzD=einsatzFz(o), wahl=S.fzWahl[id];
+    const fzE=losFahrzeuge(), fzD=einsatzFz(o), wahl=S.fzWahl[id];
     if(wahl){ // Fahrzeug gewählt → jetzt losfahren (Kilometerstand + Google Maps)
       h+=`<div class="q">🚗 ${esc(wahl.fahrzeug==="sonst"?wahl.fahrzeugText:FAHRZEUGE[wahl.fahrzeug]||"")} <a href="#" class="small" id="fzWahlAendern" style="font-weight:500">ändern</a></div>
-       ${fzE.length?`<div class="fb-box"><div class="grid2"><div><label class="f" style="margin-top:0">Fahrzeug</label><select class="i" id="eFz">${fzE.map(f=>`<option value="${esc(f.id)}" ${f.id===(wahl.fzId??fzD)?"selected":""}>${esc(f.kennzeichen)}</option>`).join("")}<option value="" ${wahl.fzId===""?"selected":""}>ohne Fahrtenbuch</option></select></div>
-         <div><label class="f" style="margin-top:0">Kilometerstand jetzt</label><input class="i km-gross" id="eKm" inputmode="numeric" value="${fzD?kmStand(wahl.fzId||fzD):""}"></div></div></div>`:""}
+       ${fzE.length?`<div class="fb-box"><div class="grid2"><div><label class="f" style="margin-top:0">Fahrzeug</label><select class="i" id="eFz">${fzE.map(f=>`<option value="${esc(f.id)}" ${f.id===(wahl.fzId??fzD)?"selected":""}>${esc(fzName(f))}</option>`).join("")}<option value="" ${wahl.fzId===""?"selected":""}>ohne Fahrtenbuch (fremdes Auto)</option></select></div>
+         <div><label class="f" style="margin-top:0">Kilometerstand jetzt</label><input class="i km-gross" id="eKm" inputmode="numeric" value="${fzD?kmStand(wahl.fzId||fzD):""}">${tachoKnopf("eKm")}</div></div></div>`
+        :wahl.fahrzeug!=="sonst"?`<div class="fb-box"><b>🚗 Fahrtenbuch</b><div class="small mute" style="margin:2px 0 8px">Damit Hin- und Rückfahrt, Hotelfahrten und Kilometer von selbst ins Fahrtenbuch kommen, leg einmal euer Auto an (Kennzeichen und Kilometerstand).</div><button class="btn sm" id="fzHier">＋ Auto fürs Fahrtenbuch anlegen</button></div>`:""}
        <div class="los-k"><button class="btn ok block" id="losJetzt">▶ Losfahren${adresseOf(o)?" – Navigation starten":""}</button></div>
        <div class="small mute" style="margin-top:6px">${adresseOf(o)?"Google Maps öffnet sich mit der Route. Die km der Strecke trägt die App beim Ankommen vor – du gleichst nur mit dem Tacho ab.":"Keine Adresse hinterlegt – ohne Navigation."}</div>`;
     } else {
@@ -4751,10 +4877,11 @@ const nwEinheit=k=>(S.lohnPos.find(p=>p.k===k)||{}).einheit||"Stück";
 // gewählte Fotos merken und erst beim Speichern hochladen
 function fotoWahlHtml(){ return `<div class="thumbs" id="fwL" style="margin-top:8px"></div>
    <div class="grid2" style="margin-top:8px"><label class="btn ok" style="min-height:50px">📷 Kamera<input type="file" accept="image/*" capture="environment" multiple hidden data-fw></label><label class="btn" style="min-height:50px">🖼 Galerie<input type="file" accept="image/*" multiple hidden data-fw></label></div>`; }
-function fotoWahlBinden(m,liste){
+function fotoWahlBinden(m,liste,o){
   const zeig=()=>{ m.querySelector("#fwL").innerHTML=liste.map((f,i)=>`<div class="t"><img src="${f.url}" alt=""><button class="rk-x" data-fwx="${i}">✕</button></div>`).join("");
     m.querySelectorAll("[data-fwx]").forEach(b=>b.onclick=e=>{ e.preventDefault(); liste.splice(Number(b.dataset.fwx),1); zeig(); }); };
-  m.querySelectorAll("[data-fw]").forEach(inp=>inp.onchange=e=>{ [...e.target.files].forEach(f=>liste.push({file:f,url:URL.createObjectURL(f)})); e.target.value=""; zeig(); });
+  m.querySelectorAll("[data-fw]").forEach(inp=>inp.onchange=async e=>{ let fs=[...e.target.files]; const gal=!e.target.hasAttribute("capture"); e.target.value="";
+    if(gal&&o) fs=await galerieFilter(o,fs); fs.forEach(f=>liste.push({file:f,url:URL.createObjectURL(f)})); zeig(); });
 }
 function nachweisDialog(id,k){
   const o=S.orders[id]; let pos=k&&k!=="andere"?k:"";
@@ -4768,7 +4895,7 @@ function nachweisDialog(id,k){
    <label class="f">Foto * <span class="mute" style="font-weight:500">(Nachweis)</span></label>${fotoWahlHtml()}
    <input class="i" id="nwB" placeholder="Notiz (optional), z. B. Kabine 3" style="margin-top:8px">
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,(m,close)=>{
-    const fotos=[]; fotoWahlBinden(m,fotos);
+    const fotos=[]; fotoWahlBinden(m,fotos,S.orders[id]);
     m.querySelector("#zuMehr").onclick=()=>{ close(); mehrAufwandDialog(id); };
     m.querySelectorAll("[data-np]").forEach(b=>b.onclick=()=>{ pos=b.dataset.np; m.querySelector("#nwK").value=""; m.querySelectorAll("[data-np]").forEach(x=>x.classList.toggle("on",x===b)); });
     m.querySelector("#nwK").onchange=()=>{ if(m.querySelector("#nwK").value){ pos=m.querySelector("#nwK").value; m.querySelectorAll("[data-np]").forEach(x=>x.classList.remove("on")); } };
@@ -4863,7 +4990,7 @@ function mehrAufwandDialog(id){
    <div class="grid2"><div><label class="f">Stunden</label><input class="i" id="maS" inputmode="decimal" placeholder="z. B. 30 oder 2:30"></div><div><label class="f">Personen beteiligt *</label><input class="i" id="maP" inputmode="numeric" value="" placeholder="z. B. 2"></div></div>
    <label class="f">Fotos</label>${fotoWahlHtml()}
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,(m,close)=>{
-    const fotos=[]; fotoWahlBinden(m,fotos);
+    const fotos=[]; fotoWahlBinden(m,fotos,S.orders[id]);
     m.querySelectorAll("[data-mg]").forEach(b=>b.onclick=()=>{ const t=m.querySelector("#maT"); t.value=t.value.trim()?t.value.trim()+" – "+b.dataset.mg:b.dataset.mg; });
     m.querySelector("#ok").onclick=async()=>{
       const t=m.querySelector("#maT").value.trim(); if(!t) return toast("Bitte kurz beschreiben, was passiert ist");
@@ -4957,7 +5084,7 @@ function sonderBearbeiten(id,sid){
    <div class="grid2"><div><label class="f">Stunden</label><input class="i" id="seS" inputmode="decimal" value="${x.min?fmtHMin(x.min):""}" placeholder="z. B. 30 oder 2:30"></div><div><label class="f">Personen beteiligt *</label><input class="i" id="seP" inputmode="numeric" value="${esc(x.personen||"")}" placeholder="z. B. 2"></div></div>
    ${S.assets?`<label class="f">Fotos hinzufügen${(()=>{ const n=Object.values(S.fotos).filter(f=>f.auftragId===id&&f.kat==="sonder:"+sid).length; return n?` <span class="mute">(${n} schon da)</span>`:` <span style="color:var(--warn)">– noch keins</span>`; })()}</label>${fotoWahlHtml()}`:""}
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,(m,close)=>{
-    const fotos=[]; if(S.assets) fotoWahlBinden(m,fotos);
+    const fotos=[]; if(S.assets) fotoWahlBinden(m,fotos,S.orders[id]);
     setTimeout(()=>m.querySelector(x.min?"#seT":"#seS")?.focus(),60);
     m.querySelector("#ok").onclick=async()=>{
       const t=m.querySelector("#seT").value.trim(); if(!t) return toast("Bitte kurz beschreiben, was passiert ist");
@@ -4981,7 +5108,8 @@ function montageFotoDialog(id){
     const los=async e=>{ const files=[...e.target.files]; e.target.value=""; if(!files.length) return;
       const pos=m.querySelector("#mpos").value.trim(); if(!pos){ m.querySelector("#mpos").focus(); return toast("Bitte erst die Position eintragen"); }
       try{ localStorage.setItem("jdPos:"+id,pos); }catch(er){}
-      close(); await uploadFotos(id,"montage",files,{position:pos.slice(0,120)}); };
+      const gal=e.target.id==="mgal"; close(); const nur=gal?await galerieFilter(S.orders[id],files):files; if(!nur.length) return;
+      await uploadFotos(id,"montage",nur,{position:pos.slice(0,120),...(gal?{galerie:true}:{})}); };
     m.querySelector("#mcam").onchange=los; m.querySelector("#mgal").onchange=los;
   });
 }
@@ -5169,7 +5297,8 @@ function teamNeuMelden(o,sel){ const neu=(sel||[]).filter(u=>u!==myId()&&!(o.mon
   if(o.termin&&o.terminStatus==="fest") S.sync?.run({termin:o.id}).catch(()=>{});
   if(neu.some(u=>S.roles[u]==="sub")) setTimeout(()=>subModusFragen(o.id,neu),400); }
 function bindEinsatz(o){
-  const id=o.id, P=orderPath(id), e=o.einsatz||{};
+  const id=o.id, P=orderPath(id), e=o.einsatz||{}; tachoBinden(document);
+  $("#fzHier") && ($("#fzHier").onclick=()=>fahrzeugDialog());
   // Losfahren: mit Fahrtenbuch-Auto → Kilometerstand speichern und Fahrt öffnen
   const abfahrt=async(patch)=>{
     const fzW=$("#eFz")?.value, kmW=($("#eKm")?.value||"").trim(); let extra={};
@@ -5177,7 +5306,8 @@ function bindEinsatz(o){
     const team=can.planen()?await teamFragen(o):null; if(can.planen()&&!team) return false;
     if(fzW){
       const fid=await fahrtStarten({fzId:fzW,startKm:kmW,auftragId:id,zweck:`Montage Auftrag ${o.nr}`,von:(fahrtenVon(fzW).filter(f=>!f.offen).slice(-1)[0]?.nach)||S.settings.firmenAdresse||"",nach:adresseOf(o),ziel:"baustelle"});
-      if(!fid) return false; extra={fahrtId:fid,fahrtFz:fzW}; startGeoMerken(fid); }
+      if(!fid) return false; extra={fahrtId:fid,fahrtFz:fzW}; startGeoMerken(fid);
+      const mit=(team||o.monteure||[]).filter(u=>u&&u!==myId()); if(mit.length) fahrtPatch(fid,{mitfahrer:mit}); }
     const mon=team||((o.monteure||[]).includes(myId())?null:[...(o.monteure||[]),myId()]);
     const tOk=terminOffenFuer(o,myId())?{terminOk:{[myId()]:terminKey(o)}}:{}; // wer losfährt, für den passt der Termin
     await upd(P,{einsatz:{anhaengerDabei:null,...patch,abfahrtAm:Date.now(),von:myId(),...extra},...(mon?{monteure:mon}:{}),...tOk}); if(team) teamNeuMelden(o,team); if(fzW) toast("Gute Fahrt 🚗 – Kilometerstand gespeichert",3000);
@@ -5225,7 +5355,7 @@ function bindEinsatz(o){
   $("#unterPdf") && ($("#unterPdf").onclick=async()=>{ const b=$("#unterPdf"); b.disabled=true; try{ await unterlagenPdf(id); }catch(e){ console.error(e); toast("PDF konnte nicht erstellt werden: "+(e.message||e)); } finally{ b.disabled=false; } });
   document.querySelectorAll("[data-nw]").forEach(b=>b.onclick=()=>nachweisDialog(id,b.dataset.nw));
   $("#mehrAufw") && ($("#mehrAufw").onclick=()=>mehrAufwandDialog(id));
-  document.querySelectorAll("[data-sofoto]").forEach(inp=>inp.onchange=async()=>{ const f=[...inp.files]; if(!f.length) return; await uploadFotos(id,"sonder:"+inp.dataset.sofoto,f,{position:"Mehraufwand"}); toast(`📷 ${f.length>1?f.length+" Fotos":"Foto"} beim Mehraufwand gespeichert ✓`,2600); });
+  document.querySelectorAll("[data-sofoto]").forEach(inp=>inp.onchange=async()=>{ let f=[...inp.files]; inp.value=""; if(!f.length) return; f=await galerieFilter(S.orders[id],f); if(!f.length) return; await uploadFotos(id,"sonder:"+inp.dataset.sofoto,f,{position:"Mehraufwand"}); toast(`📷 ${f.length>1?f.length+" Fotos":"Foto"} beim Mehraufwand gespeichert ✓`,2600); });
   $("#erfNw") && ($("#erfNw").onclick=()=>nachweisDialog(id,""));
   $("#erfRk") && ($("#erfRk").onclick=()=>reklaSchnellDialog(id));
   document.querySelectorAll("[data-nwdel]").forEach(b=>b.onclick=async()=>{ const c=S.orders[id], x=(c.nachweise||[]).find(n=>n.id===b.dataset.nwdel); if(!x) return;
@@ -5495,6 +5625,7 @@ function calcLohn(d,P){
   if(et) lines.push({label:`Etagengeld (${nn(d.stockwerke)} Stock × ${nn(d.etagenAnzahl)} ÷ ${pers} Pers.)`,menge:"",ep:"",gp:et});
   const ks=r2(nn(d.kmSelbst)*nn(P.kmSelbst)); if(ks) lines.push({label:"km selbst gefahren",menge:nn(d.kmSelbst),ep:nn(P.kmSelbst),gp:ks});
   const km=r2(nn(d.kmMit)*nn(P.kmMit)); if(km) lines.push({label:"km mitgefahren",menge:nn(d.kmMit),ep:nn(P.kmMit),gp:km});
+  (d.abzuege||[]).filter(a=>!a.weg).forEach(a=>lines.push({label:`Abzug: ${ABZUG_ART[a.art]||"Abzug"}${a.text?" – "+a.text:""}`,menge:"",ep:"",gp:-r2(nn(a.betrag)),abzug:true}));
   return {lines,total:r2(lines.reduce((s,l)=>s+l.gp,0))};
 }
 // Preisliste lernt mit: oft genutzte Positionen (in anderen Aufträgen) stehen oben – stabil, solange man in diesem Auftrag tippt
@@ -5632,8 +5763,13 @@ function bindLohn(o){
   document.querySelectorAll("[data-lq]").forEach(i=>i.onchange=()=>save({mengen:{[i.dataset.lq]:i.value.trim()}}));
   document.querySelectorAll("[data-ldel]").forEach(b=>b.onclick=()=>{ delete S.lohnNeu[o.id+":"+b.dataset.ldel]; save({mengen:{[b.dataset.ldel]:""}}); });
   $("#posWahl") && ($("#posWahl").onclick=()=>posWahlDialog(o,save));
-  document.querySelectorAll("[data-lf]").forEach(i=>i.onchange=()=>save({[i.dataset.lf]:i.value.trim()}));
-  document.querySelectorAll("[data-fahrt]").forEach(b=>b.onclick=async()=>{ const a=b.dataset.fahrt; await save(a==="mit"?{fahrtArt:"mit",kmSelbst:"",kmMit:""}:{fahrtArt:"eigen",kmMit:""}); render(); });
+  document.querySelectorAll("[data-lf]").forEach(i=>i.onchange=()=>{ let v=i.value.trim();
+    if(i.dataset.lf==="kmSelbst"&&ref&&nn(v)>ref.km){ toast(`Nie mehr als der Fahrer: ${kmFmt(ref.km)} km laut Fahrtenbuch – bitte mit dem Chef absprechen`,4500); v=String(ref.km); i.value=v; }
+    save({[i.dataset.lf]:v}); if(i.dataset.lf==="kmSelbst") render(true); });
+  const ref=uid?fahrerKmFuer(o,uid):null;
+  document.querySelectorAll("[data-fahrt]").forEach(b=>b.onclick=async()=>{ const a=b.dataset.fahrt; await save(a==="mit"?{fahrtArt:"mit",kmSelbst:"",kmMit:ref?String(ref.km):""}:{fahrtArt:"eigen",kmMit:""}); render(); });
+  // Mitgefahren: km des Fahrers laut Fahrtenbuch übernehmen
+  { const d=S.lohn[lohnDocId(o.id,uid)]||{}; if(ref&&d.fahrtArt==="mit"&&!(S.anteilZu?.[o.id])&&nn(d.kmMit)!==ref.km&&!(o.subAnteil?.[uid]?.abgegebenAm)) save({kmMit:String(ref.km)}); }
 }
 
 /* ---------- Bericht einsprechen ---------- */
@@ -5875,6 +6011,52 @@ function summeMengen(o,uid){
   if(!uid && Object.keys(tot).some(k=>k!=="stunden") && !istReklaAuftrag(o) && o.berichtTyp!=="leerfahrt" && S.lohnPos.some(p=>p.k===PAUSCHALE)) tot[PAUSCHALE]=1; // jeder Montagebericht: einmal Auftragspauschale
   return tot;
 }
+const DOPP_EGAL=[PAUSCHALE,"stunden","km","samstag"];
+async function doppeltKlaeren(id,k){ const o=S.orders[id], lab=(S.lohnPos.find(p=>p.k===k)||{}).label||k;
+  const ls=Object.values(S.lohn).filter(l=>l.auftragId===id&&nn(l.mengen?.[k])&&!spaetDazu(o,l.uid));
+  modal(`<h2>⚠️ ${esc(lab)} – doppelt?</h2><div class="small mute">Eingetragen von:</div>
+    ${ls.map(l=>`<label class="person" style="cursor:pointer"><input type="checkbox" value="${esc(l.uid)}" checked style="width:20px;height:20px"><span style="flex:1"><b>${esc(nameOf(l.uid))}</b> · ${fmtZahl(nn(l.mengen[k]))}</span></label>`).join("")}
+    <div class="small mute" style="margin-top:8px">Wer hat die Montage wirklich gemacht? Haken nur bei denen lassen. Bei den anderen wird die Position gestrichen – Subunternehmer bekommen Bescheid.</div>
+    <div class="grid2" style="margin-top:14px"><button class="btn" id="dOk">Passt – nicht doppelt</button><button class="btn pri" id="dSet">Übernehmen</button></div>`,(m,close)=>{
+    m.querySelector("#dOk").onclick=async()=>{ await upd(orderPath(id),{doppeltOk:{[k]:{am:Date.now(),von:myId()}}}); close(); toast("✓ Vermerkt"); };
+    m.querySelector("#dSet").onclick=async()=>{ const bleibt=new Set([...m.querySelectorAll("input:checked")].map(i=>i.value)); if(!bleibt.size) return toast("Mindestens einer hat es gemacht");
+      for(const l of ls){ if(bleibt.has(l.uid)) continue; const key=l.id, alt=nn(l.mengen[k]), mengen={...l.mengen}; delete mengen[k];
+        const next={...l,mengen,...(istSubUid(l.uid)?{kuerzung:{...(l.kuerzung||{}),[k]:{alt,neu:0,am:Date.now(),von:myId(),grund:"doppelt eingetragen – Chef hat entschieden"}}}:{})}; delete next.id; S.lohn[key]={id:key,...next}; await setDoc("lohnberichte/"+key,next);
+        if(l.uid!==myId()) nachrichtSenden(id,`📉 ${nameOf(l.uid)}: ${lab} war doppelt eingetragen – gezählt wird sie bei ${[...bleibt].map(nameOf).join(", ")}. Deine ${fmtZahl(alt)} sind gestrichen.`,l.uid); }
+      await upd(orderPath(id),{doppeltOk:{[k]:{am:Date.now(),von:myId(),bei:[...bleibt]}}}); close(); toast("✓ Geklärt"); render(true); };
+  }); }
+function kwVerschobenHtml(o){ const l=o.kwVerschoben||[]; if(!l.length) return ""; const v=l[l.length-1];
+  const st=v.bestaetigtAm?`<span style="color:var(--ok)">✓ meta hat KW ${esc(v.nach)} übernommen (${kurzDatum(v.bestaetigtAm)})</span>`
+    :o.kwMetaAlt?`<span style="color:var(--warn)">⚠️ meta führt in der Wochenübersicht noch KW ${esc(o.kwMetaAlt.kw)} – bei uns bleibt KW ${esc(v.nach)}</span>`
+    :v.mail?(v.mailAm?`📧 Mail an meta gesendet ${fmtDT(v.mailAm)} – wartet, bis meta es übernimmt`:"📧 Mail an meta geht gleich raus"):"meta wurde nicht per Mail informiert";
+  return `<div class="kwv"><b>↔ Verschoben von KW ${esc(v.von||"–")} in KW ${esc(v.nach)}</b><div class="small">${esc(v.grund)} · ${fmtDT(v.am)}${v.uid?" · "+esc(nameOf(v.uid)):""}</div><div class="small">${st}</div>${l.length>1?`<div class="small mute">vorher schon ${l.length-1}× verschoben</div>`:""}</div>`; }
+/* ---------- Planung: Auftrag in eine andere KW schieben, meta bekommt eine Mail aus dem meta-Postfach ---------- */
+const KW_GRUND=["Mit dem Bauleiter besprochen","Baustelle nicht fertig","Kunde wünscht es","Material fehlt","Unsere Planung","Sonstiges"];
+function kwSchiebenDialog(id){ const o=S.orders[id], jetzt=isoWeek(new Date()); let grund=KW_GRUND[0];
+  const wochen=[]; for(let i=0;i<16;i++){ const w=isoWeek(new Date(Date.now()+i*7*86400000)); wochen.push(w); }
+  const an=S.settings?.planungEmail||(S.settings?.metaErinnerung?.an||[]).join(", ");
+  modal(`<h2>↔ In andere KW verschieben</h2><div class="small mute">Auftrag ${esc(o.nr)}${o.bauvorhaben?" · "+esc(o.bauvorhaben):""}${o.kw?` · jetzt KW ${esc(o.kw)}`:""}</div>
+    <label class="f">Neue KW *</label><select class="i" id="kwN">${wochen.map(w=>`<option value="${w.jahr}-${w.kw}" ${o.kw&&+o.kw===w.kw?"disabled":""}>KW ${w.kw} / ${w.jahr}${w.kw===jetzt.kw?" (diese Woche)":""}</option>`).join("")}</select>
+    <label class="f">Grund *</label><div class="ziel-w">${KW_GRUND.map(g=>`<button class="fp ${g===grund?"on":""}" data-kg="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+    <input class="i" id="kwT" placeholder="Kurz erklären (steht so in der Mail an meta)" style="margin-top:6px">
+    <label class="row" style="gap:10px;margin-top:12px;cursor:pointer"><input type="checkbox" id="kwM" checked style="width:20px;height:20px"><b>meta per Mail Bescheid geben</b></label>
+    <label class="f">An (meta)</label><input class="i" id="kwA" value="${esc(an)}" placeholder="z. B. disposition@meta.de" inputmode="email">
+    <div class="small mute" style="margin-top:4px">Geht aus eurem meta-Postfach raus.</div>
+    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="kwOk">Verschieben</button></div>`,(m,close)=>{
+    m.querySelectorAll("[data-kg]").forEach(b=>b.onclick=()=>{ grund=b.dataset.kg; m.querySelectorAll("[data-kg]").forEach(x=>x.classList.toggle("on",x===b)); });
+    m.querySelector("#kwOk").onclick=async()=>{ const [jahr,kw]=m.querySelector("#kwN").value.split("-").map(Number), t=m.querySelector("#kwT").value.trim(), mail=m.querySelector("#kwM").checked;
+      const anL=m.querySelector("#kwA").value.split(/[,;\s]+/).map(x=>x.trim()).filter(x=>/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(x));
+      if(grund==="Sonstiges"&&!t) return toast("Bitte kurz den Grund schreiben"); if(mail&&!anL.length) return toast("Bitte eine Adresse bei meta eintragen");
+      const g=grund+(t?": "+t:""), eintrag={von:o.kw?`${o.kw}`:"",nach:`${kw}`,jahr,grund:g,am:Date.now(),uid:myId(),mail};
+      if(!await confirmBox("Verschieben bestätigen",esc(`Auftrag ${o.nr} ${o.kw?`von KW ${o.kw} `:""}in KW ${kw}/${jahr}.\nGrund: ${g}${mail?`\n\nmeta bekommt sofort eine Mail (${anL.join(", ")}) mit der Bitte, es auch in ihren Unterlagen und der Wochenübersicht zu ändern.`:""}`).replace(/\n/g,"<br>"),"Ja, verschieben")) return;
+      await upd(orderPath(id),{kw,jahr,kwVerschoben:[...(o.kwVerschoben||[]),eintrag]});
+      if(mail){ const firma=S.settings?.monteurName||FIRMA();
+        const tel=S.settings?.firmenTelefon||"";
+        const text=`Guten Tag,\n\nder folgende Auftrag wird ${o.kw?`von KW ${o.kw} `:""}in KW ${kw}/${jahr} verschoben:\n\nAuftrag ${o.nr}${o.bauvorhaben?" – "+o.bauvorhaben:""}${adresseOf(o)?"\n"+adresseOf(o):""}\nNeue Montagewoche: KW ${kw}/${jahr}\nGrund: ${g}\n\nBitte ändern Sie den Termin auch in Ihren Unterlagen (Disposition, Produktion/Versand und Wochenübersicht) und bestätigen Sie uns kurz per Antwort auf diese Mail.\n\n${tel?`Bei Fragen erreichen Sie uns unter ${tel}.\n\n`:""}Mit freundlichen Grüßen\n${firma}`;
+        await setDoc("lohn/mailausgang-kw-"+id.replace(/[^\w-]/g,"")+"-"+Date.now(),{status:"offen",an:anL,betreff:`Auftrag ${o.nr}: Verschiebung in KW ${kw}/${jahr} – bitte in Ihren Unterlagen ändern`,text,auftragId:id,kwEintrag:eintrag.am,am:Date.now(),von:myId()});
+        if(anL.join(", ")!==S.settings?.planungEmail){ S.settings={...S.settings,planungEmail:anL.join(", ")}; setDoc("einstellungen/allgemein",S.settings); } }
+      close(); toast(`↔ In KW ${kw} verschoben${mail?" – meta bekommt in ca. 1 Minute eine Mail":""}`,3500); };
+  }); }
 // Chef: alle Positionen aller Monteure auf einer Liste – je Person und zusammen
 function gesamtKarte(o){
   const roh=Object.values(S.lohn).filter(l=>l.auftragId===o.id), ls=roh.map(l=>lohnMitKontrolle(o,l)).filter(l=>Object.values(l.mengen||{}).some(v=>nn(v)));
@@ -5883,10 +6065,13 @@ function gesamtKarte(o){
   const leute=ls.map(l=>l.uid), tot=summeMengen(o);
   const keys=S.lohnPos.map(p=>p.k).filter(k=>k===PAUSCHALE?!!tot[k]:ls.some(l=>nn(l.mengen?.[k])));
   const kurz=u=>esc((u===myId()?"Ich":nameOf(u)).split(" ")[0]);
+  // gleiche Position von mehreren eingetragen → Chef klärt, wer sie wirklich gemacht hat
+  const dopp=can.planen()?keys.filter(k=>!DOPP_EGAL.includes(k)&&!o.doppeltOk?.[k]&&ls.filter(l=>!spaetDazu(o,l.uid)&&nn(l.mengen?.[k])).length>1):[];
   return `<div class="card"><h3>📋 Alle Positionen zusammen</h3>
+   ${dopp.length?`<div class="banner warn small">⚠️ <b>${dopp.length} Position${dopp.length>1?"en":""} von mehreren eingetragen</b> – bitte prüfen, ob nichts doppelt gezählt ist. Antippen: wer hat die Montage wirklich gemacht?</div>`:""}
    <div class="small mute" style="margin-bottom:8px">Was jeder selbst eingetragen hat – die Summe geht in den Montagebericht an meta.${leute.some(u=>spaetDazu(o,u))?" Nachträglich Dazugenommene (kursiv) zählen nur für ihre eigene Abrechnung.":""}</div>
    <div style="overflow-x:auto"><table class="pos"><thead><tr><th>Position</th>${leute.map(u=>`<th style="${spaetDazu(o,u)?"font-style:italic":""}">${kurz(u)}</th>`).join("")}<th>Summe</th></tr></thead>
-   <tbody>${keys.map(k=>`<tr><td>${esc((S.lohnPos.find(p=>p.k===k)||{}).label||k)}</td>${ls.map(l=>`<td style="${spaetDazu(o,l.uid)?"font-style:italic;color:var(--mute)":""}">${nn(l.mengen?.[k])?fmtZahl(nn(l.mengen[k])):""}${korr(l,k)?`<sup title="vom Chef kontrolliert" style="color:var(--accent)">✎</sup>`:""}</td>`).join("")}<td><b>${tot[k]?fmtZahl(tot[k]):""}</b></td></tr>`).join("")}</tbody></table></div></div>`;
+   <tbody>${keys.map(k=>`<tr${dopp.includes(k)?' style="background:#fff7e6"':""}><td>${esc((S.lohnPos.find(p=>p.k===k)||{}).label||k)}${dopp.includes(k)?` <button class="btn sm ghost" data-dopp="${esc(k)}" title="Von mehreren eingetragen">⚠️ doppelt?</button>`:""}</td>${ls.map(l=>`<td style="${spaetDazu(o,l.uid)?"font-style:italic;color:var(--mute)":""}">${nn(l.mengen?.[k])?fmtZahl(nn(l.mengen[k])):""}${korr(l,k)?`<sup title="vom Chef kontrolliert" style="color:var(--accent)">✎</sup>`:""}</td>`).join("")}<td><b>${tot[k]?fmtZahl(tot[k]):""}</b></td></tr>`).join("")}</tbody></table></div></div>`;
 }
 const fmtZahl=v=>String(v).replace(".",",");
 function vdDefaults(o){
@@ -6042,6 +6227,10 @@ async function makeVordruckPdf(o,q=.72){
 }
 
 /* ---------- Fahrtenbuch ---------- */
+// Beim Losfahren: jedes Auto wählbar (z. B. Firmenauto oder das Auto vom Sub) – das eigene zuerst, dann das zuletzt gefahrene
+const fzName=f=>`${f.kennzeichen}${f.name?" · "+f.name:""}${f.zugeordnet?` (${String(nameOf(f.zugeordnet)).split(" ")[0]})`:` (${FIRMA()})`}`;
+function losFahrzeuge(){ const letzt=Object.values(S.fahrten||{}).filter(x=>x.fahrer===myId()).sort((a,b)=>(b.startAm||0)-(a.startAm||0))[0]?.fahrzeugId;
+  return Object.values(S.fahrzeuge).sort((a,b)=>(b.id===letzt)-(a.id===letzt)||(b.zugeordnet===myId())-(a.zugeordnet===myId())||(!b.zugeordnet)-(!a.zugeordnet)||(a.kennzeichen||"").localeCompare(b.kennzeichen||"")); }
 function meineFahrzeuge(){
   return Object.values(S.fahrzeuge).filter(f=>{
     if(can.planen()) return true;
@@ -6108,23 +6297,116 @@ async function fahrtStarten({fzId,startKm,auftragId=null,zweck="",von="",nach=""
   if(vo && vonAuftragId!==auftragId && art!=="privat") zweck=(zweck?zweck+" · ":"")+`weiter von Auftrag ${vo.nr}`;
   if(vo && !von) von=adresseOf(vo);
   const id=neueFahrtId(), f={fahrzeugId:fzId,datum:isoTag(Date.now()),von,nach,km:0,startKm,offen:true,startAm:Date.now(),am:Date.now(),auftragId,zweck,art,ziel,fahrer:myId(),vonZiel:vonZiel||null,vonAuftragId:vonAuftragId||null,kette};
+  const tz=tachoNehmen(arguments[0]?.tachoFeld); if(tz) f.tachoStart=tz;
   await setDoc("fahrten/"+id,f); S.fahrten[id]={id,...f};
   return id;
 }
+/* ---------- Tacho-Foto: Kilometerstand per Foto (KI liest ihn), das Foto bleibt als Beleg an der Fahrt ---------- */
+const TACHO_PROMPT=`Auf dem Foto ist der Tacho bzw. das Kombiinstrument eines Fahrzeugs. Lies den GESAMT-Kilometerstand (Odometer), NICHT den Tageskilometerzähler (Trip) und nicht die Reichweite.
+Antworte NUR mit JSON: {"km": Zahl ohne Punkte oder null, "sicher": true oder false}`;
+const tachoKnopf=inp=>S.assets?`<label class="btn sm ghost tacho-k">📷 Tacho fotografieren – km lesen<input type="file" accept="image/*" capture="environment" hidden data-tacho="${inp}"></label>`:"";
+function tachoBinden(root){ (root||document).querySelectorAll("[data-tacho]").forEach(inp=>inp.onchange=async()=>{ const file=inp.files[0]; inp.value=""; if(!file) return;
+  const ziel=(root||document).querySelector("#"+inp.dataset.tacho); toast("📷 Tacho wird gelesen …",3000);
+  try{ const blob=await shrink(file,1600,.85); const a=await S.assets.upload(blob); S.tachoNeu={assetId:a.id,am:Date.now()}; (S.tachoFeld=S.tachoFeld||{})[inp.dataset.tacho]=S.tachoNeu;
+    let km=null, sicher=true; try{ const r=await S.sample.json(TACHO_PROMPT,{images:[blob],modelTier:"default"}); km=Math.round(Number(String(r?.km??"").replace(/[^\d.]/g,"")))||null; sicher=r?.sicher!==false; }catch(e){}
+    if(km&&ziel){ ziel.value=String(km); ziel.dispatchEvent(new Event("input")); toast(`📷 ${kmFmt(km)} km erkannt${sicher?"":" (unsicher)"} – bitte kurz mit dem Tacho vergleichen`,4000); }
+    else toast("Foto gespeichert ✓ – den Kilometerstand bitte selbst eintragen",3500);
+    ziel?.focus();
+  }catch(e){ toast("Foto ging nicht: "+(e.message||e)); } }); }
+const tachoNehmen=feld=>{ let t;
+  if(feld){ t=(S.tachoFeld||{})[feld]; if(t){ delete S.tachoFeld[feld]; if(S.tachoNeu===t) S.tachoNeu=null; } }
+  else { t=S.tachoNeu; S.tachoNeu=null; if(t) Object.keys(S.tachoFeld||{}).forEach(k=>{ if(S.tachoFeld[k]===t) delete S.tachoFeld[k]; }); }
+  return t&&Date.now()-t.am<45*60000?t.assetId:null; };
+// Mitfahrer: Kilometer des Fahrers laut Fahrtenbuch (für den Auftrag, bei dem u mitgefahren ist)
+function fahrerKmFuer(o,u){ const l=Object.values(S.fahrten||{}).filter(f=>f.auftragId===o.id&&!f.offen&&f.fahrer!==u&&(f.mitfahrer||[]).includes(u)&&f.art!=="privat");
+  if(!l.length) return null; return {km:r2(l.reduce((a,f)=>a+nn(f.km),0)),fahrer:[...new Set(l.map(f=>f.fahrer))]}; }
 // Ankommen: Stand eintragen → gefahrene km; Hotelfahrt landet auch im Auftrag
-async function fahrtBeenden(fid,{endKm,nach,ziel}={}){
+async function fahrtBeenden(fid,{endKm,nach,ziel,tachoFeld}={}){
   const f=S.fahrten[fid]; if(!f) return null;
   endKm=nn(endKm);
   if(endKm<nn(f.startKm)){ toast(`Kleiner als bei der Abfahrt (${kmFmt(f.startKm)} km) – bitte prüfen`,3500); return null; }
   const km=Math.round((endKm-nn(f.startKm))*10)/10;
   const g={...ohneTemp(f),offen:false,endKm,km,endAm:Date.now(),nach:nach||f.nach||"",ziel:ziel||f.ziel||null};
+  const te=tachoNehmen(tachoFeld); if(te) g.tachoEnde=te;
   await setDoc("fahrten/"+fid,g); S.fahrten[fid]={id:fid,...g};
+  if(!plzOrtVon(g.nach)) ortHierMerken(fid); // z. B. Hotel: PLZ und Ort aus dem Standort, für den Fahrerbericht
   const o=S.orders[f.auftragId];
   if(o && !istFertig(o) && f.art==="hotel"){ const hf=[...(o.einsatz?.hotelFahrten||[]),{am:Date.now(),tag:isoTag(f.startAm||Date.now()),richtung:"hin",km:String(km),von:myId(),fahrtId:fid}];
     await upd(orderPath(o.id),{einsatz:{hotelFahrten:hf}}); S.orders[o.id]={...S.orders[o.id],einsatz:{...(S.orders[o.id].einsatz||{}),hotelFahrten:hf}}; } // sofort lokal, damit direkt folgende Einträge darauf aufbauen
   if(o && !istFertig(o) && (ziel||f.ziel)==="baustelle" && schritt(o)==="ankunft") await upd(orderPath(o.id),{einsatz:{ankunftAm:Date.now(),anfahrtKm:String(km)}});
   return km;
 }
+// PLZ + Ort aus einer Adresse („Rheinallee 12, 67059 Ludwigshafen“, „L-8389 Koerich“)
+function plzOrtVon(a){ const m=String(a||"").match(/(?:\b[A-Z]{1,2}-)?(\d{4,5})\s+([A-Za-zÄÖÜäöüß][^,;\n]*)/); return m?{plz:m[1],ort:m[2].trim()}:null; }
+async function ortHierMerken(fid){ try{ const p=await geoPos(5000); if(!p) return;
+  const r=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=de&lat=${p.lat}&lon=${p.lon}`)).json(), a=r?.address||{};
+  const ort=a.city||a.town||a.village||a.municipality||""; if(a.postcode&&ort) await fahrtPatch(fid,{nachOrt:`${a.postcode} ${ort}`}); }catch(e){} }
+/* ---------- Fahrerbericht: je Auto und Woche, Aufbau wie der Vordruck von meta ---------- */
+const echterName=u=>u===myId()?(S.me?.name||nameOf(u)):nameOf(u);
+function fahrerberichtDaten(fzId,wk){
+  const fz=S.fahrzeuge[fzId]||{}, alle=fahrtenVon(fzId), wo=f=>{ const w=isoWeek(new Date(f.startAm||f.datum)); return wkKey(w.jahr,w.kw); };
+  const l=alle.filter(f=>wo(f)===wk&&!f.offen), dienst=l.filter(f=>f.art!=="privat");
+  const z={}; dienst.forEach(f=>{ z[f.fahrer]=(z[f.fahrer]||0)+3; (f.mitfahrer||[]).forEach(u=>z[u]=(z[u]||0)+1); });
+  const fahrer=Object.entries(z).sort((a,b)=>b[1]-a[1]).map(([u])=>echterName(u));
+  const zeilen=dienst.map(f=>{ const o=S.orders[f.auftragId], aufBau=(f.ziel||"")==="baustelle"||/^Montage/.test(f.zweck||"");
+    const po=plzOrtVon(f.nachOrt)||plzOrtVon(f.nach)||(aufBau&&o?plzOrtVon(adresseOf(o))||plzOrtVon(o.plzOrt):null);
+    return {datum:new Date(f.endAm||f.startAm||f.datum).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}),auftrag:aufBau&&o?o.nr:"",plz:po?.plz||"",ort:po?.ort||(f.nach||""),km:nn(f.endKm),id:f.id}; });
+  const tank=(fz.tankungen||[]).filter(t=>{ const w=isoWeek(new Date(t.am)); return wkKey(w.jahr,w.kw)===wk; });
+  return {fz,wk,kw:wk%100,jahr:Math.floor(wk/100),fahrer,anfang:l.length?nn(l[0].startKm):null,ende:l.length?nn(l[l.length-1].endKm):null,zeilen,tank,privatKm:l.filter(f=>f.art==="privat").reduce((a,f)=>a+nn(f.km),0)}; }
+function fahrerberichtWochen(fzId){ return [...new Set(fahrtenVon(fzId).filter(f=>!f.offen).map(f=>{ const w=isoWeek(new Date(f.startAm||f.datum)); return wkKey(w.jahr,w.kw); }))].sort((a,b)=>b-a); }
+function fahrerberichtHtml(d){
+  const kmF=v=>v==null||v===""?"":Number(v).toLocaleString("de-DE").replace(/\./g," ");
+  return `<div class="frb"><div class="frb-k"><b>FAHRERBERICHT</b><span>${esc(FIRMA())}</span></div>
+   <div class="frb-g"><span>Fahrzeug</span><b>${esc(d.fz.kennzeichen||"")}</b><span>Fahrer 1</span><b>${esc(d.fahrer[0]||"")}</b><span>Woche</span><b>KW ${d.kw}/${d.jahr}</b><span>Fahrer 2</span><b>${esc(d.fahrer[1]||"")}</b></div>
+   <div class="frb-a"><span>Anfangskilometerstand</span><b>${kmF(d.anfang)}</b></div>
+   <table class="frb-t"><thead><tr><th>Datum</th><th>Auftrag Nr.</th><th>PLZ</th><th>Ort</th><th>km-Stand</th></tr></thead><tbody>${d.zeilen.map(r=>`<tr><td>${esc(r.datum)}</td><td>${esc(r.auftrag)}</td><td>${esc(r.plz)}</td><td>${esc(r.ort)}</td><td>${kmF(r.km)}</td></tr>`).join("")||`<tr><td colspan="5" class="mute">Keine Fahrten in dieser Woche</td></tr>`}</tbody></table>
+   <div class="frb-a"><span>Endkilometerstand</span><b>${kmF(d.ende)}</b></div>
+   ${d.privatKm?`<div class="small mute">davon privat: ${kmF(d.privatKm)} km (nicht im Bericht)</div>`:""}
+   <div class="frb-tk"><b>Tankung</b>${(d.tank.length?d.tank:[{},{}]).map(t=>`<div>bei km-Stand <b>${kmF(t.km)}</b> · am <b>${t.am?new Date(t.am).toLocaleDateString("de-DE"):""}</b> · Liter <b>${t.liter?String(t.liter).replace(".",","):""}</b></div>`).join("")}</div></div>`; }
+async function fahrerberichtPdf(d){
+  const jsPDF=await loadJsPDF(), pdf=new jsPDF({unit:"mm",format:"a4"}), kmF=v=>v==null||v===""?"":Number(v).toLocaleString("de-DE").replace(/\./g," ");
+  const box=(x,y,w,h,t,fett)=>{ pdf.rect(x,y,w,h); if(t!=null&&t!==""){ pdf.setFont(undefined,fett?"bold":"normal"); pdf.text(String(t),x+2,y+h-2.6); pdf.setFont(undefined,"normal"); } };
+  pdf.setFont(undefined,"bold"); pdf.setFontSize(20); pdf.text("FAHRERBERICHT",18,22); pdf.setFontSize(11); pdf.text(FIRMA(),192,22,{align:"right"}); pdf.setFont(undefined,"normal");
+  pdf.setFontSize(12); pdf.text("Fahrzeug",18,36); box(46,30,46,8,d.fz.kennzeichen||""); pdf.text("Woche",18,44); box(46,38,46,8,`KW ${d.kw}/${d.jahr}`);
+  pdf.text("Fahrer 1",118,36); box(140,30,52,8,d.fahrer[0]||""); pdf.text("Fahrer 2",118,44); box(140,38,52,8,d.fahrer[1]||"");
+  pdf.line(18,51,192,51); pdf.text("Anfangskilometerstand",18,60); box(88,54,104,8,kmF(d.anfang),true);
+  const cols=[["Datum",30],["Auftrag Nr.",36],["PLZ",22],["Ort",48],["km-Stand",38]]; let y=68, x=18;
+  pdf.setFontSize(10); cols.forEach(([t,w])=>{ pdf.rect(x,y,w,8); pdf.text(t,x+w/2,y+5.4,{align:"center"}); x+=w; }); y+=8;
+  const n=Math.max(18,d.zeilen.length); pdf.setFontSize(11);
+  for(let i=0;i<n;i++){ const r=d.zeilen[i]||{}; x=18; [r.datum,r.auftrag,r.plz,r.ort,r.km!=null?kmF(r.km):""].forEach((t,j)=>{ const w=cols[j][1]; pdf.rect(x,y,w,8); if(t) pdf.text(pdf.splitTextToSize(String(t),w-3)[0],x+2,y+5.6); x+=w; }); y+=8; if(y>262&&i<n-1){ pdf.addPage(); y=20; } }
+  pdf.setFont(undefined,"bold"); pdf.text("Endkilometerstand",120,y+5.6,{align:"right"}); pdf.setFont(undefined,"normal"); box(136,y,38,8,kmF(d.ende),true); y+=12;
+  pdf.setFontSize(10); const tk=d.tank.length?d.tank:[{},{}]; pdf.rect(18,y,174,8*tk.length); pdf.setFont(undefined,"bold"); pdf.text("Tankung",20,y+4*tk.length+1.5); pdf.setFont(undefined,"normal");
+  tk.forEach((t,i)=>{ const yy=y+i*8; pdf.line(50,yy,192,yy); pdf.text(`bei km-Stand ${kmF(t.km)}`,52,yy+5.4); pdf.text(`am: ${t.am?new Date(t.am).toLocaleDateString("de-DE"):""}`,112,yy+5.4); pdf.text(`Liter: ${t.liter?String(t.liter).replace(".",","):""}`,156,yy+5.4); }); pdf.line(50,y,50,y+8*tk.length);
+  return {blob:pdf.output("blob"),name:`Fahrerbericht_${(d.fz.kennzeichen||"Auto").replace(/[^\w-]+/g,"_")}_KW${d.kw}_${d.jahr}.pdf`}; }
+function tankenDialog(fzId){ const fz=S.fahrzeuge[fzId]; if(!fz) return;
+  modal(`<h2>⛽ Getankt</h2><div class="small mute">${esc(fz.kennzeichen)}</div>
+    <label class="f">Kilometerstand *</label><input class="i km-gross" id="tkm" inputmode="numeric" value="${kmStand(fzId)}">${tachoKnopf("tkm")}
+    <label class="f">Liter *</label><input class="i" id="tl" inputmode="decimal" placeholder="z. B. 62,4">
+    <label class="f">Datum</label><input class="i" id="td" type="date" value="${isoTag(Date.now())}">
+    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,(m,close)=>{ tachoBinden(m);
+    m.querySelector("#ok").onclick=async()=>{ const km=nn(m.querySelector("#tkm").value), l=nn(String(m.querySelector("#tl").value).replace(",",".")); if(!(km>0)) return toast("Kilometerstand fehlt"); if(!(l>0)) return toast("Liter fehlen");
+      const am=new Date(m.querySelector("#td").value+"T12:00").getTime()||Date.now(), tf=tachoNehmen("tkm"), t={km,liter:l,am,von:myId(),...(tf?{tacho:tf}:{})};
+      await upd("fahrzeuge/"+fzId,{tankungen:[...(fz.tankungen||[]),t]}); close(); toast("⛽ Tankung eingetragen"); }; }); }
+function fahrerberichtDialog(fzId){ const w=fahrerberichtWochen(fzId); if(!w.length) return toast("Noch keine Fahrten mit diesem Auto");
+  let wk=w[0]; modal(`<h2>📄 Fahrerbericht</h2><label class="f">Woche</label><select class="i" id="frbW">${w.map(k=>`<option value="${k}">KW ${k%100}/${Math.floor(k/100)}</option>`).join("")}</select><div id="frbB" style="margin-top:10px"></div>
+    <div class="grid2" style="margin-top:14px"><button class="btn" id="frbPdf">⬇︎ PDF</button>${can.mails()?`<button class="btn pri" id="frbMail">✉︎ Senden</button>`:`<button class="btn" data-close>Schließen</button>`}</div>`,(m,close)=>{
+    const zeig=()=>{ m.querySelector("#frbB").innerHTML=fahrerberichtHtml(fahrerberichtDaten(fzId,wk)); }; zeig();
+    m.querySelector("#frbW").onchange=e=>{ wk=+e.target.value; zeig(); };
+    m.querySelector("#frbPdf").onclick=async()=>{ try{ const {blob,name}=await fahrerberichtPdf(fahrerberichtDaten(fzId,wk)); const dl=await window.claude.use("downloads").catch(()=>null); if(dl) await dl.save({filename:name,data:blob}); else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); } }catch(e){ if(e?.code!=="cancelled") toast("PDF ging nicht: "+(e.message||e)); } };
+    m.querySelector("#frbMail") && (m.querySelector("#frbMail").onclick=()=>{ close(); fahrerberichtMail(fzId,wk); });
+  }); }
+function fahrerberichtMail(fzId,wk){ const d=fahrerberichtDaten(fzId,wk);
+  modal(`<h2>Fahrerbericht senden</h2><label class="f">An</label><input class="i" id="to" value="${esc(S.settings.fahrerberichtEmail||S.settings.berichtEmail||"")}">
+   <label class="f">Betreff</label><input class="i" id="sj" value="${esc(`Fahrerbericht ${d.fz.kennzeichen} – KW ${d.kw}/${d.jahr}`)}">
+   <label class="f">Text</label><textarea class="i" id="bd">${esc(`Guten Tag,\n\nanbei der Fahrerbericht für ${d.fz.kennzeichen}, KW ${d.kw}/${d.jahr}.\n\nMit freundlichen Grüßen\n${S.settings.monteurName||FIRMA()}`)}</textarea>
+   <div id="st" class="small mute" style="margin-top:8px"></div>
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">✉︎ Senden</button></div>`,(m,close)=>{
+    m.querySelector("#ok").onclick=async()=>{ const to=m.querySelector("#to").value.trim(); if(!/@/.test(to)) return toast("Empfänger fehlt");
+      const b=m.querySelector("#ok"), st=m.querySelector("#st"); b.disabled=true; st.innerHTML=`<span class="spin"></span> wird gesendet …`;
+      try{ const {blob,name}=await fahrerberichtPdf(d); const b64=await blobToB64(blob);
+        await S.mcp.callTool(GM,"send_message",{to:[to],subject:m.querySelector("#sj").value.trim(),body:m.querySelector("#bd").value,attachments:[{content:b64,filename:name,mimeType:"application/pdf"}]});
+        if(to!==S.settings.fahrerberichtEmail){ S.settings={...S.settings,fahrerberichtEmail:to}; setDoc("einstellungen/allgemein",S.settings); } close(); toast("Fahrerbericht gesendet ✓"); }
+      catch(e){ b.disabled=false; st.textContent="Nicht gesendet: "+(e.code?mcpMsg(e):(e.message||e)); } }; }); }
 /* ---------- Touren: mehrere Fahrten am Stück (Baustelle → nächste Baustelle → Hotel …) ---------- */
 const VON=[["baustelle","🏗 Baustelle"],["hotel","🏨 Hotel"],["firma","🏢 Firma"],["zuhause","🏠 Zuhause"],["sonst","Sonstiges"]];
 // vorige Fahrt dieses Autos, an die eine neue Fahrt direkt anschließt (gleicher km-Stand, nicht zu Hause/Firma beendet)
@@ -6174,7 +6456,7 @@ function losfahrenDialog(vor={}){
   if(vor.weiter && !vor.auftragId){ const nx=auftr.find(x=>x.id!==vonAu&&(x.monteure||[]).includes(myId()))||auftr.find(x=>x.id!==vonAu); if(nx) vor={...vor,auftragId:nx.id}; ziel="baustelle"; }
   modal(`<h2>▶ Losfahren</h2>
    <label class="f">Fahrzeug</label><select class="i" id="lfz">${fzs.map(f=>`<option value="${esc(f.id)}" ${f.id===fzId?"selected":""}>${esc(f.kennzeichen)}${f.name?" · "+esc(f.name):""}</option>`).join("")}</select>
-   <label class="f">Kilometerstand jetzt *</label><input class="i km-gross" id="lkm" inputmode="numeric" value="${kmStand(fzId)}">
+   <label class="f">Kilometerstand jetzt *</label><input class="i km-gross" id="lkm" inputmode="numeric" value="${kmStand(fzId)}">${tachoKnopf("lkm")}
    <div class="small mute" id="lst" style="margin-top:4px"></div>
    <label class="f">Wohin?</label><div class="ziel-w">${ZIELE.map(([k,l])=>`<button class="fp ${ziel===k?"on":""}" data-ziel="${k}">${l}</button>`).join("")}</div>
    <div id="lauW" ${ziel==="baustelle"?"":'style="display:none"'}><label class="f">Auftrag</label><select class="i" id="lau"><option value="">– keiner –</option>${auftr.map(x=>`<option value="${esc(x.id)}" ${x.id===vor.auftragId?"selected":""}>${esc(x.nr)} ${esc(x.bauvorhaben||"")}${x.termin?" · "+kurzDatum(x.termin):""}</option>`).join("")}</select></div>
@@ -6186,7 +6468,7 @@ function losfahrenDialog(vor={}){
    <div class="small mute" style="margin-top:8px">Bei Baustelle mit Adresse startet danach Google Maps.</div>`,(m,close)=>{
     const tourInfo=()=>{ const an=anschlussAn(fzId,m.querySelector("#lkm").value,vonZiel||undefined); m.querySelector("#ltour").textContent=an?`🔗 Wird als Tour an die Fahrt nach ${tourOrt(an)} angehängt`:""; };
     const st=()=>{ fzId=m.querySelector("#lfz").value; const of=offeneFahrtFz(fzId); m.querySelector("#lst").innerHTML=`Letzter Stand: <b>${kmFmt(kmStand(fzId))} km</b>${of?` · Fahrt seit ${fmtDT(of.startAm)} noch offen – wird mit diesem Stand abgeschlossen`:""}`; tourInfo(); };
-    st(); m.querySelector("#lfz").onchange=()=>{ m.querySelector("#lkm").value=kmStand(m.querySelector("#lfz").value); st(); };
+    st(); tachoBinden(m); m.querySelector("#lfz").onchange=()=>{ m.querySelector("#lkm").value=kmStand(m.querySelector("#lfz").value); st(); };
     m.querySelector("#lkm").oninput=tourInfo;
     m.querySelectorAll("[data-von]").forEach(b=>b.onclick=()=>{ vonZiel=b.dataset.von; m.querySelectorAll("[data-von]").forEach(x=>x.classList.toggle("on",x===b)); m.querySelector("#lvaW").style.display=vonZiel==="baustelle"?"":"none";
       const o=S.orders[m.querySelector("#lva").value]; const t=vonZiel==="baustelle"&&o?adresseOf(o):vonZiel==="firma"?S.settings.firmenAdresse||"Firma":vonZiel==="hotel"?"Hotel":vonZiel==="zuhause"?"Zuhause":""; if(t) m.querySelector("#lvon").value=t; tourInfo(); });
@@ -6212,12 +6494,12 @@ function ankunftDialog(fid,{da=false}={}){
   const f=S.fahrten[fid]; if(!f) return;
   const o=S.orders[f.auftragId]; let ziel=f.ziel||(f.art==="hotel"?"hotel":o?"baustelle":"");
   modal(`<h2>${da?"📍 Du bist da – angekommen?":"🏁 Angekommen"}</h2><div class="small mute">${esc(S.fahrzeuge[f.fahrzeugId]?.kennzeichen||"")} · losgefahren ${fmtDT(f.startAm)} bei ${kmFmt(f.startKm)} km</div>
-   <label class="f">Kilometerstand jetzt *</label><input class="i km-gross" id="akm" inputmode="numeric" placeholder="mind. ${kmFmt(f.startKm)}" value="${routeVorschlag(f)}">
+   <label class="f">Kilometerstand jetzt *</label><input class="i km-gross" id="akm" inputmode="numeric" placeholder="mind. ${kmFmt(f.startKm)}" value="${routeVorschlag(f)}">${tachoKnopf("akm")}
    <div class="small" id="adiff" style="margin-top:4px;font-weight:700"></div>${routeHinweis(f)}
    <label class="f">Wo bist du?</label><div class="ziel-w">${ZIELE.map(([k,l])=>`<button class="fp ${ziel===k?"on":""}" data-ziel="${k}">${l}</button>`).join("")}</div>
    <label class="f">Ziel / Adresse</label><input class="i" id="anach" value="${esc(f.nach||zielText(ziel,o))}">
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Später</button><button class="btn ok" id="ok">🏁 Angekommen</button></div>`,(m,close)=>{
-    const ki=m.querySelector("#akm"); setTimeout(()=>ki.focus(),80);
+    const ki=m.querySelector("#akm"); setTimeout(()=>ki.focus(),80); tachoBinden(m);
     ki.oninput=()=>{ m.querySelector("#adiff").textContent=kmDiffText(f,ki.value); }; ki.oninput();
     m.querySelectorAll("[data-ziel]").forEach(b=>b.onclick=()=>{ ziel=b.dataset.ziel; m.querySelectorAll("[data-ziel]").forEach(x=>x.classList.toggle("on",x===b)); const t=zielText(ziel,o); if(t) m.querySelector("#anach").value=t; });
     m.querySelector("#ok").onclick=async()=>{
@@ -6305,6 +6587,8 @@ async function routeErmitteln(f){
   return km;
 }
 const routeVorschlag=f=>f?.routeKm?Math.round(nn(f.startKm)+f.routeKm):"";
+// gefahrene km deutlich über der Route (mehr als 15 %, mindestens 5 km)? Touren mit Zwischenzielen zählen nicht
+const fahrtAbweichung=f=>{ if(!f?.routeKm||f.offen||!nn(f.km)||f.art==="privat") return 0; const ab=Math.round((nn(f.km)-f.routeKm)*10)/10; return ab>Math.max(5,f.routeKm*.15)?ab:0; };
 const routeHinweis=f=>f?.routeKm?`<div class="small mute" style="margin-top:2px">🗺 Strecke laut Route: <b>${kmFmt(f.routeKm)} km</b> – Stand ist vorgeschlagen, bitte mit dem Tacho abgleichen.</div>`:"";
 function kmDiffText(f,v){
   if(!f||String(v).trim()==="") return ""; const d=Math.round((nn(v)-nn(f.startKm))*10)/10; if(d<0) return "";
@@ -6354,15 +6638,16 @@ function viewFahrten(){
       :`<button class="btn ok block" id="losfahren" style="margin-top:10px;min-height:52px">▶ Losfahren – Kilometerstand eintragen</button>${(()=>{ const l=list.filter(f=>!f.offen&&f.art!=="privat"&&!f.nachtrag).slice(-1)[0]; return l&&["baustelle","hotel"].includes(l.ziel)&&Date.now()-(l.endAm||0)<16*3600000?`<button class="btn block" id="weiterFahren" style="margin-top:8px;min-height:48px">🔗 Weiter zur nächsten Baustelle <span class="small mute" style="font-weight:500">(ab ${esc(tourOrt(l))})</span></button>`:""; })()}`; })()}
    <button class="btn ghost block sm" id="fahrtNew" style="margin-top:8px">Fahrt nachtragen</button></div>
   <div class="row between" style="margin:14px 2px 6px"><select class="i" id="fzMon" style="width:auto">${(monate.length?monate:[S.fzMonat]).map(mo=>`<option value="${mo}" ${mo===S.fzMonat?"selected":""}>${new Date(mo+"-01").toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</option>`).join("")}</select>
-   <div class="row"><button class="btn sm" id="fbPdf">⬇︎ PDF</button>${can.mails()?`<button class="btn sm" id="fbMail">✉︎ Senden</button>`:""}</div></div>`;
+   <div class="row"><button class="btn sm" id="fbFrb">📄 Fahrerbericht</button><button class="btn sm" id="fbTank">⛽ Getankt</button><button class="btn sm" id="fbPdf">⬇︎ PDF</button>${can.mails()?`<button class="btn sm" id="fbMail">✉︎ Senden</button>`:""}</div></div>`;
   const mon=list.filter(f=>(f.datum||"").startsWith(S.fzMonat)).reverse();
   const sumMon=mon.reduce((a,f)=>a+nn(f.km),0);
-  h+=`<div class="small mute" style="margin:0 2px 6px">${mon.length} Fahrten · ${sumMon.toLocaleString("de-DE")} km</div>`;
+  const priMon=mon.filter(f=>f.art==="privat").reduce((a,f)=>a+nn(f.km),0);
+  h+=`<div class="small mute" style="margin:0 2px 6px">${mon.length} Fahrten · <b>${(sumMon-priMon).toLocaleString("de-DE")} km dienstlich</b>${priMon?` · ${priMon.toLocaleString("de-DE")} km privat (zählt nicht)`:""}</div>`;
   const touren={}; list.forEach(f=>{ if(f.kette) (touren[f.kette]=touren[f.kette]||[]).push(f); }); const tourGez=new Set();
   h+=mon.map(f=>{ const o=S.orders[f.auftragId]; const tg=f.kette&&touren[f.kette]?.length>1?touren[f.kette]:null; const kopf=tg&&!tourGez.has(f.kette)?(tourGez.add(f.kette),tourKopf(tg)):"";
     return `${kopf}<div class="card fb-z ${f.art==="privat"?"privat":""} ${f.offen?"offen":""} ${tg?"in-tour":""}" style="padding:10px 12px;margin-bottom:6px"><div class="row between"><b>${new Date(f.datum).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})}${f.startAm?` <span class="small mute" style="font-weight:500">${new Date(f.startAm).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}${f.endAm?"–"+new Date(f.endAm).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):""}</span>`:""}</b><b>${f.offen?`<span class="kal-st info">unterwegs</span>`:`${nn(f.km).toLocaleString("de-DE")} km`}</b></div>
    ${f.art==="privat"?`<div class="small"><b>Privatfahrt</b></div>`:`<div class="small">${esc(f.von||"")} → ${esc(f.nach||(f.offen?"…":""))}</div>`}
-   <div class="small mute">${o?`Auftrag ${esc(o.nr)} · `:""}${f.art==="privat"?"":esc(f.zweck||"")+" · "}${esc(nameOf(f.fahrer))}${f.routeKm?` · Route ${kmFmt(f.routeKm)} km${!f.offen&&Math.abs(nn(f.km)-f.routeKm)>Math.max(3,f.routeKm*.15)?` <b style="color:var(--warn)">(${nn(f.km)>f.routeKm?"+":""}${kmFmt(Math.round((nn(f.km)-f.routeKm)*10)/10)})</b>`:""}`:""} · Stand ${f._start.toLocaleString("de-DE")} → ${f._ende!=null?f._ende.toLocaleString("de-DE"):"…"}</div>
+   <div class="small mute">${o?`Auftrag ${esc(o.nr)} · `:""}${f.art==="privat"?"":esc(f.zweck||"")+" · "}${esc(nameOf(f.fahrer))}${(f.mitfahrer||[]).length?` + ${f.mitfahrer.map(nameOf).map(esc).join(", ")}`:""}${fahrtAbweichung(f)?` · <b class="km-ab">⚠️ ${kmFmt(fahrtAbweichung(f))} km mehr als die Route (${kmFmt(f.routeKm)} km)</b>`:""}${f.tachoStart||f.tachoEnde?` · ${[f.tachoStart?`<a href="_blob/${esc(f.tachoStart)}" target="_blank" rel="noopener">📷 Tacho Start</a>`:"",f.tachoEnde?`<a href="_blob/${esc(f.tachoEnde)}" target="_blank" rel="noopener">📷 Tacho Ziel</a>`:""].filter(Boolean).join(" ")}`:""}${f.routeKm?` · Route ${kmFmt(f.routeKm)} km${!f.offen&&Math.abs(nn(f.km)-f.routeKm)>Math.max(3,f.routeKm*.15)?` <b style="color:var(--warn)">(${nn(f.km)>f.routeKm?"+":""}${kmFmt(Math.round((nn(f.km)-f.routeKm)*10)/10)})</b>`:""}`:""} · Stand ${f._start.toLocaleString("de-DE")} → ${f._ende!=null?f._ende.toLocaleString("de-DE"):"…"}</div>
    ${(f.fahrer===myId()||can.planen())?`<div style="margin-top:4px;display:flex;gap:14px"><a href="#" class="small" data-fdel="${esc(f.id)}">löschen</a>${f.art!=="privat"&&!f.offen?(tg?`<a href="#" class="small" data-tlos="${esc(f.id)}">aus Tour lösen</a>`:`<a href="#" class="small" data-tan="${esc(f.id)}">🔗 an vorige Fahrt anhängen</a>`):""}</div>`:""}</div>`; }).join("")||`<div class="small mute" style="padding:4px">Keine Fahrten in diesem Monat.</div>`;
   return h;
 }
@@ -6379,6 +6664,8 @@ function bindFahrten(){
   document.querySelectorAll("[data-fdel]").forEach(a=>a.onclick=async e=>{ e.preventDefault(); if(await confirmBox("Fahrt löschen?","Der Kilometerstand wird neu berechnet.","Löschen","bad")) S.db.doc("fahrten/"+a.dataset.fdel).delete(); });
   $("#fbPdf") && ($("#fbPdf").onclick=async()=>{ try{ const {blob,name}=await fahrtenbuchPdf(S.fzSel,S.fzMonat); const dl=await window.claude.use("downloads").catch(()=>null); if(dl) await dl.save({filename:name,data:blob}); else toast("Speichern ist hier nicht möglich"); }catch(e){ if(e?.code!=="cancelled") toast("PDF fehlgeschlagen: "+(e.message||e.code||e)); } });
   $("#fbMail") && ($("#fbMail").onclick=()=>fahrtenbuchMail(S.fzSel,S.fzMonat));
+  $("#fbFrb") && ($("#fbFrb").onclick=()=>fahrerberichtDialog(S.fzSel));
+  $("#fbTank") && ($("#fbTank").onclick=()=>tankenDialog(S.fzSel));
 }
 function fahrzeugDialog(id){
   const f=id?S.fahrzeuge[id]:{};
@@ -6386,14 +6673,15 @@ function fahrzeugDialog(id){
   modal(`<h2>${id?"Fahrzeug bearbeiten":"Neues Fahrzeug"}</h2>
    <label class="f">Kennzeichen *</label><input class="i" id="kz" value="${esc(f.kennzeichen||"")}" placeholder="z. B. NR-JD 286">
    <label class="f">Bezeichnung</label><input class="i" id="bz" value="${esc(f.name||"")}" placeholder="z. B. Sprinter weiß">
-   <label class="f">Kilometerstand ${id?"zu Beginn des Fahrtenbuchs":"jetzt"} *</label><input class="i" id="sk" inputmode="numeric" value="${esc(f.startKm??"")}">
+   <label class="f">Kilometerstand ${id?"zu Beginn des Fahrtenbuchs":"jetzt"} *</label><input class="i" id="sk" inputmode="numeric" value="${esc(f.startKm??"")}">${id?"":tachoKnopf("sk")}
    <label class="f">Gehört zu / fährt</label>
    ${can.planen()?`<select class="i" id="zu"><option value="">Firma (alle)</option>${leute.map(u=>`<option value="${esc(u)}" ${f.zugeordnet===u?"selected":""}>${esc(nameOf(u))}${S.roles[u]==="sub"?" (Subunternehmer)":""}</option>`).join("")}</select>`:`<div class="small">${esc(nameOf(myId()))}</div>`}
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,(m,close)=>{
+    tachoBinden(m);
     m.querySelector("#ok").onclick=async()=>{
       const kz=m.querySelector("#kz").value.trim(); const sk=nn(m.querySelector("#sk").value); if(!kz) return toast("Kennzeichen fehlt"); if(!(sk>=0)||m.querySelector("#sk").value.trim()==="") return toast("Kilometerstand fehlt");
       const data={kennzeichen:kz,name:m.querySelector("#bz").value.trim(),startKm:sk,zugeordnet:can.planen()?m.querySelector("#zu").value:(f.zugeordnet||myId()),angelegtVon:f.angelegtVon||myId(),am:f.am||Date.now()};
-      const nid=id||("fz"+Date.now().toString(36)); await setDoc("fahrzeuge/"+nid,data); S.fzSel=nid; close(); render();
+      const nid=id||("fz"+Date.now().toString(36)); await setDoc("fahrzeuge/"+nid,data); S.fzSel=nid; close(); render(); if(!id) toast(`🚗 ${kz} angelegt – ab jetzt läuft das Fahrtenbuch beim Losfahren von selbst mit`,4000);
     };
   });
 }
@@ -7735,6 +8023,7 @@ function bind(r){
   if($("#lexQ")) bindLexSuche();
   if(r.v==="buch" && can.finanzen()) bindBuch(r);
   if(r.v==="kontrolle" && can.finanzen()) bindKontrolle(r);
+  if(r.v==="einrichtung" && S.isOwner) bindEinrichtung();
   app.querySelectorAll("[data-fotos-handy]").forEach(b=>b.onclick=()=>fotosAufsHandy(b.dataset.fotosHandy));
   // Zurück: im Verlauf zurück – passiert nichts (z. B. Auftrag über eine Benachrichtigung geöffnet), geht es sicher zur Liste
   const zurueck=()=>{ const vor=location.hash, ziel=can.mitarbeiter()?"zeit":"auftraege";
@@ -7859,6 +8148,12 @@ function bindDetail(id){
     const p={aenderung:{...a,status:"frei",freiAm:Date.now(),freiVon:myId()}};
     if(a.art==="anteil") p.subAnteil={[a.von]:{...(c.subAnteil?.[a.von]||{}),abgegebenAm:null,bestaetigtAm:null}};
     await upd(P,p); nachrichtSenden(id,`✅ Deine Änderung ist freigegeben – du kannst ${a.art==="anteil"?"deinen Anteil":"den Bericht"} jetzt bearbeiten.`); toast("Freigegeben ✓"); });
+  $("#aendUeb") && ($("#aendUeb").onclick=()=>korrekturUebernehmen(id));
+  $("#kwSchieben") && ($("#kwSchieben").onclick=()=>kwSchiebenDialog(id));
+  document.querySelectorAll("[data-dopp]").forEach(b=>b.onclick=()=>doppeltKlaeren(id,b.dataset.dopp));
+  document.querySelectorAll("[data-korr-fotos]").forEach(b=>b.onclick=()=>korrFotosZeigen(b.dataset.korrFotos));
+  document.querySelectorAll("[data-abzug]").forEach(b=>b.onclick=()=>abzugDialog(id,b.dataset.abzug));
+  document.querySelectorAll("[data-abz-ok]").forEach(b=>b.onclick=()=>abzugGesehen(id));
   $("#aendNein") && ($("#aendNein").onclick=async()=>{ const c=S.orders[id], a=c.aenderung; if(!await confirmBox("Änderung ablehnen?","Der Bericht bleibt, wie er ist.","Ablehnen","bad")) return;
     await upd(P,{aenderung:{...a,status:"abgelehnt",am2:Date.now()}}); nachrichtSenden(id,"❌ Deine Änderungsanfrage wurde abgelehnt – der Bericht bleibt so."); });
   $("#aendLos") && ($("#aendLos").onclick=()=>{ S.bearbeiten[id]=true; render(); scrollTo(0,0); });
@@ -7885,7 +8180,7 @@ function bindDetail(id){
     const pAlt=nn(z0?.p)||nn(c.einsatz?.personenVorOrt)||nn(c.bericht?.personen)||"";
     modal(`<h2>🏨 Feierabend – ab ins Hotel</h2><div class="small mute">${esc(nachtTag(heute))} · die Zeit wird angehalten</div>
       ${hFz?`<label class="f">🚗 Kilometerstand jetzt (${esc(S.fahrzeuge[hFz].kennzeichen)}, Abfahrt Baustelle)</label>
-      <input class="i km-gross" id="hkm" inputmode="numeric" value="${kmStand(hFz)}"><div class="small mute" style="margin-top:4px">Im Hotel tippst du „Angekommen“ und trägst den neuen Stand ein.</div>`
+      <input class="i km-gross" id="hkm" inputmode="numeric" value="${kmStand(hFz)}">${tachoKnopf("hkm")}<div class="small mute" style="margin-top:4px">Im Hotel tippst du „Angekommen“ und trägst den neuen Stand ein.</div>`
       :`<label class="f">Wie viele km von der Baustelle zum Hotel?</label>
       <input class="i" id="hk" inputmode="decimal" value="${esc(kmAlt)}" placeholder="z. B. 12" style="font-size:18px;text-align:center">`}
       ${pAlt?`<div class="small" style="margin-top:12px;font-weight:600" id="hpInfo">🛏 ${esc(pAlt)} Personen übernachten · <a href="#" id="hpAend">ändern</a></div>`:""}
@@ -7893,6 +8188,7 @@ function bindDetail(id){
       <div class="row" style="flex-wrap:nowrap"><button class="btn" data-hp="-1" style="width:56px">−</button><input class="i" id="hp" inputmode="numeric" value="${esc(pAlt)}" style="text-align:center;font-weight:700"><button class="btn" data-hp="1" style="width:56px">＋</button></div></div>
       <div class="small mute" style="margin-top:6px">Die Übernachtung wird für heute automatisch im Bericht eingetragen.</div>
       <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn ok" id="ok">🏨 Feierabend</button></div>`,(m,close)=>{
+      tachoBinden(m);
       m.querySelectorAll("[data-hp]").forEach(b=>b.onclick=()=>{ const i=m.querySelector("#hp"); i.value=Math.max(1,(parseInt(i.value,10)||0)+Number(b.dataset.hp)); });
       m.querySelector("#hpAend") && (m.querySelector("#hpAend").onclick=e=>{ e.preventDefault(); m.querySelector("#hpW").style.display=""; m.querySelector("#hpInfo").remove(); });
       m.querySelector("#ok").onclick=async()=>{
@@ -7901,7 +8197,7 @@ function bindDetail(id){
         else if(!nn(km)) return toast("Bitte die Kilometer zum Hotel eintragen");
         if(!(pp>0)) return toast("Bitte die Anzahl der Personen eintragen");
         const c=S.orders[id]||o, z=[...(c.zeiten||[])].map(x=>({...x})); if(running(c)){ z[z.length-1].e=Date.now(); z[z.length-1].feierabend=true; z[z.length-1].hotel=true; }
-        if(hFz && !(await fahrtStarten({fzId:hFz,startKm:hkm,auftragId:id,zweck:"Fahrt Baustelle → Hotel",von:adresseOf(c),nach:"Hotel",art:"hotel",ziel:"hotel"}))) return;
+        if(hFz && !(await fahrtStarten({fzId:hFz,startKm:hkm,auftragId:id,zweck:"Fahrt Baustelle → Hotel",von:adresseOf(c),nach:"Hotel",art:"hotel",ziel:"hotel",tachoFeld:"hkm"}))) return;
         const hf=hFz?(c.einsatz?.hotelFahrten||[]):[...(c.einsatz?.hotelFahrten||[]),{am:Date.now(),tag:heute,richtung:"hin",km,von:myId()}];
         const n=[...(c.bericht?.naechte||[]).filter(x=>x.datum!==heute),{datum:heute,personen:String(pp)}].sort((a,b)=>String(a.datum).localeCompare(String(b.datum)));
         close(); await upd(P,{zeiten:z,einsatz:{hotelFahrten:hf},bericht:{uebernachtet:"ja",naechte:n,uebernachtungen:String(n.length)}});
@@ -7921,18 +8217,20 @@ function bindDetail(id){
     modal(`<h2>Neuer Arbeitstag</h2><div class="small mute">${esc(nachtTag(isoTag(Date.now())))}</div>
       <label class="f">Wie viele Personen sind heute vor Ort?</label>
       <div class="row" style="flex-wrap:nowrap"><button class="btn" data-pp="-1" style="width:56px">−</button><input class="i" id="ppH" inputmode="numeric" value="${esc(pAlt)}" style="text-align:center;font-weight:700"><button class="btn" data-pp="1" style="width:56px">＋</button></div>
-      ${vomHotel&&wFz?`${wOffen?`<label class="f">🏨 Kilometerstand bei Ankunft im Hotel</label><input class="i" id="wkmH" inputmode="numeric" placeholder="mind. ${kmFmt(wOffen.startKm)}">`:""}
-        <label class="f">🚗 Kilometerstand jetzt an der Baustelle (${esc(S.fahrzeuge[wFz].kennzeichen)})</label><input class="i km-gross" id="wkm" inputmode="numeric" placeholder="mind. ${kmFmt(wOffen?wOffen.startKm:kmStand(wFz))}">`
+      ${vomHotel&&wFz?`${wOffen?`<label class="f">🏨 Kilometerstand bei Ankunft im Hotel</label><input class="i" id="wkmH" inputmode="numeric" placeholder="mind. ${kmFmt(wOffen.startKm)}">${tachoKnopf("wkmH")}`:""}
+        <label class="f">🚗 Kilometerstand jetzt an der Baustelle (${esc(S.fahrzeuge[wFz].kennzeichen)})</label><input class="i km-gross" id="wkm" inputmode="numeric" placeholder="mind. ${kmFmt(wOffen?wOffen.startKm:kmStand(wFz))}">${tachoKnopf("wkm")}`
       :vomHotel?`<label class="f">🏨 Wie viele km vom Hotel zur Baustelle?</label><input class="i" id="hkH" inputmode="decimal" value="${esc(kmHin)}" placeholder="z. B. 12" style="text-align:center">`:""}
       <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn ok" id="ok">▶ Weiterarbeiten</button></div>`,(m,close)=>{
+      tachoBinden(m);
       m.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>{ const i=m.querySelector("#ppH"); i.value=Math.max(1,(parseInt(i.value,10)||0)+Number(b.dataset.pp)); });
       m.querySelector("#ok").onclick=()=>{ const pp=parseInt(m.querySelector("#ppH").value,10); if(!(pp>0)) return toast("Bitte die Anzahl der Personen eintragen");
         if(vomHotel && wFz){ (async()=>{
           const jetzt=(m.querySelector("#wkm").value||"").trim(), hotel=(m.querySelector("#wkmH")?.value||"").trim();
           if(jetzt===""||isNaN(nn(jetzt))) return toast("Bitte den Kilometerstand eintragen");
-          if(wOffen){ if(hotel===""||isNaN(nn(hotel))) return toast("Bitte den Kilometerstand im Hotel eintragen"); if(await fahrtBeenden(wOffen.id,{endKm:hotel,nach:"Hotel",ziel:"hotel"})==null) return; }
-          const fid=await fahrtStarten({fzId:wFz,startKm:kmStand(wFz),auftragId:id,zweck:"Fahrt Hotel → Baustelle",von:"Hotel",nach:adresseOf(o),art:"hotel_zurueck",ziel:"baustelle"}); if(!fid) return;
-          const km=await fahrtBeenden(fid,{endKm:jetzt,nach:adresseOf(o),ziel:"baustelle"}); if(km==null) return;
+          const hFoto=(S.tachoFeld||{}).wkmH; if(hFoto) S.tachoFeld.wkmS=hFoto; // dasselbe Foto im Hotel = Start der Fahrt zur Baustelle
+          if(wOffen){ if(hotel===""||isNaN(nn(hotel))) return toast("Bitte den Kilometerstand im Hotel eintragen"); if(await fahrtBeenden(wOffen.id,{endKm:hotel,nach:"Hotel",ziel:"hotel",tachoFeld:"wkmH"})==null) return; }
+          const fid=await fahrtStarten({fzId:wFz,startKm:kmStand(wFz),auftragId:id,zweck:"Fahrt Hotel → Baustelle",von:"Hotel",nach:adresseOf(o),art:"hotel_zurueck",ziel:"baustelle",tachoFeld:"wkmS"}); if(!fid) return;
+          const km=await fahrtBeenden(fid,{endKm:jetzt,nach:adresseOf(o),ziel:"baustelle",tachoFeld:"wkm"}); if(km==null) return;
           close(); los(pp,String(km)); })(); return; }
         const hk=m.querySelector("#hkH")?.value.trim()||""; if(vomHotel && !nn(hk.replace(",","."))) return toast("Bitte die Kilometer vom Hotel eintragen"); close(); los(pp,hk); };
     });
@@ -8416,6 +8714,54 @@ function mailPakete(fest,fotos,max=850000){
 const fotosHandyAn=()=>{ try{ const v=localStorage.getItem("jdFotosHandy"); return v?v==="an":meinGeraet()==="android"; }catch(e){ return false; } };
 const fotoName=(id,kat,i)=>`JD-Brueder-Montage_${String(S.orders[id]?.nr||id).replace(/[^\w-]+/g,"-")}_${String(kat||"foto").replace(/[^\w-]+/g,"-")}_${(d=>{ const z=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; })(new Date())}${i?"_"+i:""}.jpg`;
 function dateiLaden(blob,name){ try{ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },5000); }catch(e){} }
+/* ---------- Verlauf je Auftrag: schreibt die Datenbank selbst mit, niemand kann ihn ändern (nur der Inhaber sieht ihn) ---------- */
+const verlaufEintrag=(id,text)=>{ try{ S.sync?.run({verlaufNotiz:{id,text}}).catch(()=>{}); }catch(e){} };
+const VERLAUF_FELD={bericht:"Bericht",einsatz:"Einsatz/Fahrt",zeiten:"Arbeitszeit",termin:"Termin",subs:"Subunternehmer",subBerichte:"Sub-Bericht",subBericht:"Sub-Bericht",abschluss:"Abschluss",prodStatus:"Produktion",terminStatus:"Terminstatus",aenderung:"Änderungsanfrage",abzuege:"Abzüge",korrekturen:"Korrekturen",mitfahrer:"Mitfahrer",team:"Team",abnahmeMail:"Sichtabnahme",storniert:"Storno",nachrichten:"Nachrichten",subBezahlt:"Sub bezahlt",subRechnung:"Sub-Rechnung",kmTacho:"Tacho"};
+function verlaufKarte(id){ if(!S.isOwner) return "";
+  const v=S.verlauf?.[id], auf=S.fold[id+":verlauf"];
+  if(auf&&!v&&!S.verlaufLaedt){ S.verlaufLaedt=true; S.sync.run({verlauf:id}).then(r=>{ S.verlauf={...(S.verlauf||{}),[id]:r?.liste||[]}; }).catch(()=>{ S.verlauf={...(S.verlauf||{}),[id]:[]}; }).finally(()=>{ S.verlaufLaedt=false; render(true); }); }
+  const name=u=>u?(S.rolesInfo?.[u]?.firma||S.profiles?.[u]?.name||(u===S.settings?.ownerId?"Inhaber":"jemand")):"System";
+  if(v) loadProfiles([...new Set(v.map(x=>x.uid).filter(Boolean))]);
+  const zeile=x=>`<div class="vl-z"><span class="vl-t">${fmtDT(new Date(x.am).getTime())}</span><b>${esc(name(x.uid))}</b> <span>${x.art==="auftrag"?(x.text?esc(x.text):"ändert "+esc((x.felder||[]).map(k=>VERLAUF_FELD[k]||k).join(", "))):esc(x.text||"")}</span></div>`;
+  return `<details class="card fold" data-fold="${id}:verlauf" ${auf?"open":""}><summary><b>🕑 Verlauf</b><span class="small mute">wer hat wann was geändert</span></summary>
+    ${!v?`<div class="small mute">${auf?"wird geladen …":""}</div>`:v.length?`<div class="vl">${v.slice(0,120).map(zeile).join("")}</div>${v.length>120?`<div class="small mute">… und ${v.length-120} ältere Einträge</div>`:""}`:`<div class="small mute">Noch keine Einträge – der Verlauf läuft ab jetzt mit.</div>`}
+    <div class="small mute" style="margin-top:6px">Wird von der Datenbank selbst geschrieben und kann von niemandem geändert oder gelöscht werden.</div></details>`; }
+/* ---------- Galeriebilder nur mit passendem Aufnahmedatum (Wunsch 22.12.) ----------
+   Aus der App-Kamera geht immer. Aus der Galerie nur, wenn das Bild an einem Tag aufgenommen wurde, an dem jemand auf der Baustelle war.
+   Bilder ohne Aufnahmedatum (z. B. über WhatsApp geschickt, Screenshots) werden abgelehnt. */
+async function fotoAufnahme(file){ // Aufnahmedatum aus den EXIF-Daten eines JPEG (DateTimeOriginal), sonst null
+  try{ const b=new DataView(await file.slice(0,262144).arrayBuffer()); if(b.getUint16(0)!==0xFFD8) return null;
+    let o=2; while(o+4<b.byteLength){ const m=b.getUint16(o), l=b.getUint16(o+2);
+      if(m===0xFFE1 && b.getUint32(o+4)===0x45786966){ const t=o+10, le=b.getUint16(t)===0x4949, u16=x=>b.getUint16(x,le), u32=x=>b.getUint32(x,le);
+        const ifd=(start,want)=>{ const n=u16(start), r={}; for(let i=0;i<n;i++){ const e=start+2+i*12, tag=u16(e); if(want.includes(tag)) r[tag]=u32(e+8); } return r; };
+        const str=off=>{ let x=""; for(let i=0;i<19;i++) x+=String.fromCharCode(b.getUint8(t+off+i)); return x; };
+        const i0=ifd(t+u32(t+4),[0x8769,0x0132]); let d=null;
+        if(i0[0x8769]){ const ex=ifd(t+i0[0x8769],[0x9003,0x9004]); d=ex[0x9003]??ex[0x9004]??null; if(d!=null) d=str(d); }
+        if(!d&&i0[0x0132]!=null) d=str(i0[0x0132]);
+        const mm=/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/.exec(d||""); return mm?new Date(+mm[1],mm[2]-1,+mm[3],+mm[4],+mm[5]).getTime():null; }
+      if((m&0xFF00)!==0xFF00||m===0xFFDA) break; o+=2+l; }
+  }catch(e){} return null; }
+function baustellenTage(o){ const t=new Set(), add=x=>{ if(x) t.add(isoTag(x)); };
+  (o.zeiten||[]).forEach(z=>{ add(z.s); add(z.e); });
+  const e=o.einsatz||{}; [e.abfahrtAm,e.ankunftAm,e.startAm].forEach(add);
+  Object.values(S.fahrten||{}).filter(f=>f.auftragId===o.id).forEach(f=>{ add(f.startAm); add(f.ankunftAm); add(f.endeAm); });
+  Object.values(o.subEinsatz||{}).forEach(x=>{ add(x?.am); add(x?.ankunftAm); });
+  add(o.termin); add(o.bericht?.fertigAm);
+  return t; }
+// gibt die erlaubten Dateien zurück; abgelehnte werden gemeldet (Chef kann trotzdem nehmen)
+async function galerieFilter(o,files){ if(!o||!files?.length) return files||[];
+  const tage=baustellenTage(o), heute=isoTag(Date.now()), ok=[], weg=[];
+  for(const f of files){ const am=await fotoAufnahme(f);
+    if(am){ (tage.has(isoTag(am))||(!tage.size&&isoTag(am)===heute)?ok:weg).push({f,grund:tage.has(isoTag(am))||!tage.size?"":`aufgenommen am ${new Date(am).toLocaleDateString("de-DE")}`}); continue; }
+    // ohne Aufnahmedatum: nur ein gerade eben gemachtes Foto (z. B. Kamera über die Auswahl) an einem Baustellentag
+    const frisch=Date.now()-(f.lastModified||0)<10*60000;
+    (frisch&&(tage.has(heute)||!tage.size)?ok:weg).push({f,grund:"ohne Aufnahmedatum"}); }
+  if(!weg.length) return ok.map(x=>x.f);
+  const tx=[...tage].sort().map(d=>new Date(d+"T12:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})).join(", ");
+  const text=`${weg.length} Bild${weg.length>1?"er passen":" passt"} nicht zur Baustelle (${[...new Set(weg.map(x=>x.grund).filter(Boolean))].join(", ")}).<br><span class="small mute">Aus der Galerie gehen nur Bilder, die an einem Baustellentag aufgenommen wurden${tx?` (${tx})`:""}. Bilder ohne Datum, z. B. über WhatsApp geschickt, gehen nicht. Am besten direkt mit der App-Kamera fotografieren.</span>`;
+  if(can.planen()&&await confirmBox("Bild passt nicht zum Auftrag",text+"<br><br>Als Chef trotzdem hinzufügen?","Trotzdem hinzufügen")){ verlaufEintrag(o.id,`${weg.length} Galeriebild(er) trotz unpassendem Datum hinzugefügt`); return files; }
+  if(!can.planen()) modal(`<h2>🚫 Bild nicht zulässig</h2><div>${text}</div><button class="btn pri block" data-close style="margin-top:12px">OK</button>`);
+  return ok.map(x=>x.f); }
 function handySichern(blob,id,kat,i){ if(!blob||!/^image\//.test(blob.type||"")||meinGeraet()==="ios"||!fotosHandyAn()) return; dateiLaden(blob,fotoName(id,kat,i)); }
 async function fotosAufsHandy(id){
   const l=Object.values(S.fotos).filter(f=>f.auftragId===id&&f.kat!=="unterlagen"&&/^image/.test(f.typ||"image")&&fotoMeins(f)).sort((a,b)=>(a.am||0)-(b.am||0));
@@ -8426,19 +8772,29 @@ async function fotosAufsHandy(id){
   try{ if(navigator.canShare?.({files})){ await navigator.share({files,title:`JD Brüder Montage ${S.orders[id]?.nr||""}`}); return; } }catch(e){ if(e?.name==="AbortError") return; }
   files.forEach((f,i)=>setTimeout(()=>dateiLaden(f,f.name),i*350));
 }
+// Standort zum Foto: wo das Handy beim Hochladen war, und wie weit das von der Baustelle weg ist (nur Hinweis, nichts wird blockiert)
+async function fotoOrt(id,kat){
+  if(/^(unterlagen|papier)$/.test(kat||"")) return {};
+  if(await geoErlaubt()==="denied") return {geoAus:true};
+  const pos=await geoPos(4000); if(!pos) return {geoAus:true};
+  const o=S.orders[id], ziel=o?(o.geo||await geoAdresse(adresseOf(o)).catch(()=>null)):null;
+  return {geo:{lat:Math.round(pos.lat*1e3)/1e3,lon:Math.round(pos.lon*1e3)/1e3},...(ziel?{abstandKm:Math.round(geoAbst(pos,ziel)/100)/10}:{})}; }
+const FOTO_WEIT=1.5; // ab so vielen km gilt ein Foto als „nicht an der Baustelle“
+const fotoWeit=f=>nn(f?.abstandKm)>FOTO_WEIT;
+const fotoOrtTag=f=>fotoWeit(f)?`<span class="geo-w" title="Beim Hochladen ${kmFmt(f.abstandKm)} km von der Baustelle entfernt">📍 ${kmFmt(f.abstandKm)} km</span>`:"";
 async function uploadFotos(id,kat,files,extra={}){
   if(!S.assets) return toast("Foto-Upload nicht freigeschaltet");
   toast(`${files.length} Datei(en) werden hochgeladen …`);
-  let n=0;
+  let n=0; const ort=await fotoOrt(id,kat).catch(()=>({}));
   for(const file of files){
     try{
       const blob=await shrink(file);
       const a=await S.assets.upload(blob);
-      await S.db.collection("fotos").doc().set({auftragId:id,kat,assetId:a.id,name:file.name||"",typ:blob.type,am:Date.now(),von:myId(),...extra});
+      await S.db.collection("fotos").doc().set({auftragId:id,kat,assetId:a.id,name:file.name||"",typ:blob.type,am:Date.now(),von:myId(),...ort,...extra});
       n++; handySichern(blob,id,kat,files.length>1?n:0);
     }catch(e){ console.error(e); toast("Upload fehlgeschlagen: "+(e.message||e.code||"")); }
   }
-  if(n) toast(`${n} hochgeladen ✓`);
+  if(n) toast(fotoWeit(ort)?`${n} hochgeladen ✓ – Achtung: du bist ${kmFmt(ort.abstandKm)} km von der Baustelle weg, das sieht der Chef`:`${n} hochgeladen ✓`,fotoWeit(ort)?5000:undefined);
 }
 
 /* ============ Claude: Deckblatt auslesen ============ */
@@ -8550,6 +8906,55 @@ async function pushAusschalten(){
   try{ const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if(sub) await sub.unsubscribe(); }catch(e){}
   if(id){ try{ await S.db.doc("push/"+id).delete(); }catch(e){} }
   localStorage.removeItem("jdPushId");
+}
+/* ---------- Einrichtungs-Assistent: alles, was eine Firma für die App braucht ----------
+   Jede Firma, die für meta arbeitet, bekommt ihre eigene Kopie der App (eigene Datenbank, eigener Server).
+   Hier prüft der Inhaber Schritt für Schritt, was eingerichtet ist und was noch fehlt. */
+const einrichtungOffen=()=>EINRICHTUNG().filter(x=>x.ok===false).length;
+function EINRICHTUNG(){ const s=S.settings||{}, st=S.einrStatus, lex=st?.lex, rollen=Object.keys(S.roles||{}).length;
+  const unbekannt=st?null:undefined;
+  return [
+    {k:"konto",t:"Anmeldung",ok:true,txt:`Du bist angemeldet${S.me?.email?` als ${S.me.email}`:""}. Dein Passwort kannst du unter Setup → Mein Konto ändern.`},
+    {k:"firma",t:"Firmendaten",ok:!!(s.firmaName&&s.monteurName&&s.firmenAdresse&&s.firmenTelefon),txt:"Name, Anschrift und Telefon – stehen im Montagebericht, in Mails an Kunden und an meta."},
+    {k:"postfach",t:"Eigenes Postfach für meta",ok:st?!!st.gmail?.ok:unbekannt,txt:st?.gmail?.ok?`Verbunden: <b>${esc(st.gmail.adresse)}</b>. Über diese Adresse läuft alles mit meta.`:"Noch nicht verbunden."},
+    {k:"lexware",t:"Lexware Office",ok:st?!!(lex?.ok&&lex.de&&lex.lu&&lex.layouts?.lu):unbekannt,txt:!st?"":!lex?.ok?(lex?.code==="lex_fehlt"?"Der Lexware-Schlüssel ist noch nicht hinterlegt.":"Lexware antwortet nicht: "+esc(lex?.fehler||"")):
+      `Kunde meta Deutschland: ${lex.de?`<b>${esc(lex.de.name)}</b> (${esc(lex.de.nr)})`:"<b style='color:var(--bad)'>fehlt</b>"} · Kunde meta Luxemburg: ${lex.lu?`<b>${esc(lex.lu.name)}</b> (${esc(lex.lu.nr)})`:"<b style='color:var(--bad)'>fehlt</b>"} · Layout Deutschland: ${esc(lex.layouts?.de||"–")} · Layout Luxemburg: ${lex.layouts?.lu?esc(lex.layouts.lu):"<b style='color:var(--bad)'>fehlt</b>"}`},
+    {k:"meta",t:"Adressen bei meta",ok:true,txt:`Montageberichte an <b>${esc(s.berichtEmail||"Montagebericht@meta.de")}</b>, Rechnungen an <b>${esc(s.rechnungEmail||"rechnung-buha@meta.de")}</b>.`},
+    {k:"preise",t:"Preisliste und Positionen",ok:(S.lohnPos||[]).length>0,txt:(S.lohnPos||[]).length?`${S.lohnPos.length} Positionen hinterlegt – danach schreiben alle ihre Berichte.`:"Noch keine Positionen hinterlegt."},
+    {k:"team",t:"Team",ok:rollen>0,txt:rollen?`${rollen} Person${rollen===1?"":"en"} in der App.`:"Noch niemand eingeladen."},
+    {k:"handy",t:"Handy und Benachrichtigungen",ok:pushAktiv(),txt:pushAktiv()?"Benachrichtigungen sind an.":"Benachrichtigungen auf diesem Gerät sind aus."},
+  ]; }
+function einrichtungLaden(neu){ if(!S.sync||(!neu&&(S.einrStatus||S.einrLaedt))) return; S.einrLaedt=true;
+  S.sync.run({einrichtung:true}).then(r=>{ S.einrStatus=r||{}; }).catch(e=>{ S.einrStatus={gmail:{ok:false,fehler:e.message},lex:{ok:false,fehler:e.message}}; }).finally(()=>{ S.einrLaedt=false; if(route().v==="einrichtung") render(); }); }
+function viewEinrichtung(){ einrichtungLaden(); const s=S.settings||{}, L=EINRICHTUNG(), fertig=L.filter(x=>x.ok===true).length;
+  const sym=ok=>ok===true?`<span class="ein-s ok">✓</span>`:ok===false?`<span class="ein-s bad">!</span>`:`<span class="ein-s">…</span>`;
+  const hilfe={
+    firma:`<div class="grid2"><div><label class="f">Firmenname kurz (so steht er in der App)</label><input class="i" data-ein="firmaName" value="${esc(s.firmaName||"")}" placeholder="Name, wie ihn Kunden kennen"></div>
+       <div><label class="f">Firmenname mit Rechtsform (Montagebericht)</label><input class="i" data-ein="monteurName" value="${esc(s.monteurName||"")}" placeholder="z. B. Muster Montage GmbH"></div></div>
+       <label class="f">Anschrift (Start für die Kilometer)</label><input class="i" data-ein="firmenAdresse" value="${esc(s.firmenAdresse||"")}" placeholder="Straße, PLZ Ort">
+       <div class="grid2"><div><label class="f">Telefon</label><input class="i" data-ein="firmenTelefon" value="${esc(s.firmenTelefon||"")}" inputmode="tel"></div><div><label class="f">Monteursnummer bei meta</label><input class="i" data-ein="monteurNr" value="${esc(s.monteurNr||"")}"></div></div>`,
+    postfach:`<div class="ein-tipp">📬 <b>Legt eine eigene E-Mail-Adresse nur für meta an</b>, wenn ihr noch keine habt – zum Beispiel <i>firmenname.meta@gmail.com</i>. Über diese Adresse läuft alles mit meta: Aufträge, Unterlagen, Montageberichte, Abrechnungen, Sichtabnahmen und die Rechnungen eurer Subunternehmer. Nur so kommt jede Nachricht sicher an und nichts geht zwischen privaten Mails unter.<br><br>Gebt meta diese Adresse als Kontakt für alle Aufträge. Verbunden wird das Postfach einmal bei der Einrichtung der App.</div>
+       ${S.einrStatus?.gmail?.ok&&s.antwortEmail!==S.einrStatus.gmail.adresse?`<button class="btn sm" data-einpf="${esc(S.einrStatus.gmail.adresse)}">Als Antwort-Adresse übernehmen</button>`:""}`,
+    lexware:`<div class="ein-tipp">🧾 So geht's in Lexware Office:<br>1. <b>Schlüssel:</b> Einstellungen → Erweiterungen → Public API → „Neuen Schlüssel erstellen“. Er wird einmal bei der Einrichtung sicher auf eurem Server hinterlegt – nie in der App.<br>2. <b>Kunden:</b> je ein Kontakt „Meta Trennwandanlagen GmbH &amp; Co. KG“ mit Land Deutschland und einer mit Land Luxemburg. Die App nimmt nur diese beiden und legt nie selbst Kunden an.<br>3. <b>Drucklayouts:</b> „Standard“ für Deutschland und eines mit dem Namen „Luxemburg“ für Rechnungen nach Luxemburg.</div>`,
+    meta:`<label class="f">Montageberichte gehen an</label><input class="i" data-ein="berichtEmail" value="${esc(s.berichtEmail||"Montagebericht@meta.de")}">
+       <label class="f">Rechnungen gehen an</label><input class="i" data-ein="rechnungEmail" value="${esc(s.rechnungEmail||"rechnung-buha@meta.de")}">`,
+    preise:`<a class="btn sm" href="#setup">Preislisten im Setup öffnen ›</a>`,
+    team:`<a class="btn sm" href="#setup">Zugänge im Setup – Mitarbeiter und Subunternehmer einladen ›</a>`,
+    handy:`${pushAktiv()?"":`<button class="btn sm" id="einPush">🔔 Benachrichtigungen einschalten</button>`} ${window.jdInstallHilfe?`<button class="btn sm ghost" id="einInst">📲 App auf den Startbildschirm</button>`:""}`,
+  };
+  return `<button class="back" data-back>‹ Zurück</button><h2 style="margin:0 0 4px;font-size:20px">🧭 Einrichtung</h2>
+   <div class="small mute" style="margin-bottom:10px">Alles, was eure Firma für die App braucht. Grün ist erledigt, rot fehlt noch.</div>
+   <div class="card" style="display:flex;align-items:center;gap:12px"><div style="font-size:26px;font-weight:800">${fertig}/${L.length}</div><div style="flex:1"><div class="ein-bar"><i style="width:${Math.round(fertig/L.length*100)}%"></i></div><div class="small mute" style="margin-top:4px">${S.einrLaedt?"Verbindungen werden geprüft …":fertig===L.length?"Alles eingerichtet ✓":"Noch "+(L.length-fertig)+" Schritte"}</div></div><button class="btn sm ghost" id="einNeu">↻ Prüfen</button></div>
+   ${L.map((x,i)=>`<details class="card ein" ${x.ok===false?"open":""}><summary>${sym(x.ok)}<b>${i+1}. ${esc(x.t)}</b></summary><div class="small" style="margin:6px 0 8px;line-height:1.45">${x.txt||""}</div>${hilfe[x.k]||""}</details>`).join("")}
+   ${fertig===L.length&&!s.einrichtungFertig?`<button class="btn pri block" id="einFertig">✓ Einrichtung abschließen</button>`:""}`;
+}
+function bindEinrichtung(){
+  document.querySelectorAll("[data-ein]").forEach(inp=>inp.onchange=async()=>{ const p={[inp.dataset.ein]:inp.value.trim()}; S.settings={...S.settings,...p}; await setDoc("einstellungen/allgemein",S.settings); toast("✓ Gespeichert",1200); render(); });
+  document.querySelectorAll("[data-einpf]").forEach(b=>b.onclick=async()=>{ S.settings={...S.settings,antwortEmail:b.dataset.einpf,testEmail:S.settings.testEmail||b.dataset.einpf}; await setDoc("einstellungen/allgemein",S.settings); toast("✓ Übernommen"); render(); });
+  $("#einNeu") && ($("#einNeu").onclick=()=>{ einrichtungLaden(true); render(); });
+  $("#einPush") && ($("#einPush").onclick=pushDialog);
+  $("#einInst") && ($("#einInst").onclick=()=>window.jdInstallHilfe(true));
+  $("#einFertig") && ($("#einFertig").onclick=async()=>{ S.settings={...S.settings,einrichtungFertig:Date.now()}; await setDoc("einstellungen/allgemein",S.settings); toast("🎉 Einrichtung abgeschlossen"); go("auftraege"); });
 }
 /* ---------- Setup → Konto: Rolle, Benachrichtigungen, Mails, App installieren, Abmelden ---------- */
 // Setup: jeder Bereich ist ein kleiner Knopf, der beim Antippen aufgeht (immer nur einer offen)
