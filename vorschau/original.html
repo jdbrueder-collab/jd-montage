@@ -4615,11 +4615,12 @@ function einsatzCard(o,fk){
   }
   if(st==="fahrzeug"){
     if((o.leerfahrten||[]).length) h+=`<div class="banner warn small">${vorleistungZeilen(o).map(esc).join("<br>")}</div>`;
-    const fzE=meineFahrzeuge(), fzD=einsatzFz(o), wahl=S.fzWahl[id];
+    const fzE=losFahrzeuge(), fzD=einsatzFz(o), wahl=S.fzWahl[id];
     if(wahl){ // Fahrzeug gewählt → jetzt losfahren (Kilometerstand + Google Maps)
       h+=`<div class="q">🚗 ${esc(wahl.fahrzeug==="sonst"?wahl.fahrzeugText:FAHRZEUGE[wahl.fahrzeug]||"")} <a href="#" class="small" id="fzWahlAendern" style="font-weight:500">ändern</a></div>
-       ${fzE.length?`<div class="fb-box"><div class="grid2"><div><label class="f" style="margin-top:0">Fahrzeug</label><select class="i" id="eFz">${fzE.map(f=>`<option value="${esc(f.id)}" ${f.id===(wahl.fzId??fzD)?"selected":""}>${esc(f.kennzeichen)}</option>`).join("")}<option value="" ${wahl.fzId===""?"selected":""}>ohne Fahrtenbuch</option></select></div>
-         <div><label class="f" style="margin-top:0">Kilometerstand jetzt</label><input class="i km-gross" id="eKm" inputmode="numeric" value="${fzD?kmStand(wahl.fzId||fzD):""}">${tachoKnopf("eKm")}</div></div></div>`:""}
+       ${fzE.length?`<div class="fb-box"><div class="grid2"><div><label class="f" style="margin-top:0">Fahrzeug</label><select class="i" id="eFz">${fzE.map(f=>`<option value="${esc(f.id)}" ${f.id===(wahl.fzId??fzD)?"selected":""}>${esc(fzName(f))}</option>`).join("")}<option value="" ${wahl.fzId===""?"selected":""}>ohne Fahrtenbuch (fremdes Auto)</option></select></div>
+         <div><label class="f" style="margin-top:0">Kilometerstand jetzt</label><input class="i km-gross" id="eKm" inputmode="numeric" value="${fzD?kmStand(wahl.fzId||fzD):""}">${tachoKnopf("eKm")}</div></div></div>`
+        :wahl.fahrzeug!=="sonst"?`<div class="fb-box"><b>🚗 Fahrtenbuch</b><div class="small mute" style="margin:2px 0 8px">Damit Hin- und Rückfahrt, Hotelfahrten und Kilometer von selbst ins Fahrtenbuch kommen, leg einmal euer Auto an (Kennzeichen und Kilometerstand).</div><button class="btn sm" id="fzHier">＋ Auto fürs Fahrtenbuch anlegen</button></div>`:""}
        <div class="los-k"><button class="btn ok block" id="losJetzt">▶ Losfahren${adresseOf(o)?" – Navigation starten":""}</button></div>
        <div class="small mute" style="margin-top:6px">${adresseOf(o)?"Google Maps öffnet sich mit der Route. Die km der Strecke trägt die App beim Ankommen vor – du gleichst nur mit dem Tacho ab.":"Keine Adresse hinterlegt – ohne Navigation."}</div>`;
     } else {
@@ -5274,6 +5275,7 @@ function teamNeuMelden(o,sel){ const neu=(sel||[]).filter(u=>u!==myId()&&!(o.mon
   if(neu.some(u=>S.roles[u]==="sub")) setTimeout(()=>subModusFragen(o.id,neu),400); }
 function bindEinsatz(o){
   const id=o.id, P=orderPath(id), e=o.einsatz||{}; tachoBinden(document);
+  $("#fzHier") && ($("#fzHier").onclick=()=>fahrzeugDialog());
   // Losfahren: mit Fahrtenbuch-Auto → Kilometerstand speichern und Fahrt öffnen
   const abfahrt=async(patch)=>{
     const fzW=$("#eFz")?.value, kmW=($("#eKm")?.value||"").trim(); let extra={};
@@ -6202,6 +6204,10 @@ async function makeVordruckPdf(o,q=.72){
 }
 
 /* ---------- Fahrtenbuch ---------- */
+// Beim Losfahren: jedes Auto wählbar (z. B. Firmenauto oder das Auto vom Sub) – das eigene zuerst, dann das zuletzt gefahrene
+const fzName=f=>`${f.kennzeichen}${f.name?" · "+f.name:""}${f.zugeordnet?` (${String(nameOf(f.zugeordnet)).split(" ")[0]})`:` (${FIRMA()})`}`;
+function losFahrzeuge(){ const letzt=Object.values(S.fahrten||{}).filter(x=>x.fahrer===myId()).sort((a,b)=>(b.startAm||0)-(a.startAm||0))[0]?.fahrzeugId;
+  return Object.values(S.fahrzeuge).sort((a,b)=>(b.id===letzt)-(a.id===letzt)||(b.zugeordnet===myId())-(a.zugeordnet===myId())||(!b.zugeordnet)-(!a.zugeordnet)||(a.kennzeichen||"").localeCompare(b.kennzeichen||"")); }
 function meineFahrzeuge(){
   return Object.values(S.fahrzeuge).filter(f=>{
     if(can.planen()) return true;
@@ -6540,7 +6546,8 @@ function viewFahrten(){
    <div class="row"><button class="btn sm" id="fbPdf">⬇︎ PDF</button>${can.mails()?`<button class="btn sm" id="fbMail">✉︎ Senden</button>`:""}</div></div>`;
   const mon=list.filter(f=>(f.datum||"").startsWith(S.fzMonat)).reverse();
   const sumMon=mon.reduce((a,f)=>a+nn(f.km),0);
-  h+=`<div class="small mute" style="margin:0 2px 6px">${mon.length} Fahrten · ${sumMon.toLocaleString("de-DE")} km</div>`;
+  const priMon=mon.filter(f=>f.art==="privat").reduce((a,f)=>a+nn(f.km),0);
+  h+=`<div class="small mute" style="margin:0 2px 6px">${mon.length} Fahrten · <b>${(sumMon-priMon).toLocaleString("de-DE")} km dienstlich</b>${priMon?` · ${priMon.toLocaleString("de-DE")} km privat (zählt nicht)`:""}</div>`;
   const touren={}; list.forEach(f=>{ if(f.kette) (touren[f.kette]=touren[f.kette]||[]).push(f); }); const tourGez=new Set();
   h+=mon.map(f=>{ const o=S.orders[f.auftragId]; const tg=f.kette&&touren[f.kette]?.length>1?touren[f.kette]:null; const kopf=tg&&!tourGez.has(f.kette)?(tourGez.add(f.kette),tourKopf(tg)):"";
     return `${kopf}<div class="card fb-z ${f.art==="privat"?"privat":""} ${f.offen?"offen":""} ${tg?"in-tour":""}" style="padding:10px 12px;margin-bottom:6px"><div class="row between"><b>${new Date(f.datum).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})}${f.startAm?` <span class="small mute" style="font-weight:500">${new Date(f.startAm).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}${f.endAm?"–"+new Date(f.endAm).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):""}</span>`:""}</b><b>${f.offen?`<span class="kal-st info">unterwegs</span>`:`${nn(f.km).toLocaleString("de-DE")} km`}</b></div>
@@ -6569,14 +6576,15 @@ function fahrzeugDialog(id){
   modal(`<h2>${id?"Fahrzeug bearbeiten":"Neues Fahrzeug"}</h2>
    <label class="f">Kennzeichen *</label><input class="i" id="kz" value="${esc(f.kennzeichen||"")}" placeholder="z. B. NR-JD 286">
    <label class="f">Bezeichnung</label><input class="i" id="bz" value="${esc(f.name||"")}" placeholder="z. B. Sprinter weiß">
-   <label class="f">Kilometerstand ${id?"zu Beginn des Fahrtenbuchs":"jetzt"} *</label><input class="i" id="sk" inputmode="numeric" value="${esc(f.startKm??"")}">
+   <label class="f">Kilometerstand ${id?"zu Beginn des Fahrtenbuchs":"jetzt"} *</label><input class="i" id="sk" inputmode="numeric" value="${esc(f.startKm??"")}">${id?"":tachoKnopf("sk")}
    <label class="f">Gehört zu / fährt</label>
    ${can.planen()?`<select class="i" id="zu"><option value="">Firma (alle)</option>${leute.map(u=>`<option value="${esc(u)}" ${f.zugeordnet===u?"selected":""}>${esc(nameOf(u))}${S.roles[u]==="sub"?" (Subunternehmer)":""}</option>`).join("")}</select>`:`<div class="small">${esc(nameOf(myId()))}</div>`}
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,(m,close)=>{
+    tachoBinden(m);
     m.querySelector("#ok").onclick=async()=>{
       const kz=m.querySelector("#kz").value.trim(); const sk=nn(m.querySelector("#sk").value); if(!kz) return toast("Kennzeichen fehlt"); if(!(sk>=0)||m.querySelector("#sk").value.trim()==="") return toast("Kilometerstand fehlt");
       const data={kennzeichen:kz,name:m.querySelector("#bz").value.trim(),startKm:sk,zugeordnet:can.planen()?m.querySelector("#zu").value:(f.zugeordnet||myId()),angelegtVon:f.angelegtVon||myId(),am:f.am||Date.now()};
-      const nid=id||("fz"+Date.now().toString(36)); await setDoc("fahrzeuge/"+nid,data); S.fzSel=nid; close(); render();
+      const nid=id||("fz"+Date.now().toString(36)); await setDoc("fahrzeuge/"+nid,data); S.fzSel=nid; close(); render(); if(!id) toast(`🚗 ${kz} angelegt – ab jetzt läuft das Fahrtenbuch beim Losfahren von selbst mit`,4000);
     };
   });
 }
