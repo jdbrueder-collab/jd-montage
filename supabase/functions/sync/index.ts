@@ -912,6 +912,35 @@ async function abruf(db: any, quelle: string, nachholen = "", opt: { abfrage?: s
   return { log, ...z, weitere };
 }
 
+// ---------- Sichtabnahme kommt unterschrieben zurück → sofort an meta weiterleiten (vom meta-Postfach) ----------
+const abnahmeDateien = (m: any) => { const l = (m.attachments || []).filter((a: any) => a.id && (/pdf/i.test(typVon(a)) || (/^image\//i.test(a.mimeType || "") && (a.size || 0) > 40000)) && !/^image0\d\d\./i.test(a.filename || "") && !/logo|banner|signatur|img_(fb|yt|in|it|pin)_/i.test(a.filename || ""));
+  const pdf = l.filter((a: any) => /pdf/i.test(typVon(a))); return pdf.length ? pdf : l; }; // gibt es ein PDF, nur die PDFs (keine Logos aus der Signatur)
+const istAbnahmeMail = (m: any, o: any) => !!o && ((o.abnahmeAnfrage?.threadId && o.abnahmeAnfrage.threadId === m.threadId) || /Zustandsfeststellung|Sichtabnahme|Bitte um Ihre Unterschrift|gegengezeichnet/i.test(m.subject || ""));
+async function abnahmeWeiterleiten(db: any, id: string, m: any) {
+  const o = await getDoc(db, "auftraege", id); if (!o || !istAbnahmeMail(m, o)) return false;
+  if (/jd\.brueder\.meta@|@meta\.de/i.test(m.sender || "")) return false; // eigene Mails und Mails von meta nicht
+  if ((o.abnahmeMail?.msgIds || []).includes(m.id)) return false;
+  if (o.unterschrift || o.abnahmeDatei || o.abnahmePapier) return false; // schon auf anderem Weg erledigt
+  const dateien = abnahmeDateien(m); if (!dateien.length) return false;
+  const s = (await getDoc(db, "einstellungen", "allgemein")) || {};
+  const test = !!o.test || /^TEST/i.test(String(o.nr || ""));
+  const an = test ? String(s.testEmail || "jd.brueder.meta@gmail.com") : String(s.berichtEmail || "Montagebericht@meta.de");
+  const atts = [] as any[];
+  for (const a of dateien) { const { b64 } = await laden(m, a); atts.push({ content: b64, filename: a.filename || `Sichtabnahme_${o.nr}.pdf`, mimeType: typVon(a) }); }
+  const datum = new Date(Date.parse(m.date) || Date.now()).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin" });
+  const absender = String(m.sender || "").replace(/"/g, "").trim();
+  const zeilen = [`Auftrag: ${o.nr}`, o.bauvorhaben ? `Bauvorhaben: ${o.bauvorhaben}` : "", `Baustelle: ${o.adresse || [o.strasse, o.plzOrt].filter(Boolean).join(", ") || o.plzOrt || ""}`,
+    o.bauleiterName ? `Bauleiter: ${o.bauleiterName}` : "", `Unterschrieben zurück von: ${absender} am ${datum}`].filter((z) => !/:\s*$/.test(z));
+  const betreff = `${o.nr} ${o.bauvorhaben || ""}`.trim() + " – Sichtabnahme unterschrieben";
+  const text = `Guten Tag,\n\nanbei die unterschriebene Sichtabnahme (Zustandsfeststellung) zu dieser Baustelle:\n\n${zeilen.join("\n")}\n\nMit freundlichen Grüßen\n${s.monteurName || "JD Brüder GbR"}`;
+  const r = await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ to: [an], subject: betreff, body: text, attachments: atts }) }) });
+  const alt = o.abnahmeMail || {};
+  await updDoc(db, "auftraege", id, { abnahmeMail: { am: Date.parse(m.date) || Date.now(), von: absender, threadId: m.threadId, msgIds: [...(alt.msgIds || []), m.id], dateien: atts.map((x) => x.filename),
+    weitergeleitetAm: Date.now(), weitergeleitetAn: an, weiterMsgId: r.id || "" } });
+  await pushSenden(db, await chefIds(db), { titel: `✍️ Sichtabnahme ${o.nr} unterschrieben zurück`, text: `Automatisch an ${an} weitergeleitet${o.bauvorhaben ? " · " + o.bauvorhaben : ""}`, url: APP_URL + "#a-" + encodeURIComponent(id) }).catch(() => {});
+  return true;
+}
+
 // ---------- Anhänge ----------
 async function laden(m: any, a: any) {
   const d = await gmail(`messages/${encodeURIComponent(m.id)}/attachments/${encodeURIComponent(a.id)}`);
@@ -1479,6 +1508,7 @@ async function mailArchiv(db: any, budget = 45_000, probe = false) {
       if (erg.beispiele.length < 15) erg.beispiele.push({ betreff: doc.betreff.slice(0, 70), auftrag: z.id ? (orders[z.id]?.nr || z.id) : "–", grund: z.grund });
       if (!probe) await setDoc(db, "mails", did, doc);
       if (!probe && z.id && !doc.aus) {
+        try { if (await abnahmeWeiterleiten(db, z.id, m)) { erg.abnahmen = (erg.abnahmen || 0) + 1; continue; } } catch (e) { console.error("Sichtabnahme weiterleiten", e); }
         const frisch = doc.datum > Date.now() - 864e5; let korr = false;
         try { korr = await korrekturVormerken(db, z.id, m, frisch); } catch (e) { console.error("Korrektur", e); }
         if (korr) erg.korrekturen = (erg.korrekturen || 0) + 1;
@@ -1491,6 +1521,17 @@ async function mailArchiv(db: any, budget = 45_000, probe = false) {
     st.threads[t.id] = t.historyId;
   }
   if (probe) return erg;
+  // Unterschriebene Sichtabnahmen, die schon im Postfach liegen, aber noch nicht an meta gingen (jede Mail nur einmal prüfen)
+  { st.abn = st.abn || {}; let n = 0;
+    const { data } = await db.from("docs").select("id,data").eq("col", "mails").like("id", "m_%").neq("data->>auftragId", "").eq("data->>aus", "false")
+      .or("data->>betreff.ilike.*Zustandsfeststellung*,data->>betreff.ilike.*Sichtabnahme*,data->>betreff.ilike.*Unterschrift*,data->>betreff.ilike.*gegengezeichnet*").limit(200);
+    for (const r of data || []) {
+      const d = r.data || {}; if (st.abn[d.msgId] || (d.datum || 0) < Date.now() - 45 * 864e5 || Date.now() > ende || n >= 5) continue;
+      if (!(d.anh || []).some((a: any) => /pdf/i.test(a.mime || "") || /\.pdf$/i.test(a.name || ""))) { st.abn[d.msgId] = 1; continue; }
+      try { if (await abnahmeWeiterleiten(db, d.auftragId, message(await gmail(`messages/${encodeURIComponent(d.msgId)}?format=full`)))) erg.abnahmen = (erg.abnahmen || 0) + 1; st.abn[d.msgId] = 1; n++; }
+      catch (e) { console.error("Sichtabnahme nachholen", e); }
+    }
+  }
   // offene Mails erneut prüfen (z. B. Auftrag erst später angelegt) – nur Datenbank, kein Gmail
   { const { data } = await db.from("docs").select("id,data").eq("col", "mails").like("id", "m_%").eq("data->>auftragId", "").neq("data->>zuordnung", "ignoriert").limit(300);
     for (const r of data || []) { const d = r.data || {}; const m = { subject: d.betreff, sender: d.von, to: d.an, plaintextBody: d.text || "" };
@@ -1524,7 +1565,7 @@ async function mailArchiv(db: any, budget = 45_000, probe = false) {
   await mailAnzahlSetzen(db, geaendert, altBis);
   if (await mailGmailDarfLabels()) { try { erg.labels = await mailLabels(db, st, orders, ende + 20_000); } catch (e: any) { erg.labelFehler = e.message; } }
   else erg.labels = "Gmail erlaubt noch keine Ordner – einmal neu verbinden (connect-gmail.mjs)";
-  await setDoc(db, "mails", "archiv", { threads: st.threads, labels: st.labels || {}, gezaehlt: !!st.gezaehlt, korrektur: !!st.korrektur, eingang: !!st.eingang, am: Date.now() });
+  await setDoc(db, "mails", "archiv", { threads: st.threads, labels: st.labels || {}, abn: st.abn || {}, gezaehlt: !!st.gezaehlt, korrektur: !!st.korrektur, eingang: !!st.eingang, am: Date.now() });
   erg.offenGesamt = await mailOffenZaehlen(db);
   return erg;
 }
