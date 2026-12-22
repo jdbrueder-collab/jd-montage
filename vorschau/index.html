@@ -855,6 +855,34 @@ td.korrigiert small{display:block;font-size:11.5px;font-weight:500;color:#5c4700
 .ko-g summary{cursor:pointer;min-height:42px;display:flex;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}.ko-g div{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}.ko-g b{font-weight:600;white-space:nowrap}
 #koBild .mf-bild{display:block;width:100%;margin-bottom:8px}
 .ko-t{white-space:pre-wrap;font-size:14px;line-height:1.45;margin:4px 0}
+/* ---------- Computer (breiter Bildschirm): Menü fest links, Inhalt breiter und in Spalten ---------- */
+@media(min-width:1100px){
+  body.nav-aus #nav{display:block!important}
+  nav.bottom{position:fixed!important;top:0;bottom:0;left:0!important;right:auto!important;width:236px;padding:calc(env(safe-area-inset-top) + 74px) 12px 16px!important;transform:none!important;opacity:1!important;pointer-events:auto!important;background:#fff!important;border-right:1px solid var(--line)!important;z-index:15;overflow-y:auto;display:block}
+  nav.bottom .dock-menu{position:static;opacity:1;visibility:visible;transform:none;box-shadow:none;border:0;min-width:0;padding:0;background:transparent;gap:3px}
+  nav.bottom .dock-menu a{border-radius:12px;padding:10px 12px}
+  nav.bottom .dock-fab,nav.bottom .dock-schleier{display:none!important}
+  main{max-width:1320px;margin:0 0 0 max(236px,calc((100vw - 1320px + 236px)/2));padding-left:28px!important;padding-right:28px!important;padding-bottom:40px!important}
+  header.top{padding-left:24px;padding-right:24px}
+  /* Auftragsliste: Karten nebeneinander, Wochen-Überschriften über die ganze Breite */
+  #app[data-v=liste]{display:flex;flex-wrap:wrap;column-gap:14px;align-content:flex-start}
+  #app[data-v=liste]>*{flex:1 1 100%;min-width:0}
+  #app[data-v=liste]>a.eg,#app[data-v=liste]>a.order{flex:0 0 calc(50% - 7px);max-width:calc(50% - 7px)}
+  /* Auftrag: Kopf über die ganze Breite, darunter zwei Spalten */
+  #app[data-v=detail]{column-count:2;column-gap:20px}
+  #app[data-v=detail]>*{break-inside:avoid;-webkit-column-break-inside:avoid}
+  #app[data-v=detail]>.back,#app[data-v=detail]>.back+*,#app[data-v=detail]>.back+*+.card{column-span:all;-webkit-column-span:all}
+  /* Buchhaltung, Abrechnung, Reklamationen: Einträge in zwei Spalten */
+  #app[data-v=buch],#app[data-v=geld],#app[data-v=rekla]{display:flex;flex-wrap:wrap;column-gap:14px;align-content:flex-start}
+  #app[data-v=buch]>*,#app[data-v=geld]>*,#app[data-v=rekla]>*{flex:1 1 100%;min-width:0}
+  #app[data-v=buch]>.order,#app[data-v=geld]>a.order,#app[data-v=rekla]>.card{flex:0 0 calc(50% - 7px);max-width:calc(50% - 7px)}
+  .st-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #app[data-v=statistik]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-items:start}
+  #app[data-v=statistik]>h2,#app[data-v=statistik]>.small,#app[data-v=statistik]>.fzeile,#app[data-v=statistik]>.st-kopf{grid-column:1/-1}
+}
+@media(min-width:1500px){
+  #app[data-v=liste]>a.eg,#app[data-v=liste]>a.order{flex:0 0 calc(33.333% - 10px);max-width:calc(33.333% - 10px)}
+}
 </style>
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#1d3a5f">
@@ -865,7 +893,14 @@ td.korrigiert small{display:block;font-size:11.5px;font-weight:500;color:#5c4700
 <script src="../config.js"></script>
 <script>if(navigator.serviceWorker){const r=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=(u,o)=>r(u==="sw.js"?"../sw.js":u,{...(o||{}),scope:"../"});}</script>
 <script src="../claude-shim.js"></script>
-
+<style>
+/* Leiste „Neue Ansicht“: fest oben, der Kopf der App rutscht darunter; Fenster und Fotos liegen darüber */
+.vorschau-band{position:fixed;left:0;right:0;top:0;z-index:30;box-sizing:border-box;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 20px;display:flex;align-items:center;justify-content:space-between;background:#b49759;color:#111214;font:700 14px/1.2 system-ui,-apple-system,sans-serif}
+.vorschau-band a{display:flex;align-items:center;min-height:32px;padding:0 14px;border-radius:9px;background:#111214;color:#fff;text-decoration:none}
+body{padding-top:calc(40px + env(safe-area-inset-top))!important}
+header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
+html .tun-dock{top:calc(env(safe-area-inset-top) + 44px)!important}
+</style>
 <style>
 /* Fest wie eine App: kein Zoomen, kein seitliches Verrutschen, kein Gummiband-Effekt */
 html,body{overflow-x:clip;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -874,9 +909,9 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="e852348c17e9";</script>
+<script>window.JD_BUILD="d54306c73530";</script>
 </head>
-<body>
+<body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
   <button id="kopfZurueck" class="kopf-btn" hidden title="Zurück" aria-label="Zurück"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
   <div class="logo">JD Brüder<small>Montage</small></div>
@@ -2077,6 +2112,7 @@ function render(scrollTop){
   if(S.loadErr && !S.loaded){ app.innerHTML=`<div class="empty">${esc(S.loadErr)}</div>`; return; }
   if(!S.loaded){ app.innerHTML=`<div class="empty"><span class="spin"></span><br><br>Aufträge werden geladen …</div>`; return; }
   const r=route();
+  app.dataset.v=["detail","fahrten","woche","rekla","geld","buch","zeit","meine","setup","statistik"].includes(r.v)?r.v:"liste"; // für die Computer-Ansicht
   if(r.v!=="detail" && S.fotoUnsub){ S.fotoUnsub(); S.fotoUnsub=null; S.fotoFor=null; }
   let html=vorschauLeiste();
   if(S.loadErr) html+=`<div class="banner bad">${esc(S.loadErr)}</div>`;
@@ -6715,7 +6751,7 @@ function viewStatistik(sel){
   let h=`<h2 style="margin:0 0 4px;font-size:20px">📊 Statistik</h2>
    <div class="small mute" style="margin-bottom:10px">Nur für euch sichtbar. Am Monatsersten kommt eine Benachrichtigung, sobald der Vormonat fertig ist.</div>
    <div class="fzeile" style="margin-bottom:12px">${keys.slice(0,6).map(x=>`<a class="fp ${x===k?"on":""}" href="#statistik~${Math.floor(x/100)}-${x%100+1}">${new Date(Math.floor(x/100),x%100,1).toLocaleDateString("de-DE",{month:"short"})}${x===jetzt?" (läuft)":""}</a>`).join("")}</div>
-   <div class="card"><h3 style="margin-top:0">${esc(statMonat(k))}${k===jetzt?` <span class="chip warn" style="font-size:12px">noch nicht fertig</span>`:""}</h3>
+   <div class="card st-kopf"><h3 style="margin-top:0">${esc(statMonat(k))}${k===jetzt?` <span class="chip warn" style="font-size:12px">noch nicht fertig</span>`:""}</h3>
     <div class="st-grid">
      ${kachel("Umsatz (meta-Abrechnungen, netto)",fmtEUR(w.umsatz),`${w.abr} Abrechnung${w.abr===1?"":"en"}${w.lu?` · davon Luxemburg ${fmtEUR(w.lu)}`:""}`,"var(--ok)")}
      ${kachel("Nach Sub / Akkord",fmtEUR(w.rest),w.kosten?`Sub/Akkord − ${fmtEUR(w.kosten)}`:"keine Lohnkosten","var(--info)")}
