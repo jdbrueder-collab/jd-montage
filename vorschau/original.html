@@ -818,6 +818,12 @@ details.sk>summary b{white-space:normal}
 .vl{max-height:360px;overflow:auto;font-size:13px}.vl-z{padding:5px 0;border-bottom:1px solid var(--line);line-height:1.35}.vl-t{color:#8a93a3;font-size:12px;margin-right:6px}
 .t .geo-w{position:absolute;left:3px;bottom:3px;background:rgba(196,48,43,.92);color:#fff;font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:6px;pointer-events:none}
 .km-ab{color:var(--warn)}
+.frb{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;font-size:13px;display:grid;gap:8px}
+.frb-k{display:flex;justify-content:space-between;align-items:baseline}.frb-k b{font-size:17px;letter-spacing:.5px}.frb-k span{color:var(--mute);font-size:12px}
+.frb-g{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 8px;align-items:center}.frb-g b{border:1px solid var(--line);border-radius:6px;padding:3px 6px;min-height:24px;font-weight:600}
+.frb-a{display:flex;justify-content:space-between;align-items:center;gap:8px}.frb-a b{border:1px solid var(--line);border-radius:6px;padding:3px 10px;min-width:110px;text-align:right}
+.frb-t{width:100%;border-collapse:collapse;font-size:12.5px}.frb-t th,.frb-t td{border:1px solid var(--line);padding:4px 5px;text-align:left}.frb-t th{background:var(--greybg);font-weight:600}.frb-t td:last-child,.frb-t th:last-child{text-align:right;white-space:nowrap}
+.frb-tk{border:1px solid var(--line);border-radius:6px;padding:6px 8px;display:grid;gap:3px;font-size:12.5px}
 .kwv{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg2,#f4f6f9);display:grid;gap:3px}
 .ein-s{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--greybg,#eef0f3);color:#8a93a3;font-weight:800;font-size:12px;margin-right:8px}.ein-s.ok{background:var(--ok);color:#fff}.ein-s.bad{background:var(--bad);color:#fff}
 details.ein>summary{display:flex;align-items:center;cursor:pointer;list-style:none}details.ein>summary::-webkit-details-marker{display:none}
@@ -6306,12 +6312,84 @@ async function fahrtBeenden(fid,{endKm,nach,ziel,tachoFeld}={}){
   const g={...ohneTemp(f),offen:false,endKm,km,endAm:Date.now(),nach:nach||f.nach||"",ziel:ziel||f.ziel||null};
   const te=tachoNehmen(tachoFeld); if(te) g.tachoEnde=te;
   await setDoc("fahrten/"+fid,g); S.fahrten[fid]={id:fid,...g};
+  if(!plzOrtVon(g.nach)) ortHierMerken(fid); // z. B. Hotel: PLZ und Ort aus dem Standort, für den Fahrerbericht
   const o=S.orders[f.auftragId];
   if(o && !istFertig(o) && f.art==="hotel"){ const hf=[...(o.einsatz?.hotelFahrten||[]),{am:Date.now(),tag:isoTag(f.startAm||Date.now()),richtung:"hin",km:String(km),von:myId(),fahrtId:fid}];
     await upd(orderPath(o.id),{einsatz:{hotelFahrten:hf}}); S.orders[o.id]={...S.orders[o.id],einsatz:{...(S.orders[o.id].einsatz||{}),hotelFahrten:hf}}; } // sofort lokal, damit direkt folgende Einträge darauf aufbauen
   if(o && !istFertig(o) && (ziel||f.ziel)==="baustelle" && schritt(o)==="ankunft") await upd(orderPath(o.id),{einsatz:{ankunftAm:Date.now(),anfahrtKm:String(km)}});
   return km;
 }
+// PLZ + Ort aus einer Adresse („Rheinallee 12, 67059 Ludwigshafen“, „L-8389 Koerich“)
+function plzOrtVon(a){ const m=String(a||"").match(/(?:\b[A-Z]{1,2}-)?(\d{4,5})\s+([A-Za-zÄÖÜäöüß][^,;\n]*)/); return m?{plz:m[1],ort:m[2].trim()}:null; }
+async function ortHierMerken(fid){ try{ const p=await geoPos(5000); if(!p) return;
+  const r=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=de&lat=${p.lat}&lon=${p.lon}`)).json(), a=r?.address||{};
+  const ort=a.city||a.town||a.village||a.municipality||""; if(a.postcode&&ort) await fahrtPatch(fid,{nachOrt:`${a.postcode} ${ort}`}); }catch(e){} }
+/* ---------- Fahrerbericht: je Auto und Woche, Aufbau wie der Vordruck von meta ---------- */
+const echterName=u=>u===myId()?(S.me?.name||nameOf(u)):nameOf(u);
+function fahrerberichtDaten(fzId,wk){
+  const fz=S.fahrzeuge[fzId]||{}, alle=fahrtenVon(fzId), wo=f=>{ const w=isoWeek(new Date(f.startAm||f.datum)); return wkKey(w.jahr,w.kw); };
+  const l=alle.filter(f=>wo(f)===wk&&!f.offen), dienst=l.filter(f=>f.art!=="privat");
+  const z={}; dienst.forEach(f=>{ z[f.fahrer]=(z[f.fahrer]||0)+3; (f.mitfahrer||[]).forEach(u=>z[u]=(z[u]||0)+1); });
+  const fahrer=Object.entries(z).sort((a,b)=>b[1]-a[1]).map(([u])=>echterName(u));
+  const zeilen=dienst.map(f=>{ const o=S.orders[f.auftragId], aufBau=(f.ziel||"")==="baustelle"||/^Montage/.test(f.zweck||"");
+    const po=plzOrtVon(f.nachOrt)||plzOrtVon(f.nach)||(aufBau&&o?plzOrtVon(adresseOf(o))||plzOrtVon(o.plzOrt):null);
+    return {datum:new Date(f.endAm||f.startAm||f.datum).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"}),auftrag:aufBau&&o?o.nr:"",plz:po?.plz||"",ort:po?.ort||(f.nach||""),km:nn(f.endKm),id:f.id}; });
+  const tank=(fz.tankungen||[]).filter(t=>{ const w=isoWeek(new Date(t.am)); return wkKey(w.jahr,w.kw)===wk; });
+  return {fz,wk,kw:wk%100,jahr:Math.floor(wk/100),fahrer,anfang:l.length?nn(l[0].startKm):null,ende:l.length?nn(l[l.length-1].endKm):null,zeilen,tank,privatKm:l.filter(f=>f.art==="privat").reduce((a,f)=>a+nn(f.km),0)}; }
+function fahrerberichtWochen(fzId){ return [...new Set(fahrtenVon(fzId).filter(f=>!f.offen).map(f=>{ const w=isoWeek(new Date(f.startAm||f.datum)); return wkKey(w.jahr,w.kw); }))].sort((a,b)=>b-a); }
+function fahrerberichtHtml(d){
+  const kmF=v=>v==null||v===""?"":Number(v).toLocaleString("de-DE").replace(/\./g," ");
+  return `<div class="frb"><div class="frb-k"><b>FAHRERBERICHT</b><span>${esc(FIRMA())}</span></div>
+   <div class="frb-g"><span>Fahrzeug</span><b>${esc(d.fz.kennzeichen||"")}</b><span>Fahrer 1</span><b>${esc(d.fahrer[0]||"")}</b><span>Woche</span><b>KW ${d.kw}/${d.jahr}</b><span>Fahrer 2</span><b>${esc(d.fahrer[1]||"")}</b></div>
+   <div class="frb-a"><span>Anfangskilometerstand</span><b>${kmF(d.anfang)}</b></div>
+   <table class="frb-t"><thead><tr><th>Datum</th><th>Auftrag Nr.</th><th>PLZ</th><th>Ort</th><th>km-Stand</th></tr></thead><tbody>${d.zeilen.map(r=>`<tr><td>${esc(r.datum)}</td><td>${esc(r.auftrag)}</td><td>${esc(r.plz)}</td><td>${esc(r.ort)}</td><td>${kmF(r.km)}</td></tr>`).join("")||`<tr><td colspan="5" class="mute">Keine Fahrten in dieser Woche</td></tr>`}</tbody></table>
+   <div class="frb-a"><span>Endkilometerstand</span><b>${kmF(d.ende)}</b></div>
+   ${d.privatKm?`<div class="small mute">davon privat: ${kmF(d.privatKm)} km (nicht im Bericht)</div>`:""}
+   <div class="frb-tk"><b>Tankung</b>${(d.tank.length?d.tank:[{},{}]).map(t=>`<div>bei km-Stand <b>${kmF(t.km)}</b> · am <b>${t.am?new Date(t.am).toLocaleDateString("de-DE"):""}</b> · Liter <b>${t.liter?String(t.liter).replace(".",","):""}</b></div>`).join("")}</div></div>`; }
+async function fahrerberichtPdf(d){
+  const jsPDF=await loadJsPDF(), pdf=new jsPDF({unit:"mm",format:"a4"}), kmF=v=>v==null||v===""?"":Number(v).toLocaleString("de-DE").replace(/\./g," ");
+  const box=(x,y,w,h,t,fett)=>{ pdf.rect(x,y,w,h); if(t!=null&&t!==""){ pdf.setFont(undefined,fett?"bold":"normal"); pdf.text(String(t),x+2,y+h-2.6); pdf.setFont(undefined,"normal"); } };
+  pdf.setFont(undefined,"bold"); pdf.setFontSize(20); pdf.text("FAHRERBERICHT",18,22); pdf.setFontSize(11); pdf.text(FIRMA(),192,22,{align:"right"}); pdf.setFont(undefined,"normal");
+  pdf.setFontSize(12); pdf.text("Fahrzeug",18,36); box(46,30,46,8,d.fz.kennzeichen||""); pdf.text("Woche",18,44); box(46,38,46,8,`KW ${d.kw}/${d.jahr}`);
+  pdf.text("Fahrer 1",118,36); box(140,30,52,8,d.fahrer[0]||""); pdf.text("Fahrer 2",118,44); box(140,38,52,8,d.fahrer[1]||"");
+  pdf.line(18,51,192,51); pdf.text("Anfangskilometerstand",18,60); box(88,54,104,8,kmF(d.anfang),true);
+  const cols=[["Datum",30],["Auftrag Nr.",36],["PLZ",22],["Ort",48],["km-Stand",38]]; let y=68, x=18;
+  pdf.setFontSize(10); cols.forEach(([t,w])=>{ pdf.rect(x,y,w,8); pdf.text(t,x+w/2,y+5.4,{align:"center"}); x+=w; }); y+=8;
+  const n=Math.max(18,d.zeilen.length); pdf.setFontSize(11);
+  for(let i=0;i<n;i++){ const r=d.zeilen[i]||{}; x=18; [r.datum,r.auftrag,r.plz,r.ort,r.km!=null?kmF(r.km):""].forEach((t,j)=>{ const w=cols[j][1]; pdf.rect(x,y,w,8); if(t) pdf.text(pdf.splitTextToSize(String(t),w-3)[0],x+2,y+5.6); x+=w; }); y+=8; if(y>262&&i<n-1){ pdf.addPage(); y=20; } }
+  pdf.setFont(undefined,"bold"); pdf.text("Endkilometerstand",120,y+5.6,{align:"right"}); pdf.setFont(undefined,"normal"); box(136,y,38,8,kmF(d.ende),true); y+=12;
+  pdf.setFontSize(10); const tk=d.tank.length?d.tank:[{},{}]; pdf.rect(18,y,174,8*tk.length); pdf.setFont(undefined,"bold"); pdf.text("Tankung",20,y+4*tk.length+1.5); pdf.setFont(undefined,"normal");
+  tk.forEach((t,i)=>{ const yy=y+i*8; pdf.line(50,yy,192,yy); pdf.text(`bei km-Stand ${kmF(t.km)}`,52,yy+5.4); pdf.text(`am: ${t.am?new Date(t.am).toLocaleDateString("de-DE"):""}`,112,yy+5.4); pdf.text(`Liter: ${t.liter?String(t.liter).replace(".",","):""}`,156,yy+5.4); }); pdf.line(50,y,50,y+8*tk.length);
+  return {blob:pdf.output("blob"),name:`Fahrerbericht_${(d.fz.kennzeichen||"Auto").replace(/[^\w-]+/g,"_")}_KW${d.kw}_${d.jahr}.pdf`}; }
+function tankenDialog(fzId){ const fz=S.fahrzeuge[fzId]; if(!fz) return;
+  modal(`<h2>⛽ Getankt</h2><div class="small mute">${esc(fz.kennzeichen)}</div>
+    <label class="f">Kilometerstand *</label><input class="i km-gross" id="tkm" inputmode="numeric" value="${kmStand(fzId)}">${tachoKnopf("tkm")}
+    <label class="f">Liter *</label><input class="i" id="tl" inputmode="decimal" placeholder="z. B. 62,4">
+    <label class="f">Datum</label><input class="i" id="td" type="date" value="${isoTag(Date.now())}">
+    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">Speichern</button></div>`,(m,close)=>{ tachoBinden(m);
+    m.querySelector("#ok").onclick=async()=>{ const km=nn(m.querySelector("#tkm").value), l=nn(String(m.querySelector("#tl").value).replace(",",".")); if(!(km>0)) return toast("Kilometerstand fehlt"); if(!(l>0)) return toast("Liter fehlen");
+      const am=new Date(m.querySelector("#td").value+"T12:00").getTime()||Date.now(), tf=tachoNehmen("tkm"), t={km,liter:l,am,von:myId(),...(tf?{tacho:tf}:{})};
+      await upd("fahrzeuge/"+fzId,{tankungen:[...(fz.tankungen||[]),t]}); close(); toast("⛽ Tankung eingetragen"); }; }); }
+function fahrerberichtDialog(fzId){ const w=fahrerberichtWochen(fzId); if(!w.length) return toast("Noch keine Fahrten mit diesem Auto");
+  let wk=w[0]; modal(`<h2>📄 Fahrerbericht</h2><label class="f">Woche</label><select class="i" id="frbW">${w.map(k=>`<option value="${k}">KW ${k%100}/${Math.floor(k/100)}</option>`).join("")}</select><div id="frbB" style="margin-top:10px"></div>
+    <div class="grid2" style="margin-top:14px"><button class="btn" id="frbPdf">⬇︎ PDF</button>${can.mails()?`<button class="btn pri" id="frbMail">✉︎ Senden</button>`:`<button class="btn" data-close>Schließen</button>`}</div>`,(m,close)=>{
+    const zeig=()=>{ m.querySelector("#frbB").innerHTML=fahrerberichtHtml(fahrerberichtDaten(fzId,wk)); }; zeig();
+    m.querySelector("#frbW").onchange=e=>{ wk=+e.target.value; zeig(); };
+    m.querySelector("#frbPdf").onclick=async()=>{ try{ const {blob,name}=await fahrerberichtPdf(fahrerberichtDaten(fzId,wk)); const dl=await window.claude.use("downloads").catch(()=>null); if(dl) await dl.save({filename:name,data:blob}); else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); } }catch(e){ if(e?.code!=="cancelled") toast("PDF ging nicht: "+(e.message||e)); } };
+    m.querySelector("#frbMail") && (m.querySelector("#frbMail").onclick=()=>{ close(); fahrerberichtMail(fzId,wk); });
+  }); }
+function fahrerberichtMail(fzId,wk){ const d=fahrerberichtDaten(fzId,wk);
+  modal(`<h2>Fahrerbericht senden</h2><label class="f">An</label><input class="i" id="to" value="${esc(S.settings.fahrerberichtEmail||S.settings.berichtEmail||"")}">
+   <label class="f">Betreff</label><input class="i" id="sj" value="${esc(`Fahrerbericht ${d.fz.kennzeichen} – KW ${d.kw}/${d.jahr}`)}">
+   <label class="f">Text</label><textarea class="i" id="bd">${esc(`Guten Tag,\n\nanbei der Fahrerbericht für ${d.fz.kennzeichen}, KW ${d.kw}/${d.jahr}.\n\nMit freundlichen Grüßen\n${S.settings.monteurName||FIRMA()}`)}</textarea>
+   <div id="st" class="small mute" style="margin-top:8px"></div>
+   <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="ok">✉︎ Senden</button></div>`,(m,close)=>{
+    m.querySelector("#ok").onclick=async()=>{ const to=m.querySelector("#to").value.trim(); if(!/@/.test(to)) return toast("Empfänger fehlt");
+      const b=m.querySelector("#ok"), st=m.querySelector("#st"); b.disabled=true; st.innerHTML=`<span class="spin"></span> wird gesendet …`;
+      try{ const {blob,name}=await fahrerberichtPdf(d); const b64=await blobToB64(blob);
+        await S.mcp.callTool(GM,"send_message",{to:[to],subject:m.querySelector("#sj").value.trim(),body:m.querySelector("#bd").value,attachments:[{content:b64,filename:name,mimeType:"application/pdf"}]});
+        if(to!==S.settings.fahrerberichtEmail){ S.settings={...S.settings,fahrerberichtEmail:to}; setDoc("einstellungen/allgemein",S.settings); } close(); toast("Fahrerbericht gesendet ✓"); }
+      catch(e){ b.disabled=false; st.textContent="Nicht gesendet: "+(e.code?mcpMsg(e):(e.message||e)); } }; }); }
 /* ---------- Touren: mehrere Fahrten am Stück (Baustelle → nächste Baustelle → Hotel …) ---------- */
 const VON=[["baustelle","🏗 Baustelle"],["hotel","🏨 Hotel"],["firma","🏢 Firma"],["zuhause","🏠 Zuhause"],["sonst","Sonstiges"]];
 // vorige Fahrt dieses Autos, an die eine neue Fahrt direkt anschließt (gleicher km-Stand, nicht zu Hause/Firma beendet)
@@ -6543,7 +6621,7 @@ function viewFahrten(){
       :`<button class="btn ok block" id="losfahren" style="margin-top:10px;min-height:52px">▶ Losfahren – Kilometerstand eintragen</button>${(()=>{ const l=list.filter(f=>!f.offen&&f.art!=="privat"&&!f.nachtrag).slice(-1)[0]; return l&&["baustelle","hotel"].includes(l.ziel)&&Date.now()-(l.endAm||0)<16*3600000?`<button class="btn block" id="weiterFahren" style="margin-top:8px;min-height:48px">🔗 Weiter zur nächsten Baustelle <span class="small mute" style="font-weight:500">(ab ${esc(tourOrt(l))})</span></button>`:""; })()}`; })()}
    <button class="btn ghost block sm" id="fahrtNew" style="margin-top:8px">Fahrt nachtragen</button></div>
   <div class="row between" style="margin:14px 2px 6px"><select class="i" id="fzMon" style="width:auto">${(monate.length?monate:[S.fzMonat]).map(mo=>`<option value="${mo}" ${mo===S.fzMonat?"selected":""}>${new Date(mo+"-01").toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</option>`).join("")}</select>
-   <div class="row"><button class="btn sm" id="fbPdf">⬇︎ PDF</button>${can.mails()?`<button class="btn sm" id="fbMail">✉︎ Senden</button>`:""}</div></div>`;
+   <div class="row"><button class="btn sm" id="fbFrb">📄 Fahrerbericht</button><button class="btn sm" id="fbTank">⛽ Getankt</button><button class="btn sm" id="fbPdf">⬇︎ PDF</button>${can.mails()?`<button class="btn sm" id="fbMail">✉︎ Senden</button>`:""}</div></div>`;
   const mon=list.filter(f=>(f.datum||"").startsWith(S.fzMonat)).reverse();
   const sumMon=mon.reduce((a,f)=>a+nn(f.km),0);
   const priMon=mon.filter(f=>f.art==="privat").reduce((a,f)=>a+nn(f.km),0);
@@ -6569,6 +6647,8 @@ function bindFahrten(){
   document.querySelectorAll("[data-fdel]").forEach(a=>a.onclick=async e=>{ e.preventDefault(); if(await confirmBox("Fahrt löschen?","Der Kilometerstand wird neu berechnet.","Löschen","bad")) S.db.doc("fahrten/"+a.dataset.fdel).delete(); });
   $("#fbPdf") && ($("#fbPdf").onclick=async()=>{ try{ const {blob,name}=await fahrtenbuchPdf(S.fzSel,S.fzMonat); const dl=await window.claude.use("downloads").catch(()=>null); if(dl) await dl.save({filename:name,data:blob}); else toast("Speichern ist hier nicht möglich"); }catch(e){ if(e?.code!=="cancelled") toast("PDF fehlgeschlagen: "+(e.message||e.code||e)); } });
   $("#fbMail") && ($("#fbMail").onclick=()=>fahrtenbuchMail(S.fzSel,S.fzMonat));
+  $("#fbFrb") && ($("#fbFrb").onclick=()=>fahrerberichtDialog(S.fzSel));
+  $("#fbTank") && ($("#fbTank").onclick=()=>tankenDialog(S.fzSel));
 }
 function fahrzeugDialog(id){
   const f=id?S.fahrzeuge[id]:{};
