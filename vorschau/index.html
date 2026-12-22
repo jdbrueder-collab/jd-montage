@@ -816,6 +816,8 @@ details.sk>summary b{white-space:normal}
 .kc-rg{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--greybg,#f3f4f6)}.kc-rg.warn{background:#fff7e0;border-left:4px solid #f5b301}.kc-rg.ok{background:#eaf7ee;border-left:4px solid var(--ok)}
 .tacho-k{margin-top:6px;display:inline-flex}
 .vl{max-height:360px;overflow:auto;font-size:13px}.vl-z{padding:5px 0;border-bottom:1px solid var(--line);line-height:1.35}.vl-t{color:#8a93a3;font-size:12px;margin-right:6px}
+.t .geo-w{position:absolute;left:3px;bottom:3px;background:rgba(196,48,43,.92);color:#fff;font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:6px;pointer-events:none}
+.km-ab{color:var(--warn)}
 .kwv{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg2,#f4f6f9);display:grid;gap:3px}
 .ein-s{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--greybg,#eef0f3);color:#8a93a3;font-weight:800;font-size:12px;margin-right:8px}.ein-s.ok{background:var(--ok);color:#fff}.ein-s.bad{background:var(--bad);color:#fff}
 details.ein>summary{display:flex;align-items:center;cursor:pointer;list-style:none}details.ein>summary::-webkit-details-marker{display:none}
@@ -923,7 +925,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="e55090cc22ab";</script>
+<script>window.JD_BUILD="da2fa3224dc1";</script>
 </head>
 <body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
@@ -3655,7 +3657,7 @@ function berichtAnsicht(id,opt={}){
 const kameraKnopf=(kat,text,haupt=true)=>S.assets?`<label class="btn ${haupt?"pri":""} block foto-los">📷 ${esc(text)}<input type="file" accept="image/*" capture="environment" hidden data-upload="${esc(kat)}"></label>`:"";
 function thumbs(list, kat, canAdd){
   const sc=kat==="unterlagen"?' data-scan="1"':"";
-  return `<div class="thumbs">${list.map(f=>`${/pdf/i.test(f.typ||"")?`<a class="t pdf" href="../_blob/${esc(f.assetId)}" data-pdf="../_blob/${esc(f.assetId)}"${sc} target="_blank" rel="noopener" title="${esc(f.name||"PDF")}"><span>📄</span><small>${esc(f.name||"PDF")}</small>`:`<div class="t" data-zoom="../_blob/${esc(f.assetId)}"${sc}><img loading="lazy" src="../_blob/${esc(f.assetId)}" alt="">`}${(f.von===myId()||can.planen())?`<button class="x" data-delfoto="${esc(f.id)}" title="Löschen">✕</button>${/^(montage$|nachweis:|sonder:)/.test(f.kat||"")?`<button class="x u" data-umfoto="${esc(f.id)}" title="Umstellen">↔</button>`:""}`:""}${/pdf/i.test(f.typ||"")?"</a>":"</div>"}`).join("")}
+  return `<div class="thumbs">${list.map(f=>`${/pdf/i.test(f.typ||"")?`<a class="t pdf" href="../_blob/${esc(f.assetId)}" data-pdf="../_blob/${esc(f.assetId)}"${sc} target="_blank" rel="noopener" title="${esc(f.name||"PDF")}"><span>📄</span><small>${esc(f.name||"PDF")}</small>`:`<div class="t" data-zoom="../_blob/${esc(f.assetId)}"${sc}><img loading="lazy" src="../_blob/${esc(f.assetId)}" alt="">${can.planen()?fotoOrtTag(f):""}`}${(f.von===myId()||can.planen())?`<button class="x" data-delfoto="${esc(f.id)}" title="Löschen">✕</button>${/^(montage$|nachweis:|sonder:)/.test(f.kat||"")?`<button class="x u" data-umfoto="${esc(f.id)}" title="Umstellen">↔</button>`:""}`:""}${/pdf/i.test(f.typ||"")?"</a>":"</div>"}`).join("")}
   ${canAdd&&S.assets?`<label class="add"><span>＋</span>Foto<input type="file" accept="image/*,application/pdf" multiple hidden data-upload="${kat}"></label>`:""}</div>
   ${canAdd&&!S.assets?`<div class="small mute">Fotos hochladen ist für dich gerade nicht freigeschaltet (Zugriff als „Bearbeiter“ nötig).</div>`:""}`;
 }
@@ -4393,6 +4395,10 @@ function subPruefpunkte(e,fotos){
     add(abnahmeOk(o)?true:"warn",o.unterschrift?`Sichtabnahme unterschrieben (${o.unterschrift.name||""})`:o.abnahmePapier?"Sichtabnahme auf Papier":o.abnahmeMail?"Sichtabnahme per Mail zurück":o.abnahmeDatei?"Sichtabnahme als Foto/Datei":"Sichtabnahme fehlt noch");
     const pa=fotos.filter(f=>f.kat==="papier").length; if(pa) add(true,`Papierbericht: ${pa} Seite${pa>1?"n":""}`); }
   rk.forEach(r=>add(r.verursacher?((r.fotos||[]).length?true:"warn"):"warn",`Reklamation: ${r.text||URSACHEN[r.ursache]||""}`,[r.verursacher?`Verursacher: ${verursacherText(r)}`:"Verursacher fehlt",(r.fotos||[]).length?`${r.fotos.length} Foto${r.fotos.length>1?"s":""}`:"kein Foto"].join(" · ")));
+  const sf=fotos.filter(f=>seine(f)&&f.kat!=="unterlagen"&&f.kat!=="papier"), weit=sf.filter(fotoWeit), mitOrt=sf.filter(f=>f.geo);
+  if(sf.length) add(weit.length?"warn":mitOrt.length?true:"info",weit.length?`${weit.length} Foto${weit.length>1?"s":""} nicht an der Baustelle hochgeladen`:mitOrt.length?`Fotos an der Baustelle hochgeladen (${mitOrt.length} mit Standort)`:"Fotos ohne Standort (Standort am Handy aus)",weit.map(f=>`${kmFmt(f.abstandKm)} km entfernt, ${fmtDT(f.am)}`).join(" · "));
+  const fa=Object.values(S.fahrten||{}).filter(f=>f.auftragId===o.id&&f.fahrer===u&&!f.offen&&f.art!=="privat"), fw=fa.filter(fahrtAbweichung);
+  if(fa.length) add(fw.length?"warn":true,fw.length?`${fw.length} Fahrt${fw.length>1?"en":""} deutlich länger als die Route`:`Fahrten passen zur Route (${fa.length})`,fw.map(f=>`${kmFmt(f.km)} km gefahren, Route ${kmFmt(f.routeKm)} km`).join(" · "));
   const g=abrGruppe(o); if(g){ const a=abgleich(g); if(!a.ohnePos&&!a.keinBericht) add(a.fehlt.length?false:true,a.fehlt.length?"meta hat weniger abgerechnet":"meta-Abrechnung passt",a.fehlt.map(fehltText).join(" · ")); }
   return {P,men,nw,so,rk,fk,seine};
 }
@@ -4408,7 +4414,7 @@ function kontrolleDetail(e){
   const {P,rk,fk}=subPruefpunkte(e,fotos), b=o.bericht||{};
   const fehler=P.filter(x=>x.ok===false).length, warn=P.filter(x=>x.ok==="warn").length;
   const sym=x=>x.ok===true?`<span class="kc-ok">✓</span>`:x.ok===false?`<span class="kc-bad">✗</span>`:x.ok==="warn"?`<span class="kc-warn">!</span>`:`<span class="kc-info">i</span>`;
-  const daum=f=>`<div class="t" data-z="../_blob/${esc(f.assetId)}"><img loading="lazy" src="../_blob/${esc(f.assetId)}" alt=""></div>`;
+  const daum=f=>`<div class="t" data-z="../_blob/${esc(f.assetId)}"><img loading="lazy" src="../_blob/${esc(f.assetId)}" alt="">${fotoOrtTag(f)}</div>`;
   const gruppe=(t,l)=>l.length?`<div class="kc-fg"><div class="small" style="font-weight:600">${t} <span class="mute">(${l.length})</span></div><div class="thumbs">${l.map(daum).join("")}</div></div>`:"";
   const gr={}; fk("montage").forEach(f=>{ const k=f.position||"ohne Position"; (gr[k]=gr[k]||[]).push(f); });
   const nwF=(o.nachweise||[]).filter(x=>x.von===u).map(x=>gruppe("Nachweis · "+esc(x.label||nwLabel(x.k)),fotos.filter(f=>f.kat==="nachweis:"+x.id))).join("");
@@ -6506,6 +6512,8 @@ async function routeErmitteln(f){
   return km;
 }
 const routeVorschlag=f=>f?.routeKm?Math.round(nn(f.startKm)+f.routeKm):"";
+// gefahrene km deutlich über der Route (mehr als 15 %, mindestens 5 km)? Touren mit Zwischenzielen zählen nicht
+const fahrtAbweichung=f=>{ if(!f?.routeKm||f.offen||!nn(f.km)||f.art==="privat") return 0; const ab=Math.round((nn(f.km)-f.routeKm)*10)/10; return ab>Math.max(5,f.routeKm*.15)?ab:0; };
 const routeHinweis=f=>f?.routeKm?`<div class="small mute" style="margin-top:2px">🗺 Strecke laut Route: <b>${kmFmt(f.routeKm)} km</b> – Stand ist vorgeschlagen, bitte mit dem Tacho abgleichen.</div>`:"";
 function kmDiffText(f,v){
   if(!f||String(v).trim()==="") return ""; const d=Math.round((nn(v)-nn(f.startKm))*10)/10; if(d<0) return "";
@@ -6563,7 +6571,7 @@ function viewFahrten(){
   h+=mon.map(f=>{ const o=S.orders[f.auftragId]; const tg=f.kette&&touren[f.kette]?.length>1?touren[f.kette]:null; const kopf=tg&&!tourGez.has(f.kette)?(tourGez.add(f.kette),tourKopf(tg)):"";
     return `${kopf}<div class="card fb-z ${f.art==="privat"?"privat":""} ${f.offen?"offen":""} ${tg?"in-tour":""}" style="padding:10px 12px;margin-bottom:6px"><div class="row between"><b>${new Date(f.datum).toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})}${f.startAm?` <span class="small mute" style="font-weight:500">${new Date(f.startAm).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}${f.endAm?"–"+new Date(f.endAm).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):""}</span>`:""}</b><b>${f.offen?`<span class="kal-st info">unterwegs</span>`:`${nn(f.km).toLocaleString("de-DE")} km`}</b></div>
    ${f.art==="privat"?`<div class="small"><b>Privatfahrt</b></div>`:`<div class="small">${esc(f.von||"")} → ${esc(f.nach||(f.offen?"…":""))}</div>`}
-   <div class="small mute">${o?`Auftrag ${esc(o.nr)} · `:""}${f.art==="privat"?"":esc(f.zweck||"")+" · "}${esc(nameOf(f.fahrer))}${(f.mitfahrer||[]).length?` + ${f.mitfahrer.map(nameOf).map(esc).join(", ")}`:""}${f.tachoStart||f.tachoEnde?` · ${[f.tachoStart?`<a href="../_blob/${esc(f.tachoStart)}" target="_blank" rel="noopener">📷 Tacho Start</a>`:"",f.tachoEnde?`<a href="../_blob/${esc(f.tachoEnde)}" target="_blank" rel="noopener">📷 Tacho Ziel</a>`:""].filter(Boolean).join(" ")}`:""}${f.routeKm?` · Route ${kmFmt(f.routeKm)} km${!f.offen&&Math.abs(nn(f.km)-f.routeKm)>Math.max(3,f.routeKm*.15)?` <b style="color:var(--warn)">(${nn(f.km)>f.routeKm?"+":""}${kmFmt(Math.round((nn(f.km)-f.routeKm)*10)/10)})</b>`:""}`:""} · Stand ${f._start.toLocaleString("de-DE")} → ${f._ende!=null?f._ende.toLocaleString("de-DE"):"…"}</div>
+   <div class="small mute">${o?`Auftrag ${esc(o.nr)} · `:""}${f.art==="privat"?"":esc(f.zweck||"")+" · "}${esc(nameOf(f.fahrer))}${(f.mitfahrer||[]).length?` + ${f.mitfahrer.map(nameOf).map(esc).join(", ")}`:""}${fahrtAbweichung(f)?` · <b class="km-ab">⚠️ ${kmFmt(fahrtAbweichung(f))} km mehr als die Route (${kmFmt(f.routeKm)} km)</b>`:""}${f.tachoStart||f.tachoEnde?` · ${[f.tachoStart?`<a href="../_blob/${esc(f.tachoStart)}" target="_blank" rel="noopener">📷 Tacho Start</a>`:"",f.tachoEnde?`<a href="../_blob/${esc(f.tachoEnde)}" target="_blank" rel="noopener">📷 Tacho Ziel</a>`:""].filter(Boolean).join(" ")}`:""}${f.routeKm?` · Route ${kmFmt(f.routeKm)} km${!f.offen&&Math.abs(nn(f.km)-f.routeKm)>Math.max(3,f.routeKm*.15)?` <b style="color:var(--warn)">(${nn(f.km)>f.routeKm?"+":""}${kmFmt(Math.round((nn(f.km)-f.routeKm)*10)/10)})</b>`:""}`:""} · Stand ${f._start.toLocaleString("de-DE")} → ${f._ende!=null?f._ende.toLocaleString("de-DE"):"…"}</div>
    ${(f.fahrer===myId()||can.planen())?`<div style="margin-top:4px;display:flex;gap:14px"><a href="#" class="small" data-fdel="${esc(f.id)}">löschen</a>${f.art!=="privat"&&!f.offen?(tg?`<a href="#" class="small" data-tlos="${esc(f.id)}">aus Tour lösen</a>`:`<a href="#" class="small" data-tan="${esc(f.id)}">🔗 an vorige Fahrt anhängen</a>`):""}</div>`:""}</div>`; }).join("")||`<div class="small mute" style="padding:4px">Keine Fahrten in diesem Monat.</div>`;
   return h;
 }
@@ -8685,19 +8693,29 @@ async function fotosAufsHandy(id){
   try{ if(navigator.canShare?.({files})){ await navigator.share({files,title:`JD Brüder Montage ${S.orders[id]?.nr||""}`}); return; } }catch(e){ if(e?.name==="AbortError") return; }
   files.forEach((f,i)=>setTimeout(()=>dateiLaden(f,f.name),i*350));
 }
+// Standort zum Foto: wo das Handy beim Hochladen war, und wie weit das von der Baustelle weg ist (nur Hinweis, nichts wird blockiert)
+async function fotoOrt(id,kat){
+  if(/^(unterlagen|papier)$/.test(kat||"")) return {};
+  if(await geoErlaubt()==="denied") return {geoAus:true};
+  const pos=await geoPos(4000); if(!pos) return {geoAus:true};
+  const o=S.orders[id], ziel=o?(o.geo||await geoAdresse(adresseOf(o)).catch(()=>null)):null;
+  return {geo:{lat:Math.round(pos.lat*1e3)/1e3,lon:Math.round(pos.lon*1e3)/1e3},...(ziel?{abstandKm:Math.round(geoAbst(pos,ziel)/100)/10}:{})}; }
+const FOTO_WEIT=1.5; // ab so vielen km gilt ein Foto als „nicht an der Baustelle“
+const fotoWeit=f=>nn(f?.abstandKm)>FOTO_WEIT;
+const fotoOrtTag=f=>fotoWeit(f)?`<span class="geo-w" title="Beim Hochladen ${kmFmt(f.abstandKm)} km von der Baustelle entfernt">📍 ${kmFmt(f.abstandKm)} km</span>`:"";
 async function uploadFotos(id,kat,files,extra={}){
   if(!S.assets) return toast("Foto-Upload nicht freigeschaltet");
   toast(`${files.length} Datei(en) werden hochgeladen …`);
-  let n=0;
+  let n=0; const ort=await fotoOrt(id,kat).catch(()=>({}));
   for(const file of files){
     try{
       const blob=await shrink(file);
       const a=await S.assets.upload(blob);
-      await S.db.collection("fotos").doc().set({auftragId:id,kat,assetId:a.id,name:file.name||"",typ:blob.type,am:Date.now(),von:myId(),...extra});
+      await S.db.collection("fotos").doc().set({auftragId:id,kat,assetId:a.id,name:file.name||"",typ:blob.type,am:Date.now(),von:myId(),...ort,...extra});
       n++; handySichern(blob,id,kat,files.length>1?n:0);
     }catch(e){ console.error(e); toast("Upload fehlgeschlagen: "+(e.message||e.code||"")); }
   }
-  if(n) toast(`${n} hochgeladen ✓`);
+  if(n) toast(fotoWeit(ort)?`${n} hochgeladen ✓ – Achtung: du bist ${kmFmt(ort.abstandKm)} km von der Baustelle weg, das sieht der Chef`:`${n} hochgeladen ✓`,fotoWeit(ort)?5000:undefined);
 }
 
 /* ============ Claude: Deckblatt auslesen ============ */
