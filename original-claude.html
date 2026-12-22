@@ -813,6 +813,8 @@ details.sk>summary b{white-space:normal}
 .mn small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mn.korr{background:#ffe98a;color:#3d2f00}.mn.korr small,.mn.korr .ic{color:#5c4700}
 .mns{margin-bottom:14px}
+.lux-reiter{margin:0 0 8px}.lux-reiter>summary{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-size:13px;font-weight:650;color:var(--ink);cursor:pointer;list-style:none}
+.lux-reiter>summary::-webkit-details-marker{display:none}.lux-reiter>summary b{background:var(--bad);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;line-height:18px}.lux-reiter[open]>summary{margin-bottom:8px}
 .mn-mehr>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:650;color:var(--brand2);list-style:none}.mn-mehr>summary::-webkit-details-marker{display:none}
 a.mn{text-decoration:none}
 /* ---------- Papierbericht ---------- */
@@ -1990,6 +1992,16 @@ const suchFeld=ph=>`<div class="q-w"><input class="i" id="q" type="search" place
 // Suche: Leerzeichen und Bindestriche zählen nicht („R47212“ findet „R-47212“)
 const suchNorm=t=>String(t||"").toLowerCase().replace(/[\s\-]+/g,"");
 const passtSuche=(felder,q)=>{ const t=felder.join(" ").toLowerCase(); return t.includes(q)||suchNorm(t).includes(suchNorm(q)); };
+// Nichts genau gefunden? Dann ähnlich geschriebene Wörter (wie bei Google): 1 Tippfehler ab 4 Buchstaben, 2 ab 7. Zahlen müssen stimmen.
+const grund=t=>String(t||"").toLowerCase().replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function tippAbstand(a,b,max){ if(Math.abs(a.length-b.length)>max) return max+1; let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){ const c=[i]; let m=i; for(let j=1;j<=b.length;j++){ c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); if(c[j]<m) m=c[j]; } if(m>max) return max+1; p=c; }
+  return p[b.length]; }
+function aehnlich(text,q){ const w=grund(text).split(/[^a-z0-9]+/).filter(Boolean);
+  return grund(q).split(/[^a-z0-9]+/).filter(Boolean).every(x=>{ if(/\d/.test(x)||x.length<4) return w.some(y=>y.includes(x)); const max=x.length>=7?2:1;
+    return w.some(y=>y.includes(x)||tippAbstand(x,y,max)<=max||(y.length>x.length&&tippAbstand(x,y.slice(0,x.length),max)<=max)); }); }
+function sucheFilter(list,felder,q){ const ex=list.filter(o=>passtSuche(felder(o),q)); S._aehnlich=false; if(ex.length||q.length<4) return ex;
+  const ae=list.filter(o=>aehnlich(felder(o).join(" "),q)); S._aehnlich=ae.length>0; return ae; }
 // Neu zeichnen, ohne das gerade benutzte Suchfeld auszutauschen – sonst springt die Handy-Tastatur zurück auf Buchstaben
 function zeichnen(app,html){
   const alt=document.activeElement?.id==="q"?document.activeElement:null, altTb=alt&&[...app.children].find(c=>c.contains(alt));
@@ -2445,7 +2457,7 @@ function korrekturDialog(fid){
   });
 }
 // Nachtrag zu einer schon geschriebenen Rechnung: eigene Rechnung
-const nachtragHtml=o=>[o.id+"~nachtrag",o.id+"~nachtrag2"].filter(k=>S.fin[k]).map(k=>{ const f=S.fin[k], st=f.rechnungStatus||"offen"; return `<div class="card"><h3>Nachtrag ${fmtEUR(f.summe)}</h3><div class="small mute">${esc(f.bemerkung||"")} · ${RECHNUNG[st][0]}</div>${st==="offen"?istLux(f)?`<div data-luxnt>${luxKopierHtml(k,o)}</div>`:`<button type="button" class="btn pri block" data-ntsenden="${esc(k)}" style="margin-top:10px">Rechnung schreiben und senden</button>`:""}</div>`; }).join("");
+const nachtragHtml=o=>[o.id+"~nachtrag",o.id+"~nachtrag2"].filter(k=>S.fin[k]).map(k=>{ const f=S.fin[k], st=f.rechnungStatus||"offen"; return `<div class="card"><h3>Nachtrag ${fmtEUR(f.summe)}</h3><div class="small mute">${esc(f.bemerkung||"")} · ${RECHNUNG[st][0]}</div>${st==="offen"?`<button type="button" class="btn pri block" data-ntsenden="${esc(k)}" style="margin-top:10px">Rechnung schreiben und senden</button>`:""}</div>`; }).join("");
 // Knöpfe der neuen Bausteine (auf jeder Seite)
 function bindNeu(){
   const jeder=(q,fn)=>document.querySelectorAll("#app "+q).forEach(b=>b.onclick=()=>fn(b));
@@ -2459,12 +2471,18 @@ function neuesBlock(){
   if(!can.planen()) return "";
   const frs=Object.values(S.orders).filter(sichtbar).flatMap(o=>frsAnfragen(o).map(x=>`<a class="mn" href="#a-${esc(o.id)}">${ic("lock")}<span><b>${esc(nameOf(x.u))} bittet um Freischaltung</b><small>${esc(o.nr)} · ${esc(o.bauvorhaben||ortVon(o))}</small></span></a>`));
   const kr=can.finanzen()?Object.keys(S.fin).filter(x=>korrNeu(S.fin[x])&&S.orders[S.fin[x].auftragId||x.replace(/~.*/,"")]).sort((x,y)=>S.fin[y].korrektur.am-S.fin[x].korrektur.am).map(x=>korrBanner(x,true)):[];
-  const l=[...luxBald().map(luxZeile),...frs,...kr,...mailAuftraege().map(mailNeuZeile)]; if(!l.length) return "";
-  return `<div class="mns">${l.slice(0,3).join("")}${l.length>3?`<details class="mn-mehr" data-fold="neues" ${S.fold.neues?"open":""}><summary>${l.length-3} weitere anzeigen</summary>${l.slice(3).join("")}</details>`:""}</div>`;
+  // Luxemburg-Anmeldungen: nur ein kleiner Reiter, antippen zeigt die Aufträge
+  const lux=luxBald(), reiter=lux.length?`<details class="lux-reiter" data-fold="luxreiter" ${S.fold.luxreiter?"open":""}><summary>🇱🇺 Luxemburg-Anmeldung offen <b>${lux.length}</b></summary>${lux.map(luxZeile).join("")}</details>`:"";
+  // Abgegebene Berichte/Anteile (z. B. von Sergio): „Name: Bericht anschauen“ – ganz vorne
+  const ans=Object.values(S.orders).filter(sichtbar).filter(o=>!o.storniert).flatMap(o=>{ const z=[]; if(o.berichtStatus==="pruefung") z.push(o.berichtVonSub||o.berichtVon||o.abschluss?.by);
+    if(gem(o)) Object.entries(o.subAnteil||{}).forEach(([u,x])=>{ if(x?.abgegebenAm&&!x.bestaetigtAm) z.push(u); });
+    return [...new Set(z.filter(Boolean))].map(u=>`<a class="mn" href="#a-${esc(o.id)}">${ic("eye")}<span><b>${esc(String(nameOf(u)||"Bericht").split(" ")[0])}: Bericht anschauen</b><small>${esc(o.nr)} · ${esc(o.bauvorhaben||ortVon(o))}</small></span></a>`); });
+  const l=[...ans,...frs,...kr,...mailAuftraege().map(mailNeuZeile)]; if(!l.length&&!reiter) return "";
+  return `<div class="mns">${reiter}${l.slice(0,3).join("")}${l.length>3?`<details class="mn-mehr" data-fold="neues" ${S.fold.neues?"open":""}><summary>${l.length-3} weitere anzeigen</summary>${l.slice(3).join("")}</details>`:""}</div>`;
 }
 function viewEingang(){
   let list=Object.values(S.orders).filter(imEingang);
-  const q=S.q.trim().toLowerCase(); if(q) list=list.filter(o=>passtSuche([o.nr,o.bauvorhaben,o.plzOrt,o.adresse,o.vorgang],q));
+  const q=S.q.trim().toLowerCase(); if(q) list=sucheFilter(list,o=>[o.nr,o.bauvorhaben,o.plzOrt,o.adresse,o.vorgang],q);
   const n={alle:list.length,r:0,rg:0,y:0,g:0}; list.forEach(o=>n[ampel(o)]++);
   const f=S.ampelF&&n[S.ampelF]!=null?S.ampelF:"alle";
   if(f!=="alle") list=list.filter(o=>ampel(o)===f);
@@ -2480,7 +2498,7 @@ function viewEingang(){
   const inhalt=keys.map(k=>`<div class="eg-kw ${k===nowK?"jetzt":""}">${kopf(k)}<span>${gr[k].length}</span></div>${sortiert(gr[k]).map(o=>eingangKarte(o,k%100||0)).join("")}`).join("");
   return `${fahrtLeiste()}${q?"":neuesBlock()}<div class="toolbar">${suchFeld("Suchen: Nummer, Bauvorhaben, Ort")}<button class="btn" id="newOrder" title="Auftrag von Hand anlegen" aria-label="Auftrag von Hand anlegen" style="min-width:48px;font-size:22px;padding:0 10px">＋</button></div>
   <div class="ampel-f">${[["alle","Alle"],["r",AMPEL.r],["rg",AMPEL.rg],["y",AMPEL.y],["g",AMPEL.g]].map(([k,l])=>`<button data-ampel="${k}" class="${f===k?"on":""}">${k==="alle"?"":`<span class="dot ${k}"></span>`}${esc(l)} <span class="n">${n[k]}</span></button>`).join("")}</div>
-  ${list.length?inhalt:`<div class="empty">${q?"Keine Treffer.":"Keine offenen Aufträge in dieser Ansicht."}</div>`}`;
+  ${q&&S._aehnlich&&list.length?`<div class="small mute" style="margin:10px 2px 0">Nichts genau gefunden – ähnlich geschrieben:</div>`:""}${list.length?inhalt:`<div class="empty">${q?"Keine Treffer.":"Keine offenen Aufträge in dieser Ansicht."}</div>`}`;
 }
 /* ---------- Kalender (Chef): ganzer Monat, darunter die Woche und was noch einen Termin braucht ---------- */
 // Tag im Kalender: der Termin; ohne Termin der Tag, an dem wirklich montiert wurde. Nichts verschwindet, wenn der Auftrag fertig ist
@@ -2529,7 +2547,7 @@ function viewListe(){
   // Mitarbeiter/Subunternehmer: stornierte nur, wenn sie eingeteilt waren
   if(!can.planen()) list=list.filter(o=>phase(o)!=="storniert" || (o.monteure||[]).includes(myId()));
   const q=S.q.trim().toLowerCase(), suche=!!q;
-  if(q) list=list.filter(o=>passtSuche([o.nr,o.bauvorhaben,o.plzOrt,o.adresse,o.vorgang],q));
+  if(q) list=sucheFilter(list,o=>[o.nr,o.bauvorhaben,o.plzOrt,o.adresse,o.vorgang],q);
   if(S.nurMeine) list=list.filter(o=>(o.monteure||[]).includes(myId()));
   const imBereich=o=>suche || (spez ? !o.storniert && spez.f(o) : S.filter==="alle" ? !["erledigt","storniert"].includes(phase(o)) : phase(o)===S.filter);
   const land=S.land||"alle";
@@ -2545,7 +2563,7 @@ function viewListe(){
     <button class="fp ${S.nurMeine?"on":""}" id="nurMeine">👷 Meine</button>
     ${can.planen()||anzahl.storniert?`<button class="fp ${S.filter==="storniert"?"on":""}" data-f="storniert" style="margin-left:auto">Storniert <span class="n">${anzahl.storniert||0}</span></button>`:""}</div>`;
   if(spez && !suche) h+=`<div class="spez-kopf"><b>${esc(SPEZIAL[S.filter].t)}</b><span class="mute">${list.length}</span><button class="btn sm ghost" data-f="zurueck">✕</button></div>`;
-  if(suche) h+=`<div class="small mute" style="margin:10px 2px 0">Suche in allen Bereichen · ${list.length} Treffer</div>`;
+  if(suche) h+=`<div class="small mute" style="margin:10px 2px 0">Suche in allen Bereichen · ${list.length} Treffer${S._aehnlich?" · nichts genau gefunden, ähnlich geschrieben":""}</div>`;
   if(S.filter==="storniert" && !suche) h+=`<div class="small mute" style="margin:10px 2px 0">Aufträge, die meta wieder storniert hat.</div>`;
   if(S.filter==="fertig" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.planen()?"Montage fertig → Bericht an meta → auf die Montageabrechnung warten.":"Montage fertig – die Vergütung von meta steht noch aus."}</div>`;
   if(S.filter==="alle" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">Alles, was noch nicht erledigt ist – von neu bis ${can.finanzen()?"zum Geldeingang":"montiert"}. Tipp auf eine Überschrift, um nur diesen Bereich zu sehen.</div>`;
@@ -3570,17 +3588,16 @@ function finanzCard(o,f){
   const st=f.rechnungStatus||"offen"; const order=["offen","freigegeben","erstellt","versendet","bezahlt"]; const idx=order.indexOf(st);
   let actions="";
   if(st==="offen"&&korrNeu(f)) actions=`<button type="button" class="btn pri block" data-korr="${esc(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id)}">Korrektur ansehen und annehmen</button><div class="small mute" style="margin-top:6px">Danach kannst du die Rechnung mit der neuen Summe schreiben.</div>`;
-  else if(st==="offen") actions=istLux(f)?luxKopierHtml(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id||idOf(o.nr),o):`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button><button class="btn sm ghost block" id="rgFrei" style="margin-top:6px">📑 Nur als Entwurf in Lexware anlegen</button>`;
+  else if(st==="offen") actions=`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button>`; // auch Luxemburg (Layout „Luxemburg“)
   // Abrechnung stimmt nicht: freundliche Mail an meta, bis die korrigierte kommt ist die Freigabe gesperrt
   const bean=f.beanstandet, darfBean=!f.lexId&&(st==="offen"||st==="freigegeben")&&can.senden();
   if(bean) actions=`<div class="banner warn small" style="margin:0 0 8px">⚠️ <b>Beanstandet am ${fmtDT(bean.am)}</b> – wartet auf die korrigierte Abrechnung von meta.<div style="margin-top:4px;white-space:pre-wrap">${esc(bean.grund||"")}</div></div>
     <button class="btn sm ghost block" id="beanZurueck">Beanstandung zurücknehmen</button>`;
   else if(darfBean) actions+=`<button class="btn ghost block" id="beanstanden" style="margin-top:8px;color:var(--warn)">⚠️ Stimmt nicht – an meta zurückschicken</button>`;
-  if(st==="freigegeben"&&istLux(f)) actions=(f.lexId?`<a class="btn block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener" style="margin-bottom:6px">📄 Entwurf in Lexware öffnen</a>`:"")+luxKopierHtml(Object.keys(S.fin).find(k=>S.fin[k]===f)||o.id||idOf(o.nr),o);
-  else if(st==="freigegeben") actions=(f.lexId?`<button class="btn pri block" id="rgSenden" style="margin-bottom:8px">📨 Rechnung an meta senden</button><a class="btn block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener">📄 Entwurf in Lexware öffnen</a><button class="btn block" id="lexAbgl" style="margin-top:8px">🔄 Mit Lexware abgleichen (Betrag &amp; Nummer)</button>`
-    :`<button class="btn pri block" id="lexNeu">📑 Entwurf in Lexware anlegen</button>`)
+  if(st==="freigegeben") actions=(f.lexId?`<button class="btn pri block" id="rgSenden" style="margin-bottom:8px">📨 Rechnung an meta senden</button><a class="btn block" href="${LEX_LINK}${esc(f.lexId)}" target="_blank" rel="noopener">📄 Entwurf in Lexware öffnen</a><button class="btn block" id="lexAbgl" style="margin-top:8px">🔄 Mit Lexware abgleichen (Betrag &amp; Nummer)</button>`
+    :`<button class="btn pri block" id="rgSenden">📨 Rechnung schreiben und an meta senden</button>`)
     +`<details style="margin-top:10px"><summary class="small mute" style="cursor:pointer">Von Hand in Lexware schreiben …</summary><button class="btn block" id="rgCopy" style="margin-top:8px">📋 Rechnungsdaten für Lexware kopieren</button><label class="f">Rechnungsnummer aus Lexware</label><input class="i" id="rgNr" placeholder="z. B. RE261105"><button class="btn block" id="rgErstellt" style="margin-top:8px">In Lexware erstellt ✓</button></details>`;
-  if(st==="erstellt") actions=`${istLux(f)?"":`<button class="btn pri block" id="rgSenden">📨 Rechnung an meta senden</button>`}<button class="btn ${istLux(f)?"pri":"sm ghost"} block" id="rgSend" style="margin-top:6px">${istLux(f)?"Aus Lexware verschickt → als versendet markieren":"Schon selbst verschickt → als versendet markieren"}</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Betrag mit Lexware abgleichen</button>`:""}`;
+  if(st==="erstellt") actions=`<button class="btn pri block" id="rgSenden">📨 Rechnung an meta senden</button><button class="btn sm ghost block" id="rgSend" style="margin-top:6px">Schon selbst verschickt → als versendet markieren</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Betrag mit Lexware abgleichen</button>`:""}`;
   if(st==="versendet") actions=`<button class="btn ghost block" id="rgPaid">Zahlung eingegangen ✓</button>${f.lexId?`<button class="btn sm ghost block" id="lexAbgl" style="margin-top:6px">🔄 Zahlung in Lexware prüfen</button>`:""}`;
   // Rechnung (oder Freigabe) zurücknehmen: kleiner Link ganz unten
   if(st!=="offen"&&!bean) actions+=`<button class="btn sm ghost block" id="rgStorno" style="margin-top:8px;color:var(--bad)">↩︎ ${st==="freigegeben"?"Freigabe zurücknehmen":"Rechnung stornieren"}</button>`;
@@ -3947,11 +3964,10 @@ const rechnungAn=fid=>{ const o=S.orders[S.fin[fid]?.auftragId||fid]; return ist
 async function rechnungSenden(fid,fehlt=[]){
   const f=S.fin[fid]; if(!f) return;
   if(korrNeu(f)&&!f.lexId&&(f.rechnungStatus||"offen")==="offen"){ toast("Erst die Korrektur von meta annehmen oder ablehnen",4000); return korrekturDialog(fid); } const o=S.orders[f.auftragId||fid]||{nr:f.nr};
-  if(istLux(f)) return toast("🇱🇺 Luxemburg wird von Hand in Lexware geschrieben und verschickt – Auftrag und Summe kopieren");
   const hatLex=!!f.lexId, lu=kundeVon(f)==="lu";
   const txt=`${fehlt.length?`<div class="banner bad small" style="margin-bottom:8px">⚠️ Laut Abgleich fehlt noch: ${esc(fehlt.join(", "))}</div>`:""}
    <div class="small" style="line-height:1.6">Auftrag <b>${esc(o.nr||f.nr)}</b><br>
-    An <b>${esc(kundeText(f))}</b>${f.lexKunde?` <span class="mute">(${esc(f.lexKunde)})</span>`:""} – Anschrift aus Lexware Office<br>
+    An <b>${esc(kundeText(f))}</b>${f.lexKunde?` <span class="mute">(${esc(f.lexKunde)})</span>`:""} – Anschrift aus Lexware Office${lu?", Layout „Luxemburg“":""}<br>
     Netto <b>${fmtEUR(f.summe)}</b>${lu?` + 17 % MwSt Luxemburg = <b>${fmtEUR(bruttoVon(f))} brutto</b>`:` · Steuer wie bei euren bisherigen Rechnungen an meta Deutschland`}<br>
     Mail an <b>${esc(rechnungAn(fid))}</b> · Betreff „Rechnung RE… von JD Brüder GbR“, PDF im Anhang</div>
    ${testHinweis(o)}
@@ -3996,10 +4012,9 @@ function buchDialog(id){
   const kannZurueck=offen&&!!S.orders[g.fid]&&can.senden()&&!f.lexId;
   const knoepfe=`<div style="display:grid;gap:8px;margin-top:12px">
     ${kOffen?`<button class="btn pri block" id="bhKorrektur">Korrektur ansehen und annehmen</button>`:""}
-    ${offen&&!kOffen&&istLux(f)?`<div>${luxKopierHtml(g.fid,S.orders[g.f.auftragId||g.fid]||o)}</div>`:""}
-    ${offen&&!kOffen&&!istLux(f)?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
-      <button class="btn sm ghost block" id="bhFrei">📑 Nur als Entwurf in Lexware anlegen</button>`:""}
-    ${s.k==="rechnung"&&!istLux(f)&&["freigegeben","erstellt"].includes(f.rechnungStatus)&&!f.versand?`<button class="btn pri block" id="bhSenden">📨 Rechnung an meta senden</button>`:""}
+    ${offen&&!kOffen?`<button class="btn ${s.k==="abweichung"?"":"pri"} block" id="bhSenden">📨 ${s.k==="abweichung"?"Trotzdem Rechnung schreiben und senden":"Rechnung schreiben und an meta senden"}</button>
+`:""}
+    ${s.k==="rechnung"&&["freigegeben","erstellt"].includes(f.rechnungStatus)&&!f.versand?`<button class="btn pri block" id="bhSenden">📨 Rechnung an meta senden</button>`:""}
     ${o.abschluss&&(offen||!g)?`<button class="btn block" id="bhKorr">✏️ Bericht korrigieren</button>`:""}
     ${kannZurueck?`<button class="btn ghost block" id="bhZurueck" style="color:var(--warn)">⚠️ An meta zurückschicken${a?.fehlt.length?" – mit allem, was fehlt":""}</button>`:""}
     ${s.k==="zurueck"?`<button class="btn sm ghost block" id="bhBeanWeg">Rücksendung zurücknehmen</button>`:""}
