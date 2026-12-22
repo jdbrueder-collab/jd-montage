@@ -872,7 +872,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="9f9c9f7cb2e0";</script>
+<script>window.JD_BUILD="19f161a86167";</script>
 </head>
 <body>
 <header class="top">
@@ -3585,8 +3585,10 @@ function beanstandenDialog(id,vorgabe){
    <label class="f">Mail</label><textarea class="i" id="bgBrief" style="min-height:220px"></textarea>
    <label class="row" style="flex-wrap:nowrap;gap:10px;margin-top:8px;cursor:pointer"><input type="checkbox" id="bgPdf" checked style="width:22px;height:22px"><span>Montagebericht als PDF mitschicken</span></label>
    <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn warn" id="bgSend">✉️ An meta senden</button></div>`,(m,close)=>{
-    const gruende=new Set(), liste=()=>[...gruende].map(g=>"- "+g).concat(m.querySelector("#bgText").value.trim()?["- "+m.querySelector("#bgText").value.trim()]:[]).join("\n");
+    const gruende=new Set(), liste=()=>[...gruende].map(g=>"- "+g).concat(m.querySelector("#bgText").value.split("\n").map(z=>z.trim().replace(/^-\s*/,"")).filter(Boolean).map(z=>"- "+z)).join("\n");
     let selbst=false; const neu=()=>{ if(!selbst) m.querySelector("#bgBrief").value=brief(liste()); };
+    // Ohne Vorgabe: alles, was meta laut Abgleich zu wenig abgerechnet hat, gleich eintragen
+    if(vorgabe==null){ try{ const g=abrGruppe(o); vorgabe=g?abgleich(g).fehlt.map(fehltText).join("\n"):""; }catch(e){ vorgabe=""; } }
     if(vorgabe) m.querySelector("#bgText").value=vorgabe;
     neu(); m.querySelector("#bgBrief").oninput=()=>{ selbst=true; };
     m.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>{ const g=b.dataset.bg; gruende.has(g)?gruende.delete(g):gruende.add(g); b.classList.toggle("on",gruende.has(g)); neu(); });
