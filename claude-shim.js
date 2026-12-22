@@ -75,7 +75,7 @@
       const $ = s => d.querySelector(s), msg = t => ($("#lm").textContent = t || "");
       let email = ""; try { email = localStorage.getItem("jdLoginMail") || ""; } catch (e) {}
       try { const ein = new URLSearchParams(location.search).get("e"); if (ein && /^\S+@\S+\.\S+$/.test(ein)) email = ein.trim().toLowerCase(); } catch (e) {} // Einladungslink
-      let modus = "persoenlich"; // „mail“ = Code kam per Mail
+      let modus = "persoenlich", neuesPw = false; // „mail“ = Code kam per Mail; neuesPw = danach Passwort neu festlegen
       const knopf = (id, text) => `<button class="btn pri block" id="${id}" style="margin-top:12px">${text}</button>`;
       const busy = async (b, fn) => { b.disabled = true; msg(""); try { await fn(); } catch (e) { msg(e.message || String(e)); } b.disabled = false; };
       const zeigeGeraet = () => {
@@ -97,15 +97,36 @@
           email = e; try { localStorage.setItem("jdLoginMail", e); } catch (x) {}
           const r = await zugangFn({ art: "pruefen", email });
           if (r.fehler) throw new Error(r.fehler);
-          if (r.bekannt) {
-            const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
-            if (error) throw new Error(/rate|seconds/i.test(error.message) ? "Bitte kurz warten und dann nochmal versuchen." : "Senden hat nicht geklappt: " + error.message);
-            modus = "mail"; zeigeCode("Wir haben dir einen Code per Mail geschickt. Schau auch im Spam-Ordner nach.");
-          } else if (r.wartet) { modus = "persoenlich"; zeigeCode(r.hatCode ? "Gib den Code ein, den du von JD Brüder bekommen hast." : "Deine Anfrage ist bei JD Brüder. Du bekommst deinen Code persönlich – dann hier eingeben."); }
+          if (r.bekannt) zeigePasswort(); else if (r.wartet) { modus = "persoenlich"; zeigeCode(r.hatCode ? "Gib den Code ein, den du von JD Brüder bekommen hast." : "Deine Anfrage ist bei JD Brüder. Du bekommst deinen Code persönlich – dann hier eingeben."); }
           else zeigeAnfrage();
         });
         $("#lb").onclick = go; $("#le").onkeydown = e => { if (e.key === "Enter") go(); }; $("#le").focus();
         $("#lg").onclick = e => { e.preventDefault(); zeigeGeraet(); };
+      };
+      // Code per Mail: für „Passwort vergessen“ und wer noch kein Passwort hat – danach wird ein neues Passwort festgelegt
+      const codePerMail = async () => {
+        const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+        if (error) throw new Error(/rate|seconds/i.test(error.message) ? "Bitte kurz warten und dann nochmal versuchen." : "Senden hat nicht geklappt: " + error.message);
+        modus = "mail"; neuesPw = true; zeigeCode("Wir haben dir einen Code per Mail geschickt. Schau auch im Spam-Ordner nach. Danach legst du ein neues Passwort fest.");
+      };
+      const zeigePasswort = () => {
+        $("#lv").innerHTML = `<form id="lpf" autocomplete="on" onsubmit="return false"><div class="small mute" style="margin:0 0 2px">${hEsc(email)}</div>
+          <input type="email" name="email" autocomplete="username" value="${hEsc(email)}" style="display:none">
+          <label class="f" for="lp">Passwort</label><div style="position:relative"><input class="i" id="lp" type="password" name="password" autocomplete="current-password" style="padding-right:84px"><button type="button" id="lpz" class="small" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--pri,#1d4ed8);font-weight:700;padding:6px">Zeigen</button></div>
+          ${knopf("lpb", "Anmelden")}</form>
+          <div class="row between small" style="margin-top:12px;gap:10px;flex-wrap:wrap"><a href="#" id="lx">Andere E-Mail</a><a href="#" id="lpv">Passwort vergessen / noch keins?</a></div>`;
+        $("#lpz").onclick = () => { const i = $("#lp"); i.type = i.type === "password" ? "text" : "password"; $("#lpz").textContent = i.type === "password" ? "Zeigen" : "Verbergen"; };
+        const go = () => busy($("#lpb"), async () => {
+          const pw = $("#lp").value;
+          if (!pw) throw new Error("Bitte dein Passwort eingeben.");
+          const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+          if (error) throw new Error(/invalid|credentials/i.test(error.message) ? "E-Mail oder Passwort stimmt nicht. Noch kein Passwort? Unten „Passwort vergessen / noch keins?“ antippen." : /rate|many/i.test(error.message) ? "Zu viele Versuche – bitte kurz warten." : "Anmelden hat nicht geklappt: " + error.message);
+          fertig(data.session);
+        });
+        $("#lpb").onclick = go; $("#lp").onkeydown = e => { if (e.key === "Enter") go(); };
+        $("#lx").onclick = e => { e.preventDefault(); zeigeMail(); };
+        $("#lpv").onclick = e => { e.preventDefault(); busy($("#lpb"), codePerMail); };
+        $("#lp").focus();
       };
       const zeigeAnfrage = () => {
         $("#lv").innerHTML = `<p class="small" style="margin:0 0 4px"><b>${hEsc(email)}</b> ist noch nicht freigeschaltet.</p>
@@ -146,10 +167,56 @@
         $("#lc").onclick = go; $("#lt").onkeydown = e => { if (e.key === "Enter") go(); };
         $("#lx").onclick = e => { e.preventDefault(); zeigeMail(); }; $("#lt").focus();
       };
-      const fertig = s => { d.remove(); resolve(s); };
+      const fertig = s => { d.remove(); resolve(neuesPw && s ? { ...s, jdNeuesPw: true } : s); };
       if (gewaehlt()) zeigeMail(); else zeigeGeraet();
     });
   }
+
+  /* ---------- Passwort festlegen ----------
+     Nach dem ersten Anmelden mit Code (und nach „Passwort vergessen“) legt jeder sein Passwort fest.
+     Ab dann meldet man sich mit E-Mail und Passwort an. Unter Setup → Mein Konto lässt es sich ändern. */
+  function pwScreen(email, art) { // art: "neu" (Pflicht), "vergessen" (Pflicht), "aendern" (mit Abbrechen)
+    return new Promise(resolve => {
+      const d = document.createElement("div");
+      d.style.cssText = "position:fixed;inset:0;z-index:110;background:var(--bg,#f3f4f6);overflow:auto;padding:16px";
+      const titel = art === "aendern" ? "Passwort ändern" : art === "vergessen" ? "Neues Passwort festlegen" : "Passwort festlegen";
+      const text = art === "aendern" ? "Gib dein neues Passwort zweimal ein." : "Ab jetzt meldest du dich mit deiner E-Mail und diesem Passwort an. <b>Merk es dir gut</b> – dein Browser kann es auch für dich speichern.";
+      d.innerHTML = `<div style="max-width:420px;margin:24px auto"><div class="card"><h2 style="margin:0 0 6px">🔑 ${titel}</h2>
+        <p class="small" style="line-height:1.45;margin:0 0 4px">${text}</p><div class="small mute">${hEsc(email || "")}</div>
+        <form onsubmit="return false" autocomplete="on"><input type="email" name="email" autocomplete="username" value="${hEsc(email || "")}" style="display:none">
+        <label class="f" for="pw1">Neues Passwort</label><input class="i" id="pw1" type="password" name="new-password" autocomplete="new-password">
+        <label class="f" for="pw2">Noch einmal</label><input class="i" id="pw2" type="password" autocomplete="new-password">
+        <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="pwz"> Passwort anzeigen</label>
+        <div class="small mute" style="margin-top:6px">Mindestens 8 Zeichen.</div>
+        <button class="btn pri block" id="pwb" style="margin-top:12px">Passwort speichern</button></form>
+        <div id="pwm" class="small" style="color:var(--bad);min-height:18px;margin-top:6px" role="alert"></div>
+        <div class="small" style="margin-top:4px;text-align:center"><a href="#" id="pwx" style="${art === "aendern" ? "" : "display:none"}">${art === "aendern" ? "Abbrechen" : "Später festlegen"}</a></div></div></div>`;
+      document.body.appendChild(d);
+      const $ = q => d.querySelector(q), msg = t => ($("#pwm").textContent = t || "");
+      const zu = ok => { d.remove(); resolve(ok); };
+      $("#pwz").onchange = () => ["#pw1", "#pw2"].forEach(q => $(q).type = $("#pwz").checked ? "text" : "password");
+      $("#pwx").onclick = e => { e.preventDefault(); zu(false); };
+      const go = async () => {
+        const a = $("#pw1").value, b = $("#pw2").value; msg("");
+        if (a.length < 8) return msg("Bitte mindestens 8 Zeichen.");
+        if (a !== b) return msg("Die beiden Passwörter sind nicht gleich.");
+        $("#pwb").disabled = true;
+        try {
+          const { error } = await sb.auth.updateUser({ password: a, data: { pw: Date.now() } });
+          if (error) {
+            if (/different|same/i.test(error.message)) { await sb.auth.updateUser({ data: { pw: Date.now() } }).catch(() => {}); return zu(true); } // ist schon sein Passwort
+            throw new Error(/weak|pwned|leak/i.test(error.message) ? "Das Passwort ist zu leicht zu erraten – bitte ein anderes wählen." : /reauth|recent/i.test(error.message) ? "Bitte einmal ab- und mit Code neu anmelden, dann das Passwort ändern." : "Speichern hat nicht geklappt: " + error.message);
+          }
+          try { if (window.PasswordCredential && navigator.credentials) await navigator.credentials.store(new PasswordCredential({ id: email, password: a })); } catch (x) {}
+          zu(true);
+        } catch (e) { msg(e.message || String(e)); $("#pwx").style.display = ""; } // nach einem Fehler nie aussperren
+        finally { $("#pwb") && ($("#pwb").disabled = false); }
+      };
+      $("#pwb").onclick = go; $("#pw2").onkeydown = e => { if (e.key === "Enter") go(); };
+      $("#pw1").focus();
+    });
+  }
+  window.jdPasswortAendern = async () => { const { data: { session } } = await sb.auth.getSession(); return pwScreen(session?.user?.email, "aendern"); };
 
   // Antippen einer Benachrichtigung bei offener App: zum Auftrag springen
   if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
@@ -165,6 +232,11 @@
     let { data: { session } } = await sb.auth.getSession();
     if (!session) session = await loginScreen();
     await saveToken(session);
+    // Wer noch kein Passwort hat (oder es vergessen hat), legt es jetzt fest
+    if (session.jdNeuesPw || !session.user?.user_metadata?.pw) {
+      await pwScreen(session.user.email, session.jdNeuesPw ? "vergessen" : "neu");
+      try { const neu = (await sb.auth.getSession()).data.session; if (neu) session = neu; } catch (e) {}
+    }
     window.jdEmail = session.user.email; // Abmelden steht jetzt unter Setup → Mein Konto
     // Einmal nach der Anmeldung zeigen, wie die App auf den Startbildschirm kommt
     setTimeout(() => window.jdInstallHilfe(false), 1500);
