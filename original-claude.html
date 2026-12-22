@@ -522,6 +522,7 @@ main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 .kopf-btn .ic{width:20px;height:20px}
 .kopf-btn:active{transform:scale(.94)}
 .kopf-btn.dreht .ic{animation:sp .8s linear infinite}
+#kopfZurueck[hidden]{display:none}#kopfZurueck{margin-left:-6px}#kopfZurueck .ic{width:22px;height:22px;stroke-width:2.6}
 .kopf-btn.neu{background:var(--infobg);color:var(--info)}
 .kopf-btn.neu::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #fff}
 
@@ -812,7 +813,7 @@ details.sk>summary b{white-space:normal}
 .mn span{min-width:0}.mn b{display:block;font-size:14.5px;font-weight:750;letter-spacing:-.01em}
 .mn small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mn.korr{background:#ffe98a;color:#3d2f00}.mn.korr small,.mn.korr .ic{color:#5c4700}
-.mns{margin-bottom:14px}.rgv-auf{margin-top:10px}.rgv-auf>summary{cursor:pointer;font-weight:600;color:var(--brand);font-size:14px;padding:4px 0}.rgv{color:var(--ink);font-size:12px;line-height:1.45;text-align:left}.rgv-blatt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.rgv-kopf{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}.rgv-r{text-align:right;white-space:nowrap}.rgv-pos{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0}.rgv-besch{color:var(--mute);font-size:11px;margin-top:2px}.rgv-summe{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-top:2px solid var(--ink);padding-top:6px;margin-top:2px}.rgv-klein{color:var(--mute);font-size:11px;margin:6px 0 0}.rgv p{margin:6px 0}.rgv-mail{margin-top:10px;background:var(--bg);border-radius:8px;padding:10px}
+.mns{margin-bottom:14px}.vg-t th.vg-b,.vg-t td.vg-b{background:var(--infobg)}.vg-t th.vg-m,.vg-t td.vg-m{background:var(--greybg)}.vg-t td.vg-b,.vg-t td.vg-m{text-align:center;font-weight:600}.vg-t{width:100%;font-size:13px}.vg-t th,.vg-t td{padding:6px 5px}.vg-t th{white-space:nowrap}.vg-t td:first-child{word-break:break-word}.rgv-auf{margin-top:10px}.rgv-auf>summary{cursor:pointer;font-weight:600;color:var(--brand);font-size:14px;padding:4px 0}.rgv{color:var(--ink);font-size:12px;line-height:1.45;text-align:left}.rgv-blatt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.rgv-kopf{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}.rgv-r{text-align:right;white-space:nowrap}.rgv-pos{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0}.rgv-besch{color:var(--mute);font-size:11px;margin-top:2px}.rgv-summe{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-top:2px solid var(--ink);padding-top:6px;margin-top:2px}.rgv-klein{color:var(--mute);font-size:11px;margin:6px 0 0}.rgv p{margin:6px 0}.rgv-mail{margin-top:10px;background:var(--bg);border-radius:8px;padding:10px}
 .lux-reiter{margin:0 0 8px}.lux-reiter>summary{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-size:13px;font-weight:650;color:var(--ink);cursor:pointer;list-style:none}
 .lux-reiter>summary::-webkit-details-marker{display:none}.lux-reiter>summary b{background:var(--bad);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;line-height:18px}.lux-reiter[open]>summary{margin-bottom:8px}
 .mn-mehr>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:650;color:var(--brand2);list-style:none}.mn-mehr>summary::-webkit-details-marker{display:none}
@@ -858,6 +859,7 @@ td.korrigiert small{display:block;font-size:11.5px;font-weight:500;color:#5c4700
 </head>
 <body>
 <header class="top">
+  <button id="kopfZurueck" class="kopf-btn" hidden title="Zurück" aria-label="Zurück"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
   <div class="logo">JD Brüder<small>Montage</small></div>
   <div class="sp"></div>
   <button id="aktualisieren" class="kopf-btn" title="Aktualisieren – neuesten Stand laden" aria-label="Aktualisieren"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
@@ -3388,7 +3390,8 @@ function abschlussStand(o,f,reklas){
   if(ae?.status==="angefragt") z+=`<div class="ab-z warn"><span class="ab-i">✏️</span><div style="flex:1"><b>${chef?`${esc(nameOf(ae.von))} möchte ${ae.art==="anteil"?"den Anteil":"den Bericht"} ändern`:"Änderung angefragt – wartet auf Freigabe"}</b><div class="small mute">„${esc(ae.grund||"")}“ · ${fmtDT(ae.am)}</div>
     ${chef?`<div class="row" style="margin-top:6px;gap:6px"><button class="btn sm ok" id="aendFrei">✓ Freigeben</button><button class="btn sm ghost" id="aendNein">Ablehnen</button></div>`:""}</div></div>`;
   else if(ae?.status==="frei" && ae.von===myId() && aenderungFrei(o)) z+=`<div class="ab-z ok"><span class="ab-i">✏️</span><div style="flex:1"><b>Änderung freigegeben</b><div class="small mute">Du kannst jetzt bearbeiten.</div><button class="btn sm ok" id="aendLos" style="margin-top:6px">✏️ Jetzt bearbeiten</button></div></div>`;
-  return `<div class="card ab-k"><div class="ab-liste">${z}</div>${chef&&can.einsatz()&&berichtGesperrt(o)&&o.aenderung?.status!=="frei"?`<button class="btn sm ghost block" id="chefAendern" style="margin-top:8px">✏️ Bericht / Positionen nachträglich ändern</button>`:""}${chef?`<button class="btn sm ghost block" id="mitDazu" style="margin-top:8px">👷 Mitmonteur / Subunternehmer dazunehmen</button>`:""}</div>`;
+  // Sobald die Abrechnung von meta da ist: unser Bericht, meta und Abgleich gleich hier sichtbar
+  return `<div class="card ab-k"><div class="ab-liste">${z}</div>${chef&&can.finanzen()&&f&&abgerechnet(o)?vergleichHtml(o):""}${chef&&can.einsatz()&&berichtGesperrt(o)&&o.aenderung?.status!=="frei"?`<button class="btn sm ghost block" id="chefAendern" style="margin-top:8px">✏️ Bericht / Positionen nachträglich ändern</button>`:""}${chef?`<button class="btn sm ghost block" id="mitDazu" style="margin-top:8px">👷 Mitmonteur / Subunternehmer dazunehmen</button>`:""}</div>`;
 }
 // Bericht kurz zusammengefasst – mit allen Bildern (antippen = groß)
 // Sub/Monteur: Änderung am abgegebenen/bestätigten Bericht oder Anteil anfragen – der Chef gibt frei
@@ -3608,7 +3611,7 @@ function finanzCard(o,f){
    ${fahrtZeile(o)}
    ${f.bemerkung?`<div class="small mute">Bem.: ${esc(f.bemerkung)}</div>`:""}
    ${f.korrigiertAus?`<div class="banner ok small" style="margin:8px 0 0">✓ <b>Korrigierte Abrechnung</b> – ersetzt die vom ${new Date(f.korrigiertAus.datum||0).toLocaleDateString("de-DE")} (vorher ${fmtEUR(f.korrigiertAus.summe)}).</div>`:""}
-   ${f.positionen?.length?`<table class="pos" style="margin-top:10px"><thead><tr><th>Artikel</th><th>Menge</th><th>EP</th><th>GP</th></tr></thead><tbody>${f.positionen.map(p=>`<tr><td>${esc(p.artikel)}</td><td>${esc(p.menge)}</td><td>${esc(Number(p.ep).toFixed(2))}</td><td>${esc(Number(p.gp).toFixed(2))}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Summe netto</td><td>${Number(f.summe).toFixed(2)}</td></tr></tfoot></table>`:""}
+   ${f.positionen?.length?`<details style="margin-top:8px"><summary class="small mute" style="cursor:pointer">Abrechnung von meta mit Preisen</summary>${f.positionen?.length?`<table class="pos" style="margin-top:6px"><thead><tr><th>Artikel</th><th>Menge</th><th>EP</th><th>GP</th></tr></thead><tbody>${f.positionen.map(p=>`<tr><td>${esc(p.artikel)}</td><td>${esc(p.menge)}</td><td>${esc(Number(p.ep).toFixed(2))}</td><td>${esc(Number(p.gp).toFixed(2))}</td></tr>`).join("")}</tbody><tfoot><tr><td colspan="3">Summe netto</td><td>${Number(f.summe).toFixed(2)}</td></tr></tfoot></table>`:""}</details>`:""}
    <div class="steps">${order.slice(0,4).map((s,i)=>`<div class="${i<=idx&&st!=="offen"?"on":""}"></div>`).join("")}</div>
    ${f.rechnungsNr?`<div class="small">Rechnung: <b>${esc(f.rechnungsNr)}</b>${f.versand?.am?` · 📨 an ${esc(f.versand.an||"meta")} gesendet am ${fmtDT(f.versand.am)}`:""}</div>`:""}
    ${lexBetragZeile(f)}
@@ -3665,6 +3668,13 @@ function abgleich(g){
   const fremdKorr=ks?[...fr.values()].filter(x=>Math.abs(x.q[0]-x.q[1])>.005):[], neuNamen=new Set(fremdKorr.map(x=>x.name.toLowerCase()));
   return {ks,zeilen,fremdKorr,fremd:fremd.filter(p=>!neuNamen.has(String(p.artikel||"").trim().toLowerCase())),fehlt:zeilen.filter(z=>z.st==="fehlt"),ohnePos:!((ks?ks.neu:g.f.positionen)||[]).length,keinBericht:!g.ids.some(i=>S.orders[i]?.abschluss&&Object.values(S.lohn).some(l=>l.auftragId===i))};
 }
+// Im Auftrag gleich sichtbar: unser Montagebericht | Abrechnung von meta | Abgleich (fehlt etwas?)
+function vergleichHtml(o){ const g=abrGruppe(o); if(!g) return ""; const a=abgleich(g); if(a.ohnePos||a.keinBericht) return `<div class="banner warn small" style="margin-top:10px">🔎 ${a.keinBericht?"Zu diesem Auftrag gibt es keinen Montagebericht mit Positionen in der App":"meta hat keine einzelnen Positionen geschickt"} – bitte selbst vergleichen.</div>`;
+  const SYM={fehlt:["✗ fehlt","var(--bad)"],quittiert:["✓ ok so","var(--mute)"],mehr:["＋ mehr","var(--ok)"],gleich:["✓","var(--ok)"]};
+  const zeilen=a.zeilen.map(z=>{ const [t,col]=SYM[z.st]||["",""]; return `<tr style="${z.st==="fehlt"?"background:var(--badbg)":""}"><td>${esc(posLabel(z.k))}</td><td class="vg-b">${z.a?fmtZahl(z.a):"–"}</td><td class="vg-m">${z.m?fmtZahl(z.m):"–"}</td><td style="color:${col};font-weight:600;white-space:nowrap">${t}</td></tr>`; }).join("");
+  const fazit=a.fehlt.length?`<div class="banner bad small" style="margin:8px 0 0">⚠️ <b>Es fehlt etwas:</b><br>${a.fehlt.map(z=>esc(fehltText(z))).join("<br>")}</div>`:`<div class="banner ok small" style="margin:8px 0 0">✓ <b>Passt:</b> alles aus unserem Montagebericht ist abgerechnet.</div>`;
+  return `<div class="vg"><div class="small" style="font-weight:600;margin:12px 0 4px">Unser Montagebericht ↔ Abrechnung von meta</div><div style="overflow-x:auto"><table class="pos vg-t"><thead><tr><th>Position</th><th class="vg-b">Bericht</th><th class="vg-m">meta</th><th>Abgleich</th></tr></thead><tbody>${zeilen}</tbody></table></div>
+   ${a.fremd.length?`<div class="small mute" style="margin-top:4px">Nur bei meta: ${a.fremd.map(p=>`${esc(p.artikel)} ${fmtZahl(nn(p.menge))}×`).join(", ")}</div>`:""}${fazit}${g.ids.length>1?`<div class="small mute" style="margin-top:4px">Gemeinsame Abrechnung für ${g.ids.map(i=>esc(S.orders[i].nr)).join(", ")} – verglichen mit allen Berichten zusammen.</div>`:""}</div>`; }
 const fehltText=z=>`${posLabel(z.k)}: im Montagebericht ${fmtZahl(z.a)}${posEinheit(z.k)?" "+posEinheit(z.k):""}, ${z.m?`abgerechnet nur ${fmtZahl(z.m)}`:"in der Abrechnung fehlt die Position"}`;
 const BUCH={bericht:["📝","Bericht noch nicht abgeschickt","warn"],wartet:["⏳","Wartet auf Montageabrechnung","info"],abweichung:["⚠️","Bericht nicht korrekt","bad"],pruefen:["🔎","Selbst prüfen","warn"],
   passt:["✓","Passt – zur Rechnung freigeben","ok"],zurueck:["↩︎","An meta zurück – wartet auf Korrektur","warn"],rechnung:["💶","An Rechnung übergeben","info"],bezahlt:["🟢","Bezahlt","ok"],ohnePos:["💶","Abgerechnet","ok"]};
@@ -7315,7 +7325,12 @@ function bind(r){
   if($("#lexQ")) bindLexSuche();
   if(r.v==="buch" && can.finanzen()) bindBuch(r);
   app.querySelectorAll("[data-fotos-handy]").forEach(b=>b.onclick=()=>fotosAufsHandy(b.dataset.fotosHandy));
-  app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>history.length>1?history.back():go(can.mitarbeiter()?"zeit":"auftraege"));
+  // Zurück: im Verlauf zurück – passiert nichts (z. B. Auftrag über eine Benachrichtigung geöffnet), geht es sicher zur Liste
+  const zurueck=()=>{ const vor=location.hash, ziel=can.mitarbeiter()?"zeit":"auftraege";
+    if(history.length>1){ history.back(); setTimeout(()=>{ if(location.hash===vor) go(ziel); },350); } else go(ziel); };
+  app.querySelectorAll("[data-back]").forEach(b=>b.onclick=zurueck);
+  // Zurück auch oben links in der Kopfleiste – bleibt beim Scrollen sichtbar
+  const kz=document.getElementById("kopfZurueck"); if(kz){ kz.hidden=!app.querySelector("[data-back]"); kz.onclick=zurueck; }
   app.querySelectorAll("[data-zoom]").forEach(t=>t.onclick=e=>{ if(e.target.closest("[data-delfoto],[data-umfoto]")) return; galerieAb(t); });
   const q=$("#q"); if(q){ q.oninput=()=>{ S.q=q.value; clearTimeout(q._t); q._t=setTimeout(()=>{ const pos=q.selectionStart; render(); const n=$("#q"); if(n&&n!==q&&document.activeElement===document.body){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } },250); }; } // nur wenn das Feld ersetzt wurde – nie den Fokus zurückholen
   // Zusatztasten R, -, / und Löschen: schreiben ins Suchfeld, ohne dass die Zahlentastatur zugeht
