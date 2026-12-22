@@ -865,7 +865,14 @@ td.korrigiert small{display:block;font-size:11.5px;font-weight:500;color:#5c4700
 <script src="../config.js"></script>
 <script>if(navigator.serviceWorker){const r=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=(u,o)=>r(u==="sw.js"?"../sw.js":u,{...(o||{}),scope:"../"});}</script>
 <script src="../claude-shim.js"></script>
-
+<style>
+/* Leiste „Neue Ansicht“: fest oben, der Kopf der App rutscht darunter; Fenster und Fotos liegen darüber */
+.vorschau-band{position:fixed;left:0;right:0;top:0;z-index:30;box-sizing:border-box;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 20px;display:flex;align-items:center;justify-content:space-between;background:#b49759;color:#111214;font:700 14px/1.2 system-ui,-apple-system,sans-serif}
+.vorschau-band a{display:flex;align-items:center;min-height:32px;padding:0 14px;border-radius:9px;background:#111214;color:#fff;text-decoration:none}
+body{padding-top:calc(40px + env(safe-area-inset-top))!important}
+header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
+html .tun-dock{top:calc(env(safe-area-inset-top) + 44px)!important}
+</style>
 <style>
 /* Fest wie eine App: kein Zoomen, kein seitliches Verrutschen, kein Gummiband-Effekt */
 html,body{overflow-x:clip;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -874,9 +881,9 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="0f65b942f35c";</script>
+<script>window.JD_BUILD="b1c4203d86da";</script>
 </head>
-<body>
+<body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
   <button id="kopfZurueck" class="kopf-btn" hidden title="Zurück" aria-label="Zurück"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
   <div class="logo">JD Brüder<small>Montage</small></div>
@@ -3501,16 +3508,17 @@ function thumbs(list, kat, canAdd){
 // Reklamation: wer hat sie verursacht? JD Brüder (Monteur-Nr.), ein eingeteilter Monteur/Sub oder meta (Fertigung)
 function verursacherListe(o){
   const leute=[...new Set((o?.monteure||[]))].filter(u=>u!==S.settings?.ownerId||true);
-  return [["jd",`JD Brüder (${S.settings?.monteurNr||"286"})`],...leute.filter(u=>S.roles[u]==="sub"||S.roles[u]==="monteur").map(u=>["u:"+u,`${nameOf(u)}${S.roles[u]==="sub"?" (Sub)":" (Monteur)"}`]),["meta","meta (Fertigung)"]];
+  return [["jd",`JD Brüder (${S.settings?.monteurNr||"286"})`],...leute.filter(u=>S.roles[u]==="sub"||S.roles[u]==="monteur").map(u=>["u:"+u,`${nameOf(u)}${S.roles[u]==="sub"?" (Sub)":" (Monteur)"}`]),["meta","meta (Fertigung)"],["bau","Bauseits (Kunde / andere Gewerke)"],["spedition","Spedition / Transport"],["unklar","noch unklar"]];
 }
-const verursacherText=r=>{ const v=r?.verursacher||""; if(!v) return ""; if(v==="jd") return `JD Brüder (${S.settings?.monteurNr||"286"})`; if(v==="meta") return "meta (Fertigung)"; if(v.startsWith("u:")) return nameOf(v.slice(2)); return v; };
-const verursacherWahl=(o,sel="")=>`<label class="f">Verursacher</label><div class="erf-wahl vu-wahl">${verursacherListe(o).map(([k,l])=>`<button type="button" class="fp ${sel===k?"on":""}" data-vu="${esc(k)}">${esc(l)}</button>`).join("")}</div><div class="small mute" style="margin-top:4px">Wer hat den Schaden/Fehler verursacht? Bleibt intern – steht nicht im Bericht an meta.</div>`;
+const verursacherText=r=>{ const v=r?.verursacher||""; if(!v) return ""; if(v==="jd") return `JD Brüder (${S.settings?.monteurNr||"286"})`; if(v==="meta") return "meta (Fertigung)"; if(v==="bau") return "Bauseits"; if(v==="spedition") return "Spedition / Transport"; if(v==="unklar") return "noch unklar"; if(v.startsWith("u:")) return nameOf(v.slice(2)); return v; };
+const verursacherWahl=(o,sel="")=>`<label class="f">Verursacher – wer hat es verursacht? *</label><div class="erf-wahl vu-wahl">${verursacherListe(o).map(([k,l])=>`<button type="button" class="fp ${sel===k?"on":""}" data-vu="${esc(k)}">${esc(l)}</button>`).join("")}</div><div class="small mute" style="margin-top:4px">Wer hat den Schaden/Fehler verursacht? Bleibt intern – steht nicht im Bericht an meta.</div>`;
 const verursacherBinden=m=>m.querySelectorAll("[data-vu]").forEach(b=>b.onclick=()=>{ const an=!b.classList.contains("on"); m.querySelectorAll("[data-vu]").forEach(x=>x.classList.remove("on")); if(an) b.classList.add("on"); });
 const verursacherWert=m=>m.querySelector("[data-vu].on")?.dataset.vu||"";
+const VU_FEHLT="Bitte angeben, wer die Reklamation verursacht hat (oder „noch unklar“)";
 function reklaItem(r){
   return `<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
     <div class="row between"><span class="chip ${r.offen?"bad":"ok"}">${r.offen?"● offen":"● erledigt"}</span><span class="small mute">${fmtDT(r.am)} · ${esc(nameOf(r.von))}</span></div>
-    <div style="font-weight:650;margin-top:6px">${esc(URSACHEN[r.ursache]||r.ursache)}${r.leerfahrt?" · Leerfahrt":""}${r.verursacher?` <span class="chip ${r.verursacher==="meta"?"info":"warn"}" style="font-size:11px">Verursacher: ${esc(verursacherText(r))}</span>`:""}</div>
+    <div style="font-weight:650;margin-top:6px">${esc(URSACHEN[r.ursache]||r.ursache)}${r.leerfahrt?" · Leerfahrt":""}${r.verursacher?` <span class="chip ${r.verursacher==="meta"?"info":["bau","spedition","unklar"].includes(r.verursacher)?"":"warn"}" style="font-size:11px">Verursacher: ${esc(verursacherText(r))}</span>`:""}</div>
     <div style="white-space:pre-wrap">${esc(r.text||"")}</div>
     ${r.bearbeitetAm?`<div class="small mute" style="margin-top:2px">bearbeitet ${fmtDT(r.bearbeitetAm)} · ${esc(nameOf(r.bearbeitetVon))}</div>`:""}
     ${r.fotos?.length?`<div class="thumbs" style="margin-top:6px">${r.fotos.map(a=>`<div class="t" data-zoom="../_blob/${esc(a)}"><img loading="lazy" src="../_blob/${esc(a)}" alt=""></div>`).join("")}</div>`:""}
@@ -4524,6 +4532,7 @@ function reklaSchnellDialog(id){
       const tx=m.querySelector("#rkTx").value.trim(), name=/Sonstiges/.test(teil)?tx:teil.replace(/^\S+\s/,"");
       if(!name) return toast(teil?"Bitte kurz schreiben, was betroffen ist":"Bitte wählen, was betroffen ist");
       if(!art) return toast("Bitte wählen, was los ist");
+      if(!verursacherWert(m)) return toast(VU_FEHLT);
       if(!fotos.length) return toast("Bitte ein Foto machen");
       if(!S.assets) return toast("Foto-Upload ist für dich nicht freigeschaltet");
       const bt=m.querySelector("#ok"); bt.disabled=true; bt.textContent="Wird gespeichert …";
@@ -7871,6 +7880,7 @@ function reklaBearbeiten(rid){
     };
     m.querySelector("#ok").onclick=async()=>{
       const text=m.querySelector("#t").value.trim(); if(!text) return toast("Bitte Beschreibung eintragen");
+      if(!r.leerfahrt&&!verursacherWert(m)) return toast(VU_FEHLT);
       if(!fotos.length && (r.fotos||[]).length) return toast("Bitte mindestens ein Foto behalten");
       m.querySelector("#ok").disabled=true;
       const neu={ursache:r.leerfahrt?r.ursache:m.querySelector("#u").value,text,fotos:fotos.map(f=>f.id),bearbeitetAm:Date.now(),bearbeitetVon:myId(),...vonVon(r),...(r.leerfahrt?{}:{verursacher:verursacherWert(m)})};
@@ -7900,6 +7910,7 @@ function reklaDialog(id,{abschluss:abs,leerfahrt}={}){
     m.querySelector("#ok").onclick=async()=>{
       const text=m.querySelector("#t").value.trim(); const u=leerfahrt?"baustelle":m.querySelector("#u").value;
       if(!text) return toast("Bitte Begründung eintragen");
+      if(!leerfahrt&&!verursacherWert(m)) return toast(VU_FEHLT);
       if(!fotos.length) return toast("Bitte mindestens ein Foto hinzufügen");
       const btn=m.querySelector("#ok"); btn.disabled=true;
       const rid=id+"_"+Date.now().toString(36);
