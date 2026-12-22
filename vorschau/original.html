@@ -813,6 +813,7 @@ details.sk>summary b{white-space:normal}
 .mn span{min-width:0}.mn b{display:block;font-size:14.5px;font-weight:750;letter-spacing:-.01em}
 .mn small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mn.korr{background:#ffe98a;color:#3d2f00}.mn.korr small,.mn.korr .ic{color:#5c4700}
+.kc-rg{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--greybg,#f3f4f6)}.kc-rg.warn{background:#fff7e0;border-left:4px solid #f5b301}.kc-rg.ok{background:#eaf7ee;border-left:4px solid var(--ok)}
 .abl{display:flex;gap:3px;margin:7px 0 4px}.abl-s{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:10px;line-height:1.15;color:var(--mute);position:relative}
 .abl-s i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--greybg,#eef0f3);color:#8a93a3;margin-bottom:3px;border:1px solid var(--line,#e2e5ea)}
 .abl-s em{font-style:normal;font-weight:700;font-size:9.5px}.abl-s.ok i{background:var(--ok);border-color:var(--ok);color:#fff}.abl-s.ok em{color:var(--ok)}
@@ -3756,6 +3757,8 @@ function ablaufSchritte(o,s,bel,subs){
   add("Rechnung",rg?"ok":entw||k==="passt"?"warn":"",rg?"geschrieben":entw?"Entwurf":k==="passt"?"schreiben":"");
   const bez=k==="bezahlt"||(bel.length&&bel.filter(b=>b.status!=="draft").every(rgBezahlt)&&bel.some(b=>b.status!=="draft"));
   add("Bezahlt",bez?"ok":rg?"warn":"",bez?"bezahlt":rg?"offen":"");
+  if(subs&&subs.length){ const us=[...new Set(subs.map(x=>x.u))], da=us.filter(u=>o.subRechnung?.[u]), bz=us.filter(u=>o.subBezahlt?.[u]);
+    add("Sub bezahlt",bz.length===us.length?"ok":da.length>bz.length?"warn":"",bz.length===us.length?"bezahlt":da.length>bz.length?"Rechnung da":"keine Rechnung"); }
   return st;
 }
 const ablaufLeiste=st=>`<div class="abl">${st.map((x,i)=>`<span class="abl-s ${x.f}" title="${esc(x.t+(x.z?": "+x.z:""))}"><i>${x.f==="ok"?"✓":x.f==="bad"?"✗":i+1}</i><span>${esc(x.t)}</span>${x.z?`<em>${esc(x.z)}</em>`:""}</span>`).join("")}</div>`;
@@ -3794,11 +3797,12 @@ function kcKacheln(){
   const wartetLang=alle.filter(r=>r.s.k==="wartet"&&Date.now()-(r.o.berichtGesendetAm||r.o.abschluss?.am||Date.now())>14*864e5).length;
   statLexLaden(); const bel=S.lexSuche?.belege, unbez=bel?bel.filter(b=>b.typ==="invoice"&&!/voided|draft/.test(b.status||"")&&nn(b.offen)>0.01):null, rgN=rgOffenZahl();
   const rkOffen=Object.values(S.reklas).filter(r=>r.offen&&!r.leerfahrt).length;
-  const sp=can.planen()?subEintraege().filter(x=>x.st==="pruefen").length:0;
+  const sl=can.planen()?subEintraege():[], sp=sl.filter(x=>x.st==="pruefen").length, sz=sl.filter(subZahlen).length;
   const k=(t,z,sub,link,farbe,filter="")=>`<a class="kc-k ${z?farbe:"gut"}" href="${link}"${filter?` data-kcbf="${filter}"`:""}><div class="small">${t}</div><b>${z}</b><div class="small mute">${z?sub:"✓ alles erledigt"}</div></a>`;
   const mw=mwstMonat();
   return `   <div class="kc-grid">
     ${k("Sub-Berichte zu prüfen",sp,"Angaben und Fotos ansehen","#buch","warn","sub")}
+    ${sl.length?k("Sub-Rechnungen zu bezahlen",sz,"Rechnung kam ins meta-Postfach","#buch","warn","subzahlen"):""}
     ${k("meta-Abrechnung nicht korrekt",n("abweichung"),"es fehlt etwas","#buch","bad","abweichung")}
     ${k("Abrechnung passt – Rechnung schreiben",n("passt"),"bereit für Lexware","#buch","info","zutun")}
     ${k("Bei meta zur Korrektur",n("zurueck"),"wartet auf neue Abrechnung","#buch","warn","zurueck")}
@@ -4087,7 +4091,7 @@ function bindBuch(r){
   const rl=$("#rgLaden"); if(rl) rl.onclick=()=>{ rgLaden(); render(); };
   if(!S.lexSuche?.belege&&!S.lexSuche?.laedt&&!S.lexSuche?.fehler){ rgLaden(); if(S.buchAnsicht==="rechnungen") setTimeout(()=>{ if(route().v==="buch") render(); },50); }
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ S.buchFilter=b.dataset.bf; render(); });
-  document.querySelectorAll("[data-kcbf]").forEach(a=>a.onclick=e=>{ e.preventDefault(); const v=a.dataset.kcbf; if(v==="rechnungen"||v==="sub") S.buchAnsicht=v; else { S.buchAnsicht="berichte"; S.buchFilter=v; S.buchSel=""; } render(); document.querySelector("#app .seg")?.scrollIntoView({block:"start",behavior:"smooth"}); });
+  document.querySelectorAll("[data-kcbf]").forEach(a=>a.onclick=e=>{ e.preventDefault(); const v=a.dataset.kcbf; if(v==="sub"||v==="subzahlen"){ S.buchAnsicht="sub"; S.kcFilter=v==="sub"?"pruefen":"zahlen"; S.kcSel=""; } else if(v==="rechnungen") S.buchAnsicht=v; else { S.buchAnsicht="berichte"; S.buchFilter=v; S.buchSel=""; } render(); document.querySelector("#app .seg")?.scrollIntoView({block:"start",behavior:"smooth"}); });
   if(S.buchAnsicht==="sub"&&can.planen()) bindKontrolle(r);
   $("#stSet") && ($("#stSet").onclick=steuerDialog);
   const panel=$("#buchPanel");
@@ -4253,6 +4257,12 @@ function subPruefpunkte(e,fotos){
   const g=abrGruppe(o); if(g){ const a=abgleich(g); if(!a.ohnePos&&!a.keinBericht) add(a.fehlt.length?false:true,a.fehlt.length?"meta hat weniger abgerechnet":"meta-Abrechnung passt",a.fehlt.map(fehltText).join(" · ")); }
   return {P,men,nw,so,rk,fk,seine};
 }
+// Rechnung des Subunternehmers: kommt per Mail ins meta-Postfach, der Server hängt sie an den Auftrag
+function subRgBox(o,u){ const r=o.subRechnung?.[u], bz=o.subBezahlt?.[u], name=esc(String(nameOf(u)).split(" ")[0]);
+  if(!r) return `<div class="kc-rg small mute">🧾 Noch keine Rechnung von ${name} im meta-Postfach.${bz?` · ✓ als bezahlt markiert ${new Date(bz.am).toLocaleDateString("de-DE")}`:""}</div>`;
+  return `<div class="kc-rg ${bz?"ok":"warn"}"><div class="row between" style="flex-wrap:wrap;gap:8px"><div><b>🧾 Rechnung von ${name}</b> <span class="small mute">${new Date(r.datum||r.am).toLocaleDateString("de-DE")} · ${esc(r.betreff||"")}</span>
+    <div class="small">${bz?`<span style="color:var(--ok);font-weight:700">✓ bezahlt am ${new Date(bz.am).toLocaleDateString("de-DE")}</span>`:`<b style="color:#a87b00">Bitte prüfen und bezahlen</b>`}</div></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-subrg="${esc(o.id)}|${esc(u)}">📄 Rechnung ansehen</button>${bz?`<button class="btn sm ghost" data-subbz="${esc(o.id)}|${esc(u)}|0">Doch nicht bezahlt</button>`:`<button class="btn sm ok" data-subbz="${esc(o.id)}|${esc(u)}|1">✓ Bezahlt</button>`}</div></div></div>`; }
 function kontrolleDetail(e){
   if(!e) return `<div class="empty">Links einen Bericht wählen.</div>`;
   const {o,u}=e, laedt=S.fotoFor!==o.id||S.fotosGeladen!==o.id, fotos=laedt?[]:Object.values(S.fotos).filter(f=>f.auftragId===o.id&&f.kat!=="unterlagen"&&/^image/.test(f.typ||"image")).sort((a,c)=>(a.am||0)-(c.am||0));
@@ -4281,6 +4291,7 @@ function kontrolleDetail(e){
     <div><div class="kc-h">📷 Fotos &amp; Dokumente${andere?` <span class="small mute">(${andere} weitere von anderen)</span>`:""}</div>
      ${laedt?`<div class="small mute">Fotos werden geladen …</div>`:alleF||`<div class="small mute">Keine Fotos von ${esc(nameOf(u))} zu diesem Auftrag.</div>`}</div>
    </div>
+   ${subRgBox(o,u)}
    <div class="kc-knoepfe">
     ${e.st==="pruefen"&&!e.nur&&o.berichtStatus==="pruefung"?`<button class="btn ok" id="kcOk">✓ Korrekt &amp; übernehmen</button>`:""}
     ${e.st==="pruefen"&&e.nur?`<a class="btn ok" href="#a-${esc(o.id)}">Anteil im Auftrag bestätigen ›</a>`:""}
@@ -4288,7 +4299,9 @@ function kontrolleDetail(e){
     <button class="btn ghost" id="kcNachricht">💬 Rückfrage an ${esc(String(nameOf(u)).split(" ")[0])}</button>
     <a class="btn ghost" href="#a-${esc(o.id)}">Zum Auftrag ›</a></div>`;
 }
-const KC_FILTER=[["pruefen","📥 Zu prüfen"],["fehlt","⏳ Nicht abgegeben"],["ok","✓ Geprüft"],["alle","Alle"]];
+const KC_FILTER=[["pruefen","📥 Zu prüfen"],["zahlen","🧾 Zu bezahlen"],["fehlt","⏳ Nicht abgegeben"],["ok","✓ Geprüft"],["alle","Alle"]];
+const subZahlen=x=>!!(x.o.subRechnung?.[x.u]&&!x.o.subBezahlt?.[x.u]);
+const kcPasst=(x,k)=>k==="alle"||(k==="zahlen"?subZahlen(x):x.st===k);
 function viewKontrolle(sel){
   const breit=buchBreit(), alle=buchAuftraege().map(o=>({o,s:buchStand(o)})), n=k=>alle.filter(r=>r.s.k===k).length;
   const wartetLang=alle.filter(r=>r.s.k==="wartet"&&Date.now()-(r.o.berichtGesendetAm||r.o.abschluss?.am||Date.now())>14*864e5).length;
@@ -4297,13 +4310,14 @@ function viewKontrolle(sel){
   const subs=subEintraege(), sp=subs.filter(x=>x.st==="pruefen").length;
   const k=(t,z,sub,link,farbe,filter="")=>`<a class="kc-k ${z?farbe:"gut"}" href="${link}"${filter?` data-kcbf="${filter}"`:""}><div class="small">${t}</div><b>${z}</b><div class="small mute">${z?sub:"✓ alles erledigt"}</div></a>`;
   const f=KC_FILTER.find(x=>x[0]===S.kcFilter)||KC_FILTER[0], wer=S.kcWer||"";
-  const liste=subs.filter(x=>(f[0]==="alle"||x.st===f[0])&&(!wer||x.u===wer));
+  const liste=subs.filter(x=>(kcPasst(x,f[0]))&&(!wer||x.u===wer));
   if(sel) S.kcSel=sel; if(!liste.some(x=>x.key===S.kcSel)&&breit) S.kcSel=liste[0]?.key||"";
   const akt=subs.find(x=>x.key===S.kcSel);
   const leute=[...new Set(subs.map(x=>x.u))];
   if(!breit&&akt&&sel) return `<button class="back" data-back="kontrolle">‹ Kontrollcenter</button><div class="card">${kontrolleDetail(akt)}</div>`;
+  if(!breit&&sel&&!akt) return `<button class="back" data-back="kontrolle">‹ Kontrollcenter</button><div class="empty">Dieser Bericht ist nicht mehr in der Liste.</div>`;
   let h=`<div class="small mute" style="margin-bottom:8px">Was der Subunternehmer eingetragen hat, links seine Angaben, rechts seine Fotos. Passt alles: „Korrekt & übernehmen“ – dann kann der Bericht an meta.</div>
-   <div class="fzeile" style="margin-bottom:8px">${KC_FILTER.map(([kk,l])=>`<button class="fp ${f[0]===kk?"on":""}" data-kcf="${kk}">${l} <b>${subs.filter(x=>(kk==="alle"||x.st===kk)&&(!wer||x.u===wer)).length}</b></button>`).join("")}</div>
+   <div class="fzeile" style="margin-bottom:8px">${KC_FILTER.map(([kk,l])=>`<button class="fp ${f[0]===kk?"on":""}" data-kcf="${kk}">${l} <b>${subs.filter(x=>(kcPasst(x,kk))&&(!wer||x.u===wer)).length}</b></button>`).join("")}</div>
    ${leute.length>1?`<div class="fzeile" style="margin-bottom:10px"><button class="fp ${!wer?"on":""}" data-kcw="">Alle</button>${leute.map(u=>`<button class="fp ${wer===u?"on":""}" data-kcw="${esc(u)}">${esc(nameOf(u))}</button>`).join("")}</div>`:""}`;
   const zeile=x=>{ const st=x.st==="ok"?["ok","✓ geprüft"]:x.st==="fehlt"?["warn","⏳ nicht abgegeben"]:["warn","📥 prüfen"];
     return `<button class="order${S.kcSel===x.key?" buch-on":""}" data-kc="${esc(x.key)}" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer">
@@ -4325,6 +4339,14 @@ function bindKontrolle(r){
   const ok=$("#kcOk"); if(ok) ok.onclick=async()=>{ ok.disabled=true; const jetzt=Date.now(), bp={berichtStatus:"bereit",bestaetigtAm:jetzt,bestaetigtVon:myId(),subGeprueftAm:jetzt,subGeprueftVon:myId()};
     await upd(orderPath(id),bp); S.orders[id]={...S.orders[id],...bp}; S.sync?.run({subFreigabe:id}).catch(()=>{}); toast("✓ Korrekt übernommen",2600); render(); };
   const be=$("#kcBericht"); if(be) be.onclick=()=>berichtAnsicht(id);
+  document.querySelectorAll("[data-subrg]").forEach(b=>b.onclick=async()=>{ const [oid,u]=b.dataset.subrg.split("|"), r=S.orders[oid]?.subRechnung?.[u]; if(!r) return;
+    b.disabled=true; try{ const l=(await mailAnhaenge({threadId:r.threadId,msgId:r.msgId})).filter(a=>/pdf/i.test(a.mimeType||a.filename||""));
+      if(!l.length) throw new Error("kein PDF"); const x=await mailAnhangBlob(l[0]); dokViewer(URL.createObjectURL(x),"pdf",l[0].filename||"Rechnung",{datei:{blob:x,name:l[0].filename||"Rechnung.pdf"}});
+    }catch(e){ toast("Rechnung konnte nicht geladen werden – sie liegt im meta-Postfach"); } b.disabled=false; });
+  document.querySelectorAll("[data-subbz]").forEach(b=>b.onclick=async()=>{ const [oid,u,ja]=b.dataset.subbz.split("|"), o=S.orders[oid]; if(!o) return;
+    if(ja==="1"&&!await confirmBox("Als bezahlt markieren?",`Die Rechnung von ${nameOf(u)} für ${o.nr} ist bezahlt. Das trägt nur in der App ein – überweisen müsst ihr wie gewohnt selbst.`,"✓ Bezahlt","ok")) return;
+    const sb={...(o.subBezahlt||{})}; if(ja==="1") sb[u]={am:Date.now(),von:myId()}; else delete sb[u];
+    await upd(orderPath(oid),{subBezahlt:sb}); S.orders[oid]={...o,subBezahlt:sb}; toast(ja==="1"?"✓ Als bezahlt eingetragen":"Zurückgesetzt"); render(); });
   const na=$("#kcNachricht"); if(na) na.onclick=()=>modal(`<h2>💬 Rückfrage an ${esc(nameOf(akt.u))}</h2><div class="small mute" style="margin-bottom:8px">Geht als Nachricht in der App an ${esc(nameOf(akt.u))}, zu Auftrag ${esc(akt.o.nr)}.</div>
      <textarea class="i" id="kcText" style="min-height:110px" placeholder="z. B. Bitte noch ein Foto vom Passschnitt nachreichen."></textarea>
      <div style="display:grid;gap:8px;margin-top:12px"><button class="btn pri block" id="kcSend">Senden</button><button class="btn ghost block" data-close>Abbrechen</button></div>`,(m,close)=>{

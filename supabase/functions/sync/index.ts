@@ -933,6 +933,37 @@ async function abruf(db: any, quelle: string, nachholen = "", opt: { abfrage?: s
   return { log, ...z, weitere };
 }
 
+// ---------- Rechnung eines Subunternehmers kommt ins meta-Postfach → beim Auftrag vermerken, Chefs benachrichtigen ----------
+let subAdrCache: Record<string, string> | null = null;
+async function subAdressen(db: any) { // E-Mail → uid aller Subunternehmer
+  if (subAdrCache) return subAdrCache; const m: Record<string, string> = {};
+  const rollen = (await getDoc(db, "einstellungen", "rollen")) || {};
+  for (const [uid, r] of Object.entries(rollen.map || {})) { if (r !== "sub") continue;
+    try { const { data } = await db.auth.admin.getUserById(uid); const e = String(data?.user?.email || "").toLowerCase(); if (e) m[e] = uid; } catch (_) { /* weiter */ } }
+  return (subAdrCache = m);
+}
+async function subRechnungMerken(db: any, id: string, m: any, orders: any) {
+  const pdf = (m.attachments || []).filter((a: any) => a.id && /pdf/i.test(typVon(a)));
+  if (!pdf.length) return false;
+  const kopf = [m.subject || "", ...pdf.map((a: any) => a.filename || "")].join(" ");
+  if (!/rechnung|invoice|gutschrift|abrechnung/i.test(kopf)) return false;
+  const mail = (String(m.sender || "").match(/[\w.+-]+@[\w.-]+\.\w+/) || [""])[0].toLowerCase();
+  const uid = (await subAdressen(db))[mail]; if (!uid) return false;
+  const text = kopf + " " + String(m.plaintextBody || textAusHtml(m.htmlBody) || "").slice(0, 4000);
+  let ids = Object.entries(orders || {}).filter(([, o]: any) => o?.nr && !o.storniert && (text.includes(o.nr) || text.includes(String(o.nr).replace("/", "-")))).map(([k]) => k);
+  if (!ids.length && id) ids = [id];
+  if (!ids.length) return false;
+  const nrs: string[] = [];
+  for (const oid of ids) {
+    const o = await getDoc(db, "auftraege", oid); if (!o) continue;
+    if (o.subRechnung?.[uid]?.msgId === m.id) continue;
+    await updDoc(db, "auftraege", oid, { subRechnung: { ...(o.subRechnung || {}), [uid]: { am: Date.now(), datum: Date.parse(m.date) || Date.now(), msgId: m.id, threadId: m.threadId, betreff: String(m.subject || "").slice(0, 200), dateien: pdf.map((a: any) => a.filename || "Rechnung.pdf"), von: mail } } });
+    nrs.push(o.nr || oid);
+  }
+  if (nrs.length) await pushSenden(db, await chefIds(db), { titel: `🧾 Rechnung vom Subunternehmer`, text: `${String(m.sender || mail).replace(/<.*>/, "").trim() || mail} · Auftrag ${nrs.join(", ")} – bitte prüfen und bezahlen`, url: "#buch" });
+  return nrs.length > 0;
+}
+
 // ---------- Sichtabnahme kommt unterschrieben zurück → sofort an meta weiterleiten (vom meta-Postfach) ----------
 const abnahmeDateien = (m: any) => { const l = (m.attachments || []).filter((a: any) => a.id && (/pdf/i.test(typVon(a)) || (/^image\//i.test(a.mimeType || "") && (a.size || 0) > 40000)) && !/^image0\d\d\./i.test(a.filename || "") && !/logo|banner|signatur|img_(fb|yt|in|it|pin)_/i.test(a.filename || ""));
   return l.filter((a: any) => /pdf/i.test(typVon(a))); }; // nur PDFs: Bilder sind oft Logos, Signaturen oder Abwesenheitsnotizen
@@ -1542,6 +1573,7 @@ async function mailArchiv(db: any, budget = 45_000, probe = false) {
       erg.neu++; if (z.id) { erg.zugeordnet++; geaendert.add(z.id); } else if (system) erg.ignoriert = (erg.ignoriert || 0) + 1; else erg.offen++;
       if (erg.beispiele.length < 15) erg.beispiele.push({ betreff: doc.betreff.slice(0, 70), auftrag: z.id ? (orders[z.id]?.nr || z.id) : "–", grund: z.grund });
       if (!probe) await setDoc(db, "mails", did, doc);
+      if (!probe && !doc.aus) { try { if (await subRechnungMerken(db, z.id, m, orders)) erg.subRechnungen = (erg.subRechnungen || 0) + 1; } catch (e) { console.error("Sub-Rechnung", e); } }
       if (!probe && z.id && !doc.aus) {
         try { if (await abnahmeWeiterleiten(db, z.id, m)) { erg.abnahmen = (erg.abnahmen || 0) + 1; continue; } } catch (e) { console.error("Sichtabnahme weiterleiten", e); }
         const frisch = doc.datum > Date.now() - 864e5; let korr = false;
