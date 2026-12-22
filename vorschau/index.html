@@ -816,6 +816,7 @@ details.sk>summary b{white-space:normal}
 .kc-rg{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--greybg,#f3f4f6)}.kc-rg.warn{background:#fff7e0;border-left:4px solid #f5b301}.kc-rg.ok{background:#eaf7ee;border-left:4px solid var(--ok)}
 .tacho-k{margin-top:6px;display:inline-flex}
 .vl{max-height:360px;overflow:auto;font-size:13px}.vl-z{padding:5px 0;border-bottom:1px solid var(--line);line-height:1.35}.vl-t{color:#8a93a3;font-size:12px;margin-right:6px}
+.kwv{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg2,#f4f6f9);display:grid;gap:3px}
 .ein-s{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--greybg,#eef0f3);color:#8a93a3;font-weight:800;font-size:12px;margin-right:8px}.ein-s.ok{background:var(--ok);color:#fff}.ein-s.bad{background:var(--bad);color:#fff}
 details.ein>summary{display:flex;align-items:center;cursor:pointer;list-style:none}details.ein>summary::-webkit-details-marker{display:none}
 .ein-tipp{background:#f2f6ff;border-left:4px solid var(--accent,#1d4ed8);border-radius:8px;padding:10px 12px;margin:6px 0 8px;font-size:13px;line-height:1.5}
@@ -922,7 +923,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="38966b0a0677";</script>
+<script>window.JD_BUILD="45d0e0bf7cea";</script>
 </head>
 <body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
@@ -3134,7 +3135,7 @@ function viewDetail(id){
     ${can.planen()&&o.terminStatus==="fest"&&o.termin?`<button class="btn sm ghost" id="kalBtn" style="margin-top:10px">📅 ${o.kalender?.termin===o.termin?"Im Google Kalender ✓ – erneut senden":"In Google Kalender eintragen"}</button>`:""}
     ${can.planen()&&SERIEN().length&&!o.einsatz?.fertigAm?serieWahl(o,true):""}
     ${can.planen()&&(o.monteure||[]).some(m=>S.roles[m]==="sub")?`<label class="gem-k"><input type="checkbox" id="gemeinsam" ${gem(o)?"checked":""}><span><b>🤝 Zusammen mit dem Subunternehmer</b><span class="small mute" style="display:block">Jeder trägt nur ein, was er selbst montiert hat – der Sub unter „Mein Anteil“. Im Bericht an meta wird alles zusammengezählt; den schickst du.</span></span></label>`:""}
-    ${S.isOwner&&!o.storniert?`<button class="btn sm ghost" id="kwSchieben" style="margin-top:12px">↔ In andere KW verschieben${o.kw?` (jetzt KW ${o.kw})`:""}</button>${(o.kwVerschoben||[]).slice(-3).map(v=>`<div class="small mute" style="margin-top:4px">↔ KW ${esc(v.von||"–")} → KW ${esc(v.nach)} am ${fmtDT(v.am)}: ${esc(v.grund)}${v.mail?" · meta per Mail informiert":""}</div>`).join("")}`:""}
+    ${S.isOwner&&!o.storniert?`<button class="btn sm ghost" id="kwSchieben" style="margin-top:12px">↔ In andere KW verschieben${o.kw?` (jetzt KW ${o.kw})`:""}</button>${kwVerschobenHtml(o)}`:""}
     ${can.planen()&&!o.storniert?`<button class="btn sm ghost" id="stornoSetzen" style="margin-top:12px;color:var(--bad)">❌ Auftrag als storniert markieren</button>`:""}
   `));
 
@@ -6019,6 +6020,11 @@ async function doppeltKlaeren(id,k){ const o=S.orders[id], lab=(S.lohnPos.find(p
         if(l.uid!==myId()) nachrichtSenden(id,`📉 ${nameOf(l.uid)}: ${lab} war doppelt eingetragen – gezählt wird sie bei ${[...bleibt].map(nameOf).join(", ")}. Deine ${fmtZahl(alt)} sind gestrichen.`,l.uid); }
       await upd(orderPath(id),{doppeltOk:{[k]:{am:Date.now(),von:myId(),bei:[...bleibt]}}}); close(); toast("✓ Geklärt"); render(true); };
   }); }
+function kwVerschobenHtml(o){ const l=o.kwVerschoben||[]; if(!l.length) return ""; const v=l[l.length-1];
+  const st=v.bestaetigtAm?`<span style="color:var(--ok)">✓ meta hat KW ${esc(v.nach)} übernommen (${kurzDatum(v.bestaetigtAm)})</span>`
+    :o.kwMetaAlt?`<span style="color:var(--warn)">⚠️ meta führt in der Wochenübersicht noch KW ${esc(o.kwMetaAlt.kw)} – bei uns bleibt KW ${esc(v.nach)}</span>`
+    :v.mail?(v.mailAm?`📧 Mail an meta gesendet ${fmtDT(v.mailAm)} – wartet, bis meta es übernimmt`:"📧 Mail an meta geht gleich raus"):"meta wurde nicht per Mail informiert";
+  return `<div class="kwv"><b>↔ Verschoben von KW ${esc(v.von||"–")} in KW ${esc(v.nach)}</b><div class="small">${esc(v.grund)} · ${fmtDT(v.am)}${v.uid?" · "+esc(nameOf(v.uid)):""}</div><div class="small">${st}</div>${l.length>1?`<div class="small mute">vorher schon ${l.length-1}× verschoben</div>`:""}</div>`; }
 /* ---------- Planung: Auftrag in eine andere KW schieben, meta bekommt eine Mail aus dem meta-Postfach ---------- */
 const KW_GRUND=["Mit dem Bauleiter besprochen","Baustelle nicht fertig","Kunde wünscht es","Material fehlt","Unsere Planung","Sonstiges"];
 function kwSchiebenDialog(id){ const o=S.orders[id], jetzt=isoWeek(new Date()); let grund=KW_GRUND[0];
@@ -6037,10 +6043,12 @@ function kwSchiebenDialog(id){ const o=S.orders[id], jetzt=isoWeek(new Date()); 
       const anL=m.querySelector("#kwA").value.split(/[,;\s]+/).map(x=>x.trim()).filter(x=>/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(x));
       if(grund==="Sonstiges"&&!t) return toast("Bitte kurz den Grund schreiben"); if(mail&&!anL.length) return toast("Bitte eine Adresse bei meta eintragen");
       const g=grund+(t?": "+t:""), eintrag={von:o.kw?`${o.kw}`:"",nach:`${kw}`,jahr,grund:g,am:Date.now(),uid:myId(),mail};
+      if(!await confirmBox("Verschieben bestätigen",esc(`Auftrag ${o.nr} ${o.kw?`von KW ${o.kw} `:""}in KW ${kw}/${jahr}.\nGrund: ${g}${mail?`\n\nmeta bekommt sofort eine Mail (${anL.join(", ")}) mit der Bitte, es auch in ihren Unterlagen und der Wochenübersicht zu ändern.`:""}`).replace(/\n/g,"<br>"),"Ja, verschieben")) return;
       await upd(orderPath(id),{kw,jahr,kwVerschoben:[...(o.kwVerschoben||[]),eintrag]});
       if(mail){ const firma=S.settings?.monteurName||FIRMA();
-        const text=`Guten Tag,\n\nbitte den folgenden Auftrag ${o.kw?`von KW ${o.kw} `:""}in KW ${kw}/${jahr} verschieben:\n\nAuftrag ${o.nr}${o.bauvorhaben?" – "+o.bauvorhaben:""}${adresseOf(o)?"\n"+adresseOf(o):""}\n\nGrund: ${g}\n\nDas ist so mit uns abgesprochen. Bei Fragen erreichen Sie uns unter ${S.settings?.firmenTelefon||""}.\n\nMit freundlichen Grüßen\n${firma}`;
-        await setDoc("lohn/mailausgang-kw-"+id.replace(/[^\w-]/g,"")+"-"+Date.now(),{status:"offen",an:anL,betreff:`Auftrag ${o.nr}: bitte in KW ${kw} verschieben`,text,auftragId:id,am:Date.now(),von:myId()});
+        const tel=S.settings?.firmenTelefon||"";
+        const text=`Guten Tag,\n\nder folgende Auftrag wird ${o.kw?`von KW ${o.kw} `:""}in KW ${kw}/${jahr} verschoben:\n\nAuftrag ${o.nr}${o.bauvorhaben?" – "+o.bauvorhaben:""}${adresseOf(o)?"\n"+adresseOf(o):""}\nNeue Montagewoche: KW ${kw}/${jahr}\nGrund: ${g}\n\nBitte ändern Sie den Termin auch in Ihren Unterlagen (Disposition, Produktion/Versand und Wochenübersicht) und bestätigen Sie uns kurz per Antwort auf diese Mail.\n\n${tel?`Bei Fragen erreichen Sie uns unter ${tel}.\n\n`:""}Mit freundlichen Grüßen\n${firma}`;
+        await setDoc("lohn/mailausgang-kw-"+id.replace(/[^\w-]/g,"")+"-"+Date.now(),{status:"offen",an:anL,betreff:`Auftrag ${o.nr}: Verschiebung in KW ${kw}/${jahr} – bitte in Ihren Unterlagen ändern`,text,auftragId:id,kwEintrag:eintrag.am,am:Date.now(),von:myId()});
         if(anL.join(", ")!==S.settings?.planungEmail){ S.settings={...S.settings,planungEmail:anL.join(", ")}; setDoc("einstellungen/allgemein",S.settings); } }
       close(); toast(`↔ In KW ${kw} verschoben${mail?" – meta bekommt in ca. 1 Minute eine Mail":""}`,3500); };
   }); }

@@ -348,6 +348,14 @@ async function pushSubFreigabe(db: any, id: string) {
 // ---------- Terminabstimmung mit dem Bauleiter ----------
 const berlinZeit = (t: number) => new Date(t).toLocaleString("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
 // Kalenderwochen (Schlüssel „2026-49“) für die KW-Anfrage
+// Von uns verschoben (mit dem Bauleiter besprochen): die KW von meta gilt erst wieder, wenn meta sie übernommen hat
+function kwSchutz(ex: any, kw: any, jahr: any, d: number, p: any) {
+  const l = ex?.kwVerschoben || [], v = l[l.length - 1];
+  if (!v || v.bestaetigtAm || !kw) return false;
+  if (+kw === +v.nach && (!jahr || !v.jahr || +jahr === +v.jahr)) { p.kwVerschoben = l.map((x: any, i: number) => i === l.length - 1 ? { ...x, bestaetigtAm: d } : x); p.kwMetaAlt = null; return false; }
+  if (d < v.am) return true; // ältere Mail von meta
+  p.kwMetaAlt = { kw: +kw, jahr: +jahr || null, am: d }; return true; // meta führt noch die alte KW
+}
 function isoKw(d: Date) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const day = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - day); const y = x.getUTCFullYear(); return { kw: Math.ceil(((x.getTime() - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7), jahr: y }; }
 function kwMontag(jahr: number, kw: number) { const s = new Date(Date.UTC(jahr, 0, 4)); const d = s.getUTCDay() || 7; s.setUTCDate(s.getUTCDate() - d + 1 + (kw - 1) * 7); return s; }
 const ddmm = (d: Date, j = false) => `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${j ? d.getUTCFullYear() : ""}`;
@@ -768,7 +776,8 @@ async function abruf(db: any, quelle: string, nachholen = "", opt: { abfrage?: s
               await setDoc(db, "auftraege", id, doc); orders[id] = doc; z.neu++;
             } else {
               const p: any = {};
-              ["vorgang", "bauvorhaben", "plzOrt", "kabinen", "versand", "kw", "jahr"].forEach((k) => { if (r[k] && r[k] !== ex[k]) p[k] = r[k]; });
+              const halten = kwSchutz(ex, r.kw, r.jahr, d, p);
+              ["vorgang", "bauvorhaben", "plzOrt", "kabinen", "versand", ...(halten ? [] : ["kw", "jahr"])].forEach((k) => { if (r[k] && r[k] !== ex[k]) p[k] = r[k]; });
               if (p.versand && !/nicht/i.test(p.versand) && (!ex.prodStatus || ["offen", "in_produktion", "produziert"].includes(ex.prodStatus))) p.prodStatus = "abholbereit";
               if (Object.keys(p).length) { await updDoc(db, "auftraege", id, { ...p, uebersichtAm: d }); Object.assign(ex, p); z.aktualisiert++; }
             }
@@ -779,6 +788,7 @@ async function abruf(db: any, quelle: string, nachholen = "", opt: { abfrage?: s
             const id = findeAuftrag(orders, zs.nr) || idOf(zs.nr);
             const data: any = { kw: zs.kw, jahr: zs.jahr, zusage: true, abholung: zs.abholung, zusageMail: { msgId: m.id, viewUrl: m.viewUrl || "", am: d } };
             if (zs.kabinen) data.kabinen = zs.kabinen;
+            if (orders[id] && kwSchutz(orders[id], zs.kw, zs.jahr, d, data)) { delete data.kw; delete data.jahr; }
             // neue Montagezusage nach einem Widerruf/Storno: Auftrag ist wieder aktiv
             if (orders[id]?.storniert && (orders[id].storniert.am || 0) < d) { data.storniert = null; data.stornoAufgehobenAm = d; }
             if (!orders[id] && opt.nurBestehende) { st.msgs[m.id] = 1; continue; }
@@ -1525,6 +1535,9 @@ async function mailAusgang(db: any) {
     try {
       const m = await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ to: an, subject: String(d.betreff), body: String(d.text) }) }) });
       await updDoc(db, "lohn", r.id, { status: "gesendet", gesendetAm: Date.now(), msgId: m?.id || "", threadId: m?.threadId || "" });
+      // gehört die Mail zu einem Auftrag, steht sie sofort in seinen Mails (Antworten von meta im selben Verlauf kommen dazu)
+      if (d.auftragId && m?.id) await setDoc(db, "mails", mailDocId(m.id), { auftragId: d.auftragId, zuordnung: "auto", grund: "Aus der App gesendet", threadId: m.threadId || "", msgId: m.id, von: "App", an: an.join(", "), betreff: String(d.betreff), datum: Date.now(), snippet: String(d.text).slice(0, 300), text: String(d.text).slice(0, 12000), aus: true, anh: [], link: "" });
+      if (d.auftragId && d.kwEintrag) { const o = await getDoc(db, "auftraege", d.auftragId); const l = (o?.kwVerschoben || []).map((v: any) => v.am === d.kwEintrag ? { ...v, mailAm: Date.now(), threadId: m?.threadId || "" } : v); if (o) await updDoc(db, "auftraege", d.auftragId, { kwVerschoben: l }); }
     } catch (e: any) { await updDoc(db, "lohn", r.id, { status: "fehler", fehler: e.message || String(e) }); }
   }
 }
