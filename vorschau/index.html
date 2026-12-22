@@ -909,7 +909,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="b2688b213d3c";</script>
+<script>window.JD_BUILD="0c86df9c820b";</script>
 </head>
 <body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
@@ -3537,10 +3537,14 @@ function thumbs(list, kat, canAdd){
   ${canAdd&&!S.assets?`<div class="small mute">Fotos hochladen ist für dich gerade nicht freigeschaltet (Zugriff als „Bearbeiter“ nötig).</div>`:""}`;
 }
 // Reklamation: wer hat sie verursacht? JD Brüder (Monteur-Nr.), ein eingeteilter Monteur/Sub oder meta (Fertigung)
-function verursacherListe(o){ // feste Auswahl (Wunsch Inhaber 22.12.2026)
-  return [["jd",`JD Brüder (${S.settings?.monteurNr||"286"})`],["meta","meta (Fertigung)"],["bau","Bauseits (Kunde / andere Gewerke)"],["sergio","Sergio"],["caro","Caro"],["mitarbeiter","Mitarbeiter"]];
+function verursacherListe(o){ // immer meta und Bauseits, dazu alle, die in der App angemeldet sind (Wunsch Inhaber 22.12.2026)
+  const ids=[...new Set([S.settings?.ownerId,...Object.keys(S.roles||{}).filter(k=>S.roles[k]!=="hersteller")].filter(Boolean))];
+  loadProfiles(ids);
+  const name=u=>S.rolesInfo?.[u]?.firma||S.profiles?.[u]?.name||"";
+  const leute=ids.map(u=>["u:"+u,name(u)]).filter(([,n])=>n&&!/test|jd\.brueder\.meta|@/i.test(n)).sort((a,b)=>a[1].localeCompare(b[1],"de"));
+  return [["meta","meta (Fertigung)"],["bau","Bauseits (Kunde / andere Gewerke)"],...leute];
 }
-const verursacherText=r=>{ const v=r?.verursacher||""; if(!v) return ""; if(v==="jd") return `JD Brüder (${S.settings?.monteurNr||"286"})`; if(v==="meta") return "meta (Fertigung)"; if(v==="bau") return "Bauseits"; if(v==="sergio") return "Sergio"; if(v==="caro") return "Caro"; if(v==="mitarbeiter") return "Mitarbeiter"; if(v==="spedition") return "Spedition / Transport"; if(v==="unklar") return "noch unklar"; if(v.startsWith("u:")) return nameOf(v.slice(2)); return v; };
+const verursacherText=r=>{ const v=r?.verursacher||""; if(!v) return ""; if(v==="jd") return `JD Brüder (${S.settings?.monteurNr||"286"})`; if(v==="meta") return "meta (Fertigung)"; if(v==="bau") return "Bauseits"; if(v==="sergio") return "Sergio"; if(v==="caro") return "Caro"; if(v==="mitarbeiter") return "Mitarbeiter"; if(v==="spedition") return "Spedition / Transport"; if(v==="unklar") return "noch unklar"; if(v.startsWith("u:")){ const u=v.slice(2); return S.rolesInfo?.[u]?.firma||S.profiles?.[u]?.name||nameOf(u); } return v; };
 const verursacherWahl=(o,sel="")=>`<label class="f">Verursacher – wer hat es verursacht? *</label><div class="erf-wahl vu-wahl">${[...verursacherListe(o),...(sel&&!verursacherListe(o).some(([k])=>k===sel)?[[sel,verursacherText({verursacher:sel})||sel]]:[])].map(([k,l])=>`<button type="button" class="fp ${sel===k?"on":""}" data-vu="${esc(k)}">${esc(l)}</button>`).join("")}</div><div class="small mute" style="margin-top:4px">Wer hat den Schaden/Fehler verursacht? Bleibt intern – steht nicht im Bericht an meta.</div>`;
 const verursacherBinden=m=>m.querySelectorAll("[data-vu]").forEach(b=>b.onclick=()=>{ const an=!b.classList.contains("on"); m.querySelectorAll("[data-vu]").forEach(x=>x.classList.remove("on")); if(an) b.classList.add("on"); });
 const verursacherWert=m=>m.querySelector("[data-vu].on")?.dataset.vu||"";
