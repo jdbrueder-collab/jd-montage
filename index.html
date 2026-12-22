@@ -813,6 +813,11 @@ details.sk>summary b{white-space:normal}
 .mn span{min-width:0}.mn b{display:block;font-size:14.5px;font-weight:750;letter-spacing:-.01em}
 .mn small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mn.korr{background:#ffe98a;color:#3d2f00}.mn.korr small,.mn.korr .ic{color:#5c4700}
+.abl{display:flex;gap:3px;margin:7px 0 4px}.abl-s{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:10px;line-height:1.15;color:var(--mute);position:relative}
+.abl-s i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--greybg,#eef0f3);color:#8a93a3;margin-bottom:3px;border:1px solid var(--line,#e2e5ea)}
+.abl-s em{font-style:normal;font-weight:700;font-size:9.5px}.abl-s.ok i{background:var(--ok);border-color:var(--ok);color:#fff}.abl-s.ok em{color:var(--ok)}
+.abl-s.warn i{background:#f5b301;border-color:#f5b301;color:#1a1a1a}.abl-s.warn em{color:#a87b00}.abl-s.bad i{background:var(--bad);border-color:var(--bad);color:#fff}.abl-s.bad em{color:var(--bad)}
+.abl-s:not(:last-child)::after{content:"";position:absolute;top:12px;left:calc(50% + 14px);right:calc(-50% + 14px);height:2px;background:var(--line,#e2e5ea)}.abl-s.ok:not(:last-child)::after{background:var(--ok)}
 .mns{margin-bottom:14px}.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.st-k{background:var(--greybg);border-radius:10px;padding:10px}.st-k b{font-size:19px;display:block;margin:2px 0}.st-bar{display:grid;grid-template-columns:minmax(110px,1fr) 2fr auto;gap:8px;align-items:center;padding:5px 0}.st-bar>div{background:var(--greybg);border-radius:6px;height:12px;overflow:hidden}.st-bar i{display:block;height:100%;border-radius:6px}.st-mini{background:var(--greybg);border-radius:4px;height:6px;margin-bottom:3px;overflow:hidden}.st-mini i{display:block;height:100%;background:var(--ok)}.st-mini.r i{background:var(--bad)}.st-verlauf tr.on td{font-weight:700}.fzeile a.fp{text-decoration:none}.fzeile a.fp:not(.on){color:inherit}.st-verlauf{width:100%;font-size:13px}.kc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kc-k{display:block;text-decoration:none;color:inherit;background:var(--card,#fff);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:10px 12px}.kc-k b{font-size:22px;display:block;margin:2px 0}.kc-k.gut{border-left-color:var(--ok)}.kc-k.warn{border-left-color:#d9a400}.kc-k.bad{border-left-color:var(--bad)}.kc-k.info{border-left-color:var(--info)}.kc-zwei{display:grid;gap:14px;margin-top:12px}.kc-h{font-weight:700;margin-bottom:6px}.kc-pp{display:grid;gap:6px}.kc-p{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:10px}.kc-p.bad{background:var(--badbg,rgba(220,38,38,.08));border-color:rgba(220,38,38,.35)}.kc-p.warn{background:rgba(217,164,0,.08)}.kc-p>span{flex:none;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}.kc-ok{background:var(--ok)}.kc-bad{background:var(--bad)}.kc-warn{background:#d9a400}.kc-info{background:var(--mute)}.kc-fg{margin-bottom:10px}.kc-split{grid-template-columns:minmax(260px,300px) minmax(0,1fr)}.kc-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.kc-knoepfe .btn{flex:1 1 auto}@media(min-width:1100px){.kc-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}#kcPanel{container-type:inline-size}@container (min-width:480px){.kc-zwei{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.buch-split{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:18px;align-items:start}.buch-liste .order{margin-bottom:10px}.buch-liste .order.buch-on{outline:2px solid var(--ink,#111);outline-offset:-2px}.buch-panel{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow-y:auto;margin:0}.buch-panel h2{font-size:22px}
 .nb{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:10px 0}.nb-kopf,.nb-z,.nb-fuss{display:grid;grid-template-columns:1fr 1fr}.nb-kopf>div{padding:10px 12px;background:var(--bg2,#f5f6f8)}.nb-kopf .nb-r,.nb-z .nb-r,.nb-fuss .nb-r{border-left:1px solid var(--line)}.nb-z>div{padding:8px 12px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nb-z span{flex:1;min-width:0}.nb-z b{font-size:15px}.nb-z.fehlt .nb-r{background:var(--badbg,rgba(220,38,38,.08))}.nb-z.fehlt .nb-l{background:rgba(220,38,38,.03)}.nb-unter{flex-basis:100%;display:flex;align-items:center;gap:8px;margin-top:-2px}.nb-z .nb-l{align-content:flex-start}.nb-st{font-style:normal;font-weight:600;font-size:13px;white-space:nowrap}.nb-st.bad{color:var(--bad)}.nb-st.ok{color:var(--ok)}.nb-st.mut{color:var(--mute)}.nb-fuss>div{padding:10px 12px;border-top:1px solid var(--line)}.st-jahr tr.mut td{color:var(--mute)}.st-jahr tr.st-summe td{border-top:2px solid var(--ink,#111);padding-top:8px}.st-jahr td:nth-child(3){white-space:nowrap}.st-verlauf th,.st-verlauf td{padding:6px 4px}.vg-t th.vg-b,.vg-t td.vg-b{background:var(--infobg)}.vg-t th.vg-m,.vg-t td.vg-m{background:var(--greybg)}.vg-t td.vg-b,.vg-t td.vg-m{text-align:center;font-weight:600}.vg-t{width:100%;font-size:13px}.vg-t th,.vg-t td{padding:6px 5px}.vg-t th{white-space:nowrap}.vg-t td:first-child{word-break:break-word}.rgv-auf{margin-top:10px}.rgv-auf>summary{cursor:pointer;font-weight:600;color:var(--brand);font-size:14px;padding:4px 0}.rgv{color:var(--ink);font-size:12px;line-height:1.45;text-align:left}.rgv-blatt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.rgv-kopf{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}.rgv-r{text-align:right;white-space:nowrap}.rgv-pos{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:6px 0}.rgv-besch{color:var(--mute);font-size:11px;margin-top:2px}.rgv-summe{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border-top:2px solid var(--ink);padding-top:6px;margin-top:2px}.rgv-klein{color:var(--mute);font-size:11px;margin:6px 0 0}.rgv p{margin:6px 0}.rgv-mail{margin-top:10px;background:var(--bg);border-radius:8px;padding:10px}
 .lux-reiter{margin:0 0 8px}.lux-reiter>summary{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-size:13px;font-weight:650;color:var(--ink);cursor:pointer;list-style:none}
@@ -901,7 +906,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="ce824f6d641e";</script>
+<script>window.JD_BUILD="f7f253834bcc";</script>
 </head>
 <body>
 <header class="top">
@@ -2008,6 +2013,7 @@ async function boot(){
   if(S.isOwner) db.doc("lohn/lux").onSnapshot(d=>{ S.lux=d.exists?d.data():{}; scheduleRender(); },()=>{});
   db.collection("luxausweis").onSnapshot(snap=>{ const a={}; snap.docs.forEach(d=>a[d.id]={id:d.id,...d.data()}); S.luxA=a; scheduleRender();
     if(!S.isOwner) Object.values(a).forEach(d=>{ if(d.uid===myId()) fetch("_blob/"+d.assetId).catch(()=>{}); }); },()=>{}); // Badge und A1 gleich aufs Handy holen
+  if(S.isOwner) db.doc("lohn/steuer").onSnapshot(d=>{ S.steuer=d.exists?d.data():{}; scheduleRender(); },()=>{});
   if(S.isOwner) db.doc("lohn/rgabgleich").onSnapshot(d=>{ S.rgAbgl=d.exists?d.data():{}; scheduleRender(); },()=>{});
   if(S.isOwner) db.doc("lohn/preise").onSnapshot(d=>{ S.preise=d.exists?d.data():null; scheduleRender();
     if(S.preise && (S.preise.subStand||0)<2 && !S._subNeu){ S._subNeu=1; setTimeout(()=>savePreise({subStand:2}).catch(e=>console.error(e)),2500); } },()=>{});
@@ -2080,8 +2086,7 @@ function renderNav(){
   if(can.zeit()) items.push(["zeit","⏱️","Zeit",azOffenAlt().length+(can.planen()?urlaubOffen().length:0)+(can.mitarbeiter()&&S.loaded?mitarbeiterOffen():0)]);
   items.push(["rekla","⚠️","Reklam.",meineR]);
   if(can.sub()) items.push(["meine","💶","Abrechnung"]);
-  if(can.finanzen()&&can.planen()) items.push(["kontrolle","🔎","Kontrollcenter",kontrolleZahl()]);
-  if(can.finanzen()) items.push(["buch","📒","Buchhaltung",buchOffen()]);
+  if(can.finanzen()) items.push(["buch","🔎","Kontrollcenter",buchOffen()+(can.planen()?kontrolleZahl():0)]);
   if(can.finanzen()) items.push(["geld","💶","Abrechnung", Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length]);
   if(can.finanzen()) items.push(["statistik","📊","Statistik"]);
   items.push(["setup","⚙️","Setup",S.isOwner?Object.keys(S.anfragen).length+Object.values(S.zugang||{}).filter(z=>!z.code).length:0]); // Setup: Konto, Benachrichtigungen, Abmelden (Chef: alle Einstellungen)
@@ -2105,6 +2110,7 @@ function render(scrollTop){
   if(S.loadErr && !S.loaded){ app.innerHTML=`<div class="empty">${esc(S.loadErr)}</div>`; return; }
   if(!S.loaded){ app.innerHTML=`<div class="empty"><span class="spin"></span><br><br>Aufträge werden geladen …</div>`; return; }
   const r=route();
+  if(r.v==="kontrolle"&&!r.id){ S.buchAnsicht="sub"; history.replaceState(null,"","#buch"); r.v="buch"; } // Kontrollcenter und Buchhaltung sind eine Seite
   app.dataset.v=["detail","fahrten","woche","rekla","geld","buch","zeit","meine","setup","statistik","kontrolle"].includes(r.v)?r.v:"liste"; // für die Computer-Ansicht
   if(r.v!=="detail" && r.v!=="kontrolle" && S.fotoUnsub){ S.fotoUnsub(); S.fotoUnsub=null; S.fotoFor=null; }
   let html=vorschauLeiste();
@@ -3751,16 +3757,92 @@ const buchAuftraege=()=>Object.values(S.orders).filter(o=>!o.storniert&&o.berich
   .sort((a,b)=>(b.berichtGesendetAm||b.abschluss?.am||0)-(a.berichtGesendetAm||a.abschluss?.am||0));
 const buchOffen=()=>can.finanzen()&&S.loaded?buchAuftraege().filter(o=>buchStand(o).k==="abweichung").length:0;
 const BUCH_FILTER=[["zutun","Zu tun",k=>["abweichung","passt","pruefen"].includes(k)],["abweichung","⚠️ Nicht korrekt",k=>k==="abweichung"],["wartet","⏳ Wartet",k=>k==="wartet"],["bericht","📝 Nicht abgeschickt",k=>k==="bericht"],["zurueck","↩︎ Bei meta",k=>k==="zurueck"],["rechnung","💶 Rechnung",k=>["rechnung","bezahlt","ohnePos"].includes(k)],["alle","Alle",()=>true]];
+// ---------- Kontrollcenter: Ablauf je Auftrag (Sub-Bericht → Bericht an meta → Abrechnung → geprüft → Rechnung → bezahlt) ----------
+// Lexware-Rechnungen zu einer meta-Abrechnung (aus dem Rechnungs-Abgleich)
+function kcLexZu(s,Z){ if(!s.g||!Z) return []; return (Z.fz[s.g.fid]?.ids||[]).map(i=>Z.byId[i]).filter(b=>b&&b.status!=="voided"); }
+function ablaufSchritte(o,s,bel,subs){
+  const st=[], add=(t,f,z)=>st.push({t,f,z});
+  if(subs&&subs.length){ const fe=subs.some(x=>x.st==="fehlt"), pr=subs.some(x=>x.st==="pruefen"), ok=subs.every(x=>x.st==="ok");
+    add("Sub-Bericht",fe?"bad":pr?"warn":ok?"ok":"",fe?"fehlt":pr?"kontrollieren":ok?"geprüft":"läuft"); }
+  const raus=berichtVerschickt(o)||!!s.g;
+  add("Bericht an meta",raus?"ok":o.abschluss?"warn":"",raus?"raus":o.abschluss?"abschicken":"");
+  add("Abrechnung von meta",s.g?"ok":raus?"warn":"",s.g?"da":raus?"wartet":"");
+  const k=s.k, gut=["passt","rechnung","bezahlt","ohnePos"].includes(k);
+  add("Abrechnung geprüft",gut?"ok":k==="abweichung"?"bad":["zurueck","pruefen"].includes(k)?"warn":"",gut?"korrekt":k==="abweichung"?"nicht korrekt":k==="zurueck"?"bei meta":k==="pruefen"?"prüfen":"");
+  const rg=["rechnung","bezahlt"].includes(k)||bel.some(b=>b.status!=="draft"), entw=bel.some(b=>b.status==="draft");
+  add("Rechnung",rg?"ok":entw||k==="passt"?"warn":"",rg?"geschrieben":entw?"Entwurf":k==="passt"?"schreiben":"");
+  const bez=k==="bezahlt"||(bel.length&&bel.filter(b=>b.status!=="draft").every(rgBezahlt)&&bel.some(b=>b.status!=="draft"));
+  add("Bezahlt",bez?"ok":rg?"warn":"",bez?"bezahlt":rg?"offen":"");
+  return st;
+}
+const ablaufLeiste=st=>`<div class="abl">${st.map((x,i)=>`<span class="abl-s ${x.f}" title="${esc(x.t+(x.z?": "+x.z:""))}"><i>${x.f==="ok"?"✓":x.f==="bad"?"✗":i+1}</i><span>${esc(x.t)}</span>${x.z?`<em>${esc(x.z)}</em>`:""}</span>`).join("")}</div>`;
+// Mehrwertsteuer aus der Lexware-Rechnung: dieses Geld gehört dem Finanzamt und wird beiseitegelegt
+function mwstVon(bel){ const l=bel.filter(b=>b.status!=="draft"&&b.betrag!=null&&b.netto!=null); if(!l.length) return null;
+  const m=r2(l.reduce((a,b)=>a+(nn(b.betrag)-nn(b.netto))*(b.typ==="creditnote"?-1:1),0)), n=l.reduce((a,b)=>a+nn(b.netto),0), satz=n?Math.round(m/n*100):0;
+  return {m,satz,lu:l.some(b=>String(b.land||"").toUpperCase()==="LU")}; }
+// Was beiseitegelegt wird: MwSt genau aus der Lexware-Rechnung – vorher geschätzt mit vollem Satz (lieber zu viel als zu wenig).
+// Dazu die Rücklage für die Steuer auf den Gewinn: euer Prozentsatz vom Netto (Netto ist mehr als der Gewinn – also eher zu viel).
+const ertragSatz=()=>nn(S.steuer?.satz)||0;
+function ruecklage(s,bel){ const x=mwstVon(bel); let netto=null, mw=null, txt="";
+  if(x){ netto=bel.filter(b=>b.status!=="draft").reduce((a,b)=>a+nn(b.netto)*(b.typ==="creditnote"?-1:1),0); mw=x.m; txt=x.m<0.01?"§13b, keine MwSt":`MwSt ${x.lu?"🇱🇺 ":""}${x.satz} %`; }
+  else if(s.g&&s.g.f.summe!=null){ netto=nn(korrStand(s.g.f)?.summe??s.g.f.summe); const lu=kundeVon(s.g.f)==="lu"; mw=r2(netto*(lu?0.17:0.19)); txt=`ca. MwSt ${lu?"🇱🇺 17":"19"} %, geschätzt`; }
+  if(netto==null) return null; const er=ertragSatz()?r2(netto*ertragSatz()/100):0;
+  return {mw,er,summe:r2(mw+er),txt}; }
+const mwstZeile=(s,bel)=>{ const x=ruecklage(s,bel); if(!x||x.summe<0.01&&!x.txt) return "";
+  return `<div class="small" style="margin-top:4px">💰 Beiseite legen: <b>${fmtEUR(x.summe)}</b> <span class="mute">(${x.mw>=0.01?`${fmtEUR(x.mw)} ${x.txt}`:x.txt}${x.er?` + ${fmtEUR(x.er)} Steuer auf den Gewinn`:""})</span></div>`; };
+function mwstMonat(){ const bel=S.lexSuche?.belege; if(!bel) return null; const d=new Date(), j=d.getFullYear(), mo=d.getMonth();
+  const l=bel.filter(b=>["invoice","creditnote"].includes(b.typ)&&!/voided|draft/.test(b.status||"")&&b.betrag!=null&&b.netto!=null&&(t=>t.getFullYear()===j&&t.getMonth()===mo)(new Date(b.datum)));
+  const teil=lu=>r2(l.filter(b=>(String(b.land||"").toUpperCase()==="LU")===lu).reduce((a,b)=>a+(nn(b.betrag)-nn(b.netto))*(b.typ==="creditnote"?-1:1),0));
+  const de=teil(false), lu=teil(true), o13=l.filter(b=>Math.abs(nn(b.betrag)-nn(b.netto))<0.01).length;
+  const er=ertragSatz()?r2(l.reduce((a,b)=>a+nn(b.netto)*(b.typ==="creditnote"?-1:1),0)*ertragSatz()/100):0;
+  return {summe:r2(de+lu+er),er,monat:d.toLocaleDateString("de-DE",{month:"long"}),text:[de?`🇩🇪 ${fmtEUR(de)}`:"",lu?`🇱🇺 ${fmtEUR(lu)}`:"",o13?`${o13}× §13b ohne MwSt`:"",er?`Gewinn ${fmtEUR(er)}`:""].filter(Boolean).join(" · ")||"noch keine Rechnung"}; }
+function steuerDialog(){ const v=ertragSatz();
+  modal(`<h2>💰 Rücklage für die Steuer auf den Gewinn</h2>
+   <div class="small" style="line-height:1.5">Zusätzlich zur MwSt zeigt die App bei jedem Auftrag, wie viel ihr für Einkommen- und Gewerbesteuer beiseitelegen solltet: <b>euer Prozentsatz vom Netto-Betrag</b>. Weil vom Netto gerechnet wird und nicht vom Gewinn, liegt ihr damit eher zu hoch – also auf der sicheren Seite.<br><br>Den passenden Satz für euch sagt euer Steuerberater.</div>
+   <label class="f">Prozent vom Netto</label><input class="i" id="stSatz" inputmode="decimal" value="${v||""}" placeholder="z. B. 25">
+   <div class="fzeile" style="margin-top:8px">${[20,25,30,35].map(x=>`<button class="fp" data-sts="${x}">${x} %</button>`).join("")}</div>
+   <div style="display:grid;gap:8px;margin-top:14px"><button class="btn pri block" id="stOk">Speichern</button>${v?`<button class="btn ghost block" id="stAus">Keine Rücklage anzeigen</button>`:""}<button class="btn ghost block" data-close>Abbrechen</button></div>`,(m,close)=>{
+   m.querySelectorAll("[data-sts]").forEach(b=>b.onclick=()=>{ m.querySelector("#stSatz").value=b.dataset.sts; });
+   const sp=async satz=>{ await setDoc("lohn/steuer",{satz,am:Date.now(),von:myId()}); S.steuer={satz}; close(); render(); toast(satz?`✓ Rücklage ${satz} % vom Netto`:"Rücklage ausgeblendet"); };
+   m.querySelector("#stOk").onclick=()=>{ const x=Number(String(m.querySelector("#stSatz").value).replace(",",".")); if(!(x>0&&x<70)) return toast("Bitte eine Zahl zwischen 1 und 69"); sp(x); };
+   m.querySelector("#stAus") && (m.querySelector("#stAus").onclick=()=>sp(0)); }); }
+function kcKacheln(){
+  const alle=buchAuftraege().map(o=>({o,s:buchStand(o)})), n=k=>alle.filter(r=>r.s.k===k).length;
+  const wartetLang=alle.filter(r=>r.s.k==="wartet"&&Date.now()-(r.o.berichtGesendetAm||r.o.abschluss?.am||Date.now())>14*864e5).length;
+  statLexLaden(); const bel=S.lexSuche?.belege, unbez=bel?bel.filter(b=>b.typ==="invoice"&&!/voided|draft/.test(b.status||"")&&nn(b.offen)>0.01):null, rgN=rgOffenZahl();
+  const rkOffen=Object.values(S.reklas).filter(r=>r.offen&&!r.leerfahrt).length;
+  const sp=can.planen()?subEintraege().filter(x=>x.st==="pruefen").length:0;
+  const k=(t,z,sub,link,farbe,filter="")=>`<a class="kc-k ${z?farbe:"gut"}" href="${link}"${filter?` data-kcbf="${filter}"`:""}><div class="small">${t}</div><b>${z}</b><div class="small mute">${z?sub:"✓ alles erledigt"}</div></a>`;
+  const mw=mwstMonat();
+  return `   <div class="kc-grid">
+    ${k("Sub-Berichte zu prüfen",sp,"Angaben und Fotos ansehen","#buch","warn","sub")}
+    ${k("meta-Abrechnung nicht korrekt",n("abweichung"),"es fehlt etwas","#buch","bad","abweichung")}
+    ${k("Abrechnung passt – Rechnung schreiben",n("passt"),"bereit für Lexware","#buch","info","zutun")}
+    ${k("Bei meta zur Korrektur",n("zurueck"),"wartet auf neue Abrechnung","#buch","warn","zurueck")}
+    ${k("Wartet über 14 Tage auf Abrechnung",wartetLang,"bei meta nachfragen","#buch","warn","wartet")}
+    ${k("Bericht noch nicht an meta",n("bericht"),"abschicken","#buch","warn","bericht")}
+    ${rgN==null?`<div class="kc-k"><div class="small">Rechnungen in Lexware zu prüfen</div><b>…</b><div class="small mute">${S.lexSuche?.fehler?"Lexware nicht erreichbar":"wird geladen"}</div></div>`:k("Rechnungen in Lexware zu prüfen",rgN,"Zuordnung, Storno, doppelt","#buch","warn","rechnungen")}
+    ${unbez?k("Rechnungen noch nicht bezahlt",unbez.length,fmtEUR(r2(unbez.reduce((a,b)=>a+nn(b.offen),0)))+" offen (brutto)","#geld","info"):`<div class="kc-k"><div class="small">Rechnungen noch nicht bezahlt</div><b>…</b><div class="small mute">${S.lexSuche?.fehler?"Lexware nicht erreichbar":"wird geladen"}</div></div>`}
+    ${mw?`<a class="kc-k info" href="#buch" data-kcbf="rechnungen"><div class="small">${mw.er?"Steuern":"MwSt"} beiseite legen (${mw.monat})</div><b>${fmtEUR(mw.summe)}</b><div class="small mute">${mw.text}</div></a>`:""}
+    ${k("Reklamationen offen",rkOffen,"noch nicht erledigt","#rekla","bad")}
+   </div>`;
+}
 function viewBuch(){
   const alle=buchAuftraege().map(o=>({o,s:buchStand(o)})), f=BUCH_FILTER.find(x=>x[0]===S.buchFilter)||BUCH_FILTER[0];
   const n=k=>alle.filter(r=>k(r.s.k)).length, zeig=alle.filter(r=>f[2](r.s.k));
   const tag=t=>t?new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"}):"";
   const rgN=rgOffenZahl();
-  let h=`<h2 style="margin:0 0 4px;font-size:20px">📒 Buchhaltung</h2>
-   <div class="seg" style="margin-bottom:10px"><button data-ba="berichte" class="${S.buchAnsicht!=="rechnungen"?"on":""}">📋 Berichte &amp; Abrechnungen</button><button data-ba="rechnungen" class="${S.buchAnsicht==="rechnungen"?"on":""}">🧾 Rechnungen nach Monat${rgN?` <span class="chip warn" style="margin-left:2px">${rgN}</span>`:""}</button></div>`;
-  if(S.buchAnsicht==="rechnungen") return h+viewRechnungen();
+  const subA=can.planen(), sp=subA?subEintraege().filter(x=>x.st==="pruefen").length:0, ans=S.buchAnsicht==="sub"&&!subA?"berichte":S.buchAnsicht||"berichte";
+  let h=`<h2 style="margin:0 0 4px;font-size:20px">🔎 Kontrollcenter</h2>
+   <div class="small mute" style="margin-bottom:12px">Alles an einem Ort: Berichte der Subunternehmer, Montageberichte an meta, Abrechnungen von meta, Rechnungen und Zahlungen in Lexware.</div>
+   ${kcKacheln()}
+   <div class="seg" style="margin:14px 0 10px"><button data-ba="berichte" class="${ans==="berichte"?"on":""}">📋 Ablauf je Auftrag</button>${subA?`<button data-ba="sub" class="${ans==="sub"?"on":""}">👷 Sub-Berichte${sp?` <span class="chip warn" style="margin-left:2px">${sp}</span>`:""}</button>`:""}<button data-ba="rechnungen" class="${ans==="rechnungen"?"on":""}">🧾 Rechnungen${rgN?` <span class="chip warn" style="margin-left:2px">${rgN}</span>`:""}</button></div>`;
+  if(ans==="rechnungen") return h+viewRechnungen();
+  if(ans==="sub") return h+viewKontrolle("");
   if(rgN) h+=`<button class="card" data-ba="rechnungen" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border-left:5px solid #d9a400"><div class="row between" style="flex-wrap:nowrap;gap:8px"><b>🔍 ${rgN} Rechnung${rgN===1?"":"en"} zu prüfen</b><span class="chip warn" style="flex:none">Jetzt prüfen ›</span></div><div class="small mute">Zuordnungen bestätigen, Stornos, doppelte und fehlende Rechnungen.</div></button>`;
-  h+=`<div class="small mute" style="margin-bottom:10px">Jeder fertige Montagebericht: abgeschickt? Abrechnung von meta da? Die App vergleicht jede Position der Abrechnung mit dem Bericht – fehlt etwas, steht hier „Bericht nicht korrekt“ und du bekommst eine Benachrichtigung.</div>
+  const Z=S.lexSuche?.belege?rgAbgleich():null, subMap={}; if(subA) subEintraege().forEach(x=>(subMap[x.o.id]=subMap[x.o.id]||[]).push(x));
+  h+=`<div class="small mute" style="margin-bottom:10px">Jeder Auftrag mit seinen Schritten: <b style="color:var(--ok)">grün</b> erledigt, <b style="color:#b98900">gelb</b> in Arbeit oder wartet, <b style="color:var(--bad)">rot</b> nicht korrekt. Die App vergleicht jede Position der meta-Abrechnung mit dem Bericht und holt Rechnung und Zahlung aus Lexware.</div>
+   ${S.isOwner?`<button class="card" id="stSet" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-bottom:10px;padding:10px 12px"><div class="row between" style="flex-wrap:nowrap;gap:8px"><span class="small">💰 <b>Beiseite legen</b> = MwSt${ertragSatz()?` + ${String(ertragSatz()).replace(".",",")} % vom Netto für die Steuer auf den Gewinn`:" (genau aus Lexware, vorher geschätzt)"}</span><span class="chip ${ertragSatz()?"":"warn"}" style="flex:none">${ertragSatz()?"ändern":"Gewinn-Rücklage festlegen"}</span></div></button>`:""}
    <div class="fzeile" style="margin-bottom:10px">${BUCH_FILTER.map(([k,l,fn])=>`<button class="fp ${f[0]===k?"on":""}" data-bf="${k}">${l} <b>${n(fn)}</b></button>`).join("")}</div>`;
   const breit=buchBreit(); if(breit){ if(!zeig.some(r=>r.o.id===S.buchSel)) S.buchSel=zeig[0]?.o.id||""; h+=`<div class="buch-split"><div class="buch-liste">`; }
   if(!zeig.length) h+=`<div class="empty">Hier ist gerade nichts.</div>`;
@@ -3769,7 +3851,7 @@ function viewBuch(){
       f2?`Abrechnung ${tag(f2.datum)} · ${(x=>x?.summe!=null?`<span class="korrigiert-t">${fmtEUR(x.summe)} korrigiert</span> (vorher ${fmtEUR(x.altSumme)})`:fmtEUR(f2.summe))(korrStand(f2))}${s.g.ids.length>1?` · Sammelabrechnung (${s.g.ids.length})`:""}`:s.k==="wartet"?`seit ${Math.max(0,Math.floor((Date.now()-(o.berichtGesendetAm||o.abschluss?.am||Date.now()))/864e5))} Tagen`:o.abgerechnetMit?esc(o.abgerechnetMit):""].filter(Boolean).join(" · ");
     h+=`<button class="order${breit&&S.buchSel===o.id?" buch-on":""}" data-buch="${esc(o.id)}" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer">
      <div class="row between" style="flex-wrap:nowrap;gap:8px"><span class="nr">${esc(o.nr)}</span><span class="chip ${cls}">${ic} ${txt}</span></div>
-     <div class="small">${esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", "))}</div><div class="small mute">${info}</div>
+     <div class="small">${esc([o.bauvorhaben,o.plzOrt].filter(Boolean).join(", "))}</div>${ablaufLeiste(ablaufSchritte(o,s,kcLexZu(s,Z),subMap[o.id]))}<div class="small mute">${info}</div>${mwstZeile(s,kcLexZu(s,Z))}
      ${s.k==="abweichung"?`<div class="small" style="color:var(--bad);margin-top:3px">Fehlt: ${s.a.fehlt.map(z=>`${esc(posLabel(z.k))} ${fmtZahl(z.m)} statt ${fmtZahl(z.a)}`).join(" · ")}</div>`:""}</button>`; });
   if(breit) h+=`</div><div class="buch-panel card" id="buchPanel"></div></div>`;
   return h;
@@ -4022,9 +4104,12 @@ function bindBuch(r){
   const rl=$("#rgLaden"); if(rl) rl.onclick=()=>{ rgLaden(); render(); };
   if(!S.lexSuche?.belege&&!S.lexSuche?.laedt&&!S.lexSuche?.fehler){ rgLaden(); if(S.buchAnsicht==="rechnungen") setTimeout(()=>{ if(route().v==="buch") render(); },50); }
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ S.buchFilter=b.dataset.bf; render(); });
+  document.querySelectorAll("[data-kcbf]").forEach(a=>a.onclick=e=>{ e.preventDefault(); const v=a.dataset.kcbf; if(v==="rechnungen"||v==="sub") S.buchAnsicht=v; else { S.buchAnsicht="berichte"; S.buchFilter=v; S.buchSel=""; } render(); document.querySelector("#app .seg")?.scrollIntoView({block:"start",behavior:"smooth"}); });
+  if(S.buchAnsicht==="sub"&&can.planen()) bindKontrolle(r);
+  $("#stSet") && ($("#stSet").onclick=steuerDialog);
   const panel=$("#buchPanel");
   document.querySelectorAll("[data-buch]").forEach(b=>b.onclick=()=>{ if(panel){ S.buchSel=b.dataset.buch; render(); } else buchDialog(b.dataset.buch); });
-  if(r.id&&S.orders[r.id]){ history.replaceState(null,"","#buch"); if(panel){ const k=buchStand(S.orders[r.id]).k; S.buchAnsicht="berichte"; S.buchFilter=(BUCH_FILTER.find(x=>x[0]!=="zutun"&&x[2](k))||["alle"])[0]; S.buchSel=r.id; render(); return; } buchDialog(r.id); }
+  if(r.id&&S.orders[r.id]){ history.replaceState(null,"","#buch"); if(buchBreit()){ const k=buchStand(S.orders[r.id]).k; S.buchAnsicht="berichte"; S.buchFilter=(BUCH_FILTER.find(x=>x[0]!=="zutun"&&x[2](k))||["alle"])[0]; S.buchSel=r.id; render(); return; } buchDialog(r.id); }
   if(panel) buchDialog(S.buchSel,panel);
   if(!S.buchMq){ S.buchMq=matchMedia("(min-width:1100px)"); S.buchMq.addEventListener?.("change",()=>{ if(route().v==="buch") render(); }); }
 }
@@ -4234,20 +4319,7 @@ function viewKontrolle(sel){
   const akt=subs.find(x=>x.key===S.kcSel);
   const leute=[...new Set(subs.map(x=>x.u))];
   if(!breit&&akt&&sel) return `<button class="back" data-back="kontrolle">‹ Kontrollcenter</button><div class="card">${kontrolleDetail(akt)}</div>`;
-  let h=`<h2 style="margin:0 0 4px;font-size:20px">🔎 Kontrollcenter</h2>
-   <div class="small mute" style="margin-bottom:12px">Alles, was geprüft werden muss: Berichte der Subunternehmer, Abrechnungen von meta und Rechnungen in Lexware.</div>
-   <div class="kc-grid">
-    ${k("Sub-Berichte zu prüfen",sp,"Angaben und Fotos ansehen","#kontrolle","warn")}
-    ${k("meta-Abrechnung nicht korrekt",n("abweichung"),"es fehlt etwas","#buch","bad","abweichung")}
-    ${k("Abrechnung passt – Rechnung schreiben",n("passt"),"bereit für Lexware","#buch","info","zutun")}
-    ${k("Bei meta zur Korrektur",n("zurueck"),"wartet auf neue Abrechnung","#buch","warn","zurueck")}
-    ${k("Wartet über 14 Tage auf Abrechnung",wartetLang,"bei meta nachfragen","#buch","warn","wartet")}
-    ${k("Bericht noch nicht an meta",n("bericht"),"abschicken","#buch","warn","bericht")}
-    ${rgN==null?`<div class="kc-k"><div class="small">Rechnungen in Lexware zu prüfen</div><b>…</b><div class="small mute">${S.lexSuche?.fehler?"Lexware nicht erreichbar":"wird geladen"}</div></div>`:k("Rechnungen in Lexware zu prüfen",rgN,"Zuordnung, Storno, doppelt","#buch","warn","rechnungen")}
-    ${unbez?k("Rechnungen noch nicht bezahlt",unbez.length,fmtEUR(r2(unbez.reduce((a,b)=>a+nn(b.offen),0)))+" offen (brutto)","#geld","info"):`<div class="kc-k"><div class="small">Rechnungen noch nicht bezahlt</div><b>…</b><div class="small mute">${S.lexSuche?.fehler?"Lexware nicht erreichbar":"wird geladen"}</div></div>`}
-    ${k("Reklamationen offen",rkOffen,"noch nicht erledigt","#rekla","bad")}
-   </div>
-   <h3 style="margin:18px 0 8px">👷 Subunternehmer – Berichte prüfen</h3>
+  let h=`<div class="small mute" style="margin-bottom:8px">Was der Subunternehmer eingetragen hat, links seine Angaben, rechts seine Fotos. Passt alles: „Korrekt & übernehmen“ – dann kann der Bericht an meta.</div>
    <div class="fzeile" style="margin-bottom:8px">${KC_FILTER.map(([kk,l])=>`<button class="fp ${f[0]===kk?"on":""}" data-kcf="${kk}">${l} <b>${subs.filter(x=>(kk==="alle"||x.st===kk)&&(!wer||x.u===wer)).length}</b></button>`).join("")}</div>
    ${leute.length>1?`<div class="fzeile" style="margin-bottom:10px"><button class="fp ${!wer?"on":""}" data-kcw="">Alle</button>${leute.map(u=>`<button class="fp ${wer===u?"on":""}" data-kcw="${esc(u)}">${esc(nameOf(u))}</button>`).join("")}</div>`:""}`;
   const zeile=x=>{ const st=x.st==="ok"?["ok","✓ geprüft"]:x.st==="fehlt"?["warn","⏳ nicht abgegeben"]:["warn","📥 prüfen"];
@@ -4263,7 +4335,6 @@ function bindKontrolle(r){
   const akt=subEintraege().find(x=>x.key===S.kcSel);
   if(akt&&S.fotoFor!==akt.o.id&&(buchBreit()||r.id)) subscribeFotos(akt.o.id);
   document.querySelectorAll("[data-kcf]").forEach(b=>b.onclick=()=>{ S.kcFilter=b.dataset.kcf; S.kcSel=""; render(); });
-  document.querySelectorAll("[data-kcbf]").forEach(a=>a.addEventListener("click",()=>{ const v=a.dataset.kcbf; if(v==="rechnungen") S.buchAnsicht="rechnungen"; else { S.buchAnsicht="berichte"; S.buchFilter=v; } }));
   document.querySelectorAll("[data-kcw]").forEach(b=>b.onclick=()=>{ S.kcWer=b.dataset.kcw; S.kcSel=""; render(); });
   document.querySelectorAll("[data-kc]").forEach(b=>b.onclick=()=>{ S.kcSel=b.dataset.kc; if(buchBreit()) render(); else go("kontrolle~"+encodeURIComponent(b.dataset.kc)); });
   document.querySelectorAll("#app .kc-fg [data-z]").forEach(t=>t.onclick=()=>lightbox(t.dataset.z));
@@ -4275,7 +4346,7 @@ function bindKontrolle(r){
      <textarea class="i" id="kcText" style="min-height:110px" placeholder="z. B. Bitte noch ein Foto vom Passschnitt nachreichen."></textarea>
      <div style="display:grid;gap:8px;margin-top:12px"><button class="btn pri block" id="kcSend">Senden</button><button class="btn ghost block" data-close>Abbrechen</button></div>`,(m,close)=>{
      m.querySelector("#kcSend").onclick=async()=>{ const t=m.querySelector("#kcText").value.trim(); if(!t) return toast("Bitte etwas schreiben"); await nachrichtSenden(id,t,akt.u); close(); toast("💬 Nachricht ist raus",2500); }; });
-  if(!S.kcMq){ S.kcMq=matchMedia("(min-width:1100px)"); S.kcMq.addEventListener?.("change",()=>{ if(route().v==="kontrolle") render(); }); }
+  if(!S.kcMq){ S.kcMq=matchMedia("(min-width:1100px)"); S.kcMq.addEventListener?.("change",()=>{ if(["kontrolle","buch"].includes(route().v)) render(); }); }
 }
 
 
@@ -6909,7 +6980,7 @@ function statLex(){
   Object.values(m).forEach(z=>{ z.netto=r2(z.netto); z.lu=r2(z.lu); z.de=r2(z.de); });
   x._stat=m; x._statVon=x.belege; return m;
 }
-function statLexLaden(){ const x=S.lexSuche||{}; if(!x.belege&&!x.laedt&&!x.fehler) lexSucheLaden().then(()=>{ if(["statistik","kontrolle"].includes(route().v)) render(); }).catch(()=>{ if(["statistik","kontrolle"].includes(route().v)) render(); }); }
+function statLexLaden(){ const x=S.lexSuche||{}; if(!x.belege&&!x.laedt&&!x.fehler) lexSucheLaden().then(()=>{ if(["statistik","kontrolle","buch"].includes(route().v)) render(); }).catch(()=>{ if(["statistik","kontrolle","buch"].includes(route().v)) render(); }); }
 function viewStatJahr(j){
   statLexLaden(); const L=statLex()||{}, x=S.lexSuche||{}, jetzt=monatKey(Date.now()), bis=Math.floor(jetzt/100)===j?jetzt%100:11;
   const mon=[...Array(12)].map((_,i)=>{ const k=j*100+i, w=statWerte(k), l=L[k]||{}, v=L[(j-1)*100+i]||{};
@@ -8502,6 +8573,7 @@ function kontoKarte(){
       ${push&&!pushAktiv()?`<div class="small mute" style="margin:-2px 2px 2px">${meinGeraet()==="ios"&&!istInstalliertApp()?"Auf dem iPhone gehen Benachrichtigungen nur aus der App auf dem Home-Bildschirm – zuerst „App auf den Startbildschirm“ unten.":"Einschalten, damit du Termine, Nachrichten und Bestätigungen sofort aufs Handy bekommst."}</div>`:""}
       ${can.mails()?`<button class="btn" id="kMails">🔄 Mails von meta abrufen</button>`:""}
       ${can.einsatz()?`<button class="btn" id="kFotos">📷 Fotos aufs Handy speichern <span class="small ${fotosHandyAn()?"":"mute"}" style="margin-left:auto;${fotosHandyAn()?"color:var(--ok)":""}">${meinGeraet()==="ios"?"per Knopf":fotosHandyAn()?"an":"aus"}</span></button>`:""}
+      ${window.jdPasswortAendern?`<button class="btn" id="kPw">🔑 Passwort ändern</button>`:""}
       ${window.jdInstallHilfe?`<button class="btn" id="kInst">📲 App auf den Startbildschirm</button>`:""}
       <button class="btn" id="kAus" style="color:var(--bad)">Abmelden</button>
     </div></div>`;
@@ -8512,12 +8584,13 @@ function bindKonto(){
   $("#kAnsicht") && ($("#kAnsicht").onclick=ansichtDialog);
   $("#kMails") && ($("#kMails").onclick=syncMails);
   $("#kInst") && ($("#kInst").onclick=()=>window.jdInstallHilfe(true));
+  $("#kPw") && ($("#kPw").onclick=async()=>{ if(await window.jdPasswortAendern()) toast("Passwort geändert ✓"); });
   $("#kFotos") && ($("#kFotos").onclick=()=>modal(`<h2>📷 Fotos aufs Handy</h2><div class="small" style="line-height:1.5">Jedes Foto wird mail-tauglich verkleinert (1280 Pixel, meist 50–150 KB statt mehrerer MB) und in der App gespeichert.<br><br>${meinGeraet()==="ios"
       ?"<b>iPhone:</b> Im Auftrag unter „Fotos nach der Montage“ oder im Bericht auf <b>„📲 Fotos aufs Handy“</b> tippen und dann <b>„Bilder sichern“</b> wählen – sie landen in den Fotos. Automatisch geht das auf dem iPhone nicht."
       :`<b>Android:</b> Jedes neue Foto wird zusätzlich automatisch auf dem Handy gespeichert – im Ordner <b>„Download“</b>, der Name beginnt mit <b>JD-Brueder-Montage_</b> und der Auftragsnummer.`}</div>
     ${meinGeraet()==="ios"?"":`<button class="btn block ${fotosHandyAn()?"":"ok"}" id="fhUm" style="margin-top:14px">${fotosHandyAn()?"Automatisch speichern ausschalten":"Automatisch speichern einschalten"}</button>`}
     <button class="btn block" data-close style="margin-top:8px">Schließen</button>`,(m,close)=>{ m.querySelector("#fhUm") && (m.querySelector("#fhUm").onclick=()=>{ try{ localStorage.setItem("jdFotosHandy",fotosHandyAn()?"aus":"an"); }catch(e){} close(); render(); toast(fotosHandyAn()?"Fotos werden aufs Handy gespeichert ✓":"Automatisch speichern ist aus"); }); }));
-  $("#kAus") && ($("#kAus").onclick=async()=>{ if(!await confirmBox("Abmelden?","Du musst dich danach mit deiner E-Mail-Adresse neu anmelden.","Abmelden")) return;
+  $("#kAus") && ($("#kAus").onclick=async()=>{ if(!await confirmBox("Abmelden?",window.jdPasswortAendern?"Du meldest dich danach mit deiner E-Mail-Adresse und deinem Passwort neu an.":"Du musst dich danach mit deiner E-Mail-Adresse neu anmelden.","Abmelden")) return;
     if(window.jdLogout) window.jdLogout(); else toast("Abmelden geht nur in der echten App"); });
 }
 function pushDialog(){
