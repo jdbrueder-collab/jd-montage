@@ -1129,7 +1129,8 @@ async function lexLayout(kunde: string) {
   const l = await lex("/print-layouts");
   const alle = (Array.isArray(l) ? l : l?.content || []) as any[];
   const name = (x: any) => String(x?.name || "").trim();
-  if (kunde === "lu") return alle.find((x) => /luxemb/i.test(name(x))) || null;
+  // „Luxemburg“ – in Lexware auch als „LUXENBURG“ geschrieben
+  if (kunde === "lu") return alle.find((x) => /lu[xs]+[ce]?[mn]b/i.test(name(x))) || alle.find((x) => /^lux/i.test(name(x))) || null;
   return alle.find((x) => /^standard$/i.test(name(x))) || alle.find((x) => x.default) || null;
 }
 async function lexDoppelt(kontaktId: string, f: any) {
@@ -1188,8 +1189,11 @@ async function lexRechnung(db: any, fid: string, fertig = false, vorschau = fals
     // Schutz gegen doppelte Rechnungen: gibt es an diesen Kunden schon eine nicht stornierte Rechnung mit diesem Betrag und dieser Auftragsnummer?
     const doppelt = await lexDoppelt(kontakt.id, f);
     // Layout: Luxemburg muss gefunden werden, sonst keine Rechnung (falsches Layout wäre bei meta Luxemburg nicht richtig)
-    let layout: any = null; try { layout = await lexLayout(kunde); } catch (_) { /* unten behandelt */ }
-    if (kunde === "lu" && !layout) return { fehler: "In Lexware gibt es kein Drucklayout „Luxemburg“ – die Rechnung an meta Luxemburg wurde nicht angelegt. Bitte in Lexware unter Einstellungen → Layouts prüfen.", code: "layout" };
+    let layout: any = null, layoutFehler = ""; try { layout = await lexLayout(kunde); } catch (e: any) { layoutFehler = e.message || String(e); }
+    if (kunde === "lu" && !layout) {
+      let namen = ""; try { const l = await lex("/print-layouts"); namen = ((Array.isArray(l) ? l : l?.content || []) as any[]).map((x) => `„${x.name}“`).join(", "); } catch (_) { /* ohne */ }
+      return { fehler: `Das Drucklayout „Luxemburg“ wurde in Lexware nicht gefunden – die Rechnung an meta Luxemburg wurde nicht angelegt.${namen ? ` Lexware meldet diese Layouts: ${namen}.` : ""}${layoutFehler ? ` (Lexware: ${layoutFehler})` : ""}`, code: "layout" };
+    }
     if (doppelt) return { fehler: `Für ${f.nr} gibt es in Lexware schon die Rechnung ${doppelt.nr || "(Entwurf)"} vom ${doppelt.datum} über ${Number(doppelt.betrag).toLocaleString("de-DE", { style: "currency", currency: "EUR" })} – es wurde keine zweite angelegt.`, doppelt, code: "doppelt" };
     const tc = vorlage.taxConditions || {};
     const steuer = tc.taxType && tc.taxType !== "gross" ? { taxType: tc.taxType, ...(tc.taxSubType ? { taxSubType: tc.taxSubType } : {}), ...(tc.taxTypeNote ? { taxTypeNote: tc.taxTypeNote } : {}) } : { taxType: "net" };
