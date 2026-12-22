@@ -3511,15 +3511,14 @@ function thumbs(list, kat, canAdd){
   ${canAdd&&!S.assets?`<div class="small mute">Fotos hochladen ist für dich gerade nicht freigeschaltet (Zugriff als „Bearbeiter“ nötig).</div>`:""}`;
 }
 // Reklamation: wer hat sie verursacht? JD Brüder (Monteur-Nr.), ein eingeteilter Monteur/Sub oder meta (Fertigung)
-function verursacherListe(o){
-  const leute=[...new Set((o?.monteure||[]))].filter(u=>u!==S.settings?.ownerId||true);
-  return [["jd",`JD Brüder (${S.settings?.monteurNr||"286"})`],...leute.filter(u=>S.roles[u]==="sub"||S.roles[u]==="monteur").map(u=>["u:"+u,`${nameOf(u)}${S.roles[u]==="sub"?" (Sub)":" (Monteur)"}`]),["meta","meta (Fertigung)"],["bau","Bauseits (Kunde / andere Gewerke)"],["spedition","Spedition / Transport"],["unklar","noch unklar"]];
+function verursacherListe(o){ // feste Auswahl (Wunsch Inhaber 22.12.2026)
+  return [["jd",`JD Brüder (${S.settings?.monteurNr||"286"})`],["meta","meta (Fertigung)"],["bau","Bauseits (Kunde / andere Gewerke)"],["sergio","Sergio"],["caro","Caro"],["mitarbeiter","Mitarbeiter"]];
 }
-const verursacherText=r=>{ const v=r?.verursacher||""; if(!v) return ""; if(v==="jd") return `JD Brüder (${S.settings?.monteurNr||"286"})`; if(v==="meta") return "meta (Fertigung)"; if(v==="bau") return "Bauseits"; if(v==="spedition") return "Spedition / Transport"; if(v==="unklar") return "noch unklar"; if(v.startsWith("u:")) return nameOf(v.slice(2)); return v; };
-const verursacherWahl=(o,sel="")=>`<label class="f">Verursacher – wer hat es verursacht? *</label><div class="erf-wahl vu-wahl">${verursacherListe(o).map(([k,l])=>`<button type="button" class="fp ${sel===k?"on":""}" data-vu="${esc(k)}">${esc(l)}</button>`).join("")}</div><div class="small mute" style="margin-top:4px">Wer hat den Schaden/Fehler verursacht? Bleibt intern – steht nicht im Bericht an meta.</div>`;
+const verursacherText=r=>{ const v=r?.verursacher||""; if(!v) return ""; if(v==="jd") return `JD Brüder (${S.settings?.monteurNr||"286"})`; if(v==="meta") return "meta (Fertigung)"; if(v==="bau") return "Bauseits"; if(v==="sergio") return "Sergio"; if(v==="caro") return "Caro"; if(v==="mitarbeiter") return "Mitarbeiter"; if(v==="spedition") return "Spedition / Transport"; if(v==="unklar") return "noch unklar"; if(v.startsWith("u:")) return nameOf(v.slice(2)); return v; };
+const verursacherWahl=(o,sel="")=>`<label class="f">Verursacher – wer hat es verursacht? *</label><div class="erf-wahl vu-wahl">${[...verursacherListe(o),...(sel&&!verursacherListe(o).some(([k])=>k===sel)?[[sel,verursacherText({verursacher:sel})||sel]]:[])].map(([k,l])=>`<button type="button" class="fp ${sel===k?"on":""}" data-vu="${esc(k)}">${esc(l)}</button>`).join("")}</div><div class="small mute" style="margin-top:4px">Wer hat den Schaden/Fehler verursacht? Bleibt intern – steht nicht im Bericht an meta.</div>`;
 const verursacherBinden=m=>m.querySelectorAll("[data-vu]").forEach(b=>b.onclick=()=>{ const an=!b.classList.contains("on"); m.querySelectorAll("[data-vu]").forEach(x=>x.classList.remove("on")); if(an) b.classList.add("on"); });
 const verursacherWert=m=>m.querySelector("[data-vu].on")?.dataset.vu||"";
-const VU_FEHLT="Bitte angeben, wer die Reklamation verursacht hat (oder „noch unklar“)";
+const VU_FEHLT="Bitte angeben, wer die Reklamation verursacht hat";
 function reklaItem(r){
   return `<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
     <div class="row between"><span class="chip ${r.offen?"bad":"ok"}">${r.offen?"● offen":"● erledigt"}</span><span class="small mute">${fmtDT(r.am)} · ${esc(nameOf(r.von))}</span></div>
