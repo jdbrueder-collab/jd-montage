@@ -915,7 +915,14 @@ td.korrigiert small{display:block;font-size:11.5px;font-weight:500;color:#5c4700
 <script src="../config.js"></script>
 <script>if(navigator.serviceWorker){const r=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=(u,o)=>r(u==="sw.js"?"../sw.js":u,{...(o||{}),scope:"../"});}</script>
 <script src="../claude-shim.js"></script>
-
+<style>
+/* Leiste „Neue Ansicht“: fest oben, der Kopf der App rutscht darunter; Fenster und Fotos liegen darüber */
+.vorschau-band{position:fixed;left:0;right:0;top:0;z-index:30;box-sizing:border-box;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 20px;display:flex;align-items:center;justify-content:space-between;background:#b49759;color:#111214;font:700 14px/1.2 system-ui,-apple-system,sans-serif}
+.vorschau-band a{display:flex;align-items:center;min-height:32px;padding:0 14px;border-radius:9px;background:#111214;color:#fff;text-decoration:none}
+body{padding-top:calc(40px + env(safe-area-inset-top))!important}
+header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
+html .tun-dock{top:calc(env(safe-area-inset-top) + 44px)!important}
+</style>
 <style>
 /* Fest wie eine App: kein Zoomen, kein seitliches Verrutschen, kein Gummiband-Effekt */
 html,body{overflow-x:clip;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -924,9 +931,9 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="b217ba27b9d6";</script>
+<script>window.JD_BUILD="db74769abfda";</script>
 </head>
-<body>
+<body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
   <button id="kopfZurueck" class="kopf-btn" hidden title="Zurück" aria-label="Zurück"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
   <div class="logo">JD Brüder<small>Montage</small></div>
@@ -2958,7 +2965,7 @@ function anteilChefKarte(o){
       ${a.abgegebenAm||a.bestaetigtAm?`<button class="btn sm ghost" data-abzug="${esc(u)}" style="margin-top:8px">➖ Abzug eintragen</button>${(l?.abzuege||[]).filter(x=>!x.weg).map(x=>`<div class="small" style="color:var(--bad);margin-top:4px">➖ ${esc(ABZUG_ART[x.art]||"")}: ${esc(x.text)} −${fmtEUR(x.betrag)} · ${x.gesehenAm?"gesehen ✓":"noch nicht gesehen"}</div>`).join("")}`:""}
       ${a.abgegebenAm&&!a.bestaetigtAm?`<button class="btn ok block" data-anteil-ok="${esc(u)}" style="margin-top:8px">✓ Kontrolliert – genehmigen</button>`:a.bestaetigtAm?`<div class="small" style="color:var(--ok);margin-top:6px">✓ Kontrolliert und genehmigt am ${fmtDT(a.bestaetigtAm)}</div>`:""}
       ${o.aenderung?.status==="angefragt"&&o.aenderung.von===u?`<div class="banner warn small" style="margin:8px 0 0">✏️ Änderungswunsch: „${esc(o.aenderung.grund||"")}“<div class="row" style="margin-top:6px;gap:6px">${aendKnoepfe(o)}</div></div>`:""}</div>`; }).join("")}
-    <div class="small mute" style="margin-top:6px">${o.hauptbericht&&gem(o)?"🧾 Hauptbericht: Den Bericht an meta schreibt JD Brüder. Diese Anteile gelten nur für die Bezahlung – sie werden nicht dazugezählt.":subs.every(u=>spaetDazu(o,u))?"Nachträglich dazugenommen: nur für die interne Abrechnung – geht nicht an meta.":"Die Positionen zählen mit in den Bericht an meta (siehe „Alle Positionen zusammen“)."}</div></div>`;
+    <div class="small mute" style="margin-top:6px">${hauptAktiv(o)&&gem(o)?"🧾 Hauptbericht: Den Bericht an meta schreibt JD Brüder. Diese Anteile gelten nur für die Bezahlung – sie werden nicht dazugezählt.":subs.every(u=>spaetDazu(o,u))?"Nachträglich dazugenommen: nur für die interne Abrechnung – geht nicht an meta.":"Die Positionen zählen mit in den Bericht an meta (siehe „Alle Positionen zusammen“)."}</div></div>`;
 }
 // Kontrolle eines Sub-Berichts binden (auf der Seite oder im Prüf-Fenster)
 function bindKontrolle(root,id,nachher=render){
@@ -3029,7 +3036,7 @@ function bindAnteil(id){
     try{ const r=await S.sync?.run({kalender:id}); toast(r?.gesendet?`Kalendereinladung an ${r.an} gesendet ✓`:`Nicht gesendet: ${r?.grund||"unbekannt"}`,4000); }catch(e){ toast("Kalender fehlgeschlagen: "+(e.message||e)); } b.disabled=false; });
   document.querySelectorAll("[data-serie]").forEach(b=>b.onclick=async()=>{ const v=b.dataset.serie; if(!can.planen()||o.serie===v) return; // nur der Chef legt die Serie fest
     await upd(P,{serie:v}); S.orders[id]={...S.orders[id],serie:v}; render(); toast(`${serieName(S.orders[id])} gewählt`,2200); });
-  $("#gemeinsam") && ($("#gemeinsam").onchange=async()=>{ const v=$("#gemeinsam").checked, gp=v?{gemeinsam:v}:{gemeinsam:v,hauptbericht:false}; await upd(P,gp); S.orders[id]={...S.orders[id],...gp}; render(); toast(v?"🤝 Gemeinsamer Auftrag – jeder trägt seins ein, im Bericht wird alles zusammengezählt":"Normaler Auftrag",3500); });
+  $("#gemeinsam") && ($("#gemeinsam").onchange=async()=>{ const v=$("#gemeinsam").checked, gp=v?{gemeinsam:v}:{gemeinsam:v,hauptbericht:false}; await upd(P,gp); S.orders[id]={...S.orders[id],...gp}; render(); toast(v?"🤝 Zusammen – den Bericht an meta schreibst du, der Sub trägt nur für seine Bezahlung ein":"Normaler Auftrag – der Sub schreibt den Bericht",3500); });
   // Preisliste: Betrag je Zeile sofort mitrechnen (gespeichert wird beim Verlassen des Feldes)
   document.querySelectorAll("#preisliste .pl-z:not(.pl-etage) .pl-q, .pl-liste .pl-q").forEach(i=>i.addEventListener("input",()=>{ const z=i.closest(".pl-z"), ep=z.dataset.ep;
     z.classList.toggle("voll",!!nn(i.value)); const t=z.closest(".pl-fenster")?.previousElementSibling?.querySelector(".pl-anz"); if(t) t.textContent=z.closest(".pl-fenster").querySelectorAll(".pl-z.voll").length||""; z.querySelector(".pl-gp").textContent=nn(i.value)&&ep!==""?fmtEUR(r2(nn(i.value.replace(",","."))*nn(ep))):""; }));
@@ -3135,7 +3142,7 @@ function viewDetail(id){
     ${can.planen()?`<button class="btn sm ghost" id="addMonteur">＋ zuteilen</button>`:""}</div>
     ${can.planen()&&o.terminStatus==="fest"&&o.termin?`<button class="btn sm ghost" id="kalBtn" style="margin-top:10px">📅 ${o.kalender?.termin===o.termin?"Im Google Kalender ✓ – erneut senden":"In Google Kalender eintragen"}</button>`:""}
     ${can.planen()&&SERIEN().length&&!o.einsatz?.fertigAm?serieWahl(o,true):""}
-    ${can.planen()&&(o.monteure||[]).some(m=>S.roles[m]==="sub")?`<label class="gem-k"><input type="checkbox" id="gemeinsam" ${gem(o)?"checked":""}><span><b>🤝 Zusammen mit dem Subunternehmer</b><span class="small mute" style="display:block">${o.hauptbericht&&gem(o)?"🧾 Hauptbericht: Nur dein Bericht geht an meta. Der Sub trägt unter „Mein Anteil“ nur für seine Bezahlung ein – nichts wird zusammengezählt.":"Jeder trägt nur ein, was er selbst montiert hat – der Sub unter „Mein Anteil“. Im Bericht an meta wird alles zusammengezählt; den schickst du."}</span></span></label>`:""}
+    ${can.planen()&&(o.monteure||[]).some(m=>S.roles[m]==="sub")?`<label class="gem-k"><input type="checkbox" id="gemeinsam" ${gem(o)?"checked":""}><span><b>🤝 Zusammen mit dem Subunternehmer</b><span class="small mute" style="display:block">${hauptAktiv(o)&&gem(o)?"🧾 Hauptbericht: Nur dein Bericht geht an meta. Der Sub trägt unter „Mein Anteil“ nur für seine Bezahlung ein – nichts wird zusammengezählt.":"Jeder trägt nur ein, was er selbst montiert hat – der Sub unter „Mein Anteil“. Im Bericht an meta wird alles zusammengezählt; den schickst du."}</span></span></label>`:""}
     ${S.isOwner&&!o.storniert?`<button class="btn sm ghost" id="kwSchieben" style="margin-top:12px">↔ In andere KW verschieben${o.kw?` (jetzt KW ${o.kw})`:""}</button>${kwVerschobenHtml(o)}`:""}
     ${can.planen()&&!o.storniert?`<button class="btn sm ghost" id="stornoSetzen" style="margin-top:12px;color:var(--bad)">❌ Auftrag als storniert markieren</button>`:""}
   `));
@@ -3340,7 +3347,7 @@ function pruefZeilen(o){
         a.bestaetigtAm?`korrekt übernommen · ${fmtDT(a.bestaetigtAm)}`:a.abgegebenAm?`abgegeben ${fmtDT(a.abgegebenAm)} – bitte prüfen`:"noch nicht abgegeben"+(spaetDazu(o,u)?" · nur Abrechnung":"")); });
     const w=o.berichtVon||o.abschluss?.by;
     z+=btn(eigenerOk(o)?"ok":"warn","eigen",`${w&&w!==myId()?"Montagebericht JD Brüder":"Mein Montagebericht"}`,eigenerOk(o)?`korrekt${o.eigenOk?.am?" · "+fmtDT(o.eigenOk.am):""}`:"bitte prüfen und als korrekt markieren");
-    z+=btn(gesendet?"ok":"info","gesamt",o.hauptbericht&&gem(o)?"🧾 Hauptbericht an meta":"🔗 Montagebericht zusammengefügt",gesendet?"so an meta gesendet":o.hauptbericht&&gem(o)?"nur euer Bericht – der Sub zählt nicht mit":"alle Positionen für meta");
+    z+=btn(gesendet?"ok":"info","gesamt",hauptAktiv(o)&&gem(o)?"🧾 Hauptbericht an meta":"🔗 Montagebericht zusammengefügt",gesendet?"so an meta gesendet":hauptAktiv(o)&&gem(o)?"nur euer Bericht – der Sub zählt nicht mit":"alle Positionen für meta");
   } else if(o.berichtStatus==="pruefung"){
     z+=btn("warn","einzel",`Montagebericht prüfen – ${esc(nameOf(berichtVonWem(o)))}`,"antippen, ansehen, korrekt übernehmen");
     z+=eigeneZeilen(o,btn,gesendet);
@@ -4846,34 +4853,35 @@ function berichtSchreiberHtml(o){
 /* ---------- Ablauf für Subunternehmer: ganzer Einsatz oder nur Bericht ----------
    voll = normaler Auftrag: Losfahren → Ankunft → Fotos → kompletter Montagebericht → abgeben
    kurz = nur Bericht ausfüllen: mit JD Brüder im Team „🤝 Mein Anteil“, allein der einfache Montagebericht (nur Positionen) */
-const subModusVon=o=>o?.hauptbericht&&gem(o)?"haupt":o?.subModus||(gem(o)||o?.berichtEinfach?"kurz":"voll");
+const subModusVon=o=>gem(o)&&hauptAktiv(o)?"haupt":o?.subModus||(gem(o)||o?.berichtEinfach?"kurz":"voll");
 const mitTeam=o=>(o?.monteure||[]).some(u=>S.roles[u]!=="sub"&&S.roles[u]!=="hersteller");
 function subModusPatch(o,modus,subs){
   subs=subs&&subs.length?subs:subsVon(o); const team=(o.monteure||[]).some(u=>S.roles[u]!=="sub"&&S.roles[u]!=="hersteller");
   const ng={...(o.nachgetragen||{})}; subs.forEach(u=>{ if(ng[u]) ng[u]=null; });
   if(modus==="voll") return {subModus:"voll",gemeinsam:false,berichtEinfach:false,berichtEinfachFest:false,berichtSchreiber:subs[0]||o.berichtSchreiber||null,nachgetragen:ng,hauptbericht:false};
-  if(modus==="haupt"&&team) return {subModus:"kurz",gemeinsam:true,berichtEinfach:false,hauptbericht:true};
-  return team?{subModus:"kurz",gemeinsam:true,berichtEinfach:false,hauptbericht:false}:{subModus:"kurz",gemeinsam:false,berichtEinfach:true,berichtSchreiber:subs[0]||null,hauptbericht:false};
+  if(team) return {subModus:"kurz",gemeinsam:true,berichtEinfach:false,hauptbericht:true}; // mit euch zusammen: Bericht an meta schreibt JD Brüder
+  return {subModus:"kurz",gemeinsam:false,berichtEinfach:true,berichtSchreiber:subs[0]||null,hauptbericht:false};
 }
 async function subModusSetzen(id,modus,subs){
   const o=S.orders[id]; if(!o) return; const p=subModusPatch(o,modus,subs);
   await upd(orderPath(id),p); S.orders[id]={...S.orders[id],...p}; render();
-  toast(modus==="voll"?"Umgestellt: ganzer Einsatz ✓":modus==="haupt"&&p.hauptbericht?"📝 Hauptbericht schreibst du – der Sub trägt nur für seine Bezahlung ein ✓":"Umgestellt: nur Bericht ausfüllen ✓",3600);
+  toast(modus==="voll"?"Umgestellt: ganzer Einsatz ✓":p.hauptbericht?"🧾 Den Bericht an meta schreibst du – der Sub trägt nur für seine Bezahlung ein ✓":"Umgestellt: nur Bericht ausfüllen ✓",3600);
 }
 // Fragt beim Zuteilen eines Subunternehmers, wie er den Auftrag bearbeiten soll
 async function subModusFragen(id,neu){
   const subs=(neu||[]).filter(u=>S.roles[u]==="sub"); if(!subs.length) return;
   const w=await waehleBox(`Wie soll ${subs.map(nameOf).join(", ")} den Auftrag bearbeiten?`,"Das kannst du im Auftrag jederzeit umstellen.",
-    [["voll","🚐 Normaler Auftrag – ganzer Einsatz (Losfahren, Ankunft, Fotos, kompletter Bericht)"],["kurz","📝 Nur Bericht ausfüllen – kurze Variante (nur Positionen)"],
-     ...((S.orders[id]?.monteure||[]).concat(neu||[]).some(u=>S.roles[u]!=="sub"&&S.roles[u]!=="hersteller")?[["haupt","🧾 Hauptbericht schreibe ich – er trägt seins nur für seine Bezahlung ein, nichts wird zusammengezählt"]]:[])]);
+    (S.orders[id]?.monteure||[]).concat(neu||[]).some(u=>S.roles[u]!=="sub"&&S.roles[u]!=="hersteller")
+     ?[["haupt","🧾 Mit uns zusammen – den Bericht an meta schreibe ich, er trägt seins nur für seine Bezahlung ein"],["voll","🚐 Er fährt allein – er schreibt den kompletten Bericht, ich kann ihn korrigieren und ergänzen"]]
+     :[["voll","🚐 Normaler Auftrag – ganzer Einsatz (Losfahren, Ankunft, Fotos, kompletter Bericht)"],["kurz","📝 Nur Bericht ausfüllen – kurze Variante (nur Positionen)"]]);
   if(w) await subModusSetzen(id,w,subs);
 }
 function subModusKarte(o){
   if(!can.planen()||!subsVon(o).length||istFertig(o)||o.storniert) return "";
   const m=subModusVon(o);
   return `<div class="card" style="padding:12px 14px"><div class="small" style="font-weight:650;margin-bottom:8px">👷 ${esc(subsVon(o).map(nameOf).join(", "))} – Ablauf</div>
-   <div class="seg" style="display:grid;grid-template-columns:repeat(${mitTeam(o)?3:2},1fr)"><button data-submodus="voll" class="${m==="voll"?"on":""}">🚐 Ganzer Einsatz</button><button data-submodus="kurz" class="${m==="kurz"?"on":""}">📝 Nur Bericht</button>${mitTeam(o)?`<button data-submodus="haupt" class="${m==="haupt"?"on":""}">🧾 Hauptbericht ich</button>`:""}</div>
-   <div class="small mute" style="margin-top:6px">${m==="haupt"?"<b>Du schreibst den Hauptbericht an meta – nur der zählt.</b> Der Sub trägt unter „🤝 Mein Anteil“ seine Positionen ein. Die gelten nur für seine Bezahlung und werden nicht zu deinem Bericht dazugezählt.":m==="voll"?"Losfahren, Ankunft, Vorher-Fotos, Montage, kompletter Montagebericht – wie ein normaler Einsatz.":(o.monteure||[]).some(u=>S.roles[u]!=="sub"&&S.roles[u]!=="hersteller")?"Trägt unter „🤝 Mein Anteil“ nur seine Positionen ein. Den Bericht an meta schreibt ihr.":"Füllt nur den einfachen Montagebericht aus (Positionen, km, Geschosse, Fotos) – ohne Einsatz-Ablauf."}</div></div>`;
+   <div class="seg" style="display:grid;grid-template-columns:1fr 1fr">${mitTeam(o)?`<button data-submodus="haupt" class="${m!=="voll"?"on":""}">🧾 Bericht schreibe ich</button><button data-submodus="voll" class="${m==="voll"?"on":""}">🚐 Er schreibt ihn</button>`:`<button data-submodus="voll" class="${m==="voll"?"on":""}">🚐 Ganzer Einsatz</button><button data-submodus="kurz" class="${m==="kurz"?"on":""}">📝 Nur Bericht</button>`}</div>
+   <div class="small mute" style="margin-top:6px">${m==="haupt"||mitTeam(o)&&m==="kurz"?"<b>Du schreibst den Bericht an meta komplett selbst – nur der zählt.</b> Der Sub trägt unter „🤝 Mein Anteil“ seine Positionen ein. Die gelten nur für seine Bezahlung und werden nicht zu deinem Bericht dazugezählt.":m==="voll"?"Losfahren, Ankunft, Vorher-Fotos, Montage, kompletter Montagebericht – wie ein normaler Einsatz. Sein Bericht wird übernommen, du kannst ihn korrigieren und ergänzen.":(o.monteure||[]).some(u=>S.roles[u]!=="sub"&&S.roles[u]!=="hersteller")?"Trägt unter „🤝 Mein Anteil“ nur seine Positionen ein. Den Bericht an meta schreibt ihr.":"Füllt nur den einfachen Montagebericht aus (Positionen, km, Geschosse, Fotos) – ohne Einsatz-Ablauf."}</div></div>`;
 }
 // Nachweise während der Montage: Position + Anzahl + Foto (Menge geht direkt in den Montagebericht)
 const NACHWEISE=[["passschnitt","✂️ Passschnitt"],["aussparung","⭕ Aussparung"],["bohrung_fsz","🔩 Feinsteinzeug bohren"],["ausklinkung_fliese","📐 Ausklinkung Fliese"],["ausklinkung_sockel","📐 Ausklinkung Sockel schließen"],["fliesenversprung_schliessen","📏 Fliesenversprung schließen"],["sonderdruecker_rollenhalter_etc","🚪 Sonderdrücker"]];
@@ -6006,7 +6014,11 @@ const vonTag=x=>can.planen()&&x?.von&&x.von!==myId()?` <span class="chip info" s
 // ihr Anteil ist nur für die eigene Abrechnung (der Bericht stand da schon). uid: nur die Positionen dieser Person.
 const spaetDazu=(o,u)=>(!!o?.nachgetragen?.[u] && !o.nachgetragen[u].imEinsatz) || hauptVonUns(o,u); // erst nach dem Bericht dazugenommen – oder Hauptbericht schreibt JD Brüder
 // Hauptbericht: Den Bericht an meta schreibt JD Brüder allein. Der Anteil des Subs zählt nur für seine Bezahlung, nicht für meta.
-const hauptVonUns=(o,u)=>!!o?.hauptbericht && !!gem(o) && S.roles?.[u]==="sub";
+// Standard seit 22.12.2026: Fährt der Sub mit euch, schreibt JD Brüder den Bericht an meta komplett selbst – nichts wird zusammengezählt.
+// Vorher schon an meta gesendete Aufträge bleiben beim alten Zusammenzählen. Fährt der Sub allein, schreibt er den Bericht (gem() ist dann aus).
+const HAUPT_AB=Date.UTC(2026,11,22,20,0);
+const hauptAktiv=o=>o?.hauptbericht===true||!(o?.berichtStatus==="gesendet"&&(o.berichtGesendetAm||0)<HAUPT_AB);
+const hauptVonUns=(o,u)=>S.roles?.[u]==="sub" && !!gem(o) && hauptAktiv(o);
 // Chef-Kontrolle eines Sub-Anteils: mehr / zusätzliche Positionen stehen nur im Auftrag (kontrolle.<uid>.plus) und zählen nur für meta
 const kontrPlus=(o,u)=>Object.fromEntries(Object.entries(o?.kontrolle?.[u]?.plus||{}).filter(([,v])=>v!=null&&v!==""));
 const lohnMitKontrolle=(o,l)=>{ const k=kontrPlus(o,l.uid); return Object.keys(k).length?{...l,mengen:{...(l.mengen||{}),...k}}:l; };
@@ -6076,7 +6088,7 @@ function gesamtKarte(o){
   const dopp=can.planen()?keys.filter(k=>!DOPP_EGAL.includes(k)&&!o.doppeltOk?.[k]&&ls.filter(l=>!spaetDazu(o,l.uid)&&nn(l.mengen?.[k])).length>1):[];
   return `<div class="card"><h3>📋 Alle Positionen zusammen</h3>
    ${dopp.length?`<div class="banner warn small">⚠️ <b>${dopp.length} Position${dopp.length>1?"en":""} von mehreren eingetragen</b> – bitte prüfen, ob nichts doppelt gezählt ist. Antippen: wer hat die Montage wirklich gemacht?</div>`:""}
-   <div class="small mute" style="margin-bottom:8px">Was jeder selbst eingetragen hat – die Summe geht in den Montagebericht an meta.${leute.some(u=>spaetDazu(o,u))?(o.hauptbericht&&gem(o)?" Kursiv: zählt nur für die eigene Bezahlung, nicht für meta (Hauptbericht).":" Nachträglich Dazugenommene (kursiv) zählen nur für ihre eigene Abrechnung."):""}</div>
+   <div class="small mute" style="margin-bottom:8px">Was jeder selbst eingetragen hat – die Summe geht in den Montagebericht an meta.${leute.some(u=>spaetDazu(o,u))?(hauptAktiv(o)&&gem(o)?" Kursiv: zählt nur für die eigene Bezahlung, nicht für meta (Hauptbericht).":" Nachträglich Dazugenommene (kursiv) zählen nur für ihre eigene Abrechnung."):""}</div>
    <div style="overflow-x:auto"><table class="pos"><thead><tr><th>Position</th>${leute.map(u=>`<th style="${spaetDazu(o,u)?"font-style:italic":""}">${kurz(u)}</th>`).join("")}<th>Summe</th></tr></thead>
    <tbody>${keys.map(k=>`<tr${dopp.includes(k)?' style="background:#fff7e6"':""}><td>${esc((S.lohnPos.find(p=>p.k===k)||{}).label||k)}${dopp.includes(k)?` <button class="btn sm ghost" data-dopp="${esc(k)}" title="Von mehreren eingetragen">⚠️ doppelt?</button>`:""}</td>${ls.map(l=>`<td style="${spaetDazu(o,l.uid)?"font-style:italic;color:var(--mute)":""}">${nn(l.mengen?.[k])?fmtZahl(nn(l.mengen[k])):""}${korr(l,k)?`<sup title="vom Chef kontrolliert" style="color:var(--accent)">✎</sup>`:""}</td>`).join("")}<td><b>${tot[k]?fmtZahl(tot[k]):""}</b></td></tr>`).join("")}</tbody></table></div></div>`;
 }

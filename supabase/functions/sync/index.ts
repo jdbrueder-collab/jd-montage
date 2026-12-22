@@ -270,7 +270,11 @@ async function abgleichFehlt(db: any, fid: string, f: any): Promise<{ fehlt: str
     const o = orders[id]; if (!o?.abschluss || o.berichtTyp === "leerfahrt") continue;
     const t: Record<string, number> = {};
     // Hauptbericht: Den Bericht an meta schreibt JD Brüder allein – der Anteil des Subs zählt nur für seine Bezahlung
-    const haupt = !!o.hauptbericht && o.gemeinsam !== false;
+    // Standard seit 22.12.2026 (wie in der App): Sub mit JD Brüder im Team → nur unser Bericht zählt; vorher gesendete bleiben beim Zusammenzählen
+    const team = (o.monteure || []).some((u: string) => rollen[u] && rollen[u] !== "sub" && rollen[u] !== "hersteller");
+    const mitSub = (o.monteure || []).some((u: string) => rollen[u] === "sub");
+    const gem = o.gemeinsam != null ? !!o.gemeinsam : mitSub && team && !(o.berichtVonSub || (o.abschluss && rollen[o.abschluss.by] === "sub"));
+    const haupt = gem && (o.hauptbericht === true || !(o.berichtStatus === "gesendet" && (o.berichtGesendetAm || 0) < Date.UTC(2026, 11, 22, 20, 0)));
     lohn.filter((l) => l.auftragId === id && !(o.nachgetragen?.[l.uid] && !o.nachgetragen[l.uid].imEinsatz) && !(haupt && rollen[l.uid] === "sub")).forEach((l) => {
       const m = { ...(l.mengen || {}), ...Object.fromEntries(Object.entries(o.kontrolle?.[l.uid]?.plus || {}).filter(([, v]) => v != null && v !== "")) };
       Object.entries(m).forEach(([k, v]) => { const q = zahl(v); if (q) t[k] = (t[k] || 0) + q; }); });
