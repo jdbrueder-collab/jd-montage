@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
       if (body?.erinnerung) { const r: any = await metaErinnerung(db, false); try { r.berichte = await berichtErinnerung(db); } catch (e: any) { r.berichte = { fehler: e.message || String(e) }; } return json(r); }
       // Jede Minute: hat sich im Postfach etwas getan? Nur dann laufen Abruf und Zuordnung
       // „Berichte prüfen“ auch hier: der Aufruf jede Minute kommt zuverlässiger durch als der stündliche (je Stunde trotzdem nur einmal)
-      if (body?.schnell) { try { await berichtErinnerung(db); } catch (_) { /* nächste Minute erneut */ } return json(await schnell(db)); }
+      if (body?.schnell) { try { await berichtErinnerung(db); } catch (_) { /* nächste Minute erneut */ } try { await mailAusgang(db); } catch (_) { /* nächste Minute erneut */ } return json(await schnell(db)); }
       // Fertige Aufträge mit Lexware-Rechnungen abgleichen (lexFertig: "probe" = nur auflisten, "anwenden" = eindeutige → erledigt)
       // Mailverkehr je Auftrag: {mailArchiv:"probe"} nur zählen, {mailArchiv:1} ablegen
       if (body?.mailArchiv) { try { return json(await mailArchiv(db, 100_000, body.mailArchiv === "probe")); } catch (e: any) { return json({ fehler: e.message || String(e) }); } }
@@ -1464,6 +1464,19 @@ async function korrekturVormerken(db: any, auftragId: string, m: any, melden: bo
   return true;
 }
 /** Läuft jede Minute: nur wenn sich das Postfach seit dem letzten Mal verändert hat, Mails abholen und zuordnen */
+// Mails, die ein Inhaber in "mailausgang" gelegt hat (nur Inhaber dürfen dort schreiben), gehen aus dem meta-Postfach raus
+async function mailAusgang(db: any) {
+  const { data } = await db.from("docs").select("id,data").eq("col", "mailausgang").eq("data->>status", "offen").limit(5);
+  for (const r of data || []) {
+    const d = r.data || {}, an = (Array.isArray(d.an) ? d.an : [d.an]).map((x: any) => String(x || "").trim()).filter((x: string) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(x));
+    if (!an.length || !d.betreff || !d.text) { await updDoc(db, "mailausgang", r.id, { status: "fehler", fehler: "Empfänger, Betreff oder Text fehlt" }); continue; }
+    await updDoc(db, "mailausgang", r.id, { status: "sendet" });
+    try {
+      const m = await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ to: an, subject: String(d.betreff), body: String(d.text) }) }) });
+      await updDoc(db, "mailausgang", r.id, { status: "gesendet", gesendetAm: Date.now(), msgId: m?.id || "", threadId: m?.threadId || "" });
+    } catch (e: any) { await updDoc(db, "mailausgang", r.id, { status: "fehler", fehler: e.message || String(e) }); }
+  }
+}
 async function schnell(db: any) {
   const hid = String((await gmail("profile")).historyId || ""), alt = (await getDoc(db, "mails", "schnell")) || {};
   if (hid && alt.historyId === hid) return { neu: false };
