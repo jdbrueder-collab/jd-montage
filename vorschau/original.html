@@ -5994,7 +5994,7 @@ async function doppeltKlaeren(id,k){ const o=S.orders[id], lab=(S.lohnPos.find(p
       await upd(orderPath(id),{doppeltOk:{[k]:{am:Date.now(),von:myId(),bei:[...bleibt]}}}); close(); toast("✓ Geklärt"); render(true); };
   }); }
 /* ---------- Planung: Auftrag in eine andere KW schieben, meta bekommt eine Mail aus dem meta-Postfach ---------- */
-const KW_GRUND=["Baustelle nicht fertig","Kunde / Bauleiter wünscht es","Material fehlt","Unsere Planung","Sonstiges"];
+const KW_GRUND=["Mit dem Bauleiter besprochen","Baustelle nicht fertig","Kunde wünscht es","Material fehlt","Unsere Planung","Sonstiges"];
 function kwSchiebenDialog(id){ const o=S.orders[id], jetzt=isoWeek(new Date()); let grund=KW_GRUND[0];
   const wochen=[]; for(let i=0;i<16;i++){ const w=isoWeek(new Date(Date.now()+i*7*86400000)); wochen.push(w); }
   const an=S.settings?.planungEmail||(S.settings?.metaErinnerung?.an||[]).join(", ");
