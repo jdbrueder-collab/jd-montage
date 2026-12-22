@@ -6,7 +6,7 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "jsr:@supabase/supabase-js@2.119.1";
 import { DOMParser } from "npm:linkedom@0.18.5";
 import * as webpush from "jsr:@negrel/webpush@0.3.0";
-import { accessToken, b64urlToStd, gmail, message, mime } from "../_shared/gmail.ts";
+import { accessToken, b64urlToStd, firmaText, gmail, message, mime, setFirma } from "../_shared/gmail.ts";
 import {
   art, cleanSubject, DECK_FELDER, kundeAusAbrechnung, DECK_PROMPT, eigenerText, findeAuftrag, idOf, istAbnahmeVerguetung, istEigenerBericht, korrekturLesen, korrekturPositionen, kwAusMail, mitAbgerechnet, nrAusMail,
   parseAbrechnung, parseUebersicht, parseZusage, rechnungsZeile, reklaAufstellung, splitBV, unterlagen, vonMeta,
@@ -31,6 +31,7 @@ const admin = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SU
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const db = admin();
+  await firmaLaden(db);
   let quelle = "manuell"; const startZeit = Date.now();
   try {
     // Anmeldung neuer Leute (ohne Login): Zugang anfragen / persönlichen Code einlösen
@@ -67,10 +68,12 @@ Deno.serve(async (req) => {
       });
       const body = await req.json().catch(() => ({}));
       // Benachrichtigungen: meta meldet „abholbereit“, oder Test an die eigenen Geräte (alle freigegebenen Nutzer)
-      if (body?.abholbereit || body?.pushTest || body?.reklamation || body?.subBericht || body?.subFreigabe || body?.termin || body?.nachricht || body?.kalender) {
+      if (body?.abholbereit || body?.pushTest || body?.reklamation || body?.subBericht || body?.subFreigabe || body?.termin || body?.nachricht || body?.kalender || body?.verlaufNotiz) {
         const { data: member } = await user.rpc("is_member");
         const { data: u } = await user.auth.getUser();
         if (!member || !u?.user) return json({ code: "approval_required", message: "Kein Zugriff." }, 403);
+        // Verlauf: eigene Notiz zum Auftrag (z. B. „Galeriebild trotz Datum genommen“) – wer, steht automatisch dabei
+        if (body.verlaufNotiz) { const v = body.verlaufNotiz || {}; await db.from("verlauf").insert({ auftrag: String(v.id || "").slice(0, 60), uid: u.user.id, art: "notiz", text: String(v.text || "").slice(0, 400) }); return json({ ok: true }); }
         if (body.reklamation) return json(await pushReklamation(db, String(body.reklamation)));
         if (body.subBericht) return json(await pushSubBericht(db, String(body.subBericht)));
         if (body.subFreigabe) return json(await pushSubFreigabe(db, String(body.subFreigabe)));
@@ -83,6 +86,8 @@ Deno.serve(async (req) => {
       if (!owner) return json({ code: "approval_required", message: "Nur Admins dürfen Mails abrufen." }, 403);
       // Admin: Lexware Office (Verbindung prüfen, Rechnungsentwurf anlegen, Stand der Rechnung holen)
       if (body?.lexStatus) return json(await lexStatus(db));
+      if (body?.einrichtung) return json(await einrichtungStatus(db));
+      if (body?.verlauf) { const { data, error } = await db.from("verlauf").select("am,uid,art,felder,text").eq("auftrag", String(body.verlauf)).order("am", { ascending: false }).limit(300); return json(error ? { fehler: error.message } : { liste: data || [] }); }
       if (body?.lexRechnung) return json(await lexRechnung(db, String(body.lexRechnung)));
       if (body?.lexVorschau) return json(await lexRechnung(db, String(body.lexVorschau), false, true));
       if (body?.lexSenden) return json(await lexSenden(db, String(body.lexSenden)));
@@ -195,7 +200,21 @@ async function pushServerHolen() {
   pushServer = await webpush.ApplicationServer.new({ contactInformation: "mailto:jd.brueder.meta@gmail.com", vapidKeys: keys });
   return pushServer;
 }
+let firmaAm = 0;
+async function firmaLaden(db: any) { // Name der Firma aus den Einstellungen (für Mails und Meldungen), alle 5 Minuten neu
+  if (Date.now() - firmaAm < 300_000) return; firmaAm = Date.now();
+  try { setFirma(((await getDoc(db, "einstellungen", "allgemein")) || {}).firmaName || ""); } catch (_) { /* bleibt */ }
+}
+/** Einrichtungs-Assistent: was ist verbunden, was fehlt noch? (nur Inhaber) */
+async function einrichtungStatus(db: any) {
+  const r: any = { push: !!Deno.env.get("VAPID_KEYS"), ki: !!Deno.env.get("ANTHROPIC_API_KEY") };
+  try { const p = await gmail("profile"); r.gmail = { ok: true, adresse: p.emailAddress || "" }; } catch (e: any) { r.gmail = { ok: false, fehler: e.message || String(e) }; }
+  r.lex = await lexStatus(db);
+  const s = (await getDoc(db, "einstellungen", "allgemein")) || {}; r.letzterAbruf = s.letzterAbruf || null;
+  return r;
+}
 async function pushSenden(db: any, uids: Set<string>, nachricht: { titel: string; text: string; url: string }) {
+  nachricht = { ...nachricht, titel: firmaText(nachricht.titel), text: firmaText(nachricht.text) };
   const abos = Object.entries(await getCol(db, "push")).map(([id, a]: [string, any]) => ({ id, ...a })).filter((a: any) => uids.has(a.uid));
   const server = await pushServerHolen();
   let gesendet = 0;
@@ -502,7 +521,7 @@ async function pushTest(db: any, uid: string) {
 
 // ---------- Morgendliche Erinnerung an meta ----------
 // Einstellungen in einstellungen/allgemein.metaErinnerung = { aktiv, an: "a@meta.de, b@meta.de", uhrzeit: 7, tage: "werktags" }
-const APP_URL = "https://jdbrueder-collab.github.io/jd-montage/";
+const APP_URL = Deno.env.get("APP_URL") || "https://jdbrueder-collab.github.io/jd-montage/"; // jede Firma hat ihre eigene Adresse
 const berlin = (d = new Date()) => {
   const t = Object.fromEntries(new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", weekday: "short", hour12: false }).formatToParts(d).map((p) => [p.type, p.value]));
   return { datum: `${t.year}-${t.month}-${t.day}`, stunde: +t.hour, wochentag: t.weekday };

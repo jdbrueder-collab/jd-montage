@@ -1,7 +1,7 @@
 // Gmail für die Montage-App: liefert dieselben Antworten wie der Gmail-Konnektor in claude.ai.
 // Nur Admins dürfen sie aufrufen. Zugang zum Postfach über GMAIL_* Secrets (siehe connect-gmail.mjs).
 import { createClient } from "jsr:@supabase/supabase-js@2.119.1";
-import { b64urlToStd, gmail, header, message, mime } from "../_shared/gmail.ts";
+import { b64urlToStd, gmail, header, message, mime, setFirma } from "../_shared/gmail.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -59,6 +59,8 @@ Deno.serve(async (req) => {
     const { data: owner } = await sb.rpc("is_owner");
     const { data: member } = tool === "send_message" && !owner ? await sb.rpc("is_member") : { data: false };
     if (!owner && !member) return fail("approval_required", "Nur Admins dürfen Gmail nutzen.", 403);
+    // Firmenname für ausgehende Mails (jede Firma hat ihre eigene Kopie der App)
+    if (tool === "send_message") { try { const { data: e } = await sb.from("docs").select("data").eq("col", "einstellungen").eq("id", "allgemein").maybeSingle(); setFirma(e?.data?.firmaName || ""); } catch (_) { /* ohne */ } }
     return json(await tools[tool](args || {}));
   } catch (e: any) {
     console.error(e);

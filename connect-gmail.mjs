@@ -1,5 +1,7 @@
 // Verbindet ein Gmail-Postfach mit der Montage-App.
-// Aufruf im Projektordner:  node connect-gmail.mjs
+// Aufruf im Projektordner:  node connect-gmail.mjs            (JD Brüder)
+//                            node connect-gmail.mjs <projekt>  (andere Firma: Supabase-Projektkennung)
+const PROJEKT = process.argv[2] || "glxnvjpoipcienngybmj";
 // Öffnet Google im Browser, dort mit dem gewünschten Postfach anmelden. Zum Umstellen einfach erneut ausführen.
 import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { createServer } from "node:http";
@@ -33,7 +35,7 @@ server.listen(0, "127.0.0.1", () => {
       const envFile = new URL(".gmail-secrets.env", import.meta.url);
       writeFileSync(envFile, `GMAIL_CLIENT_ID=${c.client_id}\nGMAIL_CLIENT_SECRET=${c.client_secret}\nGMAIL_REFRESH_TOKEN=${t.refresh_token}\nGMAIL_ADDRESS=${me.emailAddress}\n`, { mode: 0o600 });
       const envPfad = process.platform === "win32" ? decodeURIComponent(envFile.pathname).replace(/^\//, "") : envFile.pathname;
-      try { execFileSync(process.platform === "win32" ? "npx.cmd" : "npx", ["--yes", "supabase@3.2.0", "secrets", "set", "--env-file", envPfad, "--remote=glxnvjpoipcienngybmj", "--yes"], { stdio: "inherit", shell: process.platform === "win32" }); }
+      try { execFileSync(process.platform === "win32" ? "npx.cmd" : "npx", ["--yes", "supabase@3.2.0", "secrets", "set", "--env-file", envPfad, `--remote=${PROJEKT}`, "--yes"], { stdio: "inherit", shell: process.platform === "win32" }); }
       finally { unlinkSync(envFile); }
 
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });

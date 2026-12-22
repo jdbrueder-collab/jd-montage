@@ -66,8 +66,13 @@ export function message(m: any) {
 // RFC 2047 für Umlaute im Betreff, Base64 mit Zeilenumbrüchen für MIME
 export const enc = (s: string) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 export const wrap = (s: string) => s.replace(/.{1,76}/g, "$&\r\n");
+// Firmenname: jede Firma hat ihre eigene Kopie der App – in Mails steht ihr Name statt „JD Brüder“
+let FIRMA = "";
+export const setFirma = (n: any) => { FIRMA = String(n || "").trim(); };
+export const firmaText = (s: any) => !FIRMA || FIRMA === "JD Brüder" ? String(s ?? "") : String(s ?? "").replace(/JD Brüder GbR|JD Brüder/g, FIRMA);
 // antwortAuf: { messageId, references } → die Mail hängt beim Empfänger im selben Verlauf
 export function mime({ to, subject, body, attachments = [], antwortAuf = null }: any) {
+  subject = firmaText(subject); body = firmaText(body);
   const b = "jd" + crypto.randomUUID().replace(/-/g, "");
   const lines = [
     `To: ${(Array.isArray(to) ? to : [to]).join(", ")}`,
