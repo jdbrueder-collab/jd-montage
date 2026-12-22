@@ -872,7 +872,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="19f161a86167";</script>
+<script>window.JD_BUILD="9b85d78592f0";</script>
 </head>
 <body>
 <header class="top">
@@ -3398,7 +3398,7 @@ function abschlussStand(o,f,reklas){
   else if(o.bestaetigtAm) z+=zeile(chef?"warn":"ok",chef?`${titel} bestätigt – noch an meta senden`:`${titel} bestätigt`,fmtDT(o.bestaetigtAm));
   else if(o.berichtStatus) z+=zeile("warn",chef?`${titel} noch an meta senden`:`${titel} fertig – wartet auf Versand`);
   if(o.abschluss && o.berichtTyp!=="leerfahrt" && !can.sub()){ const ab=abnahmeStatus(o); // Subunternehmer: um die Sichtabnahme kümmert sich JD Brüder
-    z+=ab==="ok"?zeile("ok",o.abnahmeDatei?.art==="foto"&&!o.unterschrift?"Sichtabnahme erfolgt (Foto)":"Sichtabnahme unterschrieben",o.unterschrift?`${esc(o.unterschrift.name||"")} · ${fmtDT(o.unterschrift.am)}`:o.abnahmeDatei?`${o.abnahmeDatei.art==="foto"?"":abnFotoText(o)+" · "}${fmtDT(o.abnahmeDatei.am)}${o.abnahmeDatei.von?" · "+esc(nameOf(o.abnahmeDatei.von)):""}`:"auf Papier")
+    z+=ab==="ok"&&o.abnahmeMail&&!o.unterschrift&&!o.abnahmeDatei?zeile("ok","Sichtabnahme unterschrieben – an meta weitergeleitet",abnMailText(o)):ab==="ok"?zeile("ok",o.abnahmeDatei?.art==="foto"&&!o.unterschrift?"Sichtabnahme erfolgt (Foto)":"Sichtabnahme unterschrieben",o.unterschrift?`${esc(o.unterschrift.name||"")} · ${fmtDT(o.unterschrift.am)}`:o.abnahmeDatei?`${o.abnahmeDatei.art==="foto"?"":abnFotoText(o)+" · "}${fmtDT(o.abnahmeDatei.am)}${o.abnahmeDatei.von?" · "+esc(nameOf(o.abnahmeDatei.von)):""}`:"auf Papier")
       :ab==="versendet"?zeile("warn","Sichtabnahme beim Kunden – wartet",`Frist bis ${new Date(o.abnahmeAnfrage.frist).toLocaleDateString("de-DE")}`)
       :ab==="verzicht"?zeile("ok","Sichtabnahme nicht angefordert"):`<div class="ab-z ${abnahmeFaellig(o)?"bad":"warn"}"><span class="ab-i">${abnahmeFaellig(o)?"!":"•"}</span><div style="flex:1;min-width:0"><b>Sichtabnahme fehlt</b></div><button type="button" class="btn sm ghost" data-zur-abnahme style="min-height:32px;padding:4px 10px">Nachreichen ›</button></div>`; }
   const off=reklas.filter(r=>r.offen).length; if(reklas.length) z+=zeile(off?"warn":"ok",off?`${off} Reklamation${off>1?"en":""} offen`:"Reklamationen erledigt");
@@ -5455,7 +5455,8 @@ function zeigeVorschlag(m,o,r,text,close){
 }
 
 /* ---------- Sichtabnahme-Pflicht ---------- */
-function abnahmeOk(o){ return !!(o.unterschrift||o.abnahmeDatei||o.abnahmePapier); }
+function abnahmeOk(o){ return !!(o.unterschrift||o.abnahmeDatei||o.abnahmePapier||o.abnahmeMail); }
+const abnMailText=o=>{ const x=o.abnahmeMail; return x?`Per Mail unterschrieben zurück am ${fmtDT(x.am)}${x.weitergeleitetAm?` · automatisch an ${esc(x.weitergeleitetAn||"meta")} weitergeleitet am ${fmtDT(x.weitergeleitetAm)}`:""}`:""; };
 // Sichtabnahme per Foto: ein Foto genügt, keine Unterschrift nötig
 const abnFotoKnopf=(cls="",text="📷 Foto der Sichtabnahme")=>S.assets?`<label class="btn ${cls}" style="cursor:pointer">${text}<input type="file" accept="image/*" capture="environment" hidden data-abn-foto></label>`:"";
 const abnFotoText=o=>o.abnahmeDatei?.art==="foto"?"per Foto":"hochgeladen";
@@ -5483,7 +5484,8 @@ function abnahmeCard(o){
   const tage=o.abschluss?Math.floor((Date.now()-o.abschluss.am)/TAG):0;
   let h=`<div class="card" style="border-left:5px solid var(--${c==="ok"?"ok":c==="warn"?"accent":c==="bad"?"bad":"line"})"><h3>Sichtabnahme</h3>
    <div class="row between"><b style="font-size:16px">${ic} ${l}</b></div>`;
-  if(st==="ok") h+=`<div class="small mute" style="margin-top:4px">${o.unterschrift?`Unterschrieben von ${esc(o.unterschrift.name||"")} am ${fmtDT(o.unterschrift.am)}`:o.abnahmeDatei?`Sichtabnahme ${abnFotoText(o)} am ${fmtDT(o.abnahmeDatei.am)}${o.abnahmeDatei.von?" von "+esc(nameOf(o.abnahmeDatei.von)):""}${abnFotoVorschau(o)}`:"Auf Papier erledigt"}</div>`;
+  if(st==="ok"&&o.abnahmeMail&&!o.unterschrift&&!o.abnahmeDatei) h+=`<div class="small mute" style="margin-top:4px">${abnMailText(o)}</div>`;
+  else if(st==="ok") h+=`<div class="small mute" style="margin-top:4px">${o.unterschrift?`Unterschrieben von ${esc(o.unterschrift.name||"")} am ${fmtDT(o.unterschrift.am)}`:o.abnahmeDatei?`Sichtabnahme ${abnFotoText(o)} am ${fmtDT(o.abnahmeDatei.am)}${o.abnahmeDatei.von?" von "+esc(nameOf(o.abnahmeDatei.von)):""}${abnFotoVorschau(o)}`:"Auf Papier erledigt"}</div>`;
   if(st==="versendet") h+=`<div class="small" style="margin-top:4px">Gesendet am ${fmtDT(a.am)} an ${esc(a.an)} · Frist bis <b>${new Date(a.frist).toLocaleDateString("de-DE")}</b></div>`;
   if(st==="verzicht") h+=`<div class="small mute" style="margin-top:4px">Ihr habt entschieden, die Sichtabnahme nicht an den Kunden zu schicken.</div>`;
   if(abnahmeFaellig(o) && o.berichtGesendetAm && st!=="versendet") h+=`<div class="banner bad" style="margin:10px 0 0">⏰ Der Bericht ging am ${fmtDT(o.berichtGesendetAm)} raus – seitdem liegt keine Sichtabnahme vor. Bitte beim Kunden nachhaken oder die Sichtabnahme anfordern.</div>`;
@@ -5546,9 +5548,9 @@ function abnahmeDialog(id){
       try{
         const pdf=await makeAbnahmePdf(o); const b64=await blobToB64(pdf);
         st.innerHTML=`<span class="spin"></span> wird gesendet …`;
-        await S.mcp.callTool(GM,"send_message",{to:[toV],subject:m.querySelector("#sj").value.trim(),body:m.querySelector("#bd").value,attachments:[{content:b64,filename:`Zustandsfeststellung_${idOf(o.nr)}.pdf`,mimeType:"application/pdf"}]});
+        const gs=await S.mcp.callTool(GM,"send_message",{to:[toV],subject:m.querySelector("#sj").value.trim(),body:m.querySelector("#bd").value,attachments:[{content:b64,filename:`Zustandsfeststellung_${idOf(o.nr)}.pdf`,mimeType:"application/pdf"}]});
         if(!o.bauleiterMail && !istTest(o)) await upd(orderPath(id),{bauleiterMail:toV});
-        await upd(orderPath(id),{abnahmeAnfrage:{am:Date.now(),an:toV,frist}});
+        await upd(orderPath(id),{abnahmeAnfrage:{am:Date.now(),an:toV,frist,threadId:gs?.payload?.threadId||"",msgId:gs?.payload?.id||""}});
         close(); toast("Sichtabnahme gesendet ✓");
       }catch(e){ btn.disabled=false; st.textContent=(e.code==="server_unavailable"||e.code==="upstream_error")?"Unklar, ob die Mail raus ist – bitte im Gmail-Postausgang nachsehen.":"Nicht gesendet: "+(e.code?mcpMsg(e):(e.message||e)); }
     };
@@ -8276,7 +8278,7 @@ async function berichtDialog(id,geprueft){
    <label class="f">Betreff</label><input class="i" id="sj" value="${esc(entwAlt&&entw.sj!=null?entw.sj:subject)}">
    <label class="f">Text</label>${entwAlt?`<div class="small" id="entwHin" style="color:var(--ok);margin-bottom:4px">✓ Dein Text vom ${esc(fmtDT(entw.am))} ist wiederhergestellt. <a href="#" id="entwWeg">Ursprünglichen Text einsetzen</a></div>`:""}<textarea class="i" id="bd" style="min-height:240px">${esc(entwAlt?entw.text:textStd)}</textarea>
    <div class="small mute" id="entwSt" style="min-height:16px"></div>
-   <label class="row" style="margin-top:10px;gap:8px"><input type="checkbox" id="withPdf" checked style="width:20px;height:20px"><b>Montagebericht als PDF anhängen${abnahmeOk(o)?" (mit unterschriebener Sichtabnahme)":""}</b></label>
+   <label class="row" style="margin-top:10px;gap:8px"><input type="checkbox" id="withPdf" checked style="width:20px;height:20px"><b>Montagebericht als PDF anhängen${o.unterschrift||o.abnahmeDatei||o.abnahmePapier?" (mit unterschriebener Sichtabnahme)":""}</b></label>
    ${abnahmeOk(o)?"":`<div class="small mute">Sichtabnahme noch nicht erfolgt – sie wird nicht mitgeschickt.</div>`}
    <label class="f">Fotos anhängen</label>
    <div class="thumbs">${cands.map((c,i)=>`<label class="t" style="cursor:pointer"><img src="_blob/${esc(c.assetId)}" alt=""><input type="checkbox" data-ci="${i}" ${c.def?"checked":""} style="position:absolute;top:5px;left:5px;width:20px;height:20px"><span style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.55);color:#fff;font-size:10.5px;padding:2px 4px">${esc(c.label)}</span></label>`).join("")||`<span class="small mute">Keine Fotos vorhanden.</span>`}</div>
