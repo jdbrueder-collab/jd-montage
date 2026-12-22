@@ -523,8 +523,8 @@ async function monatsStatistikMelden(db: any) {
   const meta = rk.filter((r: any) => r.verursacher === "meta").length;
   const name = new Date(Date.UTC(vj, vm - 1, 15)).toLocaleDateString("de-DE", { month: "long", year: "numeric", timeZone: "Europe/Berlin" });
   const eur = umsatz.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
-  await pushSenden(db, await chefIds(db), { titel: `📊 ${name} ist durch – Statistik`, text: `Umsatz ${eur} · ${mont} Montagen · ${rk.length} Reklamation${rk.length === 1 ? "" : "en"}${rk.length ? ` (davon meta ${meta})` : ""}`, url: APP_URL + "#statistik~" + vj + "-" + vm });
   await updDoc(db, "einstellungen", "allgemein", { statistikGemeldet: key });
+  await pushSenden(db, await chefIds(db), { titel: `📊 ${name} ist durch – Statistik`, text: `Umsatz ${eur} · ${mont} Montagen · ${rk.length} Reklamation${rk.length === 1 ? "" : "en"}${rk.length ? ` (davon meta ${meta})` : ""}`, url: APP_URL + "#statistik~" + vj + "-" + vm });
   return { gemeldet: key, umsatz, mont, rk: rk.length };
 }
 async function metaErinnerung(db: any, sofort: boolean, testAn = "") {
@@ -935,13 +935,13 @@ async function abruf(db: any, quelle: string, nachholen = "", opt: { abfrage?: s
 
 // ---------- Sichtabnahme kommt unterschrieben zurück → sofort an meta weiterleiten (vom meta-Postfach) ----------
 const abnahmeDateien = (m: any) => { const l = (m.attachments || []).filter((a: any) => a.id && (/pdf/i.test(typVon(a)) || (/^image\//i.test(a.mimeType || "") && (a.size || 0) > 40000)) && !/^image0\d\d\./i.test(a.filename || "") && !/logo|banner|signatur|img_(fb|yt|in|it|pin)_/i.test(a.filename || ""));
-  const pdf = l.filter((a: any) => /pdf/i.test(typVon(a))); return pdf.length ? pdf : l; }; // gibt es ein PDF, nur die PDFs (keine Logos aus der Signatur)
+  return l.filter((a: any) => /pdf/i.test(typVon(a))); }; // nur PDFs: Bilder sind oft Logos, Signaturen oder Abwesenheitsnotizen
 const istAbnahmeMail = (m: any, o: any) => !!o && ((o.abnahmeAnfrage?.threadId && o.abnahmeAnfrage.threadId === m.threadId) || /Zustandsfeststellung|Sichtabnahme|Bitte um Ihre Unterschrift|gegengezeichnet/i.test(m.subject || ""));
 async function abnahmeWeiterleiten(db: any, id: string, m: any) {
   const o = await getDoc(db, "auftraege", id); if (!o || !istAbnahmeMail(m, o)) return false;
   if (/jd\.brueder\.meta@|@meta\.de/i.test(m.sender || "")) return false; // eigene Mails und Mails von meta nicht
   if ((o.abnahmeMail?.msgIds || []).includes(m.id)) return false;
-  if (o.unterschrift || o.abnahmeDatei || o.abnahmePapier) return false; // schon auf anderem Weg erledigt
+  if (o.unterschrift || o.abnahmeDatei || o.abnahmePapier || o.abnahmeMail?.weitergeleitetAm) return false; // schon erledigt oder schon an meta weitergeleitet
   const dateien = abnahmeDateien(m); if (!dateien.length) return false;
   const s = (await getDoc(db, "einstellungen", "allgemein")) || {};
   const test = !!o.test || /^TEST/i.test(String(o.nr || ""));
@@ -1464,17 +1464,18 @@ async function korrekturVormerken(db: any, auftragId: string, m: any, melden: bo
   return true;
 }
 /** Läuft jede Minute: nur wenn sich das Postfach seit dem letzten Mal verändert hat, Mails abholen und zuordnen */
-// Mails, die ein Inhaber in "mailausgang" gelegt hat (nur Inhaber dürfen dort schreiben), gehen aus dem meta-Postfach raus
+// Mails, die ein Inhaber als lohn/mailausgang-… angelegt hat, gehen aus dem meta-Postfach raus.
+// Bewusst in "lohn": dort dürfen laut Datenbank-Regel nur Inhaber schreiben (nicht Subs, Mitarbeiter oder meta).
 async function mailAusgang(db: any) {
-  const { data } = await db.from("docs").select("id,data").eq("col", "mailausgang").eq("data->>status", "offen").limit(5);
+  const { data } = await db.from("docs").select("id,data").eq("col", "lohn").like("id", "mailausgang-%").eq("data->>status", "offen").limit(5);
   for (const r of data || []) {
     const d = r.data || {}, an = (Array.isArray(d.an) ? d.an : [d.an]).map((x: any) => String(x || "").trim()).filter((x: string) => /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(x));
-    if (!an.length || !d.betreff || !d.text) { await updDoc(db, "mailausgang", r.id, { status: "fehler", fehler: "Empfänger, Betreff oder Text fehlt" }); continue; }
-    await updDoc(db, "mailausgang", r.id, { status: "sendet" });
+    if (!an.length || !d.betreff || !d.text) { await updDoc(db, "lohn", r.id, { status: "fehler", fehler: "Empfänger, Betreff oder Text fehlt" }); continue; }
+    await updDoc(db, "lohn", r.id, { status: "sendet" });
     try {
       const m = await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ to: an, subject: String(d.betreff), body: String(d.text) }) }) });
-      await updDoc(db, "mailausgang", r.id, { status: "gesendet", gesendetAm: Date.now(), msgId: m?.id || "", threadId: m?.threadId || "" });
-    } catch (e: any) { await updDoc(db, "mailausgang", r.id, { status: "fehler", fehler: e.message || String(e) }); }
+      await updDoc(db, "lohn", r.id, { status: "gesendet", gesendetAm: Date.now(), msgId: m?.id || "", threadId: m?.threadId || "" });
+    } catch (e: any) { await updDoc(db, "lohn", r.id, { status: "fehler", fehler: e.message || String(e) }); }
   }
 }
 async function schnell(db: any) {
@@ -1558,7 +1559,7 @@ async function mailArchiv(db: any, budget = 45_000, probe = false) {
   // Unterschriebene Sichtabnahmen, die schon im Postfach liegen, aber noch nicht an meta gingen (jede Mail nur einmal prüfen)
   { st.abn = st.abn || {}; let n = 0;
     const { data } = await db.from("docs").select("id,data").eq("col", "mails").like("id", "m_%").neq("data->>auftragId", "").eq("data->>aus", "false")
-      .or("data->>betreff.ilike.*Zustandsfeststellung*,data->>betreff.ilike.*Sichtabnahme*,data->>betreff.ilike.*Unterschrift*,data->>betreff.ilike.*gegengezeichnet*").limit(200);
+      .or("data->>betreff.ilike.*Zustandsfeststellung*,data->>betreff.ilike.*Sichtabnahme*,data->>betreff.ilike.*Unterschrift*,data->>betreff.ilike.*gegengezeichnet*").order("updated_at", { ascending: false }).limit(200);
     for (const r of data || []) {
       const d = r.data || {}; if (st.abn[d.msgId] || (d.datum || 0) < Date.now() - 45 * 864e5 || Date.now() > ende || n >= 5) continue;
       if (!(d.anh || []).some((a: any) => /pdf/i.test(a.mime || "") || /\.pdf$/i.test(a.name || ""))) { st.abn[d.msgId] = 1; continue; }
