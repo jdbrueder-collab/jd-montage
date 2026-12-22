@@ -923,7 +923,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="45d0e0bf7cea";</script>
+<script>window.JD_BUILD="e55090cc22ab";</script>
 </head>
 <body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
@@ -6288,7 +6288,7 @@ async function fahrtStarten({fzId,startKm,auftragId=null,zweck="",von="",nach=""
   if(vo && vonAuftragId!==auftragId && art!=="privat") zweck=(zweck?zweck+" · ":"")+`weiter von Auftrag ${vo.nr}`;
   if(vo && !von) von=adresseOf(vo);
   const id=neueFahrtId(), f={fahrzeugId:fzId,datum:isoTag(Date.now()),von,nach,km:0,startKm,offen:true,startAm:Date.now(),am:Date.now(),auftragId,zweck,art,ziel,fahrer:myId(),vonZiel:vonZiel||null,vonAuftragId:vonAuftragId||null,kette};
-  const tz=tachoNehmen(); if(tz) f.tachoStart=tz;
+  const tz=tachoNehmen(arguments[0]?.tachoFeld); if(tz) f.tachoStart=tz;
   await setDoc("fahrten/"+id,f); S.fahrten[id]={id,...f};
   return id;
 }
@@ -6298,24 +6298,27 @@ Antworte NUR mit JSON: {"km": Zahl ohne Punkte oder null, "sicher": true oder fa
 const tachoKnopf=inp=>S.assets?`<label class="btn sm ghost tacho-k">📷 Tacho fotografieren – km lesen<input type="file" accept="image/*" capture="environment" hidden data-tacho="${inp}"></label>`:"";
 function tachoBinden(root){ (root||document).querySelectorAll("[data-tacho]").forEach(inp=>inp.onchange=async()=>{ const file=inp.files[0]; inp.value=""; if(!file) return;
   const ziel=(root||document).querySelector("#"+inp.dataset.tacho); toast("📷 Tacho wird gelesen …",3000);
-  try{ const blob=await shrink(file,1600,.85); const a=await S.assets.upload(blob); S.tachoNeu={assetId:a.id,am:Date.now()};
+  try{ const blob=await shrink(file,1600,.85); const a=await S.assets.upload(blob); S.tachoNeu={assetId:a.id,am:Date.now()}; (S.tachoFeld=S.tachoFeld||{})[inp.dataset.tacho]=S.tachoNeu;
     let km=null, sicher=true; try{ const r=await S.sample.json(TACHO_PROMPT,{images:[blob],modelTier:"default"}); km=Math.round(Number(String(r?.km??"").replace(/[^\d.]/g,"")))||null; sicher=r?.sicher!==false; }catch(e){}
     if(km&&ziel){ ziel.value=String(km); ziel.dispatchEvent(new Event("input")); toast(`📷 ${kmFmt(km)} km erkannt${sicher?"":" (unsicher)"} – bitte kurz mit dem Tacho vergleichen`,4000); }
     else toast("Foto gespeichert ✓ – den Kilometerstand bitte selbst eintragen",3500);
     ziel?.focus();
   }catch(e){ toast("Foto ging nicht: "+(e.message||e)); } }); }
-const tachoNehmen=()=>{ const t=S.tachoNeu; S.tachoNeu=null; return t&&Date.now()-t.am<45*60000?t.assetId:null; };
+const tachoNehmen=feld=>{ let t;
+  if(feld){ t=(S.tachoFeld||{})[feld]; if(t){ delete S.tachoFeld[feld]; if(S.tachoNeu===t) S.tachoNeu=null; } }
+  else { t=S.tachoNeu; S.tachoNeu=null; if(t) Object.keys(S.tachoFeld||{}).forEach(k=>{ if(S.tachoFeld[k]===t) delete S.tachoFeld[k]; }); }
+  return t&&Date.now()-t.am<45*60000?t.assetId:null; };
 // Mitfahrer: Kilometer des Fahrers laut Fahrtenbuch (für den Auftrag, bei dem u mitgefahren ist)
 function fahrerKmFuer(o,u){ const l=Object.values(S.fahrten||{}).filter(f=>f.auftragId===o.id&&!f.offen&&f.fahrer!==u&&(f.mitfahrer||[]).includes(u)&&f.art!=="privat");
   if(!l.length) return null; return {km:r2(l.reduce((a,f)=>a+nn(f.km),0)),fahrer:[...new Set(l.map(f=>f.fahrer))]}; }
 // Ankommen: Stand eintragen → gefahrene km; Hotelfahrt landet auch im Auftrag
-async function fahrtBeenden(fid,{endKm,nach,ziel}={}){
+async function fahrtBeenden(fid,{endKm,nach,ziel,tachoFeld}={}){
   const f=S.fahrten[fid]; if(!f) return null;
   endKm=nn(endKm);
   if(endKm<nn(f.startKm)){ toast(`Kleiner als bei der Abfahrt (${kmFmt(f.startKm)} km) – bitte prüfen`,3500); return null; }
   const km=Math.round((endKm-nn(f.startKm))*10)/10;
   const g={...ohneTemp(f),offen:false,endKm,km,endAm:Date.now(),nach:nach||f.nach||"",ziel:ziel||f.ziel||null};
-  const te=tachoNehmen(); if(te) g.tachoEnde=te;
+  const te=tachoNehmen(tachoFeld); if(te) g.tachoEnde=te;
   await setDoc("fahrten/"+fid,g); S.fahrten[fid]={id:fid,...g};
   const o=S.orders[f.auftragId];
   if(o && !istFertig(o) && f.art==="hotel"){ const hf=[...(o.einsatz?.hotelFahrten||[]),{am:Date.now(),tag:isoTag(f.startAm||Date.now()),richtung:"hin",km:String(km),von:myId(),fahrtId:fid}];
@@ -6384,7 +6387,7 @@ function losfahrenDialog(vor={}){
    <div class="small mute" style="margin-top:8px">Bei Baustelle mit Adresse startet danach Google Maps.</div>`,(m,close)=>{
     const tourInfo=()=>{ const an=anschlussAn(fzId,m.querySelector("#lkm").value,vonZiel||undefined); m.querySelector("#ltour").textContent=an?`🔗 Wird als Tour an die Fahrt nach ${tourOrt(an)} angehängt`:""; };
     const st=()=>{ fzId=m.querySelector("#lfz").value; const of=offeneFahrtFz(fzId); m.querySelector("#lst").innerHTML=`Letzter Stand: <b>${kmFmt(kmStand(fzId))} km</b>${of?` · Fahrt seit ${fmtDT(of.startAm)} noch offen – wird mit diesem Stand abgeschlossen`:""}`; tourInfo(); };
-    st(); m.querySelector("#lfz").onchange=()=>{ m.querySelector("#lkm").value=kmStand(m.querySelector("#lfz").value); st(); };
+    st(); tachoBinden(m); m.querySelector("#lfz").onchange=()=>{ m.querySelector("#lkm").value=kmStand(m.querySelector("#lfz").value); st(); };
     m.querySelector("#lkm").oninput=tourInfo;
     m.querySelectorAll("[data-von]").forEach(b=>b.onclick=()=>{ vonZiel=b.dataset.von; m.querySelectorAll("[data-von]").forEach(x=>x.classList.toggle("on",x===b)); m.querySelector("#lvaW").style.display=vonZiel==="baustelle"?"":"none";
       const o=S.orders[m.querySelector("#lva").value]; const t=vonZiel==="baustelle"&&o?adresseOf(o):vonZiel==="firma"?S.settings.firmenAdresse||"Firma":vonZiel==="hotel"?"Hotel":vonZiel==="zuhause"?"Zuhause":""; if(t) m.querySelector("#lvon").value=t; tourInfo(); });
@@ -8098,6 +8101,7 @@ function bindDetail(id){
       <div class="row" style="flex-wrap:nowrap"><button class="btn" data-hp="-1" style="width:56px">−</button><input class="i" id="hp" inputmode="numeric" value="${esc(pAlt)}" style="text-align:center;font-weight:700"><button class="btn" data-hp="1" style="width:56px">＋</button></div></div>
       <div class="small mute" style="margin-top:6px">Die Übernachtung wird für heute automatisch im Bericht eingetragen.</div>
       <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn ok" id="ok">🏨 Feierabend</button></div>`,(m,close)=>{
+      tachoBinden(m);
       m.querySelectorAll("[data-hp]").forEach(b=>b.onclick=()=>{ const i=m.querySelector("#hp"); i.value=Math.max(1,(parseInt(i.value,10)||0)+Number(b.dataset.hp)); });
       m.querySelector("#hpAend") && (m.querySelector("#hpAend").onclick=e=>{ e.preventDefault(); m.querySelector("#hpW").style.display=""; m.querySelector("#hpInfo").remove(); });
       m.querySelector("#ok").onclick=async()=>{
@@ -8106,7 +8110,7 @@ function bindDetail(id){
         else if(!nn(km)) return toast("Bitte die Kilometer zum Hotel eintragen");
         if(!(pp>0)) return toast("Bitte die Anzahl der Personen eintragen");
         const c=S.orders[id]||o, z=[...(c.zeiten||[])].map(x=>({...x})); if(running(c)){ z[z.length-1].e=Date.now(); z[z.length-1].feierabend=true; z[z.length-1].hotel=true; }
-        if(hFz && !(await fahrtStarten({fzId:hFz,startKm:hkm,auftragId:id,zweck:"Fahrt Baustelle → Hotel",von:adresseOf(c),nach:"Hotel",art:"hotel",ziel:"hotel"}))) return;
+        if(hFz && !(await fahrtStarten({fzId:hFz,startKm:hkm,auftragId:id,zweck:"Fahrt Baustelle → Hotel",von:adresseOf(c),nach:"Hotel",art:"hotel",ziel:"hotel",tachoFeld:"hkm"}))) return;
         const hf=hFz?(c.einsatz?.hotelFahrten||[]):[...(c.einsatz?.hotelFahrten||[]),{am:Date.now(),tag:heute,richtung:"hin",km,von:myId()}];
         const n=[...(c.bericht?.naechte||[]).filter(x=>x.datum!==heute),{datum:heute,personen:String(pp)}].sort((a,b)=>String(a.datum).localeCompare(String(b.datum)));
         close(); await upd(P,{zeiten:z,einsatz:{hotelFahrten:hf},bericht:{uebernachtet:"ja",naechte:n,uebernachtungen:String(n.length)}});
@@ -8126,18 +8130,20 @@ function bindDetail(id){
     modal(`<h2>Neuer Arbeitstag</h2><div class="small mute">${esc(nachtTag(isoTag(Date.now())))}</div>
       <label class="f">Wie viele Personen sind heute vor Ort?</label>
       <div class="row" style="flex-wrap:nowrap"><button class="btn" data-pp="-1" style="width:56px">−</button><input class="i" id="ppH" inputmode="numeric" value="${esc(pAlt)}" style="text-align:center;font-weight:700"><button class="btn" data-pp="1" style="width:56px">＋</button></div>
-      ${vomHotel&&wFz?`${wOffen?`<label class="f">🏨 Kilometerstand bei Ankunft im Hotel</label><input class="i" id="wkmH" inputmode="numeric" placeholder="mind. ${kmFmt(wOffen.startKm)}">`:""}
+      ${vomHotel&&wFz?`${wOffen?`<label class="f">🏨 Kilometerstand bei Ankunft im Hotel</label><input class="i" id="wkmH" inputmode="numeric" placeholder="mind. ${kmFmt(wOffen.startKm)}">${tachoKnopf("wkmH")}`:""}
         <label class="f">🚗 Kilometerstand jetzt an der Baustelle (${esc(S.fahrzeuge[wFz].kennzeichen)})</label><input class="i km-gross" id="wkm" inputmode="numeric" placeholder="mind. ${kmFmt(wOffen?wOffen.startKm:kmStand(wFz))}">${tachoKnopf("wkm")}`
       :vomHotel?`<label class="f">🏨 Wie viele km vom Hotel zur Baustelle?</label><input class="i" id="hkH" inputmode="decimal" value="${esc(kmHin)}" placeholder="z. B. 12" style="text-align:center">`:""}
       <div class="grid2" style="margin-top:14px"><button class="btn" data-close>Abbrechen</button><button class="btn ok" id="ok">▶ Weiterarbeiten</button></div>`,(m,close)=>{
+      tachoBinden(m);
       m.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>{ const i=m.querySelector("#ppH"); i.value=Math.max(1,(parseInt(i.value,10)||0)+Number(b.dataset.pp)); });
       m.querySelector("#ok").onclick=()=>{ const pp=parseInt(m.querySelector("#ppH").value,10); if(!(pp>0)) return toast("Bitte die Anzahl der Personen eintragen");
         if(vomHotel && wFz){ (async()=>{
           const jetzt=(m.querySelector("#wkm").value||"").trim(), hotel=(m.querySelector("#wkmH")?.value||"").trim();
           if(jetzt===""||isNaN(nn(jetzt))) return toast("Bitte den Kilometerstand eintragen");
-          if(wOffen){ if(hotel===""||isNaN(nn(hotel))) return toast("Bitte den Kilometerstand im Hotel eintragen"); if(await fahrtBeenden(wOffen.id,{endKm:hotel,nach:"Hotel",ziel:"hotel"})==null) return; }
-          const fid=await fahrtStarten({fzId:wFz,startKm:kmStand(wFz),auftragId:id,zweck:"Fahrt Hotel → Baustelle",von:"Hotel",nach:adresseOf(o),art:"hotel_zurueck",ziel:"baustelle"}); if(!fid) return;
-          const km=await fahrtBeenden(fid,{endKm:jetzt,nach:adresseOf(o),ziel:"baustelle"}); if(km==null) return;
+          const hFoto=(S.tachoFeld||{}).wkmH; if(hFoto) S.tachoFeld.wkmS=hFoto; // dasselbe Foto im Hotel = Start der Fahrt zur Baustelle
+          if(wOffen){ if(hotel===""||isNaN(nn(hotel))) return toast("Bitte den Kilometerstand im Hotel eintragen"); if(await fahrtBeenden(wOffen.id,{endKm:hotel,nach:"Hotel",ziel:"hotel",tachoFeld:"wkmH"})==null) return; }
+          const fid=await fahrtStarten({fzId:wFz,startKm:kmStand(wFz),auftragId:id,zweck:"Fahrt Hotel → Baustelle",von:"Hotel",nach:adresseOf(o),art:"hotel_zurueck",ziel:"baustelle",tachoFeld:"wkmS"}); if(!fid) return;
+          const km=await fahrtBeenden(fid,{endKm:jetzt,nach:adresseOf(o),ziel:"baustelle",tachoFeld:"wkm"}); if(km==null) return;
           close(); los(pp,String(km)); })(); return; }
         const hk=m.querySelector("#hkH")?.value.trim()||""; if(vomHotel && !nn(hk.replace(",","."))) return toast("Bitte die Kilometer vom Hotel eintragen"); close(); los(pp,hk); };
     });
