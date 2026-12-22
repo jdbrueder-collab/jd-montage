@@ -84,6 +84,7 @@ Deno.serve(async (req) => {
       // Admin: Lexware Office (Verbindung prüfen, Rechnungsentwurf anlegen, Stand der Rechnung holen)
       if (body?.lexStatus) return json(await lexStatus(db));
       if (body?.lexRechnung) return json(await lexRechnung(db, String(body.lexRechnung)));
+      if (body?.lexVorschau) return json(await lexRechnung(db, String(body.lexVorschau), false, true));
       if (body?.lexSenden) return json(await lexSenden(db, String(body.lexSenden)));
       if (body?.lexTestSenden) return json(await lexTestSenden(String(body.lexTestSenden)));
       // Admin: Mailverkehr je Auftrag
@@ -1149,10 +1150,34 @@ async function lexDoppelt(kontaktId: string, f: any) {
   }
   return null;
 }
-async function lexRechnung(db: any, fid: string, fertig = false) {
+/** Mail an meta mit der Rechnung: Empfänger, Betreff und Text (für das Senden und die Vorschau gleich) */
+async function rechnungMail(db: any, f: any, fid: string, nr: string, datum: string) {
+  const o = (await getDoc(db, "auftraege", f.auftragId || fid)) || {};
+  const s = (await getDoc(db, "einstellungen", "allgemein")) || {};
+  const test = !!o.test || /^TEST/i.test(String(o.nr || f.nr || ""));
+  const an = test ? String(s.testEmail || "jd.brueder.meta@gmail.com") : String(s.rechnungEmail || "rechnung-buha@meta.de");
+  const body = `Sehr geehrte Damen und Herren,\n\nim Anhang finden Sie Ihre Rechnung ${nr} vom ${datum}.\n\nBei Fragen stehen wir Ihnen gerne zur Verfügung.\n\nMit freundlichen Grüßen\n\nJonathan & David Apelt`;
+  return { an, test, betreff: `Rechnung ${nr} von JD Brüder GbR`, body };
+}
+const datumDE = (t: any) => new Date(t || Date.now()).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" });
+const anschriftZeilen = (name: string, a: any) => [name, a?.supplement, a?.street, [a?.zip, a?.city].filter(Boolean).join(" "), a?.countryCode && a.countryCode !== "DE" ? a.countryCode : ""].filter((x) => x && String(x).trim());
+/** Vorschau einer fertigen bzw. schon angelegten Rechnung aus Lexware */
+async function vorschauAusLex(db: any, f: any, fid: string) {
+  const r = await lex(`/invoices/${f.lexId}`);
+  const nr = r.voucherNumber || "RE…", datum = datumDE(r.voucherDate);
+  const tp = r.totalPrice || {};
+  return { ok: true, vorschau: { schon: true, entwurf: r.voucherStatus === "draft", nr, datum, layout: f.lexLayout || "", titel: r.title || "Rechnung",
+    anschrift: anschriftZeilen(r.address?.name || f.lexKunde || "", r.address), einleitung: r.introduction || "", bemerkung: r.remark || "",
+    zahlung: r.paymentConditions?.paymentTermLabel || "", leistungsdatum: r.shippingConditions?.shippingDate ? datumDE(r.shippingConditions.shippingDate) : "",
+    positionen: (r.lineItems || []).filter((x: any) => x.type !== "text").map((x: any) => ({ name: x.name, beschreibung: x.description || "", menge: x.quantity, einheit: x.unitName || "", netto: x.unitPrice?.netAmount, satz: x.unitPrice?.taxRatePercentage })),
+    netto: tp.totalNetAmount, steuer: tp.totalTaxAmount, brutto: tp.totalGrossAmount, steuerHinweis: r.taxConditions?.taxTypeNote || "",
+    mail: await rechnungMail(db, f, fid, nr, datum) } };
+}
+async function lexRechnung(db: any, fid: string, fertig = false, vorschau = false) {
   try {
     const f = await getDoc(db, "finanzen", fid);
     if (!f) return { fehler: "Abrechnung nicht gefunden." };
+    if (vorschau && f.lexId) return await vorschauAusLex(db, f, fid);
     if (f.lexId) return { ok: true, id: f.lexId, link: LEX_LINK + f.lexId, schon: true, kunde: f.lexKunde || "" };
     const kunde = f.kunde || kundeAusAbrechnung(f);
     const k = await lexKunden(db), kontakt = (k as any)[kunde];
@@ -1197,6 +1222,18 @@ async function lexRechnung(db: any, fid: string, fertig = false) {
     if (vorlage.introduction) body.introduction = vorlage.introduction;
     if (vorlage.paymentConditions) body.paymentConditions = vorlage.paymentConditions;
     if (vorlage.remark) body.remark = vorlage.remark;
+    // Nur ansehen: so, wie die Rechnung angelegt und verschickt würde – in Lexware wird nichts angelegt
+    if (vorschau) {
+      let ks: any = {}; try { ks = await lex(`/contacts/${kontakt.id}`); } catch (_) { /* nur Name */ }
+      const netto = Math.round(Number(f.summe) * 100) / 100, steuerfrei = !["net", "gross"].includes(steuer.taxType);
+      const st = steuerfrei ? 0 : Math.round(netto * satz) / 100;
+      return { ok: true, vorschau: { schon: false, nr: "RE… (vergibt Lexware)", datum: datumDE(Date.now()), layout: layout?.name || "Standard", titel: "Rechnung",
+        anschrift: anschriftZeilen(kontakt.name, ks?.addresses?.billing?.[0]), kundenNr: kontakt.nr, einleitung: body.introduction || "", bemerkung: body.remark || "",
+        zahlung: body.paymentConditions?.paymentTermLabel || "", leistungsdatum: datumDE(o.abschluss?.am || f.datum || Date.now()),
+        positionen: zeilen.map((x: any) => ({ name: x.name, beschreibung: x.description, menge: x.quantity, einheit: x.unitName, netto: x.unitPrice.netAmount, satz: steuerfrei ? 0 : satz })),
+        netto, steuer: st, brutto: Math.round((netto + st) * 100) / 100, steuerHinweis: steuer.taxTypeNote || (steuerfrei ? "Steuerschuldnerschaft des Leistungsempfängers" : ""),
+        mail: await rechnungMail(db, f, fid, "RE…", datumDE(Date.now())) } };
+    }
     let r: any;
     const ziel = "/invoices" + (fertig ? "?finalize=true" : "");
     try { r = await lex(ziel, { method: "POST", body: JSON.stringify(body) }); }
@@ -1622,14 +1659,10 @@ async function lexSenden(db: any, fid: string) {
     if (abgl?.fehler) return abgl;
     if (abgl?.lexBetrag && !abgl.lexBetrag.passt) return { fehler: "Der Betrag in Lexware passt nicht zur meta-Abrechnung – nicht gesendet. Bitte die Rechnung prüfen.", lexBetrag: abgl.lexBetrag };
     const nr = inv.voucherNumber || f.rechnungsNr || "";
-    const datum = new Date(inv.voucherDate || Date.now()).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" });
-    const o = (await getDoc(db, "auftraege", f.auftragId || fid)) || {};
-    const s = (await getDoc(db, "einstellungen", "allgemein")) || {};
-    const test = !!o.test || /^TEST/i.test(String(o.nr || f.nr || ""));
-    const an = test ? String(s.testEmail || "jd.brueder.meta@gmail.com") : String(s.rechnungEmail || "rechnung-buha@meta.de");
+    const datum = datumDE(inv.voucherDate);
+    const { an, test, betreff, body } = await rechnungMail(db, f, fid, nr, datum);
     const pdf = await lexPdf(f.lexId);
-    const body = `Sehr geehrte Damen und Herren,\n\nim Anhang finden Sie Ihre Rechnung ${nr} vom ${datum}.\n\nBei Fragen stehen wir Ihnen gerne zur Verfügung.\n\nMit freundlichen Grüßen\n\nJonathan & David Apelt`;
-    const gesendet = await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ to: an, subject: `Rechnung ${nr} von JD Brüder GbR`, body, attachments: [{ filename: `Rechnung_${nr}_${datum}.pdf`, mimeType: "application/pdf", content: pdf }] }) }) });
+    const gesendet = await gmail("messages/send", { method: "POST", body: JSON.stringify({ raw: mime({ to: an, subject: betreff, body, attachments: [{ filename: `Rechnung_${nr}_${datum}.pdf`, mimeType: "application/pdf", content: pdf }] }) }) });
     const jetzt = Date.now();
     await updDoc(db, "finanzen", fid, { rechnungStatus: "versendet", versendetAm: jetzt, rechnungsNr: nr, versand: { am: jetzt, an, nr, mailId: gesendet?.id || "", test } });
     return { ok: true, rechnungsNr: nr, an, test, lexBetrag: abgl?.lexBetrag || null, brutto: Number(inv.totalPrice?.totalGrossAmount) || null };
