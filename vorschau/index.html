@@ -922,7 +922,7 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="5f89bfee6963";</script>
+<script>window.JD_BUILD="c8ade3506d0d";</script>
 </head>
 <body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
@@ -2462,8 +2462,9 @@ function tunDock(tun){
 }
 /* ---------- Zwei Seiten für den Chef: „Eingang“ (alle offenen Aufträge mit Ampel) und „Planung“ (Bereiche, Kalender) ---------- */
 // „Eingang“ ist weg (Wunsch 22.12.): die Auftragsliste unten zeigt schon, was produziert und terminiert ist
-function seite(){ if(!can.planen()) return "planung"; if(!S.seite){ try{ S.seite=localStorage.getItem("jdSeite")||"planung"; }catch(e){ S.seite="planung"; } } if(S.seite==="eingang") S.seite="planung"; return S.seite; }
-const seitenUmschalter=()=>can.planen()?`<div class="seiten" id="seiten"><button data-seite="kalender" class="${seite()==="kalender"?"on":""}">📅 Kalender</button><button data-seite="planung" class="${seite()==="planung"?"on":""}">📋 Planung</button></div>`:"";
+function seite(){ if(!can.planen()) return "planung"; if(!S.seite){ try{ S.seite=localStorage.getItem("jdSeite")||"planung"; }catch(e){ S.seite="planung"; } } if(S.seite!=="planung") S.seite="planung"; return S.seite; }
+// Kalender und Eingang sind keine eigenen Seiten mehr (Wunsch 22.12.): der Kalender steht unter „Terminiert“
+const seitenUmschalter=()=>"";
 // Bauleiter/Bauherr hat den Termin bzw. die Woche bestätigt (Antwortseite oder von Hand vermerkt)
 const bauherrOk=o=>["zugesagt","uebernommen","kw_zugesagt","kw_wunsch"].includes(o.terminAnfrage?.status)||o.terminQuelle==="bauleiter"||!!o.bauherrOk;
 const istAbh=o=>abhBereit(o)||!!o.abholbereitBestaetigt;
@@ -2602,7 +2603,7 @@ const kalFertig=o=>istFertig(o)||["fertig","rechnung","erledigt"].includes(phase
 const ortVon=o=>String(o.plzOrt||"").replace(/^\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+/,"").trim()||o.bauvorhaben||"Ort unbekannt";
 const nrSort=(a,b)=>String(a.nr).localeCompare(String(b.nr),"de",{numeric:true});
 function kalStand(o){ return kalFertig(o)?["ok",(berichtVerschickt(o)||abgerechnet(o))?"Montagebericht fertig":o.berichtStatus==="pruefung"?"Bericht prüfen":"Bericht noch senden"]:running(o)?["ok","Läuft"]:ueberfaellig(o)?["bad","Überfällig"]:!istProduziert(o)?["bad","Nicht produziert"]:!(o.monteure||[]).length?["warn","Team fehlt"]:["",teamText(o)]; }
-function viewKalender(){
+function viewKalender(inListe){
   const h0=new Date(), heute=tagKey(h0), w0=isoWeek(h0), g=S.gk||(S.gk={m:[h0.getFullYear(),h0.getMonth()],tag:"",kw:0});
   const alle=Object.values(S.orders).filter(o=>sichtbar(o)&&!o.storniert&&!istTest(o)), amTag={};
   alle.forEach(o=>{ const t=kalTag(o); if(t) (amTag[t]=amTag[t]||[]).push(o); }); Object.values(amTag).forEach(l=>l.sort(nrSort));
@@ -2610,7 +2611,7 @@ function viewKalender(){
   const jetztMonat=g.m[0]===h0.getFullYear()&&g.m[1]===h0.getMonth(), plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
   // ohne Auswahl: die aktuelle Woche (in anderen Monaten die erste)
   const wk=g.tag?0:g.kw||(()=>{ const w=jetztMonat?w0:isoWeek(plus(ab,3)); return wkKey(w.jahr,w.kw); })();
-  let h=`${fahrtLeiste()}
+  let h=`${inListe?"":fahrtLeiste()}
    <section class="bst kal"><header><div><h3>${m0.toLocaleDateString("de-DE",{month:"long"})}${g.m[0]!==h0.getFullYear()?" "+g.m[0]:""}</h3></div>${jetztMonat?"":`<button type="button" class="btn" data-gmon="0">Heute</button>`}<button type="button" class="btn gk-p" data-gmon="-1" aria-label="Voriger Monat">‹</button><button type="button" class="btn gk-p" data-gmon="1" aria-label="Nächster Monat">›</button></header>
    <div class="gk"><span class="gk-w"></span>${["Mo","Di","Mi","Do","Fr","Sa","So"].map(t=>`<span class="gk-w">${t}</span>`).join("")}`;
   for(let w=0;w<wochen;w++){ const mo=plus(ab,w*7), iw=isoWeek(mo), k=wkKey(iw.jahr,iw.kw);
@@ -2676,7 +2677,7 @@ function viewListe(){
   if(S.filter==="arbeit" && !suche && !spez){
     const tests=list.filter(istTest);
     if(tests.length) h+=`<section class="li-gr" style="margin-top:12px"><div class="kal-kopf"><span>🧪 Testaufträge</span><span>${tests.length}</span></div><div class="li-grid">${tests.map(o=>`<div class="li-w">${liKarte(o)}</div>`).join("")}</div></section>`;
-    h+=kalender(list.filter(o=>!istTest(o))); return h; } // Terminiert: als Kalender
+    h+=can.planen()?viewKalender(true):kalender(list.filter(o=>!istTest(o))); return h; } // Terminiert: der Kalender (Monat, KW, Tage)
   if(!list.length) h+=`<div class="empty">${spez?"Alles erledigt 👍":"Keine Aufträge in dieser Ansicht."}</div>`;
   if(S.filter==="alle" && !suche && !spez){ h+=`<div style="margin-top:6px">${alleBereiche(list)}</div>`; return h; }
   const stufen=!suche&&!spez&&can.planen()?STUFEN[S.filter]:null;
