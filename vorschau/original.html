@@ -2063,7 +2063,7 @@ function renderNav(){
   if(can.zeit()) items.push(["zeit","⏱️","Zeit",azOffenAlt().length+(can.planen()?urlaubOffen().length:0)+(can.mitarbeiter()&&S.loaded?mitarbeiterOffen():0)]);
   items.push(["rekla","⚠️","Reklam.",meineR]);
   if(can.sub()) items.push(["meine","💶","Abrechnung"]);
-  if(can.finanzen()&&can.planen()) items.push(["kontrolle","🎛️","Kontrollcenter",kontrolleZahl()]);
+  if(can.finanzen()&&can.planen()) items.push(["kontrolle","🔎","Kontrollcenter",kontrolleZahl()]);
   if(can.finanzen()) items.push(["buch","📒","Buchhaltung",buchOffen()]);
   if(can.finanzen()) items.push(["geld","💶","Abrechnung", Object.values(S.fin).filter(f=>f.rechnungStatus==="offen").length]);
   if(can.finanzen()) items.push(["statistik","📊","Statistik"]);
@@ -4007,7 +4007,7 @@ function bindBuch(r){
   document.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{ S.buchFilter=b.dataset.bf; render(); });
   const panel=$("#buchPanel");
   document.querySelectorAll("[data-buch]").forEach(b=>b.onclick=()=>{ if(panel){ S.buchSel=b.dataset.buch; render(); } else buchDialog(b.dataset.buch); });
-  if(r.id&&S.orders[r.id]){ history.replaceState(null,"","#buch"); if(panel){ S.buchSel=r.id; render(); return; } buchDialog(r.id); }
+  if(r.id&&S.orders[r.id]){ history.replaceState(null,"","#buch"); if(panel){ const k=buchStand(S.orders[r.id]).k; S.buchAnsicht="berichte"; S.buchFilter=(BUCH_FILTER.find(x=>x[0]!=="zutun"&&x[2](k))||["alle"])[0]; S.buchSel=r.id; render(); return; } buchDialog(r.id); }
   if(panel) buchDialog(S.buchSel,panel);
   if(!S.buchMq){ S.buchMq=matchMedia("(min-width:1100px)"); S.buchMq.addEventListener?.("change",()=>{ if(route().v==="buch") render(); }); }
 }
@@ -4140,13 +4140,13 @@ function subEintraege(){
     subs.forEach(u=>{ const nur=subNurAnteil(o,u)&&o.berichtVonSub!==u, an=o.subAnteil?.[u]||{}, da=subBerichtDa(o,u);
       const frei=nur?!!an.bestaetigtAm:!!o.subGeprueftAm&&o.berichtStatus!=="pruefung";
       const am=(nur?an.abgegebenAm:o.abschluss?.am)||0;
-      const st=!da?(o.abschluss||nurLeerfahrt(o)?"fehlt":"laeuft"):frei?"ok":"pruefen";
+      const st=!da?(subBerichtFehlt(o,u)?"fehlt":"laeuft"):frei?"ok":"pruefen";
       if(st==="laeuft") return;
       out.push({o,u,nur,st,am,frei,key:o.id+"|"+u}); }); });
   const rang={pruefen:0,fehlt:1,ok:2};
   return out.sort((a,b)=>rang[a.st]-rang[b.st]||(b.am||0)-(a.am||0));
 }
-const kontrolleZahl=()=>S.loaded&&can.finanzen()?subEintraege().filter(e=>e.st==="pruefen").length+buchAuftraege().filter(o=>buchStand(o).k==="abweichung").length:0;
+const kontrolleZahl=()=>S.loaded&&can.finanzen()?subEintraege().filter(e=>e.st==="pruefen").length:0; // „nicht korrekt“ zählt schon bei der Buchhaltung
 // Prüfpunkte zu einem Sub-Bericht: was er angegeben hat ↔ Fotos und Dokumente
 function subPruefpunkte(e,fotos){
   const {o,u}=e, b=o.bericht||{}, l=S.lohn[lohnDocId(o.id,u)]||{}, men=Object.entries(l.mengen||{}).filter(([k,v])=>k!=="stunden"&&nn(v));
@@ -4162,7 +4162,7 @@ function subPruefpunkte(e,fotos){
   nw.forEach(x=>{ const n=fotos.filter(f=>f.kat==="nachweis:"+x.id).length; add(n?true:false,`Nachweis ${x.label||nwLabel(x.k)}: ${fmtZahl(nn(x.menge))} ${x.einheit||""}`,n?`${n} Foto${n>1?"s":""}`:"Foto fehlt"); });
   so.forEach(x=>{ const n=fotos.filter(f=>f.kat==="sonder:"+x.id).length; add(n&&x.min?true:false,`Mehraufwand ${x.arbeit}${x.min?`: ${fmtStd(x.min)} Std.`:""}`,[n?`${n} Foto${n>1?"s":""}`:"Foto fehlt",x.min?"":"Zeit fehlt"].filter(Boolean).join(" · ")); });
   if(!e.nur){ add(nn(b.istKm)?true:"warn",nn(b.istKm)?`Kilometer angegeben: ${fmtZahl(nn(b.istKm))} km`:"Keine Kilometer angegeben");
-    add(o.unterschrift||o.abnahmePapier||o.abnahmeMail?true:"warn",o.unterschrift?`Sichtabnahme unterschrieben (${esc(o.unterschrift.name||"")})`:o.abnahmePapier?"Sichtabnahme auf Papier":o.abnahmeMail?"Sichtabnahme per Mail zurück":"Sichtabnahme fehlt noch");
+    add(abnahmeOk(o)?true:"warn",o.unterschrift?`Sichtabnahme unterschrieben (${o.unterschrift.name||""})`:o.abnahmePapier?"Sichtabnahme auf Papier":o.abnahmeMail?"Sichtabnahme per Mail zurück":o.abnahmeDatei?"Sichtabnahme als Foto/Datei":"Sichtabnahme fehlt noch");
     const pa=fotos.filter(f=>f.kat==="papier").length; if(pa) add(true,`Papierbericht: ${pa} Seite${pa>1?"n":""}`); }
   rk.forEach(r=>add(r.verursacher?((r.fotos||[]).length?true:"warn"):"warn",`Reklamation: ${r.text||URSACHEN[r.ursache]||""}`,[r.verursacher?`Verursacher: ${verursacherText(r)}`:"Verursacher fehlt",(r.fotos||[]).length?`${r.fotos.length} Foto${r.fotos.length>1?"s":""}`:"kein Foto"].join(" · ")));
   const g=abrGruppe(o); if(g){ const a=abgleich(g); if(!a.ohnePos&&!a.keinBericht) add(a.fehlt.length?false:true,a.fehlt.length?"meta hat weniger abgerechnet":"meta-Abrechnung passt",a.fehlt.map(fehltText).join(" · ")); }
@@ -4170,7 +4170,7 @@ function subPruefpunkte(e,fotos){
 }
 function kontrolleDetail(e){
   if(!e) return `<div class="empty">Links einen Bericht wählen.</div>`;
-  const {o,u}=e, laedt=S.fotoFor!==o.id, fotos=laedt?[]:Object.values(S.fotos).filter(f=>f.auftragId===o.id&&f.kat!=="unterlagen"&&/^image/.test(f.typ||"image")).sort((a,c)=>(a.am||0)-(c.am||0));
+  const {o,u}=e, laedt=S.fotoFor!==o.id||S.fotosGeladen!==o.id, fotos=laedt?[]:Object.values(S.fotos).filter(f=>f.auftragId===o.id&&f.kat!=="unterlagen"&&/^image/.test(f.typ||"image")).sort((a,c)=>(a.am||0)-(c.am||0));
   const {P,rk,fk}=subPruefpunkte(e,fotos), b=o.bericht||{};
   const fehler=P.filter(x=>x.ok===false).length, warn=P.filter(x=>x.ok==="warn").length;
   const sym=x=>x.ok===true?`<span class="kc-ok">✓</span>`:x.ok===false?`<span class="kc-bad">✗</span>`:x.ok==="warn"?`<span class="kc-warn">!</span>`:`<span class="kc-info">i</span>`;
@@ -4210,24 +4210,24 @@ function viewKontrolle(sel){
   statLexLaden(); const bel=S.lexSuche?.belege, unbez=bel?bel.filter(b=>b.typ==="invoice"&&!/voided|draft/.test(b.status||"")&&nn(b.offen)>0.01):null, rgN=rgOffenZahl();
   const rkOffen=Object.values(S.reklas).filter(r=>r.offen&&!r.leerfahrt).length;
   const subs=subEintraege(), sp=subs.filter(x=>x.st==="pruefen").length;
-  const k=(t,z,sub,link,farbe)=>`<a class="kc-k ${z?farbe:"gut"}" href="${link}"><div class="small">${t}</div><b>${z}</b><div class="small mute">${z?sub:"✓ alles erledigt"}</div></a>`;
+  const k=(t,z,sub,link,farbe,filter="")=>`<a class="kc-k ${z?farbe:"gut"}" href="${link}"${filter?` data-kcbf="${filter}"`:""}><div class="small">${t}</div><b>${z}</b><div class="small mute">${z?sub:"✓ alles erledigt"}</div></a>`;
   const f=KC_FILTER.find(x=>x[0]===S.kcFilter)||KC_FILTER[0], wer=S.kcWer||"";
   const liste=subs.filter(x=>(f[0]==="alle"||x.st===f[0])&&(!wer||x.u===wer));
   if(sel) S.kcSel=sel; if(!liste.some(x=>x.key===S.kcSel)&&breit) S.kcSel=liste[0]?.key||"";
   const akt=subs.find(x=>x.key===S.kcSel);
   const leute=[...new Set(subs.map(x=>x.u))];
   if(!breit&&akt&&sel) return `<button class="back" data-back="kontrolle">‹ Kontrollcenter</button><div class="card">${kontrolleDetail(akt)}</div>`;
-  let h=`<h2 style="margin:0 0 4px;font-size:20px">🎛️ Kontrollcenter</h2>
+  let h=`<h2 style="margin:0 0 4px;font-size:20px">🔎 Kontrollcenter</h2>
    <div class="small mute" style="margin-bottom:12px">Alles, was geprüft werden muss: Berichte der Subunternehmer, Abrechnungen von meta und Rechnungen in Lexware.</div>
    <div class="kc-grid">
     ${k("Sub-Berichte zu prüfen",sp,"Angaben und Fotos ansehen","#kontrolle","warn")}
-    ${k("meta-Abrechnung nicht korrekt",n("abweichung"),"es fehlt etwas","#buch","bad")}
-    ${k("Abrechnung passt – Rechnung schreiben",n("passt"),"bereit für Lexware","#buch","info")}
-    ${k("Bei meta zur Korrektur",n("zurueck"),"wartet auf neue Abrechnung","#buch","warn")}
-    ${k("Wartet über 14 Tage auf Abrechnung",wartetLang,"bei meta nachfragen","#buch","warn")}
-    ${k("Bericht noch nicht an meta",n("bericht"),"abschicken","#buch","warn")}
-    ${k("Rechnungen in Lexware zu prüfen",rgN||0,"Zuordnung, Storno, doppelt","#buch","warn")}
-    ${unbez?k("Rechnungen noch nicht bezahlt",unbez.length,fmtEUR(r2(unbez.reduce((a,b)=>a+nn(b.offen),0)))+" offen (brutto)","#buch","info"):`<div class="kc-k"><div class="small">Rechnungen noch nicht bezahlt</div><b>…</b><div class="small mute">${S.lexSuche?.fehler?"Lexware nicht erreichbar":"wird geladen"}</div></div>`}
+    ${k("meta-Abrechnung nicht korrekt",n("abweichung"),"es fehlt etwas","#buch","bad","abweichung")}
+    ${k("Abrechnung passt – Rechnung schreiben",n("passt"),"bereit für Lexware","#buch","info","zutun")}
+    ${k("Bei meta zur Korrektur",n("zurueck"),"wartet auf neue Abrechnung","#buch","warn","zurueck")}
+    ${k("Wartet über 14 Tage auf Abrechnung",wartetLang,"bei meta nachfragen","#buch","warn","wartet")}
+    ${k("Bericht noch nicht an meta",n("bericht"),"abschicken","#buch","warn","bericht")}
+    ${rgN==null?`<div class="kc-k"><div class="small">Rechnungen in Lexware zu prüfen</div><b>…</b><div class="small mute">${S.lexSuche?.fehler?"Lexware nicht erreichbar":"wird geladen"}</div></div>`:k("Rechnungen in Lexware zu prüfen",rgN,"Zuordnung, Storno, doppelt","#buch","warn","rechnungen")}
+    ${unbez?k("Rechnungen noch nicht bezahlt",unbez.length,fmtEUR(r2(unbez.reduce((a,b)=>a+nn(b.offen),0)))+" offen (brutto)","#geld","info"):`<div class="kc-k"><div class="small">Rechnungen noch nicht bezahlt</div><b>…</b><div class="small mute">${S.lexSuche?.fehler?"Lexware nicht erreichbar":"wird geladen"}</div></div>`}
     ${k("Reklamationen offen",rkOffen,"noch nicht erledigt","#rekla","bad")}
    </div>
    <h3 style="margin:18px 0 8px">👷 Subunternehmer – Berichte prüfen</h3>
@@ -4246,6 +4246,7 @@ function bindKontrolle(r){
   const akt=subEintraege().find(x=>x.key===S.kcSel);
   if(akt&&S.fotoFor!==akt.o.id&&(buchBreit()||r.id)) subscribeFotos(akt.o.id);
   document.querySelectorAll("[data-kcf]").forEach(b=>b.onclick=()=>{ S.kcFilter=b.dataset.kcf; S.kcSel=""; render(); });
+  document.querySelectorAll("[data-kcbf]").forEach(a=>a.addEventListener("click",()=>{ const v=a.dataset.kcbf; if(v==="rechnungen") S.buchAnsicht="rechnungen"; else { S.buchAnsicht="berichte"; S.buchFilter=v; } }));
   document.querySelectorAll("[data-kcw]").forEach(b=>b.onclick=()=>{ S.kcWer=b.dataset.kcw; S.kcSel=""; render(); });
   document.querySelectorAll("[data-kc]").forEach(b=>b.onclick=()=>{ S.kcSel=b.dataset.kc; if(buchBreit()) render(); else go("kontrolle~"+encodeURIComponent(b.dataset.kc)); });
   document.querySelectorAll("#app .kc-fg [data-z]").forEach(t=>t.onclick=()=>lightbox(t.dataset.z));
@@ -6885,13 +6886,13 @@ function statLex(){
   const m={};
   x.belege.forEach(b=>{ if(!/^(invoice|creditnote)$/.test(b.typ)||/voided|draft/.test(b.status||"")||!b.datum||b.betrag==null) return;
     const d=String(b.datum).slice(0,7), k=+d.slice(0,4)*100+(+d.slice(5,7)-1); if(!(k>0)) return;
-    const lu=String(b.land||"").toUpperCase()==="LU", netto=nn(b.betrag)/(lu?1.17:1.19)*(b.typ==="creditnote"?-1:1);
+    const lu=String(b.land||"").toUpperCase()==="LU", netto=(b.netto!=null&&b.netto!==""?nn(b.netto):nn(b.betrag)/(lu?1.17:1.19))*(b.typ==="creditnote"?-1:1);
     const z=m[k]=m[k]||{netto:0,lu:0,de:0,rg:0,gs:0,offen:0};
     z.netto+=netto; z[lu?"lu":"de"]+=netto; if(b.typ==="creditnote") z.gs++; else { z.rg++; if(nn(b.offen)>0.01) z.offen++; } });
   Object.values(m).forEach(z=>{ z.netto=r2(z.netto); z.lu=r2(z.lu); z.de=r2(z.de); });
   x._stat=m; x._statVon=x.belege; return m;
 }
-function statLexLaden(){ const x=S.lexSuche||{}; if(!x.belege&&!x.laedt&&!x.fehler) lexSucheLaden().then(()=>{ if(route().v==="statistik") render(); }).catch(()=>{}); }
+function statLexLaden(){ const x=S.lexSuche||{}; if(!x.belege&&!x.laedt&&!x.fehler) lexSucheLaden().then(()=>{ if(["statistik","kontrolle"].includes(route().v)) render(); }).catch(()=>{ if(["statistik","kontrolle"].includes(route().v)) render(); }); }
 function viewStatJahr(j){
   statLexLaden(); const L=statLex()||{}, x=S.lexSuche||{}, jetzt=monatKey(Date.now()), bis=Math.floor(jetzt/100)===j?jetzt%100:11;
   const mon=[...Array(12)].map((_,i)=>{ const k=j*100+i, w=statWerte(k), l=L[k]||{}, v=L[(j-1)*100+i]||{};
@@ -6927,7 +6928,7 @@ function viewStatJahr(j){
    <div class="card"><h3 style="margin-top:0">Reklamationen ${j} – wer hat sie verursacht?</h3>
     ${vuL.length?vuL.map(([t,n])=>`<div class="st-bar"><span>${esc(t)}</span><div><i style="width:${Math.round(n/T.rk*100)}%;background:${/^meta/.test(t)?"var(--info)":/nicht angegeben|unklar/.test(t)?"var(--mute)":/Bauseits|Spedition/.test(t)?"#8a6d3b":"var(--bad)"}"></i></div><b>${n}</b></div>`).join(""):`<div class="small mute">Keine Reklamationen erfasst.</div>`}</div>
    <div class="card"><h3 style="margin-top:0">Woher die Zahlen kommen</h3>
-    <div class="small mute">Umsatz: alle Rechnungen und Gutschriften an meta aus Lexware, netto gerechnet (Deutschland 19 %, Luxemburg 17 % MwSt), ohne Entwürfe und Stornos, nach Rechnungsdatum. Montagen und Reklamationen: nur was in der App erfasst ist, Montagen seit Sommer 2026, Reklamationen seit November 2026.</div></div>`;
+    <div class="small mute">Umsatz: alle Rechnungen und Gutschriften an meta aus Lexware, netto (ohne MwSt), ohne Entwürfe und Stornos, nach Rechnungsdatum. Montagen und Reklamationen: nur was in der App erfasst ist, Montagen seit Sommer 2026, Reklamationen seit November 2026.</div></div>`;
 }
 function viewStatistik(sel){
   if(/^j\d{4}$/.test(String(sel||""))){ const j=+String(sel).slice(1); S.statJahr=j; return statKopf("j"+j)+viewStatJahr(j); }
@@ -8259,8 +8260,8 @@ async function signDialog(id){
 /* ============ Fotos ============ */
 function subscribeFotos(id){
   if(S.fotoUnsub) S.fotoUnsub();
-  S.fotoFor=id; S.fotos={};
-  S.fotoUnsub=S.db.collection("fotos").where("auftragId","==",id).onSnapshot(snap=>{ const f={}; snap.docs.forEach(d=>f[d.id]={id:d.id,...d.data()}); S.fotos=f; scheduleRender(); },()=>{});
+  S.fotoFor=id; S.fotos={}; S.fotosGeladen=null;
+  S.fotoUnsub=S.db.collection("fotos").where("auftragId","==",id).onSnapshot(snap=>{ const f={}; snap.docs.forEach(d=>f[d.id]={id:d.id,...d.data()}); S.fotos=f; S.fotosGeladen=id; scheduleRender(); },()=>{ S.fotosGeladen=id; scheduleRender(); });
 }
 // Bild öffnen: createImageBitmap, auf älteren iPhones (iOS 15) über ein <img> – sonst würden Fotos in voller Größe (2–4 MB) hochgeladen
 async function fotoOeffnen(file){
