@@ -113,6 +113,7 @@ Deno.serve(async (req) => {
     const rest = 125_000 - (Date.now() - startZeit); // Edge-Funktion darf nicht zu lange laufen
     // Entwürfe in Lexware: sobald dort fertig geschrieben, Rechnungsnummer holen → Auftrag rutscht nach „Erledigt“
     if (quelle === "zeitplan" && rest > 25_000) { try { ergebnis.lexEntwuerfe = await lexEntwuerfePruefen(db); } catch (e: any) { ergebnis.lexEntwuerfeFehler = e.message || String(e); } }
+    if (quelle === "zeitplan") { try { ergebnis.statistik = await monatsStatistikMelden(db); } catch (e: any) { ergebnis.statistikFehler = e.message || String(e); } }
     if (quelle === "zeitplan" && rest > 15_000) { try { ergebnis.mailArchiv = await mailArchiv(db, Math.min(40_000, rest - 10_000)); } catch (e: any) { ergebnis.mailArchivFehler = e.message || String(e); } }
     return json(ergebnis);
   } catch (e: any) {
@@ -506,6 +507,26 @@ const berlin = (d = new Date()) => {
   const t = Object.fromEntries(new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", weekday: "short", hour12: false }).formatToParts(d).map((p) => [p.type, p.value]));
   return { datum: `${t.year}-${t.month}-${t.day}`, stunde: +t.hour, wochentag: t.weekday };
 };
+// Am Monatsersten ab 8 Uhr: Chefs bekommen die Statistik des Vormonats aufs Handy (einmal je Monat)
+async function monatsStatistikMelden(db: any) {
+  const b = berlin(); if (!b.datum.endsWith("-01") || b.stunde < 8) return null;
+  const [j, m] = b.datum.split("-").map(Number), vj = m === 1 ? j - 1 : j, vm = m === 1 ? 12 : m - 1, key = `${vj}-${String(vm).padStart(2, "0")}`;
+  const s = (await getDoc(db, "einstellungen", "allgemein")) || {};
+  if (s.statistikGemeldet === key) return null;
+  const von = Date.UTC(vj, vm - 1, 1) - 2 * 3600e3, bis = Date.UTC(j, m - 1, 1) - 2 * 3600e3; // grob deutsche Zeit, reicht für die Meldung
+  const alle = async (col: string) => ((await db.from("docs").select("data").eq("col", col)).data || []).map((r: any) => r.data || {});
+  const imMonat = (t: any) => { const x = +t || 0; return x >= von && x < bis; };
+  const fin = (await alle("finanzen")).filter((f: any) => imMonat(f.datum) && f.rechnungStatus !== "storniert");
+  const umsatz = fin.reduce((a: number, f: any) => a + (+f.summe || 0), 0);
+  const mont = (await alle("auftraege")).filter((o: any) => !o.storniert && o.abschluss && imMonat(o.abschluss.am) && o.berichtTyp !== "leerfahrt").length;
+  const rk = (await alle("reklamationen")).filter((r: any) => imMonat(r.am) && !r.leerfahrt);
+  const meta = rk.filter((r: any) => r.verursacher === "meta").length;
+  const name = new Date(Date.UTC(vj, vm - 1, 15)).toLocaleDateString("de-DE", { month: "long", year: "numeric", timeZone: "Europe/Berlin" });
+  const eur = umsatz.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+  await pushSenden(db, await chefIds(db), { titel: `📊 ${name} ist durch – Statistik`, text: `Umsatz ${eur} · ${mont} Montagen · ${rk.length} Reklamation${rk.length === 1 ? "" : "en"}${rk.length ? ` (davon meta ${meta})` : ""}`, url: APP_URL + "#statistik~" + vj + "-" + vm });
+  await updDoc(db, "einstellungen", "allgemein", { statistikGemeldet: key });
+  return { gemeldet: key, umsatz, mont, rk: rk.length };
+}
 async function metaErinnerung(db: any, sofort: boolean, testAn = "") {
   const settings = (await getDoc(db, "einstellungen", "allgemein")) || {};
   const e = settings.metaErinnerung || {};
