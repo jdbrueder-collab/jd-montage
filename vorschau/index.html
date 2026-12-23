@@ -915,7 +915,14 @@ td.korrigiert small{display:block;font-size:11.5px;font-weight:500;color:#5c4700
 <script src="../config.js"></script>
 <script>if(navigator.serviceWorker){const r=navigator.serviceWorker.register.bind(navigator.serviceWorker);navigator.serviceWorker.register=(u,o)=>r(u==="sw.js"?"../sw.js":u,{...(o||{}),scope:"../"});}</script>
 <script src="../claude-shim.js"></script>
-
+<style>
+/* Leiste „Neue Ansicht“: fest oben, der Kopf der App rutscht darunter; Fenster und Fotos liegen darüber */
+.vorschau-band{position:fixed;left:0;right:0;top:0;z-index:30;box-sizing:border-box;height:calc(40px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0 20px;display:flex;align-items:center;justify-content:space-between;background:#b49759;color:#111214;font:700 14px/1.2 system-ui,-apple-system,sans-serif}
+.vorschau-band a{display:flex;align-items:center;min-height:32px;padding:0 14px;border-radius:9px;background:#111214;color:#fff;text-decoration:none}
+body{padding-top:calc(40px + env(safe-area-inset-top))!important}
+header.top,html[data-geraet=ios] header.top{top:calc(40px + env(safe-area-inset-top))!important;padding-top:4px!important}
+html .tun-dock{top:calc(env(safe-area-inset-top) + 44px)!important}
+</style>
 <style>
 /* Fest wie eine App: kein Zoomen, kein seitliches Verrutschen, kein Gummiband-Effekt */
 html,body{overflow-x:clip;overscroll-behavior:none;touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -924,9 +931,9 @@ input,select,textarea{font-size:16px!important}
 img,canvas,table{max-width:100%}
 </style>
 <script>document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});</script>
-<script>window.JD_BUILD="45f0e47e0be8";</script>
+<script>window.JD_BUILD="3474222fcb87";</script>
 </head>
-<body>
+<body><div class="vorschau-band"><span>Vorschau</span><a href="../">Zur App</a></div>
 <header class="top">
   <button id="kopfZurueck" class="kopf-btn" hidden title="Zurück" aria-label="Zurück"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
   <div class="logo">JD Brüder<small>Montage</small></div>
@@ -2662,6 +2669,7 @@ function viewListe(){
     <button class="fp ${S.nurMeine?"on":""}" id="nurMeine">👷 Meine</button>
     ${can.planen()||anzahl.storniert?`<button class="fp ${S.filter==="storniert"?"on":""}" data-f="storniert" style="margin-left:auto">Storniert <span class="n">${anzahl.storniert||0}</span></button>`:""}</div>`;
   if(spez && !suche) h+=`<div class="spez-kopf"><b>${esc(SPEZIAL[S.filter].t)}</b><span class="mute">${list.length}</span><button class="btn sm ghost" data-f="zurueck">✕</button></div>`;
+  if(S.filter==="abnahme" && !suche && can.planen() && can.mails()){ const n=abnSammelListe().length; if(n) h+=`<button class="btn pri block" style="margin:0 0 12px" onclick="abnahmeSammel()">📧 Alle ${n} fehlenden Sichtabnahmen an die Bauleiter senden</button>`; }
   if(suche) h+=`<div class="small mute" style="margin:10px 2px 0">Suche in allen Bereichen · ${list.length} Treffer${S._aehnlich?" · nichts genau gefunden, ähnlich geschrieben":""}</div>`;
   if(S.filter==="storniert" && !suche) h+=`<div class="small mute" style="margin:10px 2px 0">Aufträge, die meta wieder storniert hat.</div>`;
   if(S.filter==="fertig" && !suche && !spez) h+=`<div class="small mute" style="margin:10px 2px 0">${can.planen()?"Montage fertig → Bericht an meta → auf die Montageabrechnung warten.":"Montage fertig – die Vergütung von meta steht noch aus."}</div>`;
@@ -5986,6 +5994,29 @@ function abnahmeDialog(id){
       }catch(e){ btn.disabled=false; st.textContent=(e.code==="server_unavailable"||e.code==="upstream_error")?"Unklar, ob die Mail raus ist – bitte im Gmail-Postausgang nachsehen.":"Nicht gesendet: "+(e.code?mcpMsg(e):(e.message||e)); }
     };
   });
+}
+
+// Sammelversand: alle fertigen Baustellen ohne Sichtabnahme (mit Bauleiter-Mail, nicht schon von meta vergütet) auf einmal anfragen
+function abnSammelListe(){ const j=new Date(2026,0,1).getTime();
+  return Object.values(S.orders).filter(o=>!o.storniert&&!istTest(o)&&o.abschluss&&o.berichtTyp!=="leerfahrt"&&abnahmeStatus(o)==="offen"&&!o.abnahmeVerguetet&&/@/.test(o.bauleiterMail||"")&&(!o.abschluss.am||o.abschluss.am>=j))
+    .sort((a,b)=>(a.abschluss.am||0)-(b.abschluss.am||0)); }
+async function abnahmeSammel(){
+  const l=abnSammelListe(); if(!l.length) return toast("Keine offenen Sichtabnahmen mit Bauleiter-Mail");
+  const ohne=Object.values(S.orders).filter(o=>!o.storniert&&!istTest(o)&&o.abschluss&&o.berichtTyp!=="leerfahrt"&&abnahmeStatus(o)==="offen"&&!o.abnahmeVerguetet&&!/@/.test(o.bauleiterMail||""));
+  const liste=l.map(o=>`<div class="row between small" style="padding:4px 0;border-top:1px solid var(--line);gap:8px;flex-wrap:nowrap"><span style="min-width:0"><b>${esc(o.nr)}</b> ${esc(o.bauvorhaben||"")}</span><span class="mute" style="text-align:right;word-break:break-all">${esc(o.bauleiterMail)}</span></div>`).join("");
+  if(!await confirmBox(`${l.length} Sichtabnahmen senden?`,`<div class="small mute" style="margin-bottom:6px">Jeder Bauleiter bekommt die Sichtabnahme als PDF mit der Bitte, sie innerhalb einer Woche unterschrieben zurückzuschicken. Absender: das meta-Postfach.</div><div style="max-height:45vh;overflow:auto">${liste}</div>${ohne.length?`<div class="small" style="margin-top:8px;color:var(--bad)">Ohne Bauleiter-Mail, gehen nicht raus: ${esc(ohne.map(o=>o.nr).join(", "))}</div>`:""}`,`✉︎ Alle ${l.length} senden`,"pri")) return;
+  let ok=0; const fehl=[];
+  for(const [i,o] of l.entries()){
+    document.querySelectorAll(".toast").forEach(x=>x.remove()); toast(`⏳ Sichtabnahme ${i+1} von ${l.length}: ${o.nr} …`,60000);
+    try{ const frist=Date.now()+7*86400000, an=o.bauleiterMail.trim();
+      const pdf=await makeAbnahmePdf(o); const b64=await blobToB64(pdf);
+      const gs=await S.mcp.callTool(GM,"send_message",{to:[an],subject:`Zustandsfeststellung – Auftrag ${o.nr} ${o.bauvorhaben||""}`.trim(),body:abnahmeMailText(o,frist),attachments:[{content:b64,filename:`Zustandsfeststellung_${idOf(o.nr)}.pdf`,mimeType:"application/pdf"}]});
+      await upd(orderPath(o.id),{abnahmeAnfrage:{am:Date.now(),an,frist,threadId:gs?.payload?.threadId||"",msgId:gs?.payload?.id||"",sammel:true}}); ok++;
+    }catch(e){ fehl.push(`${o.nr}: ${e.code?mcpMsg(e):(e.message||e)}`); }
+  }
+  document.querySelectorAll(".toast").forEach(x=>x.remove()); render();
+  if(fehl.length) modal(`<h2>${ok} von ${l.length} gesendet</h2><div class="small">Nicht gesendet:</div><div class="small" style="margin-top:6px;line-height:1.6">${fehl.map(esc).join("<br>")}</div><button class="btn block" data-close style="margin-top:12px">OK</button>`);
+  else toast(`📧 ${ok} Sichtabnahmen gesendet ✓`,7000);
 }
 
 /* ---------- meta-Vordruck: Montagebericht + Sichtabnahmebescheinigung ---------- */
